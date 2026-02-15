@@ -120,7 +120,7 @@ export default function NCERTPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
             >
-              Upload your NCERT chapters. Practice explaining concepts out loud.
+              We&apos;ve built the NCERT knowledge base. Just start explaining.
             </motion.p>
 
             <motion.p
@@ -207,7 +207,7 @@ export default function NCERTPage() {
                 Science Subjects Covered
               </h2>
               <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
-                Upload your NCERT chapters and practice explaining key concepts with AI.
+                Practice explaining key concepts from your NCERT syllabus with AI.
               </p>
             </motion.div>
 
@@ -288,7 +288,7 @@ export default function NCERTPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto">
               {[
-                { step: "01", icon: FileText, title: "Upload NCERT Chapter", desc: "Drop any chapter PDF. We process and understand the content in seconds." },
+                { step: "01", icon: FileText, title: "Pick Your Chapter", desc: "Choose from our pre-built NCERT knowledge base. No uploads or setup needed." },
                 { step: "02", icon: Sparkles, title: "Get 15 Questions", desc: "AI generates targeted questions based on key concepts from the chapter." },
                 { step: "03", icon: Mic, title: "Practice Explaining", desc: "Answer questions out loud. The AI listens, challenges, and guides you." },
                 { step: "04", icon: BarChart3, title: "Get Correction Report", desc: "See exactly which concepts you nailed and which need more work." },
@@ -479,7 +479,7 @@ export default function NCERTPage() {
                 <span className="text-emerald-500">Start Explaining.</span>
               </h2>
               <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
-                Your first 15 minutes are free. Upload any NCERT chapter and start practicing.
+                Your first 15 minutes are free. No uploads needed — just pick a chapter and go.
               </p>
               <Link href="/login">
                 <Button size="lg" className="h-14 rounded-full px-10 text-base font-medium bg-emerald-500 hover:bg-emerald-600 text-white">

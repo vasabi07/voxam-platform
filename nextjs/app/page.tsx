@@ -969,8 +969,8 @@ export default function Home() {
                     </CardHeader>
                     <CardContent className="relative">
                       <p className="text-muted-foreground leading-relaxed mb-4">
-                        Class 10 & 12 science board prep. Upload NCERT chapters, practice explaining
-                        Physics, Chemistry, Biology, and Maths concepts out loud.
+                        Class 10 & 12 science board prep. Pre-built NCERT knowledge base for
+                        Physics, Chemistry, Biology, and Maths. Just start practicing.
                       </p>
                       <span className="inline-flex items-center gap-2 text-emerald-500 font-medium group-hover:gap-3 transition-all">
                         Explore NCERT Prep <ArrowRight className="h-4 w-4" />
