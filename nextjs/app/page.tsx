@@ -26,6 +26,7 @@ import {
   Trophy,
   ChevronDown,
   Globe,
+  Volume2,
   type LucideIcon
 } from "lucide-react"
 
@@ -686,17 +687,17 @@ export default function Home() {
                       {
                         step: "You speak",
                         desc: "Answer in Hindi, Tamil, or English — however you naturally think",
-                        icon: "🎙️"
+                        Icon: Mic
                       },
                       {
                         step: "AI understands",
                         desc: "Our speech engine processes your language with native-level accuracy",
-                        icon: "🧠"
+                        Icon: Brain
                       },
                       {
                         step: "AI responds",
                         desc: "Get follow-up questions and feedback in the same language",
-                        icon: "🔊"
+                        Icon: Volume2
                       }
                     ].map((item, i) => (
                       <motion.div
@@ -707,7 +708,9 @@ export default function Home() {
                         viewport={{ once: true }}
                         transition={{ duration: 0.4, delay: i * 0.15 }}
                       >
-                        <span className="text-2xl">{item.icon}</span>
+                        <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                          <item.Icon className="h-5 w-5 text-emerald-500" />
+                        </div>
                         <div>
                           <h3 className="font-semibold text-emerald-500 mb-1">{item.step}</h3>
                           <p className="text-sm text-muted-foreground">{item.desc}</p>
@@ -900,13 +903,9 @@ export default function Home() {
           </div>
         </section>
 
-        {/* CLAT Prep Section */}
+        {/* Ready-Made Exam Prep Section */}
         <section className="py-32 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-amber-500/5 via-transparent to-transparent" />
-          <div className="absolute -top-48 -right-48">
-            <FloatingOrb size={384} color="amber" delay={1} />
-          </div>
-
+          <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
           <div className="container mx-auto px-6 relative">
             <motion.div
               className="text-center mb-16"
@@ -915,145 +914,72 @@ export default function Home() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <span className="text-amber-500 font-medium mb-4 block">CLAT Prep</span>
+              <span className="text-primary font-medium mb-4 block">Exam Prep</span>
               <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                Crack CLAT. No Notes Needed.
+                Ready-Made Exam Prep
               </h2>
               <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
-                We&apos;ve built the knowledge base. You just practice. Start your CLAT prep instantly —
-                no uploads, no setup, just voice-based practice with an AI examiner.
+                No uploads needed. We&apos;ve built the knowledge base. Just start practicing.
               </p>
             </motion.div>
 
-            {/* Why Voice for Law */}
-            <motion.div
-              className="max-w-4xl mx-auto mb-16"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-            >
-              <Card className="border-amber-500/20 bg-gradient-to-br from-amber-500/5 to-transparent backdrop-blur-sm">
-                <CardContent className="p-8">
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center flex-shrink-0">
-                      <Scale className="h-6 w-6 text-amber-500" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-semibold mb-2">Why Voice Testing for Law?</h3>
-                      <p className="text-muted-foreground">
-                        Law is verbal. Lawyers argue, negotiate, and cross-examine — all through speech.
-                        CLAT tests reasoning, not recall. Voice exams force you to articulate your thinking,
-                        preparing you for moot courts and real legal practice.
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5 }}
+              >
+                <Link href="/clat" className="block group">
+                  <Card className="relative overflow-hidden border-amber-500/20 bg-card/50 backdrop-blur-sm transition-all duration-500 hover:border-amber-500/40 hover:shadow-xl hover:shadow-amber-500/10 h-full">
+                    <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-transparent transition-all duration-500 group-hover:from-amber-500/20" />
+                    <CardHeader className="relative">
+                      <div className="mb-4 w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 transition-transform duration-300 group-hover:scale-110">
+                        <Scale className="h-7 w-7" />
+                      </div>
+                      <CardTitle className="text-2xl tracking-tight">CLAT Prep</CardTitle>
+                    </CardHeader>
+                    <CardContent className="relative">
+                      <p className="text-muted-foreground leading-relaxed mb-4">
+                        Pre-built question bank for all 5 CLAT sections. Practice legal reasoning,
+                        current affairs, and more with voice-based AI examination.
                       </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            {/* CLAT Sections Grid */}
-            <motion.div
-              className="mb-16"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <h3 className="text-2xl font-semibold text-center mb-8">All 5 CLAT Sections Covered</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                {[
-                  { name: "English Language", marks: "22-26", highlight: false },
-                  { name: "Current Affairs & GK", marks: "28-32", highlight: false },
-                  { name: "Legal Reasoning", marks: "28-32", highlight: true },
-                  { name: "Logical Reasoning", marks: "22-26", highlight: false },
-                  { name: "Quantitative", marks: "10-14", highlight: false },
-                ].map((section, index) => (
-                  <motion.div
-                    key={section.name}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: index * 0.1 }}
-                  >
-                    <Card className={`text-center h-full ${section.highlight ? 'border-amber-500 bg-amber-500/10' : 'border-border/50 bg-card/50'}`}>
-                      <CardContent className="p-4">
-                        <div className="text-sm font-medium text-muted-foreground mb-1">{section.marks} marks</div>
-                        <div className={`font-semibold ${section.highlight ? 'text-amber-500' : ''}`}>{section.name}</div>
-                        {section.highlight && <div className="text-xs text-amber-500/80 mt-1">Most Critical</div>}
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* What You Get */}
-            <motion.div
-              className="max-w-4xl mx-auto mb-12"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-lg">What You Get</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    {[
-                      "Pre-built CLAT question bank",
-                      "Updated Current Affairs content",
-                      "Legal reasoning fact patterns",
-                      "AI follow-up questions that challenge you",
-                    ].map((item, i) => (
-                      <div key={i} className="flex items-center gap-2">
-                        <Check className="h-4 w-4 text-amber-500 flex-shrink-0" />
-                        <span className="text-sm text-muted-foreground">{item}</span>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-
-                <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-lg">VOXAM vs Others</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    {[
-                      { other: "MCQ clicking", voxam: "Explain your reasoning" },
-                      { other: "Memorization works", voxam: "Understanding required" },
-                      { other: "No follow-ups", voxam: "AI challenges weak points" },
-                      { other: "You find content", voxam: "We provide it" },
-                    ].map((row, i) => (
-                      <div key={i} className="flex items-center gap-2 text-sm">
-                        <span className="text-muted-foreground/60 line-through flex-1">{row.other}</span>
-                        <ArrowRight className="h-3 w-3 text-amber-500 flex-shrink-0" />
-                        <span className="text-amber-500 flex-1">{row.voxam}</span>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              </div>
-            </motion.div>
-
-            {/* CTA */}
-            <motion.div
-              className="text-center"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-            >
-              <Button size="lg" className="bg-amber-500 hover:bg-amber-600 text-white" asChild>
-                <Link href="/login">
-                  Start CLAT Practice Now
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                      <span className="inline-flex items-center gap-2 text-amber-500 font-medium group-hover:gap-3 transition-all">
+                        Explore CLAT Prep <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </CardContent>
+                  </Card>
                 </Link>
-              </Button>
-              <p className="text-sm text-muted-foreground mt-4">No credit card required. Start practicing in 30 seconds.</p>
-            </motion.div>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+              >
+                <Link href="/ncert" className="block group">
+                  <Card className="relative overflow-hidden border-emerald-500/20 bg-card/50 backdrop-blur-sm transition-all duration-500 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/10 h-full">
+                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent transition-all duration-500 group-hover:from-emerald-500/20" />
+                    <CardHeader className="relative">
+                      <div className="mb-4 w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 transition-transform duration-300 group-hover:scale-110">
+                        <GraduationCap className="h-7 w-7" />
+                      </div>
+                      <CardTitle className="text-2xl tracking-tight">NCERT Boards</CardTitle>
+                    </CardHeader>
+                    <CardContent className="relative">
+                      <p className="text-muted-foreground leading-relaxed mb-4">
+                        Class 10 & 12 science board prep. Upload NCERT chapters, practice explaining
+                        Physics, Chemistry, Biology, and Maths concepts out loud.
+                      </p>
+                      <span className="inline-flex items-center gap-2 text-emerald-500 font-medium group-hover:gap-3 transition-all">
+                        Explore NCERT Prep <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </CardContent>
+                  </Card>
+                </Link>
+              </motion.div>
+            </div>
           </div>
         </section>
 
