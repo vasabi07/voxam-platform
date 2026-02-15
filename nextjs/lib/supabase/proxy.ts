@@ -94,6 +94,21 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  // Redirect authenticated users to coming-soon (backend not live yet)
+  // Remove this block when backend is deployed
+  if (
+    user &&
+    request.nextUrl.pathname.startsWith('/authenticated')
+  ) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/coming-soon'
+    const redirectResponse = NextResponse.redirect(url)
+    supabaseResponse.cookies.getAll().forEach(cookie => {
+      redirectResponse.cookies.set(cookie.name, cookie.value, cookie)
+    })
+    return redirectResponse
+  }
+
   // IMPORTANT: You *must* return the supabaseResponse object as it is. If you're
   // creating a new response object with NextResponse.next() make sure to:
   // 1. Pass the request in it, like so:

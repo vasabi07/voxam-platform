@@ -25,6 +25,7 @@ import {
   Cpu,
   Trophy,
   ChevronDown,
+  Globe,
   type LucideIcon
 } from "lucide-react"
 
@@ -601,6 +602,125 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Multilingual Section */}
+        <section className="py-32 relative overflow-hidden">
+          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1/2 h-[600px]">
+            <FloatingOrb size={350} color="accent" delay={0} />
+            <FloatingOrb size={250} color="primary" delay={3} />
+          </div>
+
+          <div className="container mx-auto px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+              <motion.div
+                initial={{ opacity: 0, x: -40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+              >
+                <span className="text-emerald-500 font-medium mb-4 block">Multilingual</span>
+                <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
+                  Take Exams in Your Language
+                </h2>
+                <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
+                  Speak in the language you think in. VOXAM understands and responds in
+                  multiple Indian languages — so language is never a barrier to proving
+                  what you know.
+                </p>
+
+                <div className="space-y-3">
+                  {[
+                    { lang: "Hindi", script: "हिन्दी", live: true },
+                    { lang: "Tamil", script: "தமிழ்", live: true },
+                    { lang: "English", script: "English", live: true },
+                    { lang: "Telugu", script: "తెలుగు", live: false },
+                    { lang: "Kannada", script: "ಕನ್ನಡ", live: false },
+                    { lang: "Bengali", script: "বাংলা", live: false },
+                    { lang: "Marathi", script: "मराठी", live: false },
+                  ].map((item, i) => (
+                    <motion.div
+                      key={i}
+                      className="flex items-center gap-3"
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.4, delay: i * 0.07 }}
+                    >
+                      {item.live ? (
+                        <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                      ) : (
+                        <div className="w-2 h-2 rounded-full bg-muted-foreground/30" />
+                      )}
+                      <span className={`font-medium ${item.live ? 'text-foreground' : 'text-muted-foreground/60'}`}>
+                        {item.lang}
+                      </span>
+                      <span className={`text-sm ${item.live ? 'text-muted-foreground' : 'text-muted-foreground/40'}`}>
+                        {item.script}
+                      </span>
+                      {!item.live && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground/60">
+                          Coming Soon
+                        </span>
+                      )}
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+
+              <motion.div
+                className="relative"
+                initial={{ opacity: 0, x: 40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+              >
+                <Card className="relative border-border/50 bg-card/80 backdrop-blur-xl shadow-2xl overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-primary/5" />
+                  <CardHeader className="relative">
+                    <CardTitle className="flex items-center gap-3">
+                      <Globe className="h-6 w-6 text-emerald-500" />
+                      How It Works
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="relative space-y-6">
+                    {[
+                      {
+                        step: "You speak",
+                        desc: "Answer in Hindi, Tamil, or English — however you naturally think",
+                        icon: "🎙️"
+                      },
+                      {
+                        step: "AI understands",
+                        desc: "Our speech engine processes your language with native-level accuracy",
+                        icon: "🧠"
+                      },
+                      {
+                        step: "AI responds",
+                        desc: "Get follow-up questions and feedback in the same language",
+                        icon: "🔊"
+                      }
+                    ].map((item, i) => (
+                      <motion.div
+                        key={i}
+                        className="flex items-start gap-4 p-4 rounded-xl bg-secondary/50"
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4, delay: i * 0.15 }}
+                      >
+                        <span className="text-2xl">{item.icon}</span>
+                        <div>
+                          <h3 className="font-semibold text-emerald-500 mb-1">{item.step}</h3>
+                          <p className="text-sm text-muted-foreground">{item.desc}</p>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
         {/* Bloom's Taxonomy Section */}
         <section className="py-32 relative overflow-hidden">
           <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/2 h-[600px]">
@@ -777,6 +897,163 @@ export default function Home() {
                 )
               })}
             </div>
+          </div>
+        </section>
+
+        {/* CLAT Prep Section */}
+        <section className="py-32 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-amber-500/5 via-transparent to-transparent" />
+          <div className="absolute -top-48 -right-48">
+            <FloatingOrb size={384} color="amber" delay={1} />
+          </div>
+
+          <div className="container mx-auto px-6 relative">
+            <motion.div
+              className="text-center mb-16"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <span className="text-amber-500 font-medium mb-4 block">CLAT Prep</span>
+              <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
+                Crack CLAT. No Notes Needed.
+              </h2>
+              <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
+                We&apos;ve built the knowledge base. You just practice. Start your CLAT prep instantly —
+                no uploads, no setup, just voice-based practice with an AI examiner.
+              </p>
+            </motion.div>
+
+            {/* Why Voice for Law */}
+            <motion.div
+              className="max-w-4xl mx-auto mb-16"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+            >
+              <Card className="border-amber-500/20 bg-gradient-to-br from-amber-500/5 to-transparent backdrop-blur-sm">
+                <CardContent className="p-8">
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+                      <Scale className="h-6 w-6 text-amber-500" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-semibold mb-2">Why Voice Testing for Law?</h3>
+                      <p className="text-muted-foreground">
+                        Law is verbal. Lawyers argue, negotiate, and cross-examine — all through speech.
+                        CLAT tests reasoning, not recall. Voice exams force you to articulate your thinking,
+                        preparing you for moot courts and real legal practice.
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* CLAT Sections Grid */}
+            <motion.div
+              className="mb-16"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+            >
+              <h3 className="text-2xl font-semibold text-center mb-8">All 5 CLAT Sections Covered</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                {[
+                  { name: "English Language", marks: "22-26", highlight: false },
+                  { name: "Current Affairs & GK", marks: "28-32", highlight: false },
+                  { name: "Legal Reasoning", marks: "28-32", highlight: true },
+                  { name: "Logical Reasoning", marks: "22-26", highlight: false },
+                  { name: "Quantitative", marks: "10-14", highlight: false },
+                ].map((section, index) => (
+                  <motion.div
+                    key={section.name}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: index * 0.1 }}
+                  >
+                    <Card className={`text-center h-full ${section.highlight ? 'border-amber-500 bg-amber-500/10' : 'border-border/50 bg-card/50'}`}>
+                      <CardContent className="p-4">
+                        <div className="text-sm font-medium text-muted-foreground mb-1">{section.marks} marks</div>
+                        <div className={`font-semibold ${section.highlight ? 'text-amber-500' : ''}`}>{section.name}</div>
+                        {section.highlight && <div className="text-xs text-amber-500/80 mt-1">Most Critical</div>}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* What You Get */}
+            <motion.div
+              className="max-w-4xl mx-auto mb-12"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg">What You Get</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {[
+                      "Pre-built CLAT question bank",
+                      "Updated Current Affairs content",
+                      "Legal reasoning fact patterns",
+                      "AI follow-up questions that challenge you",
+                    ].map((item, i) => (
+                      <div key={i} className="flex items-center gap-2">
+                        <Check className="h-4 w-4 text-amber-500 flex-shrink-0" />
+                        <span className="text-sm text-muted-foreground">{item}</span>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+
+                <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-lg">VOXAM vs Others</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {[
+                      { other: "MCQ clicking", voxam: "Explain your reasoning" },
+                      { other: "Memorization works", voxam: "Understanding required" },
+                      { other: "No follow-ups", voxam: "AI challenges weak points" },
+                      { other: "You find content", voxam: "We provide it" },
+                    ].map((row, i) => (
+                      <div key={i} className="flex items-center gap-2 text-sm">
+                        <span className="text-muted-foreground/60 line-through flex-1">{row.other}</span>
+                        <ArrowRight className="h-3 w-3 text-amber-500 flex-shrink-0" />
+                        <span className="text-amber-500 flex-1">{row.voxam}</span>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
+            </motion.div>
+
+            {/* CTA */}
+            <motion.div
+              className="text-center"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.4 }}
+            >
+              <Button size="lg" className="bg-amber-500 hover:bg-amber-600 text-white" asChild>
+                <Link href="/login">
+                  Start CLAT Practice Now
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+              <p className="text-sm text-muted-foreground mt-4">No credit card required. Start practicing in 30 seconds.</p>
+            </motion.div>
           </div>
         </section>
 

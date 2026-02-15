@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const code = searchParams.get('code')
 
   // If a "next" param was passed (e.g. /login?next=/dashboard), redirect there
-  const next = searchParams.get('next') ?? '/authenticated/chat'
+  const next = searchParams.get('next') ?? '/coming-soon'
 
   if (code) {
     const supabase = await createClient()

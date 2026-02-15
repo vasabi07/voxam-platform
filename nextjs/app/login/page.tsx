@@ -74,7 +74,7 @@ export default function LoginPage() {
         if (error) throw error
 
         toast.success('Welcome back!')
-        router.push('/authenticated/chat')
+        router.push('/coming-soon')
         router.refresh()
       }
     } catch (error) {
