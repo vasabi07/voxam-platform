@@ -1,14 +1,26 @@
 python/chapter1.pdf
 .vscode/
 
+# OS metadata
+.DS_Store
+docs/.DS_Store
+
+# Claude Code local config
+.claude/
+
 # Sensitive/Credentials - NEVER COMMIT
 python/voxam-*.json
 *.pem
 *.key
 
-# Test audio files
+# Test audio/video files
 python/tts_samples/
 python/test_audio.wav
+python/test_*.wav
+
+# Test scripts (local experiments)
+python/test_sarvam_streaming.py
+python/test_together_orpheus.py
 
 # Test PDFs and extracted content
 python/*.pdf
@@ -20,3 +32,6 @@ python/content/
 # Build artifacts
 python/.coverage
 python/python.egg-info/
+
+# Generated diagrams
+exam_agent_architecture.html
