@@ -4,7 +4,8 @@ import { useState, useEffect, useTransition, useMemo, useCallback, useRef } from
 import Link from "next/link"
 import { CloudUpload, FileText, Trash2, CheckCircle2, Clock, AlertCircle, RefreshCw, RotateCcw, Search, X, ChevronRight, Archive, ArchiveRestore, Loader2, Volume2 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { getDocuments, deleteDocument, retryDocument, archiveDocument, restoreDocument, getArchivedDocuments, createDocumentRecord } from "@/app/actions/document"
+import { getDocuments, deleteDocument, retryDocument, archiveDocument, restoreDocument, getArchivedDocuments, createDocumentRecord, updateDocumentStatus } from "@/app/actions/document"
+import { getPageCount } from "@/lib/pdf"
 import { toast } from "sonner"
 import { createClient } from "@/lib/supabase/client"
 import { motion } from "motion/react"
@@ -148,7 +149,10 @@ export default function DocumentsPage() {
       setUploadState(prev => ({ ...prev, progress: 85 }))
       toast.success("File uploaded!")
 
-      // 4. Create DB Record
+      // 4. Extract page count for PDFs (for credit check)
+      const pageCount = await getPageCount(file)
+
+      // 5. Create DB Record
       const res = await createDocumentRecord({
         title: file.name,
         fileKey: fileKey,
@@ -164,7 +168,7 @@ export default function DocumentsPage() {
 
       setUploadState(prev => ({ ...prev, progress: 90, status: "processing" }))
 
-      // 5. Trigger Ingestion
+      // 6. Trigger Ingestion
       const ingestRes = await fetch(`${apiUrl}/ingest`, {
         method: "POST",
         headers: {
@@ -174,13 +178,15 @@ export default function DocumentsPage() {
         body: JSON.stringify({
           file_key: fileKey,
           document_id: res.docId,
-          page_count: 0 // Will be determined during processing
+          page_count: pageCount
         }),
       })
 
       const ingestData = await ingestRes.json()
       if (ingestData.error) {
         toast.error(ingestData.error)
+        // Mark document as FAILED so it doesn't sit orphaned as PENDING
+        await updateDocumentStatus(res.docId, "FAILED")
         setUploadState({ status: "idle", progress: 0, fileName: null })
         return
       }
