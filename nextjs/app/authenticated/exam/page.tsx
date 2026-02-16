@@ -25,7 +25,10 @@ import {
   MessageSquare,
   Loader2,
   AlertTriangle,
-  Clock
+  Clock,
+  Shield,
+  BookOpen,
+  Infinity
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -424,8 +427,8 @@ function ExamRoomContent({
 
   // Handle manual exam end with toast
   const handleEndExam = () => {
-    toast.success("Exam submitted!", {
-      description: "Your answers have been recorded."
+    toast.success(examMode === "exam" ? "Exam submitted!" : "Session ended!", {
+      description: examMode === "exam" ? "Your answers have been recorded." : "Your learning session has ended."
     })
     onEndExam()
   }
@@ -448,6 +451,22 @@ function ExamRoomContent({
         </div>
 
         <div className="flex items-center gap-3">
+          {/* Mode Badge */}
+          <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-sm border ${
+            examMode === "exam"
+              ? "bg-background/80 border-border/50 text-foreground"
+              : "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+          }`}>
+            {examMode === "exam" ? (
+              <Shield className="h-3.5 w-3.5" />
+            ) : (
+              <BookOpen className="h-3.5 w-3.5" />
+            )}
+            <span className="text-sm font-semibold">
+              {examMode === "exam" ? "Exam Mode" : "Learn Mode"}
+            </span>
+          </div>
+
           {/* Question Progress Indicator - Always Visible */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/80 backdrop-blur-sm border border-border/50">
             <span className="text-sm font-medium text-muted-foreground">Question</span>
@@ -456,7 +475,13 @@ function ExamRoomContent({
             </span>
           </div>
 
-          {/* Timer Badge - Visible in Exam Mode */}
+          {/* Timer Badge (EXAM) or No Time Limit Badge (LEARN) */}
+          {examMode === "learn" && (
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
+              <Infinity className="h-3.5 w-3.5" />
+              <span className="text-sm font-medium">No time limit</span>
+            </div>
+          )}
           {examMode === "exam" && timeRemaining !== null && (
             <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-sm border ${
               timeRemaining < 60
@@ -508,8 +533,14 @@ function ExamRoomContent({
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Mode</label>
-                  <div className="p-2 rounded-md border bg-muted/50 text-sm">
-                    {examMode === "exam" ? "Formal Exam" : "Interactive Learn"}
+                  <div className={`flex items-center gap-2 p-2 rounded-md border text-sm ${
+                    examMode === "exam" ? "bg-muted/50" : "bg-emerald-500/10 border-emerald-500/30"
+                  }`}>
+                    {examMode === "exam" ? (
+                      <><Shield className="h-4 w-4" /> Exam Mode — Timed, strict</>
+                    ) : (
+                      <><BookOpen className="h-4 w-4 text-emerald-600" /> Learn Mode — Interactive, no time limit</>
+                    )}
                   </div>
                 </div>
               </div>
@@ -608,11 +639,11 @@ function ExamRoomContent({
 
           <Button
             variant="destructive"
-            size="icon"
-            className="h-14 w-14 rounded-full shadow-lg shadow-destructive/20"
+            className="h-14 rounded-full shadow-lg shadow-destructive/20 px-6 gap-2"
             onClick={handleEndExam}
           >
-            <PhoneOff className="h-6 w-6" />
+            <PhoneOff className="h-5 w-5" />
+            <span className="text-sm font-semibold">{examMode === "exam" ? "End Exam" : "End Session"}</span>
           </Button>
 
           <Button

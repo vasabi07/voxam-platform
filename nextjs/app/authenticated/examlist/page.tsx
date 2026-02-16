@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
-import { ChevronLeft, ChevronRight, Check, FileText, Settings2, Sparkles, GraduationCap, Clock, BookOpen } from "lucide-react"
+import { ChevronLeft, ChevronRight, Check, FileText, Settings2, Sparkles, GraduationCap, Clock, BookOpen, Globe } from "lucide-react"
 import {
   createQuestionPaper,
   updateQuestionPaperStatus,
@@ -38,6 +38,7 @@ type Exam = {
   startedAt?: Date | null
   status: string
   mode: string
+  language?: string
 }
 
 // Wizard steps configuration
@@ -73,6 +74,7 @@ export default function ExamListPage() {
     bloomLevels: ["remember", "understand", "apply", "analyze", "evaluate"] as string[],
     typeOfQp: "regular",
     mode: "exam" as "exam" | "learn",
+    language: "en" as "en" | "ta" | "hi",  // Language for voice: English, Tamil, Hindi
   })
 
   // Fetch data on mount
@@ -214,6 +216,7 @@ export default function ExamListPage() {
         questionPaperId: qpId,
         threadId: threadId,
         mode: formData.mode === 'learn' ? 'LEARN' : 'EXAM',
+        language: formData.language,
       })
 
       if (!sessionResult.success || !sessionResult.examSession) {
@@ -230,8 +233,10 @@ export default function ExamListPage() {
         body: JSON.stringify({
           qp_id: qpId,
           thread_id: threadId,
+          session_id: sessionResult.examSession.id,
           mode: formData.mode,
-          region: userRegion,
+          region: userRegion,  // Geo region only — TTS routing uses language field
+          language: formData.language,
         })
       })
 
@@ -252,6 +257,7 @@ export default function ExamListPage() {
         thread_id: threadId,
         duration: formData.duration,
         mode: formData.mode,
+        language: formData.language,
       })
       window.location.href = `/authenticated/exam?${params.toString()}`
 
@@ -293,8 +299,10 @@ export default function ExamListPage() {
         body: JSON.stringify({
           qp_id: exam.questionPaperId,
           thread_id: exam.threadId,
+          session_id: exam.id,
           mode: exam.mode.toLowerCase(),
           region: userRegion,
+          language: exam.language || "en",
         })
       })
 
@@ -318,6 +326,7 @@ export default function ExamListPage() {
         thread_id: exam.threadId,
         duration: exam.questionPaper?.duration?.toString() || "60",
         mode: exam.mode?.toLowerCase() || "exam",
+        language: exam.language || "en",
       })
       window.location.href = `/authenticated/exam?${params.toString()}`
 
@@ -540,6 +549,36 @@ export default function ExamListPage() {
                           className="bg-card border-border text-foreground"
                         />
                       </div>
+                    </div>
+
+                    {/* Language Selector */}
+                    <div className="space-y-2">
+                      <Label className="text-foreground font-medium flex items-center gap-2">
+                        <Globe className="w-4 h-4 text-muted-foreground" />
+                        Voice Language
+                      </Label>
+                      <p className="text-xs text-muted-foreground">Choose the language for the AI examiner&apos;s voice</p>
+                      <Select value={formData.language} onValueChange={(value) => handleSelectChange("language", value)}>
+                        <SelectTrigger className="bg-card border-border text-foreground">
+                          <SelectValue placeholder="Select language" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-card border-border">
+                          <SelectItem value="en" className="text-foreground hover:bg-secondary">
+                            English
+                          </SelectItem>
+                          <SelectItem value="ta" className="text-foreground hover:bg-secondary">
+                            Tamil (தமிழ்)
+                          </SelectItem>
+                          <SelectItem value="hi" className="text-foreground hover:bg-secondary">
+                            Hindi (हिंदी)
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                      {formData.language !== "en" && (
+                        <p className="text-xs text-primary">
+                          The examiner will speak in {formData.language === "ta" ? "Tanglish" : "Hinglish"} (mixed with English terms)
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}

@@ -121,6 +121,7 @@ export async function createExamSession(data: {
   questionPaperId: string
   threadId: string
   mode: "EXAM" | "LEARN"
+  language?: string  // Optional language code ("en", "ta", "hi")
 }) {
   try {
     const user = await getAuthenticatedUser()
@@ -164,6 +165,7 @@ export async function createExamSession(data: {
         status: "SCHEDULED",
         userId: user.id, // Use authenticated user ID
         documentId: data.documentId,
+        language: data.language || "en",  // Store language preference
       },
       include: {
         questionPaper: true,
