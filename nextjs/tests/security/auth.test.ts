@@ -223,23 +223,6 @@ describe('Security - Authentication', () => {
       })
     })
 
-    describe('POST /api/email/send', () => {
-      // SECURITY NOTE: This endpoint currently has NO authentication
-      // This is a potential vulnerability for email abuse
-      it('SECURITY: allows unauthenticated access (needs review)', async () => {
-        const response = await fetch('http://localhost:3000/api/email/send', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: 'test@example.com',
-            template: 'welcome',
-          }),
-        })
-
-        // Currently accepts - this should be reviewed
-        expect(response.status).toBe(200)
-      })
-    })
   })
 
   // ============================================
@@ -604,15 +587,11 @@ describe('Security - Authentication', () => {
  * 4. startExamSession() - No ownership verification
  * 5. getExamSession() - No ownership verification
  *
- * MEDIUM SEVERITY:
- * 6. /api/email/send - No authentication required (abuse potential)
- *
  * LOW SEVERITY:
- * 7. /api/feedback - No auth required (by design, but could be abused)
+ * 6. /api/feedback - No auth required (by design, but could be abused)
  *
  * RECOMMENDATIONS:
  * - All server actions should get userId from session, not client
  * - All data access should verify ownership before returning/modifying
- * - Email endpoint should require authentication
  * - Consider rate limiting on feedback endpoint
  */

@@ -95,23 +95,6 @@ describe('Security - Input Validation', () => {
       })
     })
 
-    describe('Email API', () => {
-      it('validates template is one of allowed values', async () => {
-        const response = await fetch(`${API_BASE}/api/email/send`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: 'test@example.com',
-            template: 'malicious<script>',
-          }),
-        })
-
-        expect(response.status).toBe(400)
-        const data = await response.json()
-        expect(data.error).toContain('Invalid')
-      })
-    })
-
     describe('Payment API', () => {
       it('validates planName against allowed values', async () => {
         const response = await fetch(`${API_BASE}/api/payment/create-order`, {
@@ -221,26 +204,6 @@ describe('Security - Input Validation', () => {
         })
 
         // Should handle gracefully
-        expect(response.status).toBeLessThan(500)
-      })
-    })
-
-    describe('Email API', () => {
-      it('handles array with many recipients', async () => {
-        const manyRecipients = Array(100)
-          .fill(null)
-          .map((_, i) => `user${i}@example.com`)
-
-        const response = await fetch(`${API_BASE}/api/email/send`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: manyRecipients,
-            template: 'welcome',
-          }),
-        })
-
-        // Should handle gracefully (may succeed or reject based on Resend limits)
         expect(response.status).toBeLessThan(500)
       })
     })
@@ -363,48 +326,6 @@ describe('Security - Input Validation', () => {
       })
     })
 
-    describe('Email API', () => {
-      it('accepts string as "to" field', async () => {
-        const response = await fetch(`${API_BASE}/api/email/send`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: 'single@example.com',
-            template: 'welcome',
-          }),
-        })
-
-        expect(response.status).toBe(200)
-      })
-
-      it('accepts array as "to" field', async () => {
-        const response = await fetch(`${API_BASE}/api/email/send`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: ['user1@example.com', 'user2@example.com'],
-            template: 'welcome',
-          }),
-        })
-
-        expect(response.status).toBe(200)
-      })
-
-      it('rejects invalid email format', async () => {
-        const response = await fetch(`${API_BASE}/api/email/send`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: 'not-an-email',
-            template: 'welcome',
-          }),
-        })
-
-        // Depends on Resend validation - may succeed or fail
-        // Document current behavior
-        expect(response.status).toBeLessThan(500)
-      })
-    })
   })
 
   // ============================================
@@ -536,13 +457,11 @@ describe('Security - Input Validation', () => {
  *
  * LOW SEVERITY:
  * 5. Feedback endpoint accepts unauthenticated requests (by design)
- * 6. Email endpoint accepts unauthenticated requests (security concern)
  *
  * RECOMMENDATIONS:
  * 1. Sanitize all user input before embedding in HTML (use DOMPurify or similar)
  * 2. Validate URLs before using as href (check protocol is http/https)
  * 3. Add input length limits (e.g., message max 10000 chars)
  * 4. Add rate limiting (e.g., 10 requests per minute per IP)
- * 5. Require authentication for email endpoint
- * 6. Consider using a dedicated HTML template library with auto-escaping
+ * 5. Consider using a dedicated HTML template library with auto-escaping
  */

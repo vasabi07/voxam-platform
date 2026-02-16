@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { db } from '@/lib/prisma'
+import { Resend } from 'resend'
 
 // Free tier defaults (must match Python credits.py)
 const FREE_TIER = {
@@ -9,6 +10,9 @@ const FREE_TIER = {
   chatMessagesLimit: 100,  // 100 for testing
   pagesLimit: 3,
 }
+
+const resend = new Resend(process.env.RESEND_API_KEY)
+const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'VOXAM <noreply@voxam.app>'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -28,6 +32,19 @@ export async function GET(request: Request) {
       const cookieStore = await cookies()
       const region = cookieStore.get('region')?.value || 'india'
 
+      // Extract user's real name from OAuth metadata or signup data
+      const userName =
+        data.user.user_metadata?.full_name ||
+        data.user.user_metadata?.name ||
+        data.user.email?.split('@')[0] ||
+        'User'
+
+      // Check if user already exists (to know if this is a new signup)
+      const existingUser = await db.user.findUnique({
+        where: { id: data.user.id },
+        select: { id: true },
+      })
+
       // Upsert User record with free tier credits
       try {
         await db.user.upsert({
@@ -36,7 +53,7 @@ export async function GET(request: Request) {
           create: {
             id: data.user.id,
             email: data.user.email || '',
-            name: data.user.email?.split('@')[0] || 'User',
+            name: userName,
             region: region,
             voiceMinutesUsed: 0,
             voiceMinutesLimit: FREE_TIER.voiceMinutesLimit,
@@ -47,6 +64,39 @@ export async function GET(request: Request) {
           },
         })
         console.log(`[Auth] User upserted: ${data.user.id} (${data.user.email})`)
+
+        // Send welcome email for new users
+        if (!existingUser) {
+          const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://voxam.app'
+          try {
+            await resend.emails.send({
+              from: FROM_EMAIL,
+              to: data.user.email || '',
+              subject: 'Welcome to VOXAM!',
+              html: `
+                <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+                  <div style="background-color: white; border-radius: 12px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <h1 style="color: #1F2937; margin: 0 0 16px 0; font-size: 24px;">Welcome to VOXAM!</h1>
+                    <p style="color: #374151; margin: 0 0 16px 0;">Hi ${userName},</p>
+                    <p style="color: #374151; margin: 0 0 16px 0;">Your account is ready. VOXAM is your AI-powered study companion that helps you learn through voice-based exams and interactive study sessions.</p>
+                    <p style="color: #374151; margin: 0 0 24px 0;">Here's how to get started:</p>
+                    <ol style="color: #374151; margin: 0 0 24px 0; padding-left: 20px;">
+                      <li style="margin-bottom: 8px;">Upload your study materials (PDFs, notes)</li>
+                      <li style="margin-bottom: 8px;">Chat with your documents to understand concepts</li>
+                      <li style="margin-bottom: 8px;">Generate personalized exams</li>
+                      <li style="margin-bottom: 8px;">Take voice-based exams with AI feedback</li>
+                    </ol>
+                    <a href="${appUrl}/authenticated/documents" style="display: inline-block; padding: 12px 24px; background-color: #EA580C; color: white; text-decoration: none; border-radius: 8px; font-weight: 600;">Upload Your First Document</a>
+                    <p style="margin: 24px 0 0 0; color: #6B7280; font-size: 14px;">Happy studying!<br>The VOXAM Team</p>
+                  </div>
+                </div>
+              `,
+            })
+            console.log(`[Auth] Welcome email sent to ${data.user.email}`)
+          } catch (emailErr) {
+            console.error('[Auth] Failed to send welcome email:', emailErr)
+          }
+        }
       } catch (err) {
         console.error('[Auth] Error upserting user:', err)
         // Don't block login on user creation failure

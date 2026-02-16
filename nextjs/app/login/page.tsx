@@ -3,6 +3,9 @@
 import { createClient } from '@/lib/supabase/client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { loginSchema, registerSchema, type LoginInput, type RegisterInput } from '@/lib/schemas/auth'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -11,6 +14,7 @@ import { Separator } from "@/components/ui/separator"
 import { Mic, ArrowLeft, Mail, Lock, Eye, EyeOff } from "lucide-react"
 import Link from 'next/link'
 import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 
 type AuthMode = 'signin' | 'signup'
 
@@ -21,9 +25,18 @@ export default function LoginPage() {
   const [mode, setMode] = useState<AuthMode>('signin')
   const [showPassword, setShowPassword] = useState(false)
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [name, setName] = useState('')
+  const signinForm = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  })
+
+  const signupForm = useForm<RegisterInput>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { name: '', email: '', password: '' },
+  })
+
+  // Access active form's errors (both types share email/password)
+  const activeErrors = mode === 'signin' ? signinForm.formState.errors : signupForm.formState.errors
 
   const handleGoogleLogin = async () => {
     setGoogleLoading(true)
@@ -43,14 +56,14 @@ export default function LoginPage() {
     }
   }
 
-  const handleEmailAuth = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleEmailAuth = async (data: LoginInput | RegisterInput) => {
     setLoading(true)
 
     const supabase = createClient()
 
     try {
       if (mode === 'signup') {
+        const { name, email, password } = data as RegisterInput
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -66,6 +79,7 @@ export default function LoginPage() {
           description: 'We sent you a confirmation link to verify your account.',
         })
       } else {
+        const { email, password } = data as LoginInput
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -85,6 +99,12 @@ export default function LoginPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const switchMode = (newMode: AuthMode) => {
+    setMode(newMode)
+    signinForm.reset()
+    signupForm.reset()
   }
 
   return (
@@ -163,7 +183,7 @@ export default function LoginPage() {
           </div>
 
           {/* Email/Password Form */}
-          <form onSubmit={handleEmailAuth} className="space-y-4">
+          <form onSubmit={mode === 'signin' ? signinForm.handleSubmit(handleEmailAuth) : signupForm.handleSubmit(handleEmailAuth)} className="space-y-4">
             {mode === 'signup' && (
               <div className="space-y-2">
                 <Label htmlFor="name">Name</Label>
@@ -171,10 +191,18 @@ export default function LoginPage() {
                   id="name"
                   type="text"
                   placeholder="Your name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
                   disabled={loading}
+                  {...signupForm.register('name')}
+                  aria-invalid={!!signupForm.formState.errors.name}
+                  className={cn(
+                    signupForm.formState.errors.name && 'border-destructive focus-visible:ring-destructive'
+                  )}
                 />
+                {signupForm.formState.errors.name && (
+                  <p className="text-xs text-destructive">
+                    {signupForm.formState.errors.name.message}
+                  </p>
+                )}
               </div>
             )}
 
@@ -186,13 +214,18 @@ export default function LoginPage() {
                   id="email"
                   type="email"
                   placeholder="you@example.com"
-                  className="pl-10"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
+                  className={cn(
+                    'pl-10',
+                    activeErrors.email && 'border-destructive focus-visible:ring-destructive'
+                  )}
                   disabled={loading}
+                  {...(mode === 'signin' ? signinForm.register('email') : signupForm.register('email'))}
+                  aria-invalid={!!activeErrors.email}
                 />
               </div>
+              {activeErrors.email && (
+                <p className="text-xs text-destructive">{activeErrors.email.message}</p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -213,12 +246,13 @@ export default function LoginPage() {
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Enter your password"
-                  className="pl-10 pr-10"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={6}
+                  className={cn(
+                    'pl-10 pr-10',
+                    activeErrors.password && 'border-destructive focus-visible:ring-destructive'
+                  )}
                   disabled={loading}
+                  {...(mode === 'signin' ? signinForm.register('password') : signupForm.register('password'))}
+                  aria-invalid={!!activeErrors.password}
                 />
                 <button
                   type="button"
@@ -228,6 +262,9 @@ export default function LoginPage() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              {activeErrors.password && (
+                <p className="text-xs text-destructive">{activeErrors.password.message}</p>
+              )}
             </div>
 
             <Button
@@ -254,7 +291,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   className="text-primary hover:underline font-medium"
-                  onClick={() => setMode('signup')}
+                  onClick={() => switchMode('signup')}
                 >
                   Sign up
                 </button>
@@ -265,7 +302,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   className="text-primary hover:underline font-medium"
-                  onClick={() => setMode('signin')}
+                  onClick={() => switchMode('signin')}
                 >
                   Sign in
                 </button>

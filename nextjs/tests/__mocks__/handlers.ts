@@ -85,35 +85,6 @@ export const handlers = [
     return HttpResponse.json({ success: true })
   }),
 
-  // Email API
-  http.post(`${API_BASE}/api/email/send`, async ({ request }) => {
-    const body = await request.json() as { to?: string; template?: string }
-
-    if (!body.to || !body.template) {
-      return HttpResponse.json(
-        { error: 'Missing required fields: to, template' },
-        { status: 400 }
-      )
-    }
-
-    const validTemplates = ['welcome', 'exam-results', 'document-ready', 'password-reset']
-    if (!validTemplates.includes(body.template)) {
-      return HttpResponse.json(
-        { error: 'Invalid template' },
-        { status: 400 }
-      )
-    }
-
-    if (handlerState.resendFails) {
-      return HttpResponse.json(
-        { error: 'Failed to send email' },
-        { status: 500 }
-      )
-    }
-
-    return HttpResponse.json({ success: true, id: 'mock-email-id' })
-  }),
-
   // User Region API
   http.get(`${API_BASE}/api/user/region`, ({ request }) => {
     const authHeader = request.headers.get('Authorization')
