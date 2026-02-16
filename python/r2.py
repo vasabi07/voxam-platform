@@ -23,8 +23,8 @@ async def get_file(file_key: str, expires_in: int = 60):
         ExpiresIn=expires_in
     )
 
-    # Create output path - use just the filename, not full key path
-    filename = os.path.basename(file_key)
+    # Create output path - UUID prefix to avoid collision between concurrent tasks
+    filename = f"{uuid.uuid4().hex}_{os.path.basename(file_key)}"
     output_path = f"./content/{filename}"
     os.makedirs("./content", exist_ok=True)
 

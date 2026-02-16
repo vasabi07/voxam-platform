@@ -798,15 +798,21 @@ def upload_images_to_r2(
     return image_index
 
 
-def describe_image(image_bytes: bytes, vision_llm=None) -> str:
+def describe_image(image_bytes: bytes, vision_llm=None, max_retries: int = 2) -> str:
     """
     Generate a factual description of an image using Gemini Flash.
     Focuses on WHAT is shown, not interpretation.
 
     Note: vision_llm parameter is kept for backward compatibility but ignored.
     We use Gemini Flash directly for higher rate limits.
+
+    Args:
+        image_bytes: Raw image bytes
+        vision_llm: Ignored (backward compat)
+        max_retries: Number of retries after first attempt (3 total attempts by default)
     """
     import base64
+    import httpx
 
     b64 = base64.b64encode(image_bytes).decode("utf-8")
 
@@ -821,31 +827,71 @@ Be specific and factual. Do NOT explain concepts or summarize - just describe wh
 Example: "Diagram of a neuron showing: cell body labeled 'soma' in center, dendrites branching left, single axon extending right with myelin sheath segments (labeled), terminal buttons at end. Arrow indicates signal direction from dendrites to axon terminal."
 """
 
-    try:
-        response = httpx.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GOOGLE_API_KEY}",
-            headers={"Content-Type": "application/json"},
-            json={
-                "contents": [{
-                    "parts": [
-                        {"text": prompt},
-                        {"inline_data": {"mime_type": "image/png", "data": b64}}
-                    ]
-                }]
-            },
-            timeout=30.0
-        )
+    last_error = None
+    for attempt in range(max_retries + 1):
+        try:
+            response = httpx.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GOOGLE_API_KEY}",
+                headers={"Content-Type": "application/json"},
+                json={
+                    "contents": [{
+                        "parts": [
+                            {"text": prompt},
+                            {"inline_data": {"mime_type": "image/png", "data": b64}}
+                        ]
+                    }]
+                },
+                timeout=30.0
+            )
 
-        if response.status_code == 200:
+            if response.status_code == 429:
+                last_error = "Rate limited (429)"
+                if attempt < max_retries:
+                    time.sleep(2 ** attempt)
+                    continue
+                print(f"   ⚠️ Image description rate limited after {max_retries + 1} attempts")
+                return "Image description unavailable"
+
+            if response.status_code != 200:
+                last_error = f"API error: {response.status_code}"
+                if attempt < max_retries:
+                    time.sleep(1)
+                    continue
+                print(f"   ⚠️ Gemini error after {max_retries + 1} attempts: {response.status_code}")
+                return "Image description unavailable"
+
             result = response.json()
-            return result["candidates"][0]["content"]["parts"][0]["text"]
-        else:
-            print(f"   ⚠️ Gemini error: {response.status_code}")
+            candidates = result.get("candidates", [])
+            if not candidates:
+                last_error = "No candidates in response"
+                if attempt < max_retries:
+                    time.sleep(1)
+                    continue
+                print(f"   ⚠️ Image description failed: no candidates after {max_retries + 1} attempts")
+                return "Image description unavailable"
+
+            parts = candidates[0].get("content", {}).get("parts", [])
+            if not parts or "text" not in parts[0]:
+                last_error = "Missing text in response parts"
+                if attempt < max_retries:
+                    time.sleep(1)
+                    continue
+                print(f"   ⚠️ Image description failed: malformed response after {max_retries + 1} attempts")
+                return "Image description unavailable"
+
+            return parts[0]["text"]
+
+        except Exception as e:
+            last_error = str(e)
+            if attempt < max_retries:
+                time.sleep(1)
+                continue
+            print(f"   ⚠️ Image description failed after {max_retries + 1} attempts: {last_error}")
             return "Image description unavailable"
 
-    except Exception as e:
-        print(f"   ⚠️ Image description failed: {e}")
-        return "Image description unavailable"
+    # Should not reach here, but just in case
+    print(f"   ⚠️ Image description failed: {last_error}")
+    return "Image description unavailable"
 
 
 # ============================================================
@@ -1040,7 +1086,7 @@ def apply_hierarchy_to_chunks(
 def create_topic_content_blocks(
     raw_chunks: List[Dict],
     hierarchy: dict
-) -> List['ContentBlock']:
+) -> tuple:
     """
     Combine raw chunks into topic-level ContentBlocks based on LLM hierarchy.
 
@@ -1055,10 +1101,14 @@ def create_topic_content_blocks(
         hierarchy: LLM-generated hierarchy with chapters/sections/chunk_indices
 
     Returns:
-        List of ContentBlocks, one per section (topic)
+        Tuple of (content_blocks, metrics) where metrics is a dict with:
+        - skipped_empty_blocks: int
+        - orphan_chunks: int
     """
     content_blocks = []
     block_index = 0
+    skipped_empty = 0
+    all_assigned_indices = set()
 
     for chapter in hierarchy.get("chapters", []):
         chapter_title = chapter.get("title", "Unknown Chapter")
@@ -1073,7 +1123,10 @@ def create_topic_content_blocks(
             # Validate indices
             valid_indices = [i for i in chunk_indices if 0 <= i < len(raw_chunks)]
             if not valid_indices:
+                print(f"   ⚠️  Section '{section_title}' skipped - all chunk indices out of bounds")
                 continue
+
+            all_assigned_indices.update(valid_indices)
 
             # Combine text from all chunks in this section
             section_texts = []
@@ -1090,6 +1143,14 @@ def create_topic_content_blocks(
             block = ContentBlock()
             block.chunk_index = block_index
             block.text_content = "\n\n".join(section_texts)
+
+            # Filter empty blocks before expensive downstream processing
+            if not block.text_content or not block.text_content.strip():
+                print(f"   ⚠️  Skipping empty block {block_index} (section: {section_title})")
+                skipped_empty += 1
+                block_index += 1
+                continue
+
             block.combined_context = block.text_content  # Will be enriched later
 
             # Page range spans all included chunks
@@ -1105,8 +1166,21 @@ def create_topic_content_blocks(
             content_blocks.append(block)
             block_index += 1
 
+    # Track orphan chunks (assigned by LLM but indices were invalid, or never referenced)
+    orphan_indices = set(range(len(raw_chunks))) - all_assigned_indices
+    if orphan_indices:
+        print(f"   ⚠️  {len(orphan_indices)} orphan chunks not assigned to any section: {sorted(orphan_indices)}")
+
+    if skipped_empty:
+        print(f"   ⚠️  Filtered {skipped_empty} empty blocks before embedding/question generation")
+
+    metrics = {
+        "skipped_empty_blocks": skipped_empty,
+        "orphan_chunks": len(orphan_indices),
+    }
+
     print(f"   ✅ Created {len(content_blocks)} topic-level ContentBlocks from {len(raw_chunks)} raw chunks")
-    return content_blocks
+    return content_blocks, metrics
 
 
 def match_images_to_chunks(
@@ -1114,7 +1188,7 @@ def match_images_to_chunks(
     images_by_page: Dict[int, List[dict]],
     image_index: Dict[str, str],
     vision_llm=None
-) -> List['ContentBlock']:
+) -> tuple:
     """
     Match extracted images to content chunks based on page numbers.
     Uses descriptions from vision filtering if available.
@@ -1126,11 +1200,13 @@ def match_images_to_chunks(
         vision_llm: Optional LLM for image descriptions (legacy, prefer vision filtering)
 
     Returns:
-        Updated chunks with image_urls, image_descriptions, and figure_map populated
+        Tuple of (chunks, failed_descriptions) where failed_descriptions is the
+        count of images where describe_image() failed and returned the fallback.
     """
     print("🔗 Matching images to content chunks...")
 
     images_matched = 0
+    failed_descriptions = 0
 
     for chunk in chunks:
         # Get page range for this chunk
@@ -1158,6 +1234,8 @@ def match_images_to_chunks(
                         desc = img["description"]
                     elif vision_llm:
                         desc = describe_image(img["image_bytes"], vision_llm)
+                        if desc == "Image description unavailable":
+                            failed_descriptions += 1
                     else:
                         desc = f"Image from page {page_num}"
 
@@ -1172,8 +1250,10 @@ def match_images_to_chunks(
                     figure_num += 1
                     images_matched += 1
 
+    if failed_descriptions:
+        print(f"   ⚠️  {failed_descriptions} image descriptions failed (using fallback)")
     print(f"   ✅ Matched {images_matched} images to {len(chunks)} chunks")
-    return chunks
+    return chunks, failed_descriptions
 
 
 def build_combined_context_with_figures(block: 'ContentBlock') -> str:
@@ -1450,7 +1530,8 @@ class IngestionPipeline:
 
         # Step 3: Topic-level Content Blocks
         print("📦 Step 3: Creating topic-level ContentBlocks...")
-        content_blocks = create_topic_content_blocks(raw_chunks, hierarchy)
+        content_blocks, block_metrics = create_topic_content_blocks(raw_chunks, hierarchy)
+        self._block_metrics = block_metrics
 
         # Step 4: Content Detection and Enrichment
         print("🔍 Step 4: Content analysis and enrichment...")
@@ -2092,8 +2173,10 @@ class IngestionPipeline:
         print(f"\n⏳ Enriching {len(content_blocks)} content blocks...")
 
         # Step 1: Build combined context for all blocks (fast, sequential)
+        # Skip if already set (e.g. figure-enriched context from build_combined_context_with_figures)
         for block in content_blocks:
-            block.combined_context = self._combine_context(block)
+            if not block.combined_context:
+                block.combined_context = self._combine_context(block)
 
         # Step 2: Generate embeddings in parallel (fast, ~1s each)
         print(f"🔢 Generating embeddings for {len(content_blocks)} blocks in parallel...")
@@ -2579,35 +2662,34 @@ DESCRIPTION: [your detailed description]"""
         tx.run(
             """
             MATCH (d:Document {documentId: $doc_id})
-            CREATE (cb:ContentBlock {
-                block_id: $block_id,
-                chunk_index: $chunk_index,
-                text_content: $text_content,
-                combined_context: $combined_context,
-                page_from: $page_from,
-                page_to: $page_to,
-                page_start: $page_start,
-                page_end: $page_end,
-                has_images: $has_images,
-                has_tables: $has_tables,
-                image_count: $image_count,
-                table_count: $table_count,
-                embedding: $embedding,
-                page_number: $page_number,
-                bbox: $bbox,
-                chapter_title: $chapter_title,
-                section_title: $section_title,
-                heading_level: $heading_level,
-                image_urls: $image_urls,
-                image_descriptions: $image_descriptions,
-                image_types: $image_types,
-                content_type: $content_type,
-                definitions: $definitions,
-                procedure_steps: $procedure_steps,
-                equations: $equations,
-                code_blocks: $code_blocks,
-                tables: $tables
-            })
+            MERGE (cb:ContentBlock {block_id: $block_id})
+            ON CREATE SET
+                cb.chunk_index = $chunk_index,
+                cb.text_content = $text_content,
+                cb.combined_context = $combined_context,
+                cb.page_from = $page_from,
+                cb.page_to = $page_to,
+                cb.page_start = $page_start,
+                cb.page_end = $page_end,
+                cb.has_images = $has_images,
+                cb.has_tables = $has_tables,
+                cb.image_count = $image_count,
+                cb.table_count = $table_count,
+                cb.embedding = $embedding,
+                cb.page_number = $page_number,
+                cb.bbox = $bbox,
+                cb.chapter_title = $chapter_title,
+                cb.section_title = $section_title,
+                cb.heading_level = $heading_level,
+                cb.image_urls = $image_urls,
+                cb.image_descriptions = $image_descriptions,
+                cb.image_types = $image_types,
+                cb.content_type = $content_type,
+                cb.definitions = $definitions,
+                cb.procedure_steps = $procedure_steps,
+                cb.equations = $equations,
+                cb.code_blocks = $code_blocks,
+                cb.tables = $tables
             MERGE (d)-[:HAS_CONTENT_BLOCK]->(cb)
             """,
             **payload
@@ -2922,9 +3004,10 @@ DESCRIPTION: [your detailed description]"""
             print("⏳ Phase 3: Skipped (single block or disabled)\n")
 
         # ===== Phase 4: Match images to chunks =====
+        failed_descriptions = 0
         if images_by_page and image_index:
             print("⏳ Phase 4: Image-Chunk Matching...")
-            content_blocks = match_images_to_chunks(
+            content_blocks, failed_descriptions = match_images_to_chunks(
                 content_blocks,
                 images_by_page,
                 image_index,
@@ -2977,6 +3060,11 @@ DESCRIPTION: [your detailed description]"""
         # Calculate page count from content blocks
         page_count = max((b.page_number for b in content_blocks if b.page_number), default=1)
 
+        # Collect pipeline quality metrics
+        block_metrics = getattr(self, '_block_metrics', {})
+        skipped_empty = block_metrics.get("skipped_empty_blocks", 0)
+        orphan_chunks = block_metrics.get("orphan_chunks", 0)
+
         summary = {
             "doc_id": doc_id,
             "title": title,
@@ -2988,6 +3076,9 @@ DESCRIPTION: [your detailed description]"""
             "images_extracted": sum(len(imgs) for imgs in images_by_page.values()) if images_by_page else 0,
             "images_uploaded": len(image_index),
             "images_matched": total_images,
+            "skipped_empty_blocks": skipped_empty,
+            "orphan_chunks": orphan_chunks,
+            "image_description_failures": failed_descriptions,
             "elapsed_seconds": round(total_elapsed, 2)
         }
 
@@ -2997,6 +3088,8 @@ DESCRIPTION: [your detailed description]"""
         print(f"   📖 Chapters: {summary['chapters']}, Sections: {summary['sections']}")
         print(f"   ❓ Questions: {summary['questions']}")
         print(f"   🖼️  Images: {summary['images_extracted']} extracted, {summary['images_matched']} matched")
+        if skipped_empty or orphan_chunks or failed_descriptions:
+            print(f"   ⚠️  Quality: {skipped_empty} empty blocks skipped, {orphan_chunks} orphan chunks, {failed_descriptions} image desc failures")
         print(f"   ⏱️  Time: {total_elapsed:.2f}s ({total_elapsed/60:.1f} min)")
         print(f"{'='*60}\n")
 
@@ -3012,21 +3105,21 @@ DESCRIPTION: [your detailed description]"""
         generate_questions: bool = True
     ) -> dict:
         """
-        FAST ingestion pipeline using PyMuPDF (no Unstructured).
+        Production ingestion pipeline with chunk-level embedding.
+
+        Supports: PDF, DOCX, PPTX, Markdown, Images (PNG/JPG/TIFF/BMP/WEBP)
 
         Phases:
-        1. Extract text with PyMuPDF (fast, ~2s)
-        2. Extract images with PyMuPDF (fast, ~1s)
-        3. Upload images to R2
-        4. Create hierarchy with LLM (Groq Llama 3.1 8B, ~1s)
-        5. Match images to chunks
-        6. Generate embeddings + questions (Groq GPT-OSS-120B, ~5s parallel)
-        7. Persist to Neo4j
-
-        This is ~10x faster than the Unstructured-based pipeline.
+        1. Text extraction (PyMuPDF for PDF, python-docx/pptx, OCR for images)
+        2. Image extraction + vision filtering (PDF only)
+        3. Hierarchy creation with LLM (chapters/sections)
+        3b. Empty block filtering + content enrichment (regex-based)
+        4. Match images to chunks
+        5. Embeddings + questions (parallel)
+        6. Persist to Neo4j
 
         Args:
-            file_path: Path to PDF file
+            file_path: Path to document file (any supported format)
             doc_id: Unique document identifier
             user_id: User who uploaded the document
             title: Optional document title
@@ -3037,11 +3130,16 @@ DESCRIPTION: [your detailed description]"""
             Summary dict with counts and timing
         """
         from pathlib import Path
+        from lib.text_chunker import chunk_pages
+        import os as _os
 
         total_start = time.time()
+        ext = _os.path.splitext(file_path)[1].lower()
+        image_formats = ['.png', '.jpg', '.jpeg', '.tiff', '.tif', '.bmp', '.webp']
+
         print(f"\n{'='*60}")
-        print(f"🚀 FAST Ingestion Pipeline (PyMuPDF)")
-        print(f"📄 Document: {Path(file_path).name}")
+        print(f"🚀 FAST Ingestion Pipeline")
+        print(f"📄 Document: {Path(file_path).name} ({ext})")
         print(f"🆔 Doc ID: {doc_id}")
         print(f"{'='*60}\n")
 
@@ -3049,14 +3147,79 @@ DESCRIPTION: [your detailed description]"""
         if not title:
             title = Path(file_path).stem
 
-        # ===== Phase 1: Fast text extraction with OCR fallback for problem pages =====
-        # Uses PyMuPDF for fast extraction, with encoding detection and
-        # DeepInfra Mistral-Small OCR for pages with LaTeX/equation issues
-        from lib.encoding_check import extract_pdf_with_fallback
-        from lib.text_chunker import chunk_pages
+        # ===== Phase 1: Text extraction (multi-format) =====
+        print(f"⏳ Phase 1: Text Extraction ({ext})...")
 
-        print("⏳ Phase 1: Text Extraction (PyMuPDF + OCR fallback)...")
-        pages_text = extract_pdf_with_fallback(file_path, doc_id=doc_id)
+        if ext == '.pdf':
+            from lib.encoding_check import extract_pdf_with_fallback
+            pages_text = extract_pdf_with_fallback(file_path, doc_id=doc_id)
+        elif ext in ['.docx', '.doc']:
+            from docx import Document as DocxDocument
+            doc = DocxDocument(file_path)
+            elements = []
+            for para in doc.paragraphs:
+                text = para.text.strip()
+                if text:
+                    if para.style.name.startswith('Heading'):
+                        elements.append(f"\n## {text}\n")
+                    else:
+                        elements.append(text)
+            for table in doc.tables:
+                table_text = []
+                for row in table.rows:
+                    row_text = " | ".join(cell.text.strip() for cell in row.cells)
+                    table_text.append(row_text)
+                if table_text:
+                    elements.append("\n" + "\n".join(table_text) + "\n")
+            pages_text = []
+            current_page, current_length = [], 0
+            for text in elements:
+                if current_length + len(text) > 4000 and current_page:
+                    pages_text.append("\n\n".join(current_page))
+                    current_page, current_length = [text], len(text)
+                else:
+                    current_page.append(text)
+                    current_length += len(text)
+            if current_page:
+                pages_text.append("\n\n".join(current_page))
+        elif ext in ['.pptx', '.ppt']:
+            from pptx import Presentation
+            prs = Presentation(file_path)
+            pages_text = []
+            for slide_num, slide in enumerate(prs.slides, 1):
+                slide_texts = []
+                for shape in slide.shapes:
+                    if hasattr(shape, "text_frame"):
+                        for para in shape.text_frame.paragraphs:
+                            text = para.text.strip()
+                            if text:
+                                slide_texts.append(text)
+                    if shape.has_table:
+                        for row in shape.table.rows:
+                            row_text = " | ".join(cell.text.strip() for cell in row.cells)
+                            if row_text.strip():
+                                slide_texts.append(row_text)
+                if slide_texts:
+                    pages_text.append(f"## Slide {slide_num}\n\n" + "\n\n".join(slide_texts))
+        elif ext in ['.md', '.markdown']:
+            import re
+            with open(file_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+            sections = re.split(r'\n(?=#{1,2}\s)', content)
+            pages_text = [s.strip() for s in sections if s.strip()]
+            if not pages_text:
+                pages_text = [content]
+        elif ext in image_formats:
+            from lib.encoding_check import extract_image_with_ocr
+            pages_text = extract_image_with_ocr(file_path, ocr_provider="auto")
+            if not pages_text or not pages_text[0]:
+                raise ValueError(f"No text extracted from image: {file_path}")
+        else:
+            supported = ['.pdf', '.docx', '.doc', '.pptx', '.ppt', '.md', '.markdown'] + image_formats
+            raise ValueError(f"Unsupported format: {ext}. Supported: {supported}")
+
+        if not pages_text:
+            raise ValueError(f"No text extracted from document: {file_path}")
 
         # Chunk the pages with smart boundaries
         chunks = chunk_pages(pages_text, max_chars=chunk_size, min_chars=500, overlap=200)
@@ -3067,25 +3230,30 @@ DESCRIPTION: [your detailed description]"""
 
         print(f"✅ Phase 1 complete: {len(chunks)} chunks from {len(pages_text)} pages\n")
 
-        # ===== Phase 2: Image extraction + Vision filtering =====
-        print("⏳ Phase 2: Image Extraction (PyMuPDF)...")
-        images_by_page = extract_images_from_pdf(file_path)
+        # ===== Phase 2: Image extraction + Vision filtering (PDF only) =====
+        images_by_page = {}
         image_index = {}
-        images_before_vision = sum(len(imgs) for imgs in images_by_page.values()) if images_by_page else 0
+        images_before_vision = 0
 
-        if images_by_page:
-            # Apply vision LLM filtering to keep only educational images
-            print("⏳ Phase 2b: Vision LLM Classification...")
-            images_by_page = filter_and_describe_images(images_by_page)
-            images_after_vision = sum(len(imgs) for imgs in images_by_page.values())
+        if ext == '.pdf':
+            print("⏳ Phase 2: Image Extraction (PyMuPDF)...")
+            images_by_page = extract_images_from_pdf(file_path)
+            images_before_vision = sum(len(imgs) for imgs in images_by_page.values()) if images_by_page else 0
 
             if images_by_page:
-                image_index = upload_images_to_r2(images_by_page, doc_id)
-                print(f"✅ Phase 2 complete: {images_after_vision}/{images_before_vision} educational images uploaded\n")
+                print("⏳ Phase 2b: Vision LLM Classification...")
+                images_by_page = filter_and_describe_images(images_by_page)
+                images_after_vision = sum(len(imgs) for imgs in images_by_page.values())
+
+                if images_by_page:
+                    image_index = upload_images_to_r2(images_by_page, doc_id)
+                    print(f"✅ Phase 2 complete: {images_after_vision}/{images_before_vision} educational images uploaded\n")
+                else:
+                    print(f"✅ Phase 2 complete: 0/{images_before_vision} images passed vision filter\n")
             else:
-                print(f"✅ Phase 2 complete: 0/{images_before_vision} images passed vision filter\n")
+                print("✅ Phase 2 complete: No images found\n")
         else:
-            print("✅ Phase 2 complete: No images found\n")
+            print("⏳ Phase 2: Skipped (image extraction is PDF-only)\n")
 
         # ===== Phase 3: Create hierarchy with LLM =====
         print("⏳ Phase 3: Hierarchy Creation (LLM)...")
@@ -3104,11 +3272,32 @@ DESCRIPTION: [your detailed description]"""
         temp_blocks = apply_hierarchy_to_chunks(temp_blocks, hierarchy)
         print(f"✅ Phase 3 complete: Hierarchy applied\n")
 
+        # ===== Phase 3b: Filter empty blocks =====
+        pre_filter = len(temp_blocks)
+        temp_blocks = [b for b in temp_blocks if b.text_content and b.text_content.strip()]
+        skipped_empty = pre_filter - len(temp_blocks)
+        if skipped_empty:
+            print(f"   ⚠️  Filtered {skipped_empty} empty blocks")
+
+        # ===== Phase 3c: Content enrichment (fast regex, no LLM) =====
+        from lib.content_detector import detect_content_type, extract_definitions, extract_procedure_steps
+        from lib.math_to_speech import extract_equations
+
+        for block in temp_blocks:
+            block.content_type = detect_content_type(block.text_content).value
+            if block.content_type == "definition" or "definition" in block.text_content.lower():
+                block.definitions = extract_definitions(block.text_content)
+            if block.content_type == "procedure":
+                block.procedure_steps = extract_procedure_steps(block.text_content)
+            block.equations = extract_equations(block.text_content)
+            block.code_blocks = self._extract_code_blocks(block.text_content)
+
         # ===== Phase 4: Match images to chunks =====
+        failed_descriptions = 0
         if images_by_page and image_index:
             print("⏳ Phase 4: Image-Chunk Matching...")
             # Images already have descriptions from vision filtering
-            temp_blocks = match_images_to_chunks(
+            temp_blocks, failed_descriptions = match_images_to_chunks(
                 temp_blocks,
                 images_by_page,
                 image_index,
@@ -3166,6 +3355,10 @@ DESCRIPTION: [your detailed description]"""
             "images_extracted": sum(len(imgs) for imgs in images_by_page.values()) if images_by_page else 0,
             "images_uploaded": len(image_index),
             "images_matched": total_images,
+            "page_count": len(pages_text),
+            "skipped_empty_blocks": skipped_empty,
+            "orphan_chunks": 0,
+            "image_description_failures": failed_descriptions,
             "elapsed_seconds": round(total_elapsed, 2),
             "pipeline": "fast"
         }
@@ -3176,6 +3369,8 @@ DESCRIPTION: [your detailed description]"""
         print(f"   📖 Chapters: {summary['chapters']}, Sections: {summary['sections']}")
         print(f"   ❓ Questions: {summary['questions']}")
         print(f"   🖼️  Images: {summary['images_extracted']} extracted, {summary['images_matched']} matched")
+        if failed_descriptions:
+            print(f"   ⚠️  Quality: {failed_descriptions} image desc failures")
         print(f"   ⏱️  Time: {total_elapsed:.2f}s ({total_elapsed/60:.1f} min)")
         print(f"{'='*60}\n")
 

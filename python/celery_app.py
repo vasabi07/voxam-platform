@@ -46,6 +46,11 @@ celery_app.conf.update(
     # Worker settings
     worker_prefetch_multiplier=1,  # Process one task at a time (ingestion is heavy)
     worker_concurrency=2,  # 2 workers for ingestion tasks
+
+    # Resilience settings
+    task_acks_late=True,              # Don't ack until task completes
+    task_reject_on_worker_lost=True,  # Re-queue if worker crashes mid-task
+    worker_max_memory_per_child=500000,  # 500MB, restart worker on memory leak
 )
 
 # NOTE: Add task routing when you need to scale different task types independently

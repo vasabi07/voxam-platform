@@ -221,7 +221,35 @@ def retrieve_context_with_sources(
             print(f"❌ Neo4j query failed: {e}")
             return "", []
 
+    # Expand matched chunks to include section siblings for richer context
+    # Group matched items by (doc_id, section_title) so we fetch each section once
+    section_context_cache = {}  # (doc_id, section_title) -> combined sibling text
+    for item in items:
+        node = item["node"]
+        section_title = node.get("section_title")
+        item_doc_id = item.get("doc_id")
+        if section_title and item_doc_id:
+            key = (item_doc_id, section_title)
+            if key not in section_context_cache:
+                section_context_cache[key] = None  # Placeholder, fetch below
+
+    if section_context_cache:
+        try:
+            with driver.session() as sibling_session:
+                for (sid_doc, sid_section) in list(section_context_cache.keys()):
+                    result = sibling_session.run("""
+                        MATCH (s:Section {doc_id: $doc_id, title: $section_title})-[:CONTAINS]->(cb:ContentBlock)
+                        RETURN cb.text_content AS text, cb.chunk_index AS idx
+                        ORDER BY cb.chunk_index
+                    """, doc_id=sid_doc, section_title=sid_section)
+                    sibling_texts = [r["text"] for r in result if r.get("text")]
+                    if len(sibling_texts) > 1:
+                        section_context_cache[(sid_doc, sid_section)] = "\n\n".join(sibling_texts)
+        except Exception as e:
+            print(f"⚠️ Section sibling expansion failed (non-fatal): {e}")
+
     seen_block_ids = set()
+    seen_sections = set()  # Track sections already included (for dedup)
     context_parts = []
     sources = []
     total_chars = 0
@@ -249,7 +277,18 @@ def retrieve_context_with_sources(
         else:
             page_info = "page:?"
 
-        content = node.get("combined_context") or node.get("text_content", "")[:3500]
+        # Use section-expanded context if available and not yet included
+        section_title = node.get("section_title")
+        section_key = (doc_id_val, section_title) if section_title else None
+        if section_key and section_key in section_context_cache and section_context_cache[section_key]:
+            if section_key in seen_sections:
+                # Already included this section's full context, skip this chunk
+                continue
+            seen_sections.add(section_key)
+            content = section_context_cache[section_key]
+        else:
+            content = node.get("combined_context") or node.get("text_content", "")[:3500]
+
         prefix = f"[Doc:{doc_id_val} {page_info}]\n"
         block_text = prefix + content
 

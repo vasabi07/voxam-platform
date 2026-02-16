@@ -4,30 +4,9 @@ import { useState, useEffect, useCallback } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { createDocumentRecord } from "@/app/actions/document";
-import { UploadCloud, FileText, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
-import * as pdfjsLib from "pdfjs-dist";
-
-// Set the worker source for pdf.js
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
-
-/**
- * Extract page count from a PDF file using pdf.js
- */
-async function getPageCount(file: File): Promise<number> {
-    if (!file.name.toLowerCase().endsWith('.pdf')) {
-        return 0; // Can't count pages for non-PDF files
-    }
-
-    try {
-        const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        return pdf.numPages;
-    } catch (error) {
-        console.error("Error counting PDF pages:", error);
-        return 0;
-    }
-}
+import { createDocumentRecord, updateDocumentStatus, retryDocument } from "@/app/actions/document";
+import { UploadCloud, FileText, CheckCircle2, Loader2, AlertCircle, RotateCcw } from "lucide-react";
+import { getPageCount } from "@/lib/pdf";
 
 interface IngestionUploadProps {
     isFromHistory?: boolean  // When true, render as read-only placeholder
@@ -173,8 +152,9 @@ export function IngestionUpload({ isFromHistory }: IngestionUploadProps) {
 
             const ingestData = await ingestRes.json();
             if (ingestData.error) {
-                // Credit check failed or other error
+                // Credit check failed or other error — mark document as FAILED
                 toast.error(ingestData.error);
+                await updateDocumentStatus(res.docId!, "FAILED");
                 setUploadStatus("FAILED");
                 return;
             }
@@ -189,6 +169,18 @@ export function IngestionUpload({ isFromHistory }: IngestionUploadProps) {
         }
 
     }, []);
+
+    const handleRetry = useCallback(async () => {
+        if (!docId) return;
+        setUploadStatus("PROCESSING");
+        const result = await retryDocument(docId);
+        if (!result.success) {
+            toast.error(result.error || "Failed to retry");
+            setUploadStatus("FAILED");
+        } else {
+            toast.info("Retrying document processing...");
+        }
+    }, [docId]);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
@@ -224,6 +216,25 @@ export function IngestionUpload({ isFromHistory }: IngestionUploadProps) {
                 >
                     Open
                 </a>
+            </div>
+        );
+    }
+
+    if (uploadStatus === "FAILED" && docId) {
+        return (
+            <div className="p-4 bg-red-50 rounded-xl border border-red-100 flex items-center gap-3 w-full max-w-md">
+                <AlertCircle className="text-red-600 shrink-0" size={20} />
+                <div className="flex-1 overflow-hidden">
+                    <p className="text-sm font-medium text-gray-800 truncate">{fileName}</p>
+                    <p className="text-xs text-red-600">Processing failed</p>
+                </div>
+                <button
+                    onClick={handleRetry}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-lg hover:bg-red-700 transition-colors shrink-0"
+                >
+                    <RotateCcw size={12} />
+                    Retry
+                </button>
             </div>
         );
     }

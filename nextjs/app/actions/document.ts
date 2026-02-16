@@ -107,6 +107,23 @@ export async function deleteDocument(documentId: string) {
     }
 }
 
+/**
+ * Update a document's status (e.g. mark as FAILED when /ingest call fails)
+ */
+export async function updateDocumentStatus(documentId: string, status: "FAILED" | "PENDING") {
+    try {
+        await db.document.update({
+            where: { id: documentId },
+            data: { status },
+        });
+        revalidatePath("/authenticated/documents");
+        return { success: true };
+    } catch (error) {
+        console.error("Failed to update document status:", error);
+        return { success: false, error: "Failed to update document status" };
+    }
+}
+
 export async function createDocumentRecord(params: CreateDocumentParams) {
     try {
         const doc = await db.document.create({

@@ -37,15 +37,18 @@ REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379/0")
 
 
 def update_progress(task_id: str, progress: int, status: str, details: str = ""):
-    """Update task progress in Redis for real-time status updates."""
-    r = Redis.from_url(REDIS_URI, decode_responses=True)
-    r.hset(f"task:{task_id}", mapping={
-        "progress": progress,
-        "status": status,
-        "details": details,
-        "updated_at": time.time(),
-    })
-    r.expire(f"task:{task_id}", 86400)  # Expire after 24 hours
+    """Update task progress in Redis for real-time status updates. Non-fatal on failure."""
+    try:
+        r = Redis.from_url(REDIS_URI, decode_responses=True)
+        r.hset(f"task:{task_id}", mapping={
+            "progress": progress,
+            "status": status,
+            "details": details,
+            "updated_at": time.time(),
+        })
+        r.expire(f"task:{task_id}", 86400)  # Expire after 24 hours
+    except Exception as e:
+        print(f"⚠️ Progress update failed (non-fatal): {e}")
 
 
 @celery_app.task(bind=True, name="tasks.ingestion.ingest_document")
@@ -54,19 +57,16 @@ def ingest_document(
     document_id: str,
     user_id: str,
     file_key: str,
-    extract_images: bool = True,
-    create_hierarchy: bool = True,
     generate_questions: bool = True
 ):
     """
-    Background task for enhanced document ingestion.
+    Background task for document ingestion using the fast pipeline.
+    Supports PDF, DOCX, PPTX, Markdown, and images.
 
     Args:
         document_id: Unique document ID (from frontend)
         user_id: User who uploaded the document
         file_key: R2/S3 key for the uploaded file
-        extract_images: Whether to extract and upload images to R2
-        create_hierarchy: Whether to create chapter/section hierarchy
         generate_questions: Whether to generate questions
 
     Returns:
@@ -74,6 +74,7 @@ def ingest_document(
     """
     task_id = self.request.id
     start_time = time.time()
+    file_path = None
 
     try:
         # Import here to avoid circular imports and ensure fresh config
@@ -97,6 +98,18 @@ def ingest_document(
 
         update_progress(task_id, 10, "processing", "Initializing ingestion pipeline")
 
+        # Set DB status to PROCESSING so frontend sees it via Supabase Realtime
+        try:
+            from supabase import create_client
+            import os as os_env
+            sb = create_client(
+                os_env.getenv("NEXT_PUBLIC_SUPABASE_URL"),
+                os_env.getenv("SUPABASE_SERVICE_ROLE_KEY")
+            )
+            sb.table("Document").update({"status": "PROCESSING"}).eq("id", document_id).execute()
+        except Exception as status_err:
+            print(f"⚠️ Failed to set PROCESSING status: {status_err}")
+
         # ===== Step 2: Initialize pipeline =====
         config = {
             "vision_llm": "gpt-4o-mini",
@@ -104,38 +117,39 @@ def ingest_document(
         }
         pipeline = IngestionPipeline(config)
 
-        # ===== Step 3: Run enhanced pipeline =====
-        # The ingest_document method handles all phases:
-        # - Text extraction (Unstructured/OCR)
-        # - Image extraction (PyMuPDF) + R2 upload
-        # - Hierarchy creation (LLM)
-        # - Image-chunk matching
-        # - Embeddings + questions
-        # - Neo4j persistence
+        # ===== Step 3: Run fast pipeline =====
+        # Chunk-level embedding with section-sibling retrieval
+        # Handles: PDF, DOCX, PPTX, MD, images
+        # Phases: text extraction → images → hierarchy → enrichment → embeddings + questions → Neo4j
 
         update_progress(task_id, 15, "extracting", "Extracting document content")
 
         # Get document title from filename
         title = os.path.splitext(os.path.basename(file_key))[0]
 
-        # Run the full enhanced pipeline
-        result = pipeline.ingest_document(
+        # Run the fast pipeline (chunk-level embeddings)
+        result = pipeline.ingest_document_fast(
             file_path=file_path,
             doc_id=document_id,
             user_id=user_id,
             title=title,
-            extract_images=extract_images,
-            create_hierarchy=create_hierarchy,
             generate_questions=generate_questions
         )
 
         elapsed = time.time() - start_time
 
         # Build detailed summary
+        skipped = result.get('skipped_empty_blocks', 0)
+        orphans = result.get('orphan_chunks', 0)
+        img_failures = result.get('image_description_failures', 0)
+        quality_note = ""
+        if skipped or orphans or img_failures:
+            quality_note = f" | quality: {skipped} empty skipped, {orphans} orphans, {img_failures} img desc failures"
         details = (
             f"Processed {result['content_blocks']} blocks, "
             f"{result['questions']} questions, "
             f"{result['images_matched']} images in {elapsed:.1f}s"
+            f"{quality_note}"
         )
         update_progress(task_id, 100, "completed", details)
 
@@ -146,21 +160,23 @@ def ingest_document(
                 from credits import deduct_pages
                 deduct_pages(user_id, page_count)
                 print(f"💳 Deducted {page_count} pages from user {user_id}")
-
-                # Update document pageCount in Postgres
-                from supabase import create_client
-                import os as os_env
-                supabase = create_client(
-                    os_env.getenv("NEXT_PUBLIC_SUPABASE_URL"),
-                    os_env.getenv("SUPABASE_SERVICE_ROLE_KEY")
-                )
-                supabase.table("Document").update({
-                    "pageCount": page_count,
-                    "status": "READY"
-                }).eq("id", document_id).execute()
-
             except Exception as credit_error:
                 print(f"⚠️ Failed to deduct page credits: {credit_error}")
+
+        # Always update status to READY + pageCount (not gated on page_count)
+        try:
+            from supabase import create_client
+            import os as os_env
+            supabase = create_client(
+                os_env.getenv("NEXT_PUBLIC_SUPABASE_URL"),
+                os_env.getenv("SUPABASE_SERVICE_ROLE_KEY")
+            )
+            supabase.table("Document").update({
+                "pageCount": page_count,
+                "status": "READY"
+            }).eq("id", document_id).execute()
+        except Exception as status_error:
+            print(f"⚠️ Failed to update document status to READY: {status_error}")
 
         # Clean up temp file
         try:
@@ -178,6 +194,9 @@ def ingest_document(
             "question_count": result.get("questions", 0),
             "images_extracted": result.get("images_extracted", 0),
             "images_matched": result.get("images_matched", 0),
+            "skipped_empty_blocks": result.get("skipped_empty_blocks", 0),
+            "orphan_chunks": result.get("orphan_chunks", 0),
+            "image_description_failures": result.get("image_description_failures", 0),
             "page_count": page_count,
             "elapsed_seconds": round(elapsed, 2),
         }
@@ -189,10 +208,11 @@ def ingest_document(
         update_progress(task_id, 0, "failed", error_msg)
 
         # Clean up temp file on failure too
-        try:
-            os.remove(file_path)
-        except:
-            pass
+        if file_path:
+            try:
+                os.remove(file_path)
+            except Exception:
+                pass
 
         # Update document status to FAILED if max retries exhausted
         max_retries = 2
@@ -218,7 +238,7 @@ def ingest_document(
 @celery_app.task(bind=True, name="tasks.ingestion.ingest_document_simple")
 def ingest_document_simple(self, document_id: str, user_id: str, file_key: str):
     """
-    Simplified ingestion task without images or hierarchy.
+    Simplified ingestion task without question generation.
     Faster for simple documents or when speed is priority.
     """
     return ingest_document(
@@ -226,7 +246,5 @@ def ingest_document_simple(self, document_id: str, user_id: str, file_key: str):
         document_id=document_id,
         user_id=user_id,
         file_key=file_key,
-        extract_images=False,
-        create_hierarchy=False,
-        generate_questions=True
+        generate_questions=False
     )
