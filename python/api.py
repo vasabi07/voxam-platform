@@ -251,9 +251,11 @@ async def delete_document(document_id: str, user: dict = Depends(verify_token)):
                 # Delete document and all related nodes (ContentBlocks, Questions)
                 result = session.run("""
                     MATCH (d:Document {doc_id: $doc_id})
-                    OPTIONAL MATCH (d)-[:HAS_BLOCK]->(cb:ContentBlock)
-                    OPTIONAL MATCH (cb)-[:HAS_QUESTION]->(q:Question)
-                    DETACH DELETE q, cb, d
+                    OPTIONAL MATCH (d)-[:HAS_CONTENT_BLOCK]->(cb:ContentBlock)
+                    OPTIONAL MATCH (cb)-[:HAS_QUESTIONS]->(qs:QuestionSet)
+                    OPTIONAL MATCH (d)-[:HAS_CHAPTER]->(ch:Chapter)
+                    OPTIONAL MATCH (ch)-[:HAS_SECTION]->(s:Section)
+                    DETACH DELETE qs, s, ch, cb, d
                     RETURN count(d) as deleted_docs
                 """, doc_id=document_id)
                 record = result.single()
@@ -527,12 +529,19 @@ async def ingest(request_data: IngestRequest, user: dict = Depends(verify_token)
     document_id = request_data.document_id
     page_count = request_data.page_count
 
-    # Check page credits if page_count provided
+    # Check page credits: exact check for PDFs (page_count known),
+    # "has any remaining" check for DOCX (page_count unknown at upload time)
     if page_count > 0:
         has_enough, remaining, error_msg = check_pages_for_document(user_id, page_count)
         if not has_enough:
             return {"error": error_msg}
         print(f"✅ Page credit check passed: {remaining} pages available >= {page_count} pages needed")
+    else:
+        from credits import check_pages
+        has_any, remaining = check_pages(user_id)
+        if not has_any:
+            return {"error": "You have no pages remaining. Please purchase more credits."}
+        print(f"✅ Page credit check passed (unknown page count): {remaining} pages available")
     
     if not file_key:
         return {"error": "file_key is required"}
@@ -741,7 +750,8 @@ class ExamSessionRequest(BaseModel):
     thread_id: str
     session_id: str  # ExamSession database ID for tracking
     mode: str = "exam"  # "exam" or "learn"
-    region: str = "orpheus"  # "orpheus" (expressive), "india" (Google), or "global" (Deepgram)
+    region: str = "global"  # Geo region (TTS routing is driven by language, not region)
+    language: str = "en"  # "en", "ta" (Tamil), "hi" (Hindi), etc. — drives TTS provider selection
 
 
 @app.post("/start-exam-session")
@@ -767,13 +777,19 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
         session_id = request_data.session_id
         mode = request_data.mode
         region = request_data.region
+        language = request_data.language
 
         if not qp_id or not thread_id or not session_id:
             return {"error": "qp_id, thread_id, and session_id are required"}
-        
+
         # Validate mode
         if mode not in ["exam", "learn"]:
             return {"error": "mode must be 'exam' or 'learn'"}
+
+        # Validate language
+        valid_languages = ["en", "ta", "hi", "te", "kn", "ml", "bn", "mr", "gu", "pa", "or"]
+        if language not in valid_languages:
+            return {"error": f"language must be one of: {', '.join(valid_languages)}"}
 
         # Step 0: Check user's voice minute credits
         from credits import check_voice_minutes, check_voice_minutes_for_exam
@@ -790,6 +806,7 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
         print(f"Thread ID: {thread_id}")
         print(f"Mode: {mode.upper()}")
         print(f"Region: {region.upper()}")
+        print(f"Language: {language.upper()}")
         print(f"Voice minutes remaining: {remaining_minutes}")
 
         # Step 1: Check if QP is already cached in Redis
@@ -880,10 +897,10 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
                 token=agent_token,
                 qp_id=qp_id,
                 thread_id=thread_id,
-                mode=mode,
                 region=region,
                 session_id=session_id,
                 user_id=user_id,
+                language=language,
             )
         )
 

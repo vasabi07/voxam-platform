@@ -57,6 +57,9 @@ class State(MessagesState):
     # Reconnection tracking
     is_reconnection: bool = False                 # True if resuming from checkpoint
 
+    # Language support for Tamil/Indic exams
+    language: str = "en"                          # "en", "ta", "hi", etc.
+
 
 
 #redis initialization

@@ -18,8 +18,10 @@ from agents.realtime_base import (
     connect_to_room,
     publish_audio_track,
     create_stt_handler_with_prosody,
+    create_stt_handler_sarvam,
     stream_tts_sentences,
     send_data_message,
+    convert_to_tanglish,
 )
 from agents.exam_agent import graph as exam_agent_graph, State as ExamState, preload_first_question, check_time_warnings
 from lib.tts_queue import TTSQueue, classify_with_prosody, TurnMetadata, InterruptionIntent
@@ -206,9 +208,10 @@ async def start_exam_agent(
     token: str,
     qp_id: str,
     thread_id: str,
-    region: str = "india",
+    region: str = "global",
     session_id: str = None,
     user_id: str = None,
+    language: str = "en",
 ):
     """
     Exam agent that joins a LiveKit room, listens to student audio,
@@ -218,20 +221,22 @@ async def start_exam_agent(
     - Streaming response architecture with TTSQueue
     - Two-step response pattern (emit_thinking → tools → response)
     - Interruption handling with prosody classification
+    - Tamil/Indic language support via Sarvam
 
     Args:
         room_name: LiveKit room name
         token: LiveKit access token
         qp_id: Question paper ID
         thread_id: Thread ID for conversation persistence
-        region: "india" or "global" for geo-based TTS voice selection
+        region: Geo region (kept for backward compat, not used for TTS routing)
         session_id: ExamSession database ID for tracking
         user_id: User ID for credit tracking
+        language: Language code ("en", "ta", "hi", etc.) — drives TTS provider selection
     """
     # Connect to LiveKit room
     room = await connect_to_room(room_name, token)
     print(f"📝 QP ID: {qp_id}, Thread ID: {thread_id}")
-    print(f"🎯 Region: {region.upper()}")
+    print(f"🎯 Region: {region.upper()}, Language: {language.upper()}")
     print(f"📋 Session ID: {session_id}, User ID: {user_id}")
 
     # Publish audio track for TTS
@@ -239,8 +244,17 @@ async def start_exam_agent(
 
     # Create TTS queue for handling multi-step responses
     async def speak_with_duration(text: str) -> float:
-        """Speak text and return estimated duration."""
-        await stream_tts_sentences(text, audio_source, region)
+        """Speak text and return estimated duration.
+
+        For Tamil sessions: converts English LLM response to Tanglish before TTS.
+        """
+        # Convert to Tanglish for Tamil sessions
+        if language in ["ta", "ta-IN"]:
+            print(f"🇮🇳 Converting to Tanglish: '{text[:50]}...'")
+            text = await convert_to_tanglish(text)
+            print(f"   → '{text[:50]}...'")
+
+        await stream_tts_sentences(text, audio_source, region, language)
         # Estimate duration: ~2.5 words per second for TTS
         word_count = len(text.split())
         return word_count / 2.5
@@ -442,6 +456,20 @@ async def start_exam_agent(
                 import traceback
                 traceback.print_exc()
 
+    async def process_complete_transcript(full_transcript: str):
+        """
+        Simple transcript processor without prosody metadata.
+        Used for Sarvam STT which doesn't provide prosody info yet.
+        Creates default metadata and delegates to prosody version.
+        """
+        default_metadata = TurnMetadata(
+            duration_ms=1000,  # Assume 1 second
+            had_eager_end_of_turn=False,
+            had_turn_resumed=False,
+            word_count=len(full_transcript.split())
+        )
+        await process_complete_transcript_with_prosody(full_transcript, default_metadata)
+
     async def process_complete_transcript_with_prosody(full_transcript: str, metadata: TurnMetadata):
         """
         Process complete user utterance with the exam agent using streaming.
@@ -583,13 +611,28 @@ async def start_exam_agent(
 
         print(f"🎧 Received audio track from {participant.identity}")
 
-        # Start STT handler with prosody tracking for intelligent interruption handling
-        asyncio.create_task(
-            create_stt_handler_with_prosody(
-                track=track,
-                on_end_of_turn=process_complete_transcript_with_prosody,
+        # Choose STT handler based on language
+        # Tamil/Indic: Use Sarvam STT with translate mode (Tamil speech → English text)
+        # English: Use Deepgram Flux with prosody tracking
+        if language in ["ta", "ta-IN", "hi", "hi-IN", "te", "te-IN"]:
+            print(f"🎙️ Using Sarvam STT for {language}")
+            # Sarvam STT with translate mode - outputs English for LLM processing
+            asyncio.create_task(
+                create_stt_handler_sarvam(
+                    track=track,
+                    on_end_of_turn=process_complete_transcript,  # Use simple handler (no prosody)
+                    language=language if "-IN" in language else f"{language}-IN",
+                    mode="translate",  # Tamil → English for LLM
+                )
             )
-        )
+        else:
+            # English: Use Deepgram Flux with prosody tracking
+            asyncio.create_task(
+                create_stt_handler_with_prosody(
+                    track=track,
+                    on_end_of_turn=process_complete_transcript_with_prosody,
+                )
+            )
 
     # Wait for room to close
     print("✅ Exam agent ready and listening...")
@@ -606,9 +649,10 @@ async def main(
     token: str,
     qp_id: str,
     thread_id: str,
-    region: str = "india",
+    region: str = "global",
     session_id: str = None,
     user_id: str = None,
+    language: str = "en",
 ):
     """
     Main entry point - called from API endpoint.
@@ -616,7 +660,7 @@ async def main(
 
     Example usage from api.py:
         asyncio.create_task(
-            main(room_name, token, qp_id, thread_id, region, session_id, user_id)
+            main(room_name, token, qp_id, thread_id, region, session_id, user_id, language)
         )
     """
     try:
@@ -626,13 +670,14 @@ async def main(
         print(f"QP ID: {qp_id}")
         print(f"Thread ID: {thread_id}")
         print(f"Region: {region.upper()}")
+        print(f"Language: {language.upper()}")
         print(f"Session: {session_id}")
         print(f"User: {user_id}")
         print(f"{'='*60}\n")
 
         await start_exam_agent(
             room_name, token, qp_id, thread_id, region,
-            session_id=session_id, user_id=user_id
+            session_id=session_id, user_id=user_id, language=language
         )
 
     except KeyboardInterrupt:
