@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyWebhookSignature } from '@/lib/razorpay';
 import { db } from '@/lib/prisma';
+import { getPlan } from '@/lib/plans';
+import { Resend } from 'resend';
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'VOXAM <noreply@voxam.app>';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type WebhookPayload = any;
@@ -56,7 +61,7 @@ export async function POST(request: NextRequest) {
 }
 
 /**
- * Handle successful payment - grant minutes to user
+ * Handle successful payment - verify amount against plan, then grant credits atomically
  */
 async function handlePaymentCaptured(payload: WebhookPayload) {
     const payment = payload.payload.payment.entity;
@@ -65,9 +70,6 @@ async function handlePaymentCaptured(payload: WebhookPayload) {
     const notes = payment.notes || {};
 
     const userId = notes.userId;
-    const minutes = parseInt(notes.minutes || '0');
-    const pages = parseInt(notes.pages || '0');
-    const chatMessages = parseInt(notes.chatMessages || '0');
     const planName = notes.planName;
     const region = notes.region;
 
@@ -86,9 +88,33 @@ async function handlePaymentCaptured(payload: WebhookPayload) {
         return;
     }
 
-    console.log(`Payment captured for user ${userId}: ${minutes} mins, ${pages} pages, ${chatMessages} chat messages`);
+    // Verify payment amount against server-side plan definition
+    const plan = getPlan(region, planName);
 
-    // Update user's balance
+    if (!plan || plan.amount !== payment.amount) {
+        console.error(
+            `Payment amount mismatch: received ${payment.amount} for plan "${planName}" (region: ${region}), expected ${plan?.amount ?? 'unknown plan'}`
+        );
+        // Create a PENDING transaction for manual review — do NOT grant credits
+        await db.transaction.create({
+            data: {
+                userId,
+                razorpayPaymentId: paymentId,
+                razorpayOrderId: orderId,
+                amount: payment.amount,
+                currency: payment.currency || 'INR',
+                status: 'PENDING',
+                type: 'PACK_PURCHASE',
+                metadata: {
+                    planName,
+                    region,
+                    error: `Amount mismatch: received ${payment.amount}, expected ${plan?.amount ?? 'unknown plan'}`,
+                },
+            },
+        });
+        return;
+    }
+
     const user = await db.user.findUnique({ where: { id: userId } });
 
     if (!user) {
@@ -96,41 +122,82 @@ async function handlePaymentCaptured(payload: WebhookPayload) {
         return;
     }
 
-    // Add credits to user's balance
-    await db.user.update({
-        where: { id: userId },
-        data: {
-            voiceMinutesLimit: (user.voiceMinutesLimit || 0) + minutes,
-            pagesLimit: (user.pagesLimit || 0) + pages,
-            chatMessagesLimit: (user.chatMessagesLimit || 0) + chatMessages,
-        },
-    });
+    console.log(`Payment captured for user ${userId}: ${plan.minutes} mins, ${plan.pages} pages, ${plan.chatMessages} chat messages`);
 
-    // Create transaction record
-    await db.transaction.create({
-        data: {
-            userId: userId,
-            razorpayPaymentId: payment.id,
-            razorpayOrderId: orderId,
-            amount: payment.amount,
-            currency: payment.currency || 'INR',
-            status: 'SUCCESS',
-            type: 'PACK_PURCHASE',
-            metadata: {
-                planName,
-                minutes,
-                pages,
-                chatMessages,
-                region,
+    // Atomic: grant credits + create transaction record together
+    await db.$transaction([
+        db.user.update({
+            where: { id: userId },
+            data: {
+                voiceMinutesLimit: (user.voiceMinutesLimit || 0) + plan.minutes,
+                pagesLimit: (user.pagesLimit || 0) + plan.pages,
+                chatMessagesLimit: (user.chatMessagesLimit || 0) + plan.chatMessages,
             },
-        },
-    });
+        }),
+        db.transaction.create({
+            data: {
+                userId,
+                razorpayPaymentId: paymentId,
+                razorpayOrderId: orderId,
+                amount: payment.amount,
+                currency: payment.currency || 'INR',
+                status: 'SUCCESS',
+                type: 'PACK_PURCHASE',
+                metadata: {
+                    planName,
+                    minutes: plan.minutes,
+                    pages: plan.pages,
+                    chatMessages: plan.chatMessages,
+                    region,
+                },
+            },
+        }),
+    ]);
 
-    console.log(`User ${userId} credited: ${minutes} mins, ${pages} pages, ${chatMessages} chat messages`);
+    console.log(`User ${userId} credited: ${plan.minutes} mins, ${plan.pages} pages, ${plan.chatMessages} chat messages`);
+
+    // Send payment confirmation email (fire-and-forget — don't fail the webhook)
+    try {
+        const currencySymbol = plan.currency === 'INR' ? '\u20B9' : '$';
+        const displayAmount = (payment.amount / 100).toFixed(plan.currency === 'INR' ? 0 : 2);
+        const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://voxam.app';
+
+        const creditLines = [
+            plan.minutes > 0 ? `<li>+${plan.minutes} voice exam minutes</li>` : '',
+            plan.pages > 0 ? `<li>+${plan.pages} document pages</li>` : '',
+            plan.chatMessages > 0 ? `<li>+${plan.chatMessages} chat messages</li>` : '',
+        ].filter(Boolean).join('');
+
+        await resend.emails.send({
+            from: FROM_EMAIL,
+            to: user.email,
+            subject: `Payment Confirmed \u2014 ${plan.name} Pack`,
+            html: `
+                <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+                  <div style="background-color: white; border-radius: 12px; padding: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <h1 style="color: #1F2937; margin: 0 0 16px 0; font-size: 24px;">Payment Confirmed</h1>
+                    <p style="color: #374151; margin: 0 0 16px 0;">Hi ${user.name},</p>
+                    <p style="color: #374151; margin: 0 0 8px 0;">Your <strong>${plan.name} Pack</strong> purchase was successful.</p>
+                    <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+                      <tr><td style="color: #6B7280; padding: 4px 0;">Amount paid</td><td style="color: #1F2937; padding: 4px 0; text-align: right; font-weight: 600;">${currencySymbol}${displayAmount}</td></tr>
+                      <tr><td style="color: #6B7280; padding: 4px 0;">Payment ID</td><td style="color: #1F2937; padding: 4px 0; text-align: right; font-family: monospace; font-size: 13px;">${paymentId}</td></tr>
+                    </table>
+                    <p style="color: #374151; margin: 16px 0 8px 0; font-weight: 600;">Credits added:</p>
+                    <ul style="color: #374151; margin: 0 0 24px 0; padding-left: 20px;">${creditLines}</ul>
+                    <a href="${appUrl}/authenticated/documents" style="display: inline-block; padding: 12px 24px; background-color: #EA580C; color: white; text-decoration: none; border-radius: 8px; font-weight: 600;">Start Studying</a>
+                    <p style="margin: 24px 0 0 0; color: #6B7280; font-size: 14px;">Thanks for your purchase!<br>The VOXAM Team</p>
+                  </div>
+                </div>
+            `,
+        });
+        console.log(`[Payment] Confirmation email sent to ${user.email}`);
+    } catch (emailErr) {
+        console.error('[Payment] Failed to send confirmation email:', emailErr);
+    }
 }
 
 /**
- * Handle failed payment
+ * Handle failed payment — record for audit
  */
 async function handlePaymentFailed(payload: WebhookPayload) {
     const payment = payload.payload.payment.entity;
@@ -138,21 +205,30 @@ async function handlePaymentFailed(payload: WebhookPayload) {
 
     console.log(`Payment failed for user ${notes.userId}:`, payment.error_description);
 
-    // Optionally create a failed transaction record
-    if (notes.userId) {
-        await db.transaction.create({
-            data: {
-                userId: notes.userId,
-                razorpayPaymentId: payment.id,
-                razorpayOrderId: payment.order_id,
-                amount: payment.amount,
-                currency: payment.currency || 'INR',
-                status: 'FAILED',
-                type: 'PACK_PURCHASE',
-                metadata: {
-                    error: payment.error_description,
-                },
-            },
-        });
+    if (!notes.userId) return;
+
+    // Idempotency check: skip if this failed payment was already recorded
+    const existing = await db.transaction.findUnique({
+        where: { razorpayPaymentId: payment.id },
+    });
+
+    if (existing) {
+        console.log(`Failed payment ${payment.id} already recorded, skipping duplicate webhook`);
+        return;
     }
+
+    await db.transaction.create({
+        data: {
+            userId: notes.userId,
+            razorpayPaymentId: payment.id,
+            razorpayOrderId: payment.order_id,
+            amount: payment.amount,
+            currency: payment.currency || 'INR',
+            status: 'FAILED',
+            type: 'PACK_PURCHASE',
+            metadata: {
+                error: payment.error_description,
+            },
+        },
+    });
 }

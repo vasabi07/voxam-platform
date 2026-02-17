@@ -2,31 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { razorpay } from '@/lib/razorpay';
 import { db } from '@/lib/prisma';
 import { getClaims } from '@/lib/session';
-
-/**
- * Plan definitions for one-time purchases
- * No Razorpay dashboard setup needed - all defined in code
- *
- * Pricing based on cost analysis:
- * - India: ~38-50% margin after costs
- * - Global: ~42-72% margin after costs
- *
- * Amount in paise (INR) or cents (USD)
- */
-const PLANS = {
-    india: {
-        starter: { name: 'Starter', amount: 39900, currency: 'INR', minutes: 100, pages: 100, chatMessages: 500 },
-        standard: { name: 'Standard', amount: 69900, currency: 'INR', minutes: 200, pages: 250, chatMessages: 1000 },
-        achiever: { name: 'Achiever', amount: 129900, currency: 'INR', minutes: 350, pages: 500, chatMessages: 1500 },
-        topup: { name: 'Top-Up', amount: 19900, currency: 'INR', minutes: 60, pages: 0, chatMessages: 0 },
-    },
-    global: {
-        starter: { name: 'Starter', amount: 999, currency: 'USD', minutes: 120, pages: 150, chatMessages: 500 },
-        standard: { name: 'Standard', amount: 1999, currency: 'USD', minutes: 250, pages: 350, chatMessages: 1000 },
-        achiever: { name: 'Achiever', amount: 2999, currency: 'USD', minutes: 400, pages: 700, chatMessages: 1500 },
-        topup: { name: 'Top-Up', amount: 599, currency: 'USD', minutes: 60, pages: 0, chatMessages: 0 },
-    }
-};
+import { getPlan } from '@/lib/plans';
 
 /**
  * POST /api/payment/create-order
@@ -72,9 +48,8 @@ export async function POST(request: NextRequest) {
 
         // Use stored region for pricing (not current location)
         const region = user.region || cookieRegion;
-        const plans = region === 'india' ? PLANS.india : PLANS.global;
 
-        const plan = plans[planName as keyof typeof plans];
+        const plan = getPlan(region, planName);
         if (!plan) {
             return NextResponse.json(
                 { error: 'Invalid plan name' },
