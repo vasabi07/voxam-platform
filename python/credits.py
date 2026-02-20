@@ -10,12 +10,17 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+_supabase_client = None
+
 def get_supabase_client():
-    """Get authenticated Supabase client with service role key."""
-    return create_client(
-        os.getenv("NEXT_PUBLIC_SUPABASE_URL"),
-        os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-    )
+    """Get authenticated Supabase client with service role key (cached singleton)."""
+    global _supabase_client
+    if _supabase_client is None:
+        _supabase_client = create_client(
+            os.getenv("NEXT_PUBLIC_SUPABASE_URL"),
+            os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        )
+    return _supabase_client
 
 
 def get_user_credits(user_id: str) -> Optional[dict]:
@@ -64,7 +69,7 @@ def get_user_credits(user_id: str) -> Optional[dict]:
 def deduct_voice_minutes(user_id: str, minutes: int) -> bool:
     """
     Deduct voice minutes from user's balance.
-    Uses atomic increment to avoid race conditions.
+    Uses atomic Postgres RPC to avoid race conditions (single query).
 
     Args:
         user_id: The user's ID
@@ -77,25 +82,19 @@ def deduct_voice_minutes(user_id: str, minutes: int) -> bool:
         return True
 
     supabase = get_supabase_client()
+    # TODO: Run supabase/increment_credits.sql in Supabase SQL Editor first
+    supabase.rpc("increment_voice_minutes_used", {
+        "p_user_id": user_id, "p_amount": minutes
+    }).execute()
 
-    # Get current usage
-    user = supabase.table("User").select("voiceMinutesUsed").eq("id", user_id).maybe_single().execute()
-    if user is None or not user.data:
-        return False
-
-    # Update with new value
-    new_used = user.data["voiceMinutesUsed"] + minutes
-    supabase.table("User").update({
-        "voiceMinutesUsed": new_used
-    }).eq("id", user_id).execute()
-
-    print(f"[Credits] Deducted {minutes} voice minutes from user {user_id}. New total: {new_used}")
+    print(f"[Credits] Deducted {minutes} voice minutes from user {user_id}")
     return True
 
 
 def deduct_chat_message(user_id: str, count: int = 1) -> bool:
     """
     Deduct chat messages from user's balance.
+    Uses atomic Postgres RPC (single query).
 
     Args:
         user_id: The user's ID
@@ -108,23 +107,19 @@ def deduct_chat_message(user_id: str, count: int = 1) -> bool:
         return True
 
     supabase = get_supabase_client()
+    # TODO: Run supabase/increment_credits.sql in Supabase SQL Editor first
+    supabase.rpc("increment_chat_messages_used", {
+        "p_user_id": user_id, "p_amount": count
+    }).execute()
 
-    user = supabase.table("User").select("chatMessagesUsed").eq("id", user_id).maybe_single().execute()
-    if user is None or not user.data:
-        return False
-
-    new_used = user.data["chatMessagesUsed"] + count
-    supabase.table("User").update({
-        "chatMessagesUsed": new_used
-    }).eq("id", user_id).execute()
-
-    print(f"[Credits] Deducted {count} chat message(s) from user {user_id}. New total: {new_used}")
+    print(f"[Credits] Deducted {count} chat message(s) from user {user_id}")
     return True
 
 
 def deduct_pages(user_id: str, page_count: int) -> bool:
     """
     Deduct pages from user's balance.
+    Uses atomic Postgres RPC (single query).
 
     Args:
         user_id: The user's ID
@@ -137,17 +132,12 @@ def deduct_pages(user_id: str, page_count: int) -> bool:
         return True
 
     supabase = get_supabase_client()
+    # TODO: Run supabase/increment_credits.sql in Supabase SQL Editor first
+    supabase.rpc("increment_pages_used", {
+        "p_user_id": user_id, "p_amount": page_count
+    }).execute()
 
-    user = supabase.table("User").select("pagesUsed").eq("id", user_id).maybe_single().execute()
-    if user is None or not user.data:
-        return False
-
-    new_used = user.data["pagesUsed"] + page_count
-    supabase.table("User").update({
-        "pagesUsed": new_used
-    }).eq("id", user_id).execute()
-
-    print(f"[Credits] Deducted {page_count} pages from user {user_id}. New total: {new_used}")
+    print(f"[Credits] Deducted {page_count} pages from user {user_id}")
     return True
 
 
