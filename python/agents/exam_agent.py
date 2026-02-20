@@ -764,15 +764,14 @@ def process_tool_response(state: State) -> State:
     return state
 
 def cleanup_exam(state: State) -> State:
-    """Update session status and trigger correction task."""
-    from tasks.correction import trigger_correction
+    """Mark session as COMPLETED when all questions are answered.
 
-    qp_id = state["qp_id"]
+    Does NOT trigger correction or deduct credits — that's the frontend's
+    job via /end-exam (idempotent). This only sets the status so the
+    frontend knows the exam flow is done.
+    """
     thread_id = state["thread_id"]
-    user_id = state.get("user_id", "unknown")
-    exam_id = f"exam_{qp_id}_{int(time.time())}"
 
-    # Update ExamSession status so frontend knows exam is done
     try:
         from supabase import create_client
         from datetime import datetime, timezone
@@ -788,24 +787,6 @@ def cleanup_exam(state: State) -> State:
     except Exception as e:
         print(f"⚠️ Failed to update session status: {e}")
 
-    try:
-        # Trigger async correction (Celery) - QP cleanup happens there
-        task_id = trigger_correction(
-            exam_id=exam_id,
-            qp_id=qp_id,
-            user_id=user_id,
-            thread_id=thread_id
-        )
-        print(f"📝 Correction triggered: task_id={task_id}")
-        
-        # Store task_id in state for tracking (optional)
-        state["correction_task_id"] = task_id
-        
-    except Exception as e:
-        print(f"⚠️ Failed to trigger correction: {e}")
-        # Fallback: delete QP anyway to avoid orphans
-        r.delete(f"qp:{qp_id}:questions")
-    
     return state
 
 def should_continue(state: State) -> Literal["tools", "check_completion", "__end__"]:

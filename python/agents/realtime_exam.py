@@ -10,6 +10,7 @@ Key features:
 """
 import asyncio
 import os
+import time as time_module
 from datetime import datetime, timezone
 from typing import Optional
 from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
@@ -23,20 +24,47 @@ from agents.realtime_base import (
     send_data_message,
     convert_to_tanglish,
 )
-from agents.exam_agent import graph as exam_agent_graph, State as ExamState, preload_first_question, check_time_warnings
+from agents.exam_agent import graph as exam_agent_graph, State as ExamState, preload_first_question
 from lib.tts_queue import TTSQueue, classify_with_prosody, TurnMetadata, InterruptionIntent
 
 # Grace period for reconnection (in seconds)
 RECONNECT_GRACE_PERIOD = 300  # 5 minutes
 
 
+class ConnectedTimeTracker:
+    """Track connected time locally to avoid DB queries in credit monitor."""
+    def __init__(self):
+        self.total_seconds = 0
+        self._connect_time = None
+
+    def on_connect(self):
+        self._connect_time = time_module.time()
+
+    def on_disconnect(self):
+        if self._connect_time:
+            self.total_seconds += int(time_module.time() - self._connect_time)
+            self._connect_time = None
+
+    def get_total_seconds(self) -> int:
+        """Get total connected seconds including current active connection."""
+        total = self.total_seconds
+        if self._connect_time:
+            total += int(time_module.time() - self._connect_time)
+        return total
+
+
+_supabase_client = None
+
 def get_supabase_client():
-    """Get Supabase client for database operations."""
-    from supabase import create_client
-    return create_client(
-        os.getenv("NEXT_PUBLIC_SUPABASE_URL"),
-        os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-    )
+    """Get Supabase client for database operations (cached singleton)."""
+    global _supabase_client
+    if _supabase_client is None:
+        from supabase import create_client
+        _supabase_client = create_client(
+            os.getenv("NEXT_PUBLIC_SUPABASE_URL"),
+            os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        )
+    return _supabase_client
 
 
 async def update_connected_time(session_id: str, connected: bool, user_connected_at: Optional[datetime] = None):
@@ -87,11 +115,13 @@ async def monitor_credit_limit(
     room,
     audio_source,
     region: str,
-    shutdown_event: asyncio.Event
+    shutdown_event: asyncio.Event,
+    tracker: ConnectedTimeTracker = None,
 ):
     """
     Background task to monitor user's remaining voice minutes.
     Warns at 2 minutes remaining, force-ends at 0.
+    Uses local ConnectedTimeTracker to avoid DB reads every cycle.
     """
     from credits import check_voice_minutes, calculate_session_minutes
 
@@ -104,26 +134,11 @@ async def monitor_credit_limit(
             if shutdown_event.is_set():
                 break
 
-            # Get user's remaining minutes
+            # Get user's remaining minutes (1 DB query)
             has_credits, remaining_minutes = check_voice_minutes(user_id)
 
-            # Get current session time
-            supabase = get_supabase_client()
-            session = supabase.table("ExamSession").select(
-                "totalConnectedSeconds, lastConnectedAt"
-            ).eq("id", session_id).single().execute()
-
-            if not session.data:
-                continue
-
-            total_seconds = session.data.get("totalConnectedSeconds", 0)
-
-            # If still connected, add current connection time
-            if session.data.get("lastConnectedAt"):
-                last_dt = datetime.fromisoformat(
-                    session.data["lastConnectedAt"].replace('Z', '+00:00')
-                )
-                total_seconds += int((datetime.now(timezone.utc) - last_dt).total_seconds())
+            # Get current session time from local tracker (no DB query)
+            total_seconds = tracker.get_total_seconds() if tracker else 0
 
             current_session_minutes = calculate_session_minutes(total_seconds)
             effective_remaining = remaining_minutes - current_session_minutes
@@ -269,11 +284,12 @@ async def start_exam_agent(
     # Track student connection state for time tracking
     student_connected = False
     reconnect_timer_task = None
+    tracker = ConnectedTimeTracker()
 
     # Start credit monitoring if session_id and user_id provided
     if session_id and user_id:
         asyncio.create_task(
-            monitor_credit_limit(session_id, user_id, room, audio_source, region, shutdown_event)
+            monitor_credit_limit(session_id, user_id, room, audio_source, region, shutdown_event, tracker)
         )
         print(f"📊 Credit monitor started for session {session_id}")
 
@@ -285,24 +301,32 @@ async def start_exam_agent(
         if not student_connected and session_id:
             print(f"⏰ Reconnect timeout ({RECONNECT_GRACE_PERIOD}s) - marking session as ABANDONED")
             try:
-                # Mark session as abandoned
                 supabase = get_supabase_client()
+
+                # Fetch session to check creditsDeducted flag (idempotent)
+                session = supabase.table("ExamSession").select(
+                    "totalConnectedSeconds, creditsDeducted"
+                ).eq("id", session_id).single().execute()
+
+                # Mark session as abandoned
                 supabase.table("ExamSession").update({
                     "status": "ABANDONED",
                     "endedAt": datetime.now(timezone.utc).isoformat(),
                 }).eq("id", session_id).execute()
 
-                # Deduct credits for actual usage
-                from credits import deduct_voice_minutes, calculate_session_minutes
-                session = supabase.table("ExamSession").select(
-                    "totalConnectedSeconds"
-                ).eq("id", session_id).single().execute()
-
-                if session.data:
+                # Deduct credits only if not already deducted
+                if session.data and not session.data.get("creditsDeducted"):
+                    from credits import deduct_voice_minutes, calculate_session_minutes
                     minutes = calculate_session_minutes(session.data.get("totalConnectedSeconds", 0))
                     if minutes > 0:
                         deduct_voice_minutes(user_id, minutes)
                         print(f"💳 Deducted {minutes} minutes for abandoned session")
+
+                    supabase.table("ExamSession").update({
+                        "creditsDeducted": True,
+                    }).eq("id", session_id).execute()
+                else:
+                    print(f"✅ Credits already deducted for session {session_id}, skipping")
 
                 # Disconnect room
                 shutdown_event.set()
@@ -321,13 +345,14 @@ async def start_exam_agent(
 
         print(f"👤 Participant connected: {participant.identity}")
         student_connected = True
+        tracker.on_connect()
 
         # Cancel reconnect timer if running
         if reconnect_timer_task and not reconnect_timer_task.done():
             reconnect_timer_task.cancel()
             print("✅ Reconnect timer cancelled - student reconnected")
 
-        # Update connected time
+        # Update connected time in DB (for persistence)
         if session_id:
             asyncio.create_task(update_connected_time(session_id, connected=True))
 
@@ -368,8 +393,9 @@ async def start_exam_agent(
 
         print(f"👤 Participant disconnected: {participant.identity}")
         student_connected = False
+        tracker.on_disconnect()
 
-        # Update connected time (pause timer)
+        # Update connected time in DB (for persistence)
         if session_id:
             asyncio.create_task(update_connected_time(session_id, connected=False))
 
@@ -384,9 +410,14 @@ async def start_exam_agent(
     greeting_sent = False  # Track if greeting has been sent
     greeting_lock = asyncio.Lock()  # Prevent race between connect and first speech
 
+    # Local time warning state (avoids Redis get_state() after every turn)
+    exam_start_ts = None  # Set when greeting completes
+    exam_duration_mins = None  # Set from QP metadata
+    warned_flags = {"5min": False, "2min": False, "1min": False}
+
     async def trigger_greeting():
         """Trigger the greeting when student connects (before they speak)."""
-        nonlocal first_invocation, cached_question, cached_total, greeting_sent
+        nonlocal first_invocation, cached_question, cached_total, greeting_sent, exam_start_ts, exam_duration_mins
 
         async with greeting_lock:
             if greeting_sent:
@@ -406,8 +437,19 @@ async def start_exam_agent(
                         print(f"⚠️ Failed to preload questions for QP: {qp_id}")
                     first_invocation = False
 
+                # Read QP duration from Redis (set by /start-exam-session)
+                try:
+                    from redis import Redis
+                    _redis = Redis.from_url("redis://localhost:6379", decode_responses=True)
+                    cached_dur = _redis.get(f"qp:{qp_id}:duration")
+                    exam_duration_mins = int(cached_dur) if cached_dur else 15
+                except Exception:
+                    exam_duration_mins = 15
+                print(f"⏱️ Exam duration: {exam_duration_mins} minutes")
+
                 # Create state with SESSION_START marker to trigger greeting
-                import time as time_module
+                now = time_module.time()
+                exam_start_ts = now
                 exam_state = ExamState(
                     messages=[HumanMessage(content="[SESSION_START]")],
                     thread_id=thread_id,
@@ -416,8 +458,8 @@ async def start_exam_agent(
                     current_question=cached_question,
                     total_questions=cached_total,
                     exam_started=False,  # This triggers GREETING_PROMPT
-                    exam_start_time=time_module.time(),  # Initialize exam start time
-                    question_start_time=time_module.time(),  # First question starts now
+                    exam_start_time=now,  # Initialize exam start time
+                    question_start_time=now,  # First question starts now
                 )
 
                 # Configuration for checkpointer
@@ -573,23 +615,30 @@ async def start_exam_agent(
                     print("⚠️ TTS queue timeout - continuing anyway")
                 print("✅ Agent response complete")
 
-                # Check for time warnings after response completes
-                try:
-                    updated_state = exam_agent_graph.get_state(config)
-                    if updated_state and updated_state.values:
-                        warning_msg, warning_updates = check_time_warnings(updated_state.values)
-                        if warning_msg:
-                            print(f"⏰ Time warning: {warning_msg}")
-                            # Send warning via data channel
-                            await send_data_message(room, "warning", warning_msg)
-                            # Speak the warning
-                            await tts_queue.enqueue(warning_msg)
-                            try:
-                                await asyncio.wait_for(tts_queue.wait_until_empty(), timeout=30.0)
-                            except asyncio.TimeoutError:
-                                print("⚠️ TTS queue timeout on warning - continuing anyway")
-                except Exception as e:
-                    print(f"⚠️ Error checking time warnings: {e}")
+                # Check for time warnings locally (no Redis roundtrip)
+                if exam_start_ts and exam_duration_mins:
+                    elapsed = time_module.time() - exam_start_ts
+                    remaining = (exam_duration_mins * 60) - elapsed
+
+                    warning_msg = None
+                    if remaining <= 60 and not warned_flags["1min"]:
+                        warned_flags["1min"] = True
+                        warning_msg = "One minute remaining in your exam."
+                    elif remaining <= 120 and not warned_flags["2min"]:
+                        warned_flags["2min"] = True
+                        warning_msg = "Two minutes remaining."
+                    elif remaining <= 300 and not warned_flags["5min"]:
+                        warned_flags["5min"] = True
+                        warning_msg = "Five minutes remaining."
+
+                    if warning_msg:
+                        print(f"⏰ Time warning: {warning_msg}")
+                        await send_data_message(room, "warning", warning_msg)
+                        await tts_queue.enqueue(warning_msg)
+                        try:
+                            await asyncio.wait_for(tts_queue.wait_until_empty(), timeout=30.0)
+                        except asyncio.TimeoutError:
+                            print("⚠️ TTS queue timeout on warning - continuing anyway")
             else:
                 print("⚠️ No final AI response from agent")
 

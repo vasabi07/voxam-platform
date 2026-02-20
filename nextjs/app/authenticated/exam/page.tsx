@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, Suspense } from "react"
+import React, { useState, useEffect, useRef, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { LiveKitRoom, RoomAudioRenderer, useVoiceAssistant, useLocalParticipant, useRemoteParticipants, RoomContext, useDataChannel } from "@livekit/components-react"
 import "@livekit/components-styles"
@@ -39,6 +39,7 @@ interface ExamSessionResponse {
   livekit_url: string
   qp_id: string
   thread_id: string
+  session_id: string
   mode: string
   message?: string
   error?: string
@@ -62,6 +63,9 @@ const ExamPage = () => {
     dynacast: true,
   }))
 
+  // Guard against double-firing endExam (onDisconnected callback + manual call)
+  const isEndingRef = useRef(false)
+
   // For demo purposes - in production these come from your app state
   const qpId = "qp1"
   const [threadId] = useState(() => `session_${uuidv4()}`)
@@ -74,6 +78,7 @@ const ExamPage = () => {
     const url = searchParams.get("url")
     const qpIdParam = searchParams.get("qp_id")
     const threadIdParam = searchParams.get("thread_id")
+    const sessionIdParam = searchParams.get("session_id")
     const durationParam = searchParams.get("duration")
     const modeParam = searchParams.get("mode")
 
@@ -97,6 +102,7 @@ const ExamPage = () => {
         livekit_url: url,
         qp_id: qpIdParam || "unknown",
         thread_id: threadIdParam || "unknown",
+        session_id: sessionIdParam || "unknown",
         mode: modeParam || "exam"
       })
       setExamStarted(true)
@@ -232,7 +238,37 @@ const ExamPage = () => {
     }
   }
 
-  const endExam = () => {
+  const endExam = async () => {
+    // Guard against double-firing (onDisconnected callback + manual call)
+    if (isEndingRef.current) return
+    isEndingRef.current = true
+
+    // Call /end-exam API to trigger correction + credit deduction
+    if (sessionInfo?.session_id && sessionInfo.session_id !== "unknown") {
+      try {
+        const supabase = createClient()
+        const { data: { session } } = await supabase.auth.getSession()
+
+        if (session?.access_token) {
+          const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+          await fetch(`${apiUrl}/end-exam`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${session.access_token}`
+            },
+            body: JSON.stringify({
+              session_id: sessionInfo.session_id,
+              thread_id: sessionInfo.thread_id,
+              qp_id: sessionInfo.qp_id,
+            }),
+          })
+        }
+      } catch (err) {
+        console.error("Error calling /end-exam:", err)
+      }
+    }
+
     setExamStarted(false)
     setSessionInfo(null)
     room.disconnect()

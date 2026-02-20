@@ -821,15 +821,22 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
 
         if cached_qp:
             print(f"✅ QP found in Redis cache")
-            # Still need to fetch duration from Postgres for credit check
-            supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
-            supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-            if supabase_url and supabase_key:
-                from supabase import create_client
-                supabase = create_client(supabase_url, supabase_key)
-                qp_meta = supabase.table("QuestionPaper").select("duration").eq("id", qp_id).eq("userId", user_id).single().execute()
-                if qp_meta.data:
-                    qp_duration = qp_meta.data.get("duration")
+            # Read duration from Redis cache (avoids Postgres query)
+            cached_duration = redis_client.get(f"qp:{qp_id}:duration")
+            if cached_duration:
+                qp_duration = int(cached_duration)
+            else:
+                # Fallback: fetch from Postgres (first time after deploy)
+                supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
+                supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+                if supabase_url and supabase_key:
+                    from supabase import create_client
+                    supabase = create_client(supabase_url, supabase_key)
+                    qp_meta = supabase.table("QuestionPaper").select("duration").eq("id", qp_id).eq("userId", user_id).single().execute()
+                    if qp_meta.data:
+                        qp_duration = qp_meta.data.get("duration")
+                        redis_client.set(f"qp:{qp_id}:duration", str(qp_duration or 15))
+                        redis_client.expire(f"qp:{qp_id}:duration", 4 * 60 * 60)
         else:
             # Step 2: Fetch QP from Postgres via Supabase
             print(f"📥 Fetching QP from Postgres...")
@@ -862,8 +869,10 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
                 # Step 3: Cache to Redis with 4 hour TTL
                 redis_client.json().set(f"qp:{qp_id}:questions", '$', questions)
                 redis_client.expire(f"qp:{qp_id}:questions", 4 * 60 * 60)  # 4 hours
+                redis_client.set(f"qp:{qp_id}:duration", str(qp_duration or 15))
+                redis_client.expire(f"qp:{qp_id}:duration", 4 * 60 * 60)
 
-                print(f"✅ Cached {len(questions)} questions to Redis (TTL: 4 hours)")
+                print(f"✅ Cached {len(questions)} questions + duration ({qp_duration}m) to Redis (TTL: 4 hours)")
 
             except ImportError:
                 return {"error": "supabase-py not installed on server"}
@@ -1013,13 +1022,14 @@ class EndExamRequest(BaseModel):
 @app.post("/end-exam")
 async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_token)):
     """
-    End an exam and trigger correction.
+    End an exam: deduct credits (idempotent) and trigger async correction.
 
-    1. Fetch questions from Redis (cached QP)
-    2. Fetch conversation from Redis (LangGraph checkpointer)
-    3. Call correction agent
-    4. Save report to Postgres
-    5. Update ExamSession status to COMPLETED
+    Idempotent design:
+    - Credits: checks `creditsDeducted` flag before deducting, sets it after
+    - Correction: checks if CorrectionReport already exists → returns it instead of re-triggering
+    - Status: marks COMPLETED only if not already COMPLETED/ABANDONED
+
+    Returns immediately — frontend polls /exam-report/{session_id} for the correction report.
     """
     try:
         session_id = request_data.session_id
@@ -1029,154 +1039,107 @@ async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_tok
         user_id = user.get("sub")
 
         print(f"\n{'='*60}")
-        print(f"📝 Ending exam and generating correction report")
+        print(f"📝 Ending exam session")
         print(f"Session: {session_id}")
         print(f"Thread: {thread_id}")
         print(f"QP: {qp_id}")
         print(f"User: {user_id}")
         print(f"{'='*60}\n")
-        
-        # Step 1: Fetch questions from Redis
-        from redis import Redis
-        redis_client = Redis.from_url("redis://localhost:6379", decode_responses=True)
-        
-        questions = redis_client.json().get(f"qp:{qp_id}:questions")
-        if not questions:
-            return {"error": "Question paper not found in cache"}
-        
-        print(f"✅ Found {len(questions)} questions in Redis")
-        
-        # Step 2: Fetch conversation from LangGraph checkpointer
-        # The checkpointer stores state under langgraph:<thread_id>
-        from langgraph.checkpoint.redis import RedisSaver
-        
-        messages = []
-        try:
-            with RedisSaver.from_conn_string("redis://localhost:6379") as checkpointer:
-                config = {"configurable": {"thread_id": thread_id}}
-                state = checkpointer.get(config)
-                if state and state.get("channel_values", {}).get("messages"):
-                    raw_messages = state["channel_values"]["messages"]
-                    # Convert to dict format for correction agent
-                    for msg in raw_messages:
-                        if hasattr(msg, "content"):
-                            msg_type = "human" if msg.__class__.__name__ == "HumanMessage" else "ai"
-                            messages.append({"type": msg_type, "content": msg.content})
-        except Exception as e:
-            print(f"⚠️ Could not fetch messages from checkpointer: {e}")
-        
-        if not messages:
-            print("⚠️ No conversation found, using empty messages")
+
+        from supabase import create_client
+        from credits import deduct_voice_minutes, calculate_session_minutes
+        from datetime import datetime, timezone
+
+        supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
+        supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        if not supabase_url or not supabase_key:
+            return {"error": "Supabase not configured"}
+
+        supabase = create_client(supabase_url, supabase_key)
+
+        # Step 1: Fetch session to check idempotency flags
+        session_data = supabase.table("ExamSession").select(
+            "totalConnectedSeconds, lastConnectedAt, creditsDeducted, status, userId"
+        ).eq("id", session_id).single().execute()
+
+        if not session_data.data:
+            return {"error": "Exam session not found"}
+
+        # SECURITY: Verify session belongs to this user
+        if session_data.data.get("userId") != user_id:
+            return {"error": "Access denied"}
+
+        # Step 2: Deduct credits (idempotent — skip if already done)
+        minutes_to_deduct = 0
+        if not session_data.data.get("creditsDeducted"):
+            total_seconds = session_data.data.get("totalConnectedSeconds", 0)
+
+            # If still connected (lastConnectedAt set but not finalized), add remaining time
+            last_connected = session_data.data.get("lastConnectedAt")
+            if last_connected:
+                last_dt = datetime.fromisoformat(last_connected.replace('Z', '+00:00'))
+                additional_seconds = int((datetime.now(timezone.utc) - last_dt).total_seconds())
+                total_seconds += additional_seconds
+
+            minutes_to_deduct = calculate_session_minutes(total_seconds)
+
+            if minutes_to_deduct > 0:
+                deduct_voice_minutes(user_id, minutes_to_deduct)
+                print(f"💳 Deducted {minutes_to_deduct} voice minutes (from {total_seconds} seconds connected)")
+
+            # Mark credits as deducted and update session
+            supabase.table("ExamSession").update({
+                "creditsDeducted": True,
+                "totalConnectedSeconds": total_seconds,
+            }).eq("id", session_id).execute()
         else:
-            print(f"✅ Found {len(messages)} messages in conversation")
-        
-        # Step 3: Generate correction report
-        from agents.correction_agent import generate_correction_report, CorrectionInput
-        
-        correction_input = CorrectionInput(
+            print(f"✅ Credits already deducted for session {session_id}, skipping")
+
+        # Step 3: Update status to COMPLETED (only if not already terminal)
+        current_status = session_data.data.get("status")
+        if current_status not in ["COMPLETED", "ABANDONED"]:
+            supabase.table("ExamSession").update({
+                "status": "COMPLETED",
+                "endedAt": datetime.now(timezone.utc).isoformat(),
+            }).eq("id", session_id).execute()
+            print(f"✅ ExamSession marked as COMPLETED")
+
+        # Step 4: Trigger correction (idempotent — skip if report already exists)
+        existing_report = supabase.table("CorrectionReport").select("id, score, grade").eq(
+            "examSessionId", session_id
+        ).maybe_single().execute()
+
+        if existing_report and existing_report.data:
+            print(f"✅ Correction report already exists for session {session_id}, skipping")
+            return {
+                "success": True,
+                "session_id": session_id,
+                "report_exists": True,
+                "score": existing_report.data.get("score"),
+                "grade": existing_report.data.get("grade"),
+                "minutes_deducted": minutes_to_deduct,
+                "message": "Exam already completed. Report available.",
+            }
+
+        # Trigger async correction via Celery
+        from tasks.correction import trigger_correction
+
+        task_id = trigger_correction(
             exam_id=session_id,
             qp_id=qp_id,
             user_id=user_id,
             thread_id=thread_id,
-            mode="exam",
-            questions=questions,
-            messages=messages,
-            total_questions=len(questions),
         )
-        
-        print("🧠 Generating correction report with Kimi-K2...")
-        report = generate_correction_report(correction_input)
-        print(f"✅ Report generated: score={report.total_score}")
-        
-        # Step 4: Save report to Postgres
-        supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
-        supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        print(f"📝 Correction triggered: task_id={task_id}")
 
-        # Initialize variables that may be set in conditional blocks
-        grade = None
-        minutes_to_deduct = 0
-
-        if supabase_url and supabase_key:
-            try:
-                from supabase import create_client
-                supabase = create_client(supabase_url, supabase_key)
-                
-                # Calculate grade from score
-                score = report.total_score
-                if score >= 90: grade = "A+"
-                elif score >= 80: grade = "A"
-                elif score >= 70: grade = "B+"
-                elif score >= 60: grade = "B"
-                elif score >= 50: grade = "C"
-                elif score >= 40: grade = "D"
-                else: grade = "F"
-                
-                # Insert CorrectionReport
-                report_result = supabase.table("CorrectionReport").insert({
-                    "examSessionId": session_id,
-                    "score": int(score),
-                    "grade": grade,
-                    "strengths": report.strengths,
-                    "weaknesses": report.weaknesses,
-                    "recommendations": report.study_recommendations,
-                    "summary": report.overall_feedback,
-                    "reportJson": report.model_dump(mode="json"),
-                }).execute()
-                
-                print(f"✅ Report saved to Postgres")
-
-                # Step 4b: Fetch session's totalConnectedSeconds and deduct voice minutes
-                from credits import deduct_voice_minutes, calculate_session_minutes
-                from datetime import datetime, timezone
-
-                session_data = supabase.table("ExamSession").select(
-                    "totalConnectedSeconds, lastConnectedAt, startedAt, userId"
-                ).eq("id", session_id).single().execute()
-
-                minutes_to_deduct = 0
-                if session_data.data:
-                    total_seconds = session_data.data.get("totalConnectedSeconds", 0)
-
-                    # If still connected (lastConnectedAt set but not finalized), add remaining time
-                    last_connected = session_data.data.get("lastConnectedAt")
-                    if last_connected:
-                        # User is still connected, calculate time since last connect
-                        last_dt = datetime.fromisoformat(last_connected.replace('Z', '+00:00'))
-                        additional_seconds = int((datetime.now(timezone.utc) - last_dt).total_seconds())
-                        total_seconds += additional_seconds
-
-                    minutes_to_deduct = calculate_session_minutes(total_seconds)
-
-                    if minutes_to_deduct > 0:
-                        deduct_voice_minutes(user_id, minutes_to_deduct)
-                        print(f"💳 Deducted {minutes_to_deduct} voice minutes (from {total_seconds} seconds connected)")
-
-                # Update ExamSession status to COMPLETED
-                supabase.table("ExamSession").update({
-                    "status": "COMPLETED",
-                    "endedAt": datetime.now(timezone.utc).isoformat(),
-                    "totalConnectedSeconds": total_seconds if session_data.data else 0,
-                }).eq("id", session_id).execute()
-
-                print(f"✅ ExamSession marked as COMPLETED")
-                
-            except Exception as e:
-                print(f"❌ Failed to save to Postgres: {e}")
-        
-        # Step 5: Cleanup Redis cache (optional - leave for now for debugging)
-        # redis_client.delete(f"qp:{qp_id}:questions")
-        
         return {
             "success": True,
             "session_id": session_id,
-            "score": report.total_score,
-            "grade": grade,
-            "questions_attempted": report.questions_attempted,
-            "questions_correct": report.questions_correct,
+            "correction_task_id": task_id,
             "minutes_deducted": minutes_to_deduct,
-            "message": "Exam completed and report generated"
+            "message": "Exam ended. Correction report is being generated.",
         }
-        
+
     except Exception as e:
         print(f"❌ Error ending exam: {e}")
         import traceback

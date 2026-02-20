@@ -89,6 +89,7 @@ model ExamSession {
   totalConnectedSeconds Int       @default(0)  // Cumulative connected time
   lastConnectedAt       DateTime?              // When user last connected to LiveKit
   lastDisconnectedAt    DateTime?              // When user last disconnected
+  creditsDeducted       Boolean   @default(false) // Prevents double credit deduction
 
   // Relations
   userId     String

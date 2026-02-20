@@ -110,21 +110,63 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
         
         # 4. Generate correction report
         report = generate_correction_report(input_data)
-        
-        update_progress(task_id, 80, "complete", "Report generated!")
-        
-        # 5. Convert to dict for return (skip DB storage for now)
+
+        update_progress(task_id, 80, "saving", "Saving report to database...")
+
+        # 5. Save report to Postgres
         report_dict = report.model_dump(mode="json")
         report_dict["processing_time"] = round(time.time() - start_time, 2)
-        
+
+        try:
+            from supabase import create_client
+            supabase = create_client(
+                os.getenv("NEXT_PUBLIC_SUPABASE_URL"),
+                os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+            )
+
+            # Check if report already exists (idempotent)
+            existing = supabase.table("CorrectionReport").select("id").eq(
+                "examSessionId", exam_id
+            ).maybe_single().execute()
+
+            if not existing or not existing.data:
+                # Calculate grade from score
+                score = report.total_score
+                if score >= 90: grade = "A+"
+                elif score >= 80: grade = "A"
+                elif score >= 70: grade = "B+"
+                elif score >= 60: grade = "B"
+                elif score >= 50: grade = "C"
+                elif score >= 40: grade = "D"
+                else: grade = "F"
+
+                supabase.table("CorrectionReport").insert({
+                    "examSessionId": exam_id,
+                    "score": int(score),
+                    "grade": grade,
+                    "strengths": report.strengths,
+                    "weaknesses": report.weaknesses,
+                    "recommendations": report.study_recommendations,
+                    "summary": report.overall_feedback,
+                    "reportJson": report_dict,
+                    "taskId": task_id,
+                }).execute()
+                print(f"✅ Correction report saved to Postgres for session {exam_id}")
+            else:
+                print(f"✅ Report already exists for session {exam_id}, skipping insert")
+
+        except Exception as e:
+            print(f"❌ Failed to save report to Postgres: {e}")
+            # Don't fail the task — report was generated successfully
+
         update_progress(task_id, 90, "cleanup", "Cleaning up...")
-        
+
         # 6. NOW cleanup QP from Redis (after correction is done)
         r.delete(f"qp:{qp_id}:questions")
         print(f"✅ Cleaned up QP: {qp_id}")
-        
+
         update_progress(task_id, 100, "done", "Correction complete!")
-        
+
         return report_dict
         
     except Exception as e:
