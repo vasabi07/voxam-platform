@@ -204,8 +204,9 @@ def get_selected_questions_with_content(input_state: QPInputState):
                             "context_content": context_content,
                             "chunk_index": chunk_index,
                             "chunk_id": chunk_id,
-                            # Image URL for frontend display (description is inline in context)
+                            # Image URL for frontend display
                             "image_url": q.get("image_url"),
+                            "image_description": q.get("image_description"),
                         })
             except Exception as e:
                 print(f"⚠️ Error processing record: {e}")
@@ -385,10 +386,11 @@ def group_questions_by_context(state: QPInputState) -> QPInputState:
             'options': question.get('options', []),
             'correct_answer': question.get('correct_answer', ''),
             'explanation': question.get('explanation', ''),
-            # Image URL for frontend display (description is inline in context)
+            # Image fields
             'image_url': question.get('image_url'),
+            'image_description': question.get('image_description'),
         }
-        
+
         context_groups[chunk_id]['questions'].append(question_data)
     
     # Convert to flat list of questions for exam agent
@@ -409,8 +411,9 @@ def group_questions_by_context(state: QPInputState) -> QPInputState:
                 'correct_answer': question['correct_answer'],
                 'explanation': question['explanation'],
                 'context': group['context'],  # Use the group's context for all questions
-                # Image URL for frontend display (description is inline in context)
+                # Image fields
                 'image_url': question.get('image_url'),
+                'image_description': question.get('image_description'),
             })
     
     # Store as grouped questions
