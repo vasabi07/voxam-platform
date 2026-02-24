@@ -468,6 +468,75 @@ def retrieve_context(
     return context
 
 
+def retrieve_with_concept_boost(
+    query_text: str,
+    user_id: str,
+    doc_id: str,
+    k: int = 5,
+    max_chars: int = 12000,
+    similarity_threshold: float = 0.5,
+) -> str:
+    """
+    Concept-boosted retrieval: normal hybrid search + content from weak concepts.
+    Only boosts weak concepts that are semantically related to the query (cosine > threshold).
+    """
+    # Normal hybrid search first
+    base_context = retrieve_context(query_text, user_id=user_id, doc_id=doc_id, k=k, max_chars=max_chars // 2)
+
+    # Generate query embedding for similarity comparison
+    query_embedding = embed_text(query_text)
+    if not query_embedding:
+        return base_context
+
+    # Find user's weak concepts (with embeddings) and fetch content that teaches them
+    driver = get_neo4j_driver()
+    try:
+        with driver.session() as session:
+            result = session.run(
+                """
+                MATCH (u:User {id: $uid})-[m:HAS_MASTERY]->(c:Concept {doc_id: $doc_id})
+                WHERE m.last_seen IS NULL OR
+                      m.raw_score * exp(-coalesce(m.decay_factor, 0.05)
+                      * duration.inDays(date(m.last_seen), date()).days) < 0.5
+                WITH c ORDER BY m.raw_score ASC LIMIT 5
+                MATCH (cb:ContentBlock)-[:TEACHES]->(c)
+                RETURN DISTINCT cb.combined_context AS content,
+                       c.name AS concept_name,
+                       c.embedding AS concept_embedding,
+                       cb.block_id AS block_id
+                LIMIT 5
+                """,
+                uid=user_id,
+                doc_id=doc_id
+            )
+
+            boost_parts = []
+            for r in result:
+                content = r["content"]
+                concept_emb = r["concept_embedding"]
+                if not content or not concept_emb:
+                    continue
+
+                # Cosine similarity gate: only boost if concept is related to query
+                dot = sum(a * b for a, b in zip(query_embedding, concept_emb))
+                norm_q = sum(a * a for a in query_embedding) ** 0.5
+                norm_c = sum(a * a for a in concept_emb) ** 0.5
+                similarity = dot / (norm_q * norm_c) if norm_q and norm_c else 0.0
+
+                if similarity >= similarity_threshold:
+                    boost_parts.append(f"[Related context: {r['concept_name']}]\n{content[:2000]}")
+
+            if boost_parts:
+                boost_context = "\n\n---\n\n".join(boost_parts)
+                return f"{boost_context}\n\n---\n\n{base_context}"
+    except Exception as e:
+        print(f"⚠️ Concept boost failed: {e}")
+    finally:
+        driver.close()
+
+    return base_context
+
+
 def search_contentblocks(
     query_text: str,
     top_k: int = 10

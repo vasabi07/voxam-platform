@@ -15,6 +15,8 @@ from datetime import datetime, timezone
 from typing import Optional
 from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
 
+import json as _json
+
 from agents.realtime_base import (
     connect_to_room,
     publish_audio_track,
@@ -24,6 +26,24 @@ from agents.realtime_base import (
     send_data_message,
     convert_to_tanglish,
 )
+
+
+async def send_question_data(room, question: dict, index: int, total: int):
+    """Send structured question data via data channel."""
+    payload = {
+        "type": "question",
+        "question_number": index + 1,
+        "total_questions": total,
+        "text": question.get("text", ""),
+        "question_type": question.get("question_type", "long_answer"),
+        "options": question.get("options") or None,
+        "difficulty": question.get("difficulty"),
+        "image_url": question.get("image_url") or None,
+    }
+    await room.local_participant.publish_data(
+        _json.dumps(payload).encode(), reliable=True
+    )
+    print(f"📤 Sent question {index + 1}/{total} data to frontend")
 from agents.exam_agent import graph as exam_agent_graph, State as ExamState, preload_first_question
 from lib.tts_queue import TTSQueue, classify_with_prosody, TurnMetadata, InterruptionIntent
 
@@ -209,6 +229,12 @@ async def handle_reconnect(
 
     # Send via data channel
     await send_data_fn(room, "instruction", reconnect_msg)
+
+    # Re-send current question so frontend context panel repopulates
+    current_question = saved_state.get("current_question")
+    total_q = saved_state.get("total_questions")
+    if current_question and total_q:
+        await send_question_data(room, current_question, saved_state.get("current_index", 0), total_q)
 
     # Speak via TTS
     await tts_queue.enqueue(reconnect_msg)
@@ -447,6 +473,25 @@ async def start_exam_agent(
                     exam_duration_mins = 15
                 print(f"⏱️ Exam duration: {exam_duration_mins} minutes")
 
+                # Load student persona from mastery graph (non-blocking)
+                student_persona = None
+                try:
+                    from redis import Redis as _Redis
+                    _r = _Redis.from_url("redis://localhost:6379", decode_responses=True)
+                    import json as _json_mod
+                    all_qs = _r.json().get(f"qp:{qp_id}:questions")
+                    if all_qs and user_id:
+                        qids = [q.get("question_id") for q in all_qs if q.get("question_id")]
+                        if qids:
+                            from services.mastery_service import get_student_persona_for_qp
+                            student_persona = get_student_persona_for_qp(user_id, qids)
+                            if student_persona:
+                                print(f"🧠 Loaded student persona: mastery={student_persona.get('overall_mastery')}, "
+                                      f"weak={len(student_persona.get('weak_concepts', []))}, "
+                                      f"gaps={len(student_persona.get('prerequisite_gaps', []))}")
+                except Exception as e:
+                    print(f"⚠️ Failed to load student persona (non-blocking): {e}")
+
                 # Create state with SESSION_START marker to trigger greeting
                 now = time_module.time()
                 exam_start_ts = now
@@ -460,6 +505,7 @@ async def start_exam_agent(
                     exam_started=False,  # This triggers GREETING_PROMPT
                     exam_start_time=now,  # Initialize exam start time
                     question_start_time=now,  # First question starts now
+                    student_persona=student_persona,  # Mastery context
                 )
 
                 # Configuration for checkpointer
@@ -482,6 +528,10 @@ async def start_exam_agent(
 
                     # Send greeting via data channel
                     await send_data_message(room, "instruction", ai_response)
+
+                    # Send first question data so frontend shows Q1 immediately
+                    if cached_question and cached_total:
+                        await send_question_data(room, cached_question, 0, cached_total)
 
                     # Stream TTS greeting (enqueue to TTSQueue)
                     await tts_queue.enqueue(ai_response)
@@ -560,6 +610,10 @@ async def start_exam_agent(
             # Configuration for checkpointer
             config = {"configurable": {"thread_id": thread_id}}
 
+            # Capture previous index before running the graph
+            prev_state = await exam_agent_graph.aget_state(config)
+            prev_index = prev_state.values.get("current_index", 0) if prev_state and prev_state.values else None
+
             # Checkpointer automatically restores all state fields from last invocation.
             # add_messages reducer appends the new HumanMessage to existing messages.
             # No manual restoration needed for current_index, current_question, time tracking, etc.
@@ -567,13 +621,26 @@ async def start_exam_agent(
 
             # Track the final response
             final_response = None
-            response_type = "follow_up"
-            response_options = None
+            question_data_sent = False  # Ensure we only send once per turn
 
             # Stream agent responses as they're emitted
             async for event in exam_agent_graph.astream(exam_state, config=config):
                 for node_name, state_update in event.items():
                     print(f"📥 Event from node: {node_name}")
+
+                    # Eagerly send question data as soon as process_response
+                    # updates the index — arrives while LLM is still generating
+                    if node_name == "process_response" and not question_data_sent:
+                        new_index = state_update.get("current_index")
+                        new_question = state_update.get("current_question")
+                        total_q = state_update.get("total_questions") or cached_total
+
+                        if new_question and new_index is not None and new_index != prev_index:
+                            await send_question_data(room, new_question, new_index, total_q)
+                            question_data_sent = True
+                        elif new_question is None and new_index is not None and new_index > 0:
+                            await send_data_message(room, "exam_complete", "All questions completed.")
+                            question_data_sent = True
 
                     # Check for messages in state updates
                     if "messages" in state_update:
@@ -590,8 +657,6 @@ async def start_exam_agent(
                             # Handle AI messages (final response)
                             if isinstance(msg, AIMessage) and msg.content:
                                 final_response = msg.content
-                                response_type = state_update.get("response_type", "follow_up")
-                                response_options = state_update.get("response_options")
 
             if final_response:
                 print(f"\n{'='*60}")
@@ -599,11 +664,20 @@ async def start_exam_agent(
                 print(f"{final_response}")
                 print(f"{'='*60}\n")
 
-                print(f"📊 Response type: {response_type}")
+                # Fallback: if process_response didn't fire (e.g. no tool call),
+                # check post-state for advancement we might have missed
+                if not question_data_sent:
+                    post_state = await exam_agent_graph.aget_state(config)
+                    if post_state and post_state.values:
+                        new_index = post_state.values.get("current_index", 0)
+                        new_question = post_state.values.get("current_question")
+                        total_q = post_state.values.get("total_questions")
 
-                # Send data channel message for questions (UI display)
-                if response_type == "question":
-                    await send_data_message(room, "question", final_response, response_options)
+                        if new_question and (prev_index is None or new_index != prev_index):
+                            await send_question_data(room, new_question, new_index, total_q)
+
+                        if new_question is None and new_index > 0:
+                            await send_data_message(room, "exam_complete", "All questions completed.")
 
                 # Enqueue final response to TTS queue
                 await tts_queue.enqueue(final_response)

@@ -405,11 +405,15 @@ function ExamRoomContent({
     options?: string[] | null
     questionNumber?: number
     totalQuestions?: number
+    questionType?: string
+    difficulty?: string
+    imageUrl?: string | null
   } | null>(null)
   const [questionProgress, setQuestionProgress] = useState<{
     current: number
     total: number
   }>({ current: 0, total: 10 })
+  const [selectedOption, setSelectedOption] = useState<number | null>(null)
 
   // Listen to data channel messages from agent
   useDataChannel((msg) => {
@@ -417,28 +421,65 @@ function ExamRoomContent({
       const payload = JSON.parse(new TextDecoder().decode(msg.payload))
       console.log("📩 Data channel message received:", payload)
 
-      if (payload.type === "question") {
-        setCurrentQuestion({
-          type: payload.type,
-          text: payload.text,
-          options: payload.options,
-          questionNumber: payload.question_number,
-          totalQuestions: payload.total_questions
-        })
-        // Update progress if provided
-        if (payload.question_number && payload.total_questions) {
-          setQuestionProgress({
-            current: payload.question_number,
-            total: payload.total_questions
+      switch (payload.type) {
+        case "question":
+          setCurrentQuestion({
+            type: payload.type,
+            text: payload.text,
+            options: payload.options,
+            questionNumber: payload.question_number,
+            totalQuestions: payload.total_questions,
+            questionType: payload.question_type,
+            difficulty: payload.difficulty,
+            imageUrl: payload.image_url,
           })
-        }
-      }
-      // Also handle explicit progress updates
-      if (payload.type === "progress") {
-        setQuestionProgress({
-          current: payload.current || payload.question_number || questionProgress.current,
-          total: payload.total || payload.total_questions || questionProgress.total
-        })
+          setSelectedOption(null)
+          if (payload.question_number && payload.total_questions) {
+            setQuestionProgress({
+              current: payload.question_number,
+              total: payload.total_questions,
+            })
+          }
+          break
+
+        case "progress":
+          setQuestionProgress({
+            current: payload.current || payload.question_number || questionProgress.current,
+            total: payload.total || payload.total_questions || questionProgress.total,
+          })
+          break
+
+        case "warning":
+          toast.warning(payload.text, {
+            icon: <AlertTriangle className="h-4 w-4" />,
+            duration: 5000,
+          })
+          break
+
+        case "force_end":
+          toast.error(payload.text, {
+            duration: 8000,
+          })
+          setTimeout(() => onEndExam(), 2000)
+          break
+
+        case "exam_complete":
+          toast.success("All questions answered!", {
+            description: "Your exam is being submitted.",
+            duration: 5000,
+          })
+          setQuestionProgress(prev => ({
+            current: prev.total,
+            total: prev.total,
+          }))
+          break
+
+        case "instruction":
+          // Greeting / reconnection — spoken via TTS, no toast needed
+          break
+
+        default:
+          console.log("Unknown data channel message type:", payload.type)
       }
     } catch (e) {
       console.warn("Failed to parse data channel message:", e)
@@ -622,13 +663,35 @@ function ExamRoomContent({
                     {currentQuestion ? (
                       <div className="space-y-4">
                         <div className="p-4 rounded-lg bg-primary/5 border border-primary/10">
-                          <h3 className="font-semibold text-lg mb-3">Current Question</h3>
+                          {/* Question header with number + difficulty */}
+                          <div className="flex items-center gap-2 mb-3">
+                            <h3 className="font-semibold text-lg">
+                              Question {currentQuestion.questionNumber || ""}
+                            </h3>
+                            {currentQuestion.difficulty && (
+                              <Badge variant={
+                                currentQuestion.difficulty === "advanced" ? "destructive"
+                                  : currentQuestion.difficulty === "intermediate" ? "default"
+                                  : "secondary"
+                              } className="text-xs capitalize">
+                                {currentQuestion.difficulty}
+                              </Badge>
+                            )}
+                          </div>
                           <p className="text-foreground leading-relaxed whitespace-pre-wrap">
                             {currentQuestion.text}
                           </p>
+                          {/* Image if present */}
+                          {currentQuestion.imageUrl && (
+                            <img
+                              src={currentQuestion.imageUrl}
+                              alt="Question image"
+                              className="mt-3 rounded-lg max-h-64 object-contain border border-border/30"
+                            />
+                          )}
                         </div>
 
-                        {/* MCQ Options */}
+                        {/* MCQ Options with click-to-select */}
                         {currentQuestion.options && currentQuestion.options.length > 0 && (
                           <div className="space-y-2">
                             <h4 className="text-sm font-medium text-muted-foreground">Options:</h4>
@@ -636,7 +699,12 @@ function ExamRoomContent({
                               {currentQuestion.options.map((option, idx) => (
                                 <div
                                   key={idx}
-                                  className="p-3 rounded-lg border border-border/50 bg-muted/20 hover:bg-muted/40 transition-colors cursor-pointer"
+                                  onClick={() => setSelectedOption(idx)}
+                                  className={`p-3 rounded-lg border transition-colors cursor-pointer ${
+                                    selectedOption === idx
+                                      ? "border-primary bg-primary/10 ring-2 ring-primary/30"
+                                      : "border-border/50 bg-muted/20 hover:bg-muted/40"
+                                  }`}
                                 >
                                   <span className="font-medium mr-2">{String.fromCharCode(65 + idx)}.</span>
                                   {option}

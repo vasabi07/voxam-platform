@@ -100,6 +100,13 @@ class CorrectionInput(BaseModel):
 
 CORRECTION_PROMPT = """You are an expert exam evaluator and educational analyst.
 
+## STUDENT HISTORY
+{student_history}
+
+IMPORTANT: Use this history ONLY for contextual feedback (e.g., "You've improved on X since last time").
+Do NOT let history influence scoring — grade strictly against key_points and correct_answer.
+When evaluating, note improvement or persistent weakness. Include concept-level analysis in your feedback.
+
 ## EXAM QUESTIONS
 Each question has metadata including bloom_level (remember/understand/apply/analyze/evaluate/create), difficulty (basic/intermediate/advanced), correct_answer, and key_points.
 
@@ -173,10 +180,27 @@ def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
     Returns:
         CorrectionReport with full analysis
     """
+    # Fetch student history context for personalized evaluation
+    student_history = "This is the student's first exam. No prior history."
+    try:
+        from services.mastery_service import build_history_context
+        # Extract doc_id from the first question's question_id (format: {doc_id}::block::{n}::q::{m})
+        doc_id = None
+        if input_data.questions:
+            qid = input_data.questions[0].get("question_id", "")
+            parts = qid.split("::block::")
+            if len(parts) >= 1 and parts[0]:
+                doc_id = parts[0]
+        if doc_id and input_data.user_id:
+            student_history = build_history_context(input_data.user_id, doc_id)
+    except Exception as e:
+        print(f"⚠️ Failed to fetch student history (non-blocking): {e}")
+
     # Build the prompt
     output_schema = CorrectionReport.model_json_schema()
-    
+
     prompt = CORRECTION_PROMPT.format(
+        student_history=student_history,
         questions_json=json.dumps(input_data.questions, indent=2, default=str),
         conversation=format_conversation(input_data.messages),
         output_schema=json.dumps(output_schema, indent=2)

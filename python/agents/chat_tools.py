@@ -400,15 +400,20 @@ def get_questions(
         query += "WHERE d.documentId = $doc_id\n"
 
     query += """
-    MATCH (d)-[:HAS_CONTENT_BLOCK]->(cb:ContentBlock)-[:HAS_QUESTIONS]->(qs:QuestionSet)
+    MATCH (d)-[:HAS_CONTENT_BLOCK]->(cb:ContentBlock)
+    MATCH (q:Question {block_id: cb.block_id, doc_id: d.documentId})
     """
 
     if chapter:
-        query += f"WHERE cb.chapter_title CONTAINS $chapter\n"
+        query += "WHERE cb.chapter_title CONTAINS $chapter\n"
 
     query += """
-    RETURN qs.questions AS questions_json, d.title AS doc_title, cb.chapter_title AS chapter
-    LIMIT 10
+    RETURN q.question_id AS question_id, q.text AS text, q.bloom_level AS bloom_level,
+           q.difficulty AS difficulty, q.question_type AS question_type,
+           q.options AS options, q.correct_answer AS correct_answer,
+           q.key_points AS key_points, q.expected_time AS expected_time,
+           d.title AS doc_title, cb.chapter_title AS chapter
+    LIMIT 120
     """
 
     try:
@@ -425,17 +430,11 @@ def get_questions(
         if not records:
             return "No practice questions found. Questions are generated during document ingestion."
 
-        # Collect all questions from all QuestionSets
         all_questions = []
         for r in records:
-            try:
-                questions = json.loads(r["questions_json"]) if r["questions_json"] else []
-                for q in questions:
-                    q["_source_chapter"] = r.get("chapter") or "Unknown"
-                    q["_source_doc"] = r.get("doc_title") or "Document"
-                    all_questions.append(q)
-            except json.JSONDecodeError:
-                continue
+            r["_source_chapter"] = r.get("chapter") or "Unknown"
+            r["_source_doc"] = r.get("doc_title") or "Document"
+            all_questions.append(r)
 
         if not all_questions:
             return "No questions available in the database."

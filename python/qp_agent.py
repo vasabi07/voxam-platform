@@ -79,58 +79,56 @@ class QPInputState(BaseModel):
 def get_all_questions_metadata(input_state: QPInputState):
     """
     Fetch lightweight question metadata for planning.
-    Now queries QuestionSet nodes and parses JSON to get individual questions.
+    Queries individual Question nodes linked to ContentBlocks.
     """
     print(f"📋 Fetching question metadata for document: {input_state.document_id}")
-    
+
     driver = get_database_driver()
     with driver as session:
-        # Query QuestionSet nodes (not individual Question nodes)
         query = """
         MATCH (d:Document {documentId: $document_id})
               -[:HAS_CONTENT_BLOCK]->(cb:ContentBlock)
-              -[:HAS_QUESTIONS]->(qs:QuestionSet)
-        RETURN 
+        MATCH (q:Question {block_id: cb.block_id, doc_id: $document_id})
+        RETURN
+            q.question_id as question_id,
+            q.expected_time as expected_time,
+            q.bloom_level as bloom_level,
+            q.difficulty as difficulty,
+            q.question_type as question_type,
             cb.block_id as chunk_id,
             coalesce(cb.chunk_index, 0) as chunk_index,
-            qs.questions as questions_json
+            cb.chapter_title as chapter_title,
+            cb.section_title as section_title
         ORDER BY cb.chunk_index
         """
-        
+
         result = session.execute_query(
             query,
             document_id=input_state.document_id
         )
-        
-        # Parse JSON and flatten questions with filtering
+
         questions_metadata = []
         for record in result.records:
             try:
-                chunk_id = record.get("chunk_id", "")
-                chunk_index = record.get("chunk_index", 0)
-                questions_json = record.get("questions_json", "[]")
-                
-                # Parse the JSON array of questions
-                block_questions = json.loads(questions_json) if questions_json else []
-                
-                for q in block_questions:
-                    # Apply filters
-                    if input_state.difficulty_levels and q.get("difficulty") not in input_state.difficulty_levels:
-                        continue
-                    if input_state.question_types and q.get("question_type") not in input_state.question_types:
-                        continue
-                    if input_state.bloom_levels and q.get("bloom_level") not in input_state.bloom_levels:
-                        continue
-                    
-                    questions_metadata.append({
-                        "question_id": q.get("question_id", ""),
-                        "expected_time": q.get("expected_time", 5),
-                        "bloom_level": q.get("bloom_level", "remember"),
-                        "difficulty": q.get("difficulty", "basic"),
-                        "question_type": q.get("question_type", "multiple_choice"),
-                        "chunk_id": chunk_id,
-                        "chunk_index": chunk_index
-                    })
+                # Apply filters
+                if input_state.difficulty_levels and record.get("difficulty") not in input_state.difficulty_levels:
+                    continue
+                if input_state.question_types and record.get("question_type") not in input_state.question_types:
+                    continue
+                if input_state.bloom_levels and record.get("bloom_level") not in input_state.bloom_levels:
+                    continue
+
+                questions_metadata.append({
+                    "question_id": record.get("question_id", ""),
+                    "expected_time": record.get("expected_time", 5),
+                    "bloom_level": record.get("bloom_level", "remember"),
+                    "difficulty": record.get("difficulty", "basic"),
+                    "question_type": record.get("question_type", "multiple_choice"),
+                    "chunk_id": record.get("chunk_id", ""),
+                    "chunk_index": record.get("chunk_index", 0),
+                    "chapter_title": record.get("chapter_title", ""),
+                    "section_title": record.get("section_title", ""),
+                })
             except Exception as e:
                 print(f"⚠️ Error processing record: {e}")
                 continue
@@ -145,73 +143,66 @@ def get_all_questions_metadata(input_state: QPInputState):
 def get_selected_questions_with_content(input_state: QPInputState):
     """
     Fetch full question content for selected questions only.
-    Now queries QuestionSet and filters by selected IDs in Python.
+    Queries individual Question nodes with their ContentBlock context.
     """
     if not input_state.selected_question_ids:
         print("⚠️ No questions selected yet")
         return input_state
-    
+
     print(f"📄 Fetching full content for {len(input_state.selected_question_ids)} selected questions")
-    
-    # Build a set of selected IDs for fast lookup
-    selected_ids_set = set(input_state.selected_question_ids)
-    
+
     driver = get_database_driver()
     with driver as session:
-        # Query QuestionSet nodes with their ContentBlock context
         query = """
-        MATCH (cb:ContentBlock)-[:HAS_QUESTIONS]->(qs:QuestionSet)
-        WHERE cb.doc_id = $document_id OR qs.doc_id = $document_id
-        RETURN 
-            cb.block_id as chunk_id,
-            coalesce(cb.chunk_index, 0) as chunk_index,
+        MATCH (q:Question)
+        WHERE q.question_id IN $selected_ids AND q.doc_id = $document_id
+        MATCH (cb:ContentBlock {block_id: q.block_id})
+        RETURN
+            q.question_id as question_id,
+            q.text as text,
+            q.options as options,
+            q.correct_answer as correct_answer,
+            q.key_points as key_points,
+            q.expected_time as expected_time,
+            q.bloom_level as bloom_level,
+            q.difficulty as difficulty,
+            q.question_type as question_type,
             coalesce(cb.combined_context, '') as context_content,
-            qs.questions as questions_json
+            coalesce(cb.chunk_index, 0) as chunk_index,
+            cb.block_id as chunk_id
         ORDER BY cb.chunk_index
         """
-        
+
         result = session.execute_query(
             query,
+            selected_ids=input_state.selected_question_ids,
             document_id=input_state.document_id
         )
-        
-        # Parse JSON and filter to only selected questions
+
         questions_with_content = []
         for record in result.records:
             try:
-                chunk_id = record.get("chunk_id", "")
-                chunk_index = record.get("chunk_index", 0)
-                context_content = record.get("context_content", "")
-                questions_json = record.get("questions_json", "[]")
-                
-                # Parse the JSON array of questions
-                block_questions = json.loads(questions_json) if questions_json else []
-                
-                for q in block_questions:
-                    # Only include selected questions
-                    if q.get("question_id") in selected_ids_set:
-                        questions_with_content.append({
-                            "question_id": q.get("question_id", ""),
-                            "text": q.get("text", ""),
-                            "options": q.get("options", []),
-                            "correct_answer": q.get("correct_answer", ""),
-                            "explanation": q.get("explanation", ""),
-                            "key_points": q.get("key_points", []),
-                            "expected_time": q.get("expected_time", 0),
-                            "bloom_level": q.get("bloom_level", ""),
-                            "difficulty": q.get("difficulty", ""),
-                            "question_type": q.get("question_type", ""),
-                            "context_content": context_content,
-                            "chunk_index": chunk_index,
-                            "chunk_id": chunk_id,
-                            # Image URL for frontend display
-                            "image_url": q.get("image_url"),
-                            "image_description": q.get("image_description"),
-                        })
+                questions_with_content.append({
+                    "question_id": record.get("question_id", ""),
+                    "text": record.get("text", ""),
+                    "options": record.get("options", []),
+                    "correct_answer": record.get("correct_answer", ""),
+                    "explanation": "",
+                    "key_points": record.get("key_points", []),
+                    "expected_time": record.get("expected_time", 0),
+                    "bloom_level": record.get("bloom_level", ""),
+                    "difficulty": record.get("difficulty", ""),
+                    "question_type": record.get("question_type", ""),
+                    "context_content": record.get("context_content", ""),
+                    "chunk_index": record.get("chunk_index", 0),
+                    "chunk_id": record.get("chunk_id", ""),
+                    "image_url": None,
+                    "image_description": None,
+                })
             except Exception as e:
                 print(f"⚠️ Error processing record: {e}")
                 continue
-        
+
         print(f"✅ Retrieved full content for {len(questions_with_content)} questions")
         
         # Update state

@@ -11,7 +11,8 @@ import {
     LogOut,
     Mic,
     CreditCard,
-    Settings
+    Settings,
+    BarChart3
 } from "lucide-react"
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -45,6 +46,12 @@ export function AuthenticatedNavbar() {
             href: '/authenticated/documents',
             icon: FileText,
             tourId: 'documents'
+        },
+        {
+            name: 'Analytics',
+            href: '/authenticated/analytics',
+            icon: BarChart3,
+            tourId: 'analytics'
         },
         {
             name: 'Credits',

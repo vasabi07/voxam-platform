@@ -1360,6 +1360,9 @@ class Question(BaseModel):
     spoken_text: Optional[str] = Field(default=None, description="TTS-optimized question text (equations as words)")
     spoken_options: Optional[List[str]] = Field(default=None, description="TTS-optimized options for MCQ")
 
+    # Concept tagging - which specific concepts this question tests
+    tested_concepts: List[str] = Field(default_factory=list, description="Concept names this question specifically tests (1-3)")
+
     # Image/figure fields for multimodal questions
     figure_ref: Optional[int] = Field(default=None, description="Figure number referenced (1, 2, etc.) - links to figure_map")
     image_url: Optional[str] = Field(default=None, description="R2 URL for question image (populated from figure_ref)")
@@ -1425,6 +1428,9 @@ class ContentBlock:
 
         # NEW: Image type classification
         self.image_types: List[str] = []  # ["circuit", "anatomy", "graph", "flowchart", ...]
+
+        # Concepts extracted for student memory graph
+        self.concepts: List[dict] = []  # [{"name": ..., "type": ..., "description": ..., "difficulty_level": ..., "prerequisites": [...]}]
 
 class IngestionPipeline:
     def __init__(self, config):
@@ -2197,15 +2203,35 @@ class IngestionPipeline:
 
         print(f"   ✅ All embeddings done in {time.time() - embed_start:.2f}s")
 
-        # Step 3: Generate questions (slow, ~30-40s each - parallelize!)
+        # Step 3: Extract concepts first (parallel across blocks), then generate questions with concept names
         if parallel_questions:
+            # Step 3a: Extract concepts in parallel
+            print(f"🧠 Extracting concepts for {len(content_blocks)} blocks in parallel (max {max_workers} workers)...")
+            concept_start = time.time()
+
+            def extract_concepts_for_block(block_idx: int) -> tuple:
+                block = content_blocks[block_idx]
+                concepts = self._extract_concepts(block)
+                print(f"   ✅ Block {block_idx + 1}: {len(concepts)} concepts")
+                return block_idx, concepts
+
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                futures = [executor.submit(extract_concepts_for_block, i) for i in range(len(content_blocks))]
+                for future in as_completed(futures):
+                    idx, concepts = future.result()
+                    content_blocks[idx].concepts = concepts
+
+            print(f"   ✅ All concepts extracted in {time.time() - concept_start:.2f}s")
+
+            # Step 3b: Generate questions in parallel (with concept names for tagging)
             print(f"❓ Generating questions for {len(content_blocks)} blocks in parallel (max {max_workers} workers)...")
             question_start = time.time()
 
             def generate_questions_for_block(block_idx: int) -> tuple:
                 block = content_blocks[block_idx]
                 start = time.time()
-                questions = self._generate_questions(block)
+                concept_names = [c["name"] for c in block.concepts] if block.concepts else []
+                questions = self._generate_questions(block, concept_names=concept_names)
                 elapsed = time.time() - start
                 print(f"   ✅ Block {block_idx + 1}: {len(questions)} questions in {elapsed:.1f}s")
                 return block_idx, questions
@@ -2221,13 +2247,35 @@ class IngestionPipeline:
             # Sequential fallback
             for i, block in enumerate(content_blocks):
                 question_start = time.time()
-                print(f"❓ Generating questions for block {i+1}/{len(content_blocks)}...")
-                block.questions = self._generate_questions(block)
-                print(f"   ✅ Questions done in {time.time() - question_start:.2f}s ({len(block.questions)} questions)")
+                print(f"❓ Generating questions + concepts for block {i+1}/{len(content_blocks)}...")
+                block.concepts = self._extract_concepts(block)
+                concept_names = [c["name"] for c in block.concepts] if block.concepts else []
+                block.questions = self._generate_questions(block, concept_names=concept_names)
+                print(f"   ✅ Done in {time.time() - question_start:.2f}s ({len(block.questions)} questions, {len(block.concepts)} concepts)")
+
+        # Step 4: Pre-compute concept embeddings (outside Neo4j transactions)
+        all_concepts = [(i, c) for i, b in enumerate(content_blocks) for c in b.concepts]
+        if all_concepts:
+            print(f"🔢 Pre-computing embeddings for {len(all_concepts)} concepts...")
+            concept_embed_start = time.time()
+
+            def generate_concept_embedding(args: tuple) -> tuple:
+                block_idx, concept = args
+                embed_input = f"{concept['name']}: {concept.get('description', '')}"
+                concept["embedding"] = embed_text(embed_input)
+                return block_idx, concept
+
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                futures = [executor.submit(generate_concept_embedding, (bi, c)) for bi, c in all_concepts]
+                for future in as_completed(futures):
+                    future.result()  # Embeddings are set in-place on concept dicts
+
+            print(f"   ✅ Concept embeddings done in {time.time() - concept_embed_start:.2f}s")
 
         total_elapsed = time.time() - total_start
         total_questions = sum(len(b.questions) for b in content_blocks)
-        print(f"✅ All {len(content_blocks)} blocks enriched in {total_elapsed:.2f}s ({total_questions} questions)")
+        total_concepts = sum(len(b.concepts) for b in content_blocks)
+        print(f"✅ All {len(content_blocks)} blocks enriched in {total_elapsed:.2f}s ({total_questions} questions, {total_concepts} concepts)")
         return content_blocks
 
     def _combine_context(self, block: ContentBlock) -> str:
@@ -2238,7 +2286,111 @@ class IngestionPipeline:
         if block.table_descriptions:
             components.append("\n".join(block.table_descriptions))
         return "\n\n".join(components)
-    def _generate_questions(self, block: ContentBlock, max_retries: int = 2) -> List[Question]:
+
+    def _extract_concepts(self, block: ContentBlock, max_retries: int = 1) -> List[dict]:
+        """
+        Extract atomic knowledge concepts from a content block.
+        Uses the same Cerebras endpoint as question generation.
+        Returns list of concept dicts: {name, type, description, difficulty_level, prerequisites}.
+        """
+        import httpx
+
+        topic_info = ""
+        if block.section_title:
+            topic_info = f"TOPIC: {block.section_title}"
+            if block.chapter_title:
+                topic_info += f" (from {block.chapter_title})"
+
+        prompt = f"""Extract 3-8 atomic knowledge concepts from this educational content.
+
+{topic_info}
+CONTENT:
+{block.combined_context[:6000]}
+
+Each concept should be:
+- Atomic: One testable idea, not a whole chapter
+- Named clearly: A student would recognize the term
+- Typed: definition | theorem | procedure | formula | principle | term
+
+DIFFICULTY CALIBRATION:
+- basic: Single, standalone facts or definitions (e.g., "Neuron", "Hormone")
+- intermediate: Concepts requiring understanding of 1-2 prerequisites (e.g., "Synapse" requires knowing neurons)
+- advanced: Concepts requiring synthesis of multiple simpler concepts OR involving multi-step processes (e.g., "Feedback mechanism" requires hormone + target organ + regulation loop)
+
+Aim for roughly 30% basic, 50% intermediate, 20% advanced distribution.
+
+For each concept, identify prerequisites (other concepts a student must know first).
+Prerequisites should be concept names that appear in this same document (or foundational knowledge).
+
+Output ONLY valid JSON:
+{{"concepts": [{{"name": "...", "type": "definition|theorem|procedure|formula|principle|term", "description": "1-2 sentence summary", "difficulty_level": "basic|intermediate|advanced", "prerequisites": ["concept name", ...]}}]}}"""
+
+        for attempt in range(max_retries + 1):
+            try:
+                response = httpx.post(
+                    GROQ_URL,
+                    headers={
+                        "Authorization": f"Bearer {GROQ_API_KEY}",
+                        "Content-Type": "application/json"
+                    },
+                    json={
+                        "model": "qwen/qwen3-32b",
+                        "messages": [
+                            {"role": "system", "content": "You are an educational content analyst. Output valid JSON only."},
+                            {"role": "user", "content": prompt}
+                        ],
+                        "max_tokens": 3000,
+                        "temperature": 0.2
+                    },
+                    timeout=60.0
+                )
+
+                if response.status_code == 429:
+                    time.sleep(2 ** attempt)
+                    continue
+
+                if response.status_code != 200:
+                    print(f"   ⚠️ Concept extraction API error: {response.status_code}")
+                    continue
+
+                text = response.json()["choices"][0]["message"]["content"]
+
+                # Strip Qwen3 thinking tags if present
+                import re as _re
+                text = _re.sub(r'<think>.*?</think>', '', text, flags=_re.DOTALL).strip()
+
+                # Parse JSON
+                start = text.find('{')
+                end = text.rfind('}') + 1
+                if start != -1 and end > start:
+                    data = json.loads(text[start:end])
+                    concepts = data.get("concepts", [])
+                    # Validate and normalize
+                    valid_types = {"definition", "theorem", "procedure", "formula", "principle", "term"}
+                    valid_difficulties = {"basic", "intermediate", "advanced"}
+                    result = []
+                    for c in concepts:
+                        if not c.get("name") or not c.get("description"):
+                            continue
+                        result.append({
+                            "name": c["name"].strip(),
+                            "type": c.get("type", "term").lower() if c.get("type", "").lower() in valid_types else "term",
+                            "description": c["description"].strip()[:500],
+                            "difficulty_level": c.get("difficulty_level", "intermediate").lower() if c.get("difficulty_level", "").lower() in valid_difficulties else "intermediate",
+                            "prerequisites": [p.strip() for p in c.get("prerequisites", []) if isinstance(p, str) and p.strip()]
+                        })
+                    return result
+
+            except Exception as e:
+                if attempt < max_retries:
+                    print(f"   ⚠️ Concept extraction attempt {attempt+1} failed: {e}")
+                    time.sleep(1)
+                    continue
+                print(f"   ❌ Concept extraction failed after {max_retries+1} attempts: {e}")
+
+        return []
+
+    def _generate_questions(self, block: ContentBlock, max_retries: int = 2, concept_names: List[str] = None) -> List[Question]:
         """
         Generate structured questions for a topic-level content block.
 
@@ -2256,7 +2408,22 @@ class IngestionPipeline:
         """
         import httpx
         import json
+        import random
         from lib.voice_optimizer import optimize_for_tts
+
+        # Build concept tagging instruction if concept names provided
+        concept_tagging_instruction = ""
+        if concept_names:
+            concept_list = "\n".join(f"- {name}" for name in concept_names)
+            concept_tagging_instruction = f"""
+CONCEPT TAGGING (CRITICAL):
+The following concepts have been extracted from this content:
+{concept_list}
+
+For EACH question, include a "tested_concepts" field listing 1-3 concept names
+from the list above that this specific question tests. Be precise — only include
+concepts the question directly assesses, not tangentially related ones.
+"""
 
         # Build figure info for prompt if figures exist
         has_figures = hasattr(block, 'figure_map') and block.figure_map
@@ -2282,7 +2449,7 @@ IMPORTANT - This content includes {len(block.figure_map)} figure(s):
 {topic_info}
 CONTENT:
 {block.combined_context[:8000]}
-{figure_instruction}
+{figure_instruction}{concept_tagging_instruction}
 REQUIREMENTS - Generate exactly 12 questions (2 per Bloom's level):
 
 BLOOM'S TAXONOMY - Generate EXACTLY 2 questions for EACH level:
@@ -2332,6 +2499,7 @@ FOR ALL QUESTIONS:
 FOR LONG ANSWER:
 - question_type: "long_answer"
 - expected_time: 5-10 minutes
+- correct_answer: A concise model answer (2-4 sentences) covering the key points
 
 FOR MULTIPLE CHOICE:
 - question_type: "multiple_choice"
@@ -2346,18 +2514,18 @@ FOR MULTIPLE CHOICE:
 Output ONLY valid JSON:
 {{
   "questions": [
-    {{"text": "...", "bloom_level": "remember", "difficulty": "basic", "question_type": "multiple_choice", "expected_time": 2, "key_points": ["..."], "options": ["A...", "B...", "C...", "D..."], "correct_answer": "A", "figure_ref": null}},
-    {{"text": "...", "bloom_level": "remember", "difficulty": "basic", "question_type": "multiple_choice", "expected_time": 2, "key_points": ["..."], "options": ["A...", "B...", "C...", "D..."], "correct_answer": "B", "figure_ref": null}},
-    {{"text": "...", "bloom_level": "understand", "difficulty": "intermediate", "question_type": "multiple_choice", "expected_time": 2, "key_points": ["..."], "options": ["..."], "correct_answer": "C", "figure_ref": null}},
-    {{"text": "...", "bloom_level": "understand", "difficulty": "intermediate", "question_type": "multiple_choice", "expected_time": 3, "key_points": ["..."], "options": ["..."], "correct_answer": "A", "figure_ref": null}},
-    {{"text": "...", "bloom_level": "apply", "difficulty": "intermediate", "question_type": "multiple_choice", "expected_time": 3, "key_points": ["..."], "options": ["..."], "correct_answer": "B", "figure_ref": null}},
-    {{"text": "...", "bloom_level": "apply", "difficulty": "intermediate", "question_type": "multiple_choice", "expected_time": 3, "key_points": ["..."], "options": ["..."], "correct_answer": "D", "figure_ref": null}},
-    {{"text": "...", "bloom_level": "analyze", "difficulty": "advanced", "question_type": "multiple_choice", "expected_time": 3, "key_points": ["..."], "options": ["..."], "correct_answer": "A", "figure_ref": null}},
-    {{"text": "...", "bloom_level": "analyze", "difficulty": "advanced", "question_type": "long_answer", "expected_time": 7, "key_points": ["..."], "figure_ref": null}},
-    {{"text": "...", "bloom_level": "evaluate", "difficulty": "advanced", "question_type": "long_answer", "expected_time": 8, "key_points": ["..."], "figure_ref": null}},
-    {{"text": "...", "bloom_level": "evaluate", "difficulty": "advanced", "question_type": "long_answer", "expected_time": 7, "key_points": ["..."], "figure_ref": null}},
-    {{"text": "...", "bloom_level": "create", "difficulty": "advanced", "question_type": "long_answer", "expected_time": 10, "key_points": ["..."], "figure_ref": null}},
-    {{"text": "...", "bloom_level": "create", "difficulty": "advanced", "question_type": "multiple_choice", "expected_time": 3, "key_points": ["..."], "options": ["..."], "correct_answer": "C", "figure_ref": null}}
+    {{"text": "...", "bloom_level": "remember", "difficulty": "basic", "question_type": "multiple_choice", "expected_time": 2, "key_points": ["..."], "options": ["A...", "B...", "C...", "D..."], "correct_answer": "A", "tested_concepts": ["concept1"], "figure_ref": null}},
+    {{"text": "...", "bloom_level": "remember", "difficulty": "basic", "question_type": "multiple_choice", "expected_time": 2, "key_points": ["..."], "options": ["A...", "B...", "C...", "D..."], "correct_answer": "B", "tested_concepts": ["concept1"], "figure_ref": null}},
+    {{"text": "...", "bloom_level": "understand", "difficulty": "intermediate", "question_type": "multiple_choice", "expected_time": 2, "key_points": ["..."], "options": ["..."], "correct_answer": "C", "tested_concepts": ["concept1", "concept2"], "figure_ref": null}},
+    {{"text": "...", "bloom_level": "understand", "difficulty": "intermediate", "question_type": "multiple_choice", "expected_time": 3, "key_points": ["..."], "options": ["..."], "correct_answer": "A", "tested_concepts": ["concept2"], "figure_ref": null}},
+    {{"text": "...", "bloom_level": "apply", "difficulty": "intermediate", "question_type": "multiple_choice", "expected_time": 3, "key_points": ["..."], "options": ["..."], "correct_answer": "B", "tested_concepts": ["concept1"], "figure_ref": null}},
+    {{"text": "...", "bloom_level": "apply", "difficulty": "intermediate", "question_type": "multiple_choice", "expected_time": 3, "key_points": ["..."], "options": ["..."], "correct_answer": "D", "tested_concepts": ["concept2", "concept3"], "figure_ref": null}},
+    {{"text": "...", "bloom_level": "analyze", "difficulty": "advanced", "question_type": "multiple_choice", "expected_time": 3, "key_points": ["..."], "options": ["..."], "correct_answer": "A", "tested_concepts": ["concept1", "concept2"], "figure_ref": null}},
+    {{"text": "...", "bloom_level": "analyze", "difficulty": "advanced", "question_type": "long_answer", "expected_time": 7, "key_points": ["..."], "correct_answer": "Model answer here...", "tested_concepts": ["concept3"], "figure_ref": null}},
+    {{"text": "...", "bloom_level": "evaluate", "difficulty": "advanced", "question_type": "long_answer", "expected_time": 8, "key_points": ["..."], "correct_answer": "Model answer here...", "tested_concepts": ["concept1", "concept3"], "figure_ref": null}},
+    {{"text": "...", "bloom_level": "evaluate", "difficulty": "advanced", "question_type": "long_answer", "expected_time": 7, "key_points": ["..."], "correct_answer": "Model answer here...", "tested_concepts": ["concept2"], "figure_ref": null}},
+    {{"text": "...", "bloom_level": "create", "difficulty": "advanced", "question_type": "long_answer", "expected_time": 10, "key_points": ["..."], "correct_answer": "Model answer here...", "tested_concepts": ["concept1", "concept2", "concept3"], "figure_ref": null}},
+    {{"text": "...", "bloom_level": "create", "difficulty": "advanced", "question_type": "multiple_choice", "expected_time": 3, "key_points": ["..."], "options": ["..."], "correct_answer": "C", "tested_concepts": ["concept3"], "figure_ref": null}}
   ]
 }}
 
@@ -2433,19 +2601,15 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
         last_error = None
         for attempt in range(max_retries + 1):
             try:
-                # Use Cerebras for question generation (higher rate limits with pay-as-you-go)
-                api_url = CEREBRAS_URL
-                api_key = CEREBRAS_API_KEY
-                model = "gpt-oss-120b"
-
+                # Use GPT-OSS-120B via Cerebras for question generation (fast + good quality)
                 response = httpx.post(
-                    api_url,
+                    CEREBRAS_URL,
                     headers={
-                        "Authorization": f"Bearer {api_key}",
+                        "Authorization": f"Bearer {CEREBRAS_API_KEY}",
                         "Content-Type": "application/json"
                     },
                     json={
-                        "model": model,
+                        "model": "gpt-oss-120b",
                         "messages": [
                             {"role": "system", "content": "You are an educational question generator. Output valid JSON only."},
                             {"role": "user", "content": prompt}
@@ -2469,7 +2633,7 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
                     if attempt < max_retries:
                         time.sleep(1)
                         continue
-                    print(f"   ⚠️ GPT OSS error: {response.status_code}")
+                    print(f"   ⚠️ GPT-OSS API error: {response.status_code}")
                     return []
 
                 result = response.json()
@@ -2498,6 +2662,7 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
                     question_text = q.get("text", "")
                     question_type_str = q.get("question_type", "multiple_choice").lower()
                     options = q.get("options", [])
+                    correct_answer = q.get("correct_answer", "")
 
                     # Determine question type
                     if question_type_str == "long_answer":
@@ -2505,7 +2670,29 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
                     else:
                         q_type = QuestionType.MULTIPLE_CHOICE
 
+                    # MCQ answer shuffle — fix LLM bias toward "A"
+                    if q_type == QuestionType.MULTIPLE_CHOICE and options and correct_answer:
+                        correct_idx = ord(correct_answer.upper()) - ord('A')
+                        if 0 <= correct_idx < len(options):
+                            correct_text = options[correct_idx]
+                            random.shuffle(options)
+                            new_idx = options.index(correct_text)
+                            correct_answer = chr(ord('A') + new_idx)
+
+                    # Parse tested_concepts from LLM response
+                    tested_concepts = [
+                        c.strip() for c in q.get("tested_concepts", [])
+                        if isinstance(c, str) and c.strip()
+                    ]
+
                     try:
+                        # Build spoken_options after shuffle
+                        spoken_opts = (
+                            [optimize_for_tts(opt) for opt in options]
+                            if options and q_type == QuestionType.MULTIPLE_CHOICE
+                            else None
+                        )
+
                         questions.append(Question(
                             text=question_text,
                             bloom_level=parse_bloom_level(q.get("bloom_level", "understand")),
@@ -2514,10 +2701,10 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
                             expected_time=q.get("expected_time", 5 if q_type == QuestionType.LONG_ANSWER else 2),
                             key_points=q.get("key_points", []),
                             options=options if q_type == QuestionType.MULTIPLE_CHOICE else None,
-                            correct_answer=q.get("correct_answer") if q_type == QuestionType.MULTIPLE_CHOICE else None,
-                            # TTS: questions are read verbatim
+                            correct_answer=correct_answer or None,
+                            tested_concepts=tested_concepts,
                             spoken_text=optimize_for_tts(question_text),
-                            spoken_options=[optimize_for_tts(opt) for opt in options] if options and q_type == QuestionType.MULTIPLE_CHOICE else None,
+                            spoken_options=spoken_opts,
                             figure_ref=figure_ref,
                             image_url=image_url,
                             image_description=image_desc
@@ -2753,67 +2940,156 @@ DESCRIPTION: [your detailed description]"""
                 block_ids=block_ids
             )
 
-    def _create_question_set(self, tx, block_id: str, questions: List[Question], doc_id: str):
+    def _create_concept_nodes(self, tx, block_id: str, concepts: List[dict], doc_id: str):
         """
-        Create a single QuestionSet node containing all questions for a ContentBlock.
-        Stores questions as JSON array instead of separate nodes (78% node reduction).
+        Create Concept nodes and TEACHES/REQUIRES relationships for a ContentBlock.
+        Concepts are atomic knowledge units linked to the content that teaches them.
         """
         from datetime import datetime
-        
-        # Convert questions to JSON-serializable format
-        questions_json = json.dumps([
-            {
-                "question_id": f"{block_id}::q::{idx}",
-                "text": q.text,
-                "bloom_level": q.bloom_level.value,
-                "difficulty": q.difficulty.value,
-                "question_type": q.question_type.value,
-                "expected_time": q.expected_time,
-                "key_points": q.key_points or [],
-                "options": q.options or [],
-                "correct_answer": q.correct_answer or "",
-                "image_url": q.image_url,
-                "image_description": q.image_description
-            }
-            for idx, q in enumerate(questions)
-        ])
-        
-        # Calculate difficulty distribution
-        difficulty_dist = {}
-        for q in questions:
-            diff = q.difficulty.value
-            difficulty_dist[diff] = difficulty_dist.get(diff, 0) + 1
 
-        # Calculate Bloom's taxonomy distribution
-        bloom_dist = {}
-        for q in questions:
-            bloom = q.bloom_level.value
-            bloom_dist[bloom] = bloom_dist.get(bloom, 0) + 1
+        for idx, concept in enumerate(concepts):
+            concept_id = f"{doc_id}::concept::{concept['name'].lower().replace(' ', '_')}"
 
+            # Use pre-computed embedding from enrich_content_blocks (avoids HTTP calls in transaction)
+            embedding = concept.get("embedding", [])
+
+            # Decay factor and difficulty rank (for ON MATCH: keep max difficulty)
+            decay_map = {"basic": 0.03, "intermediate": 0.05, "advanced": 0.07}
+            difficulty_rank_map = {"basic": 1, "intermediate": 2, "advanced": 3}
+            decay_factor = decay_map.get(concept.get("difficulty_level", "intermediate"), 0.05)
+            difficulty_rank = difficulty_rank_map.get(concept.get("difficulty_level", "intermediate"), 2)
+
+            # Create concept node and link to ContentBlock
+            tx.run(
+                """
+                MERGE (c:Concept {concept_id: $concept_id})
+                ON CREATE SET c.name = $name,
+                              c.doc_id = $doc_id,
+                              c.type = $type,
+                              c.description = $description,
+                              c.difficulty_level = $difficulty_level,
+                              c.difficulty_rank = $difficulty_rank,
+                              c.embedding = $embedding,
+                              c.decay_factor = $decay_factor,
+                              c.created_at = $created_at
+                ON MATCH SET c.difficulty_level = CASE
+                                 WHEN $difficulty_rank > coalesce(c.difficulty_rank, 0)
+                                 THEN $difficulty_level ELSE c.difficulty_level END,
+                             c.difficulty_rank = CASE
+                                 WHEN $difficulty_rank > coalesce(c.difficulty_rank, 0)
+                                 THEN $difficulty_rank ELSE coalesce(c.difficulty_rank, 0) END,
+                             c.embedding = CASE
+                                 WHEN size(c.embedding) = 0 THEN $embedding ELSE c.embedding END
+                WITH c
+                MATCH (cb:ContentBlock {block_id: $block_id})
+                MERGE (cb)-[:TEACHES]->(c)
+                """,
+                name=concept["name"],
+                doc_id=doc_id,
+                concept_id=concept_id,
+                type=concept.get("type", "term"),
+                description=concept.get("description", ""),
+                difficulty_level=concept.get("difficulty_level", "intermediate"),
+                difficulty_rank=difficulty_rank,
+                embedding=embedding,
+                decay_factor=decay_factor,
+                block_id=block_id,
+                created_at=datetime.utcnow().isoformat()
+            )
+
+        # Create prerequisite relationships (REQUIRES) within the same document
+        for concept in concepts:
+            for prereq_name in concept.get("prerequisites", []):
+                tx.run(
+                    """
+                    MATCH (c1:Concept {name: $name, doc_id: $doc_id})
+                    MATCH (c2:Concept {name: $prereq_name, doc_id: $doc_id})
+                    WHERE c1 <> c2
+                    MERGE (c1)-[:REQUIRES]->(c2)
+                    """,
+                    name=concept["name"],
+                    prereq_name=prereq_name,
+                    doc_id=doc_id
+                )
+
+    def _create_question_nodes(self, tx, block_id: str, questions: List, doc_id: str):
+        """
+        Create individual Question nodes from a ContentBlock's questions.
+        Links each Question to specific Concepts via TESTS relationship using tested_concepts.
+        Falls back to block-level linking if tested_concepts is empty.
+        """
+        for idx, q in enumerate(questions):
+            question_id = f"{block_id}::q::{idx}"
+            tested_concepts = q.tested_concepts if hasattr(q, 'tested_concepts') else []
+
+            # Create the question node
+            tx.run(
+                """
+                MERGE (q:Question {question_id: $question_id})
+                ON CREATE SET q.text = $text,
+                              q.bloom_level = $bloom_level,
+                              q.difficulty = $difficulty,
+                              q.question_type = $question_type,
+                              q.expected_time = $expected_time,
+                              q.key_points = $key_points,
+                              q.options = $options,
+                              q.correct_answer = $correct_answer,
+                              q.tested_concepts = $tested_concepts,
+                              q.doc_id = $doc_id,
+                              q.block_id = $block_id
+                """,
+                question_id=question_id,
+                text=q.text,
+                bloom_level=q.bloom_level.value,
+                difficulty=q.difficulty.value,
+                question_type=q.question_type.value,
+                expected_time=q.expected_time,
+                key_points=q.key_points or [],
+                options=q.options or [],
+                correct_answer=q.correct_answer or "",
+                tested_concepts=tested_concepts,
+                doc_id=doc_id,
+                block_id=block_id
+            )
+
+            # Link to specific concepts via tested_concepts, or fall back to block-level
+            if tested_concepts:
+                # Per-question concept linking: only link to concepts this question actually tests
+                for concept_name in tested_concepts:
+                    concept_id = f"{doc_id}::concept::{concept_name.lower().replace(' ', '_')}"
+                    tx.run(
+                        """
+                        MATCH (q:Question {question_id: $question_id})
+                        MATCH (c:Concept {concept_id: $concept_id})
+                        MERGE (q)-[:TESTS]->(c)
+                        """,
+                        question_id=question_id,
+                        concept_id=concept_id
+                    )
+            else:
+                # Fallback: link to all concepts from parent block (backward compat)
+                tx.run(
+                    """
+                    MATCH (q:Question {question_id: $question_id})
+                    MATCH (cb:ContentBlock {block_id: $block_id})-[:TEACHES]->(c:Concept)
+                    MERGE (q)-[:TESTS]->(c)
+                    """,
+                    question_id=question_id,
+                    block_id=block_id
+                )
+
+    def _create_cross_document_links(self, tx, doc_id: str):
+        """Create RELATED_TO relationships between concepts with the same name across documents."""
         tx.run(
             """
-            MATCH (cb:ContentBlock {block_id: $block_id})
-            CREATE (qs:QuestionSet {
-                questionset_id: $questionset_id,
-                questions: $questions_json,
-                total_count: $total_count,
-                difficulty_distribution: $difficulty_dist,
-                bloom_distribution: $bloom_dist,
-                generated_at: $generated_at,
-                doc_id: $doc_id
-            })
-            CREATE (cb)-[:HAS_QUESTIONS]->(qs)
+            MATCH (c1:Concept {doc_id: $doc_id})
+            MATCH (c2:Concept)
+            WHERE c1.name = c2.name AND c1.doc_id <> c2.doc_id
+            MERGE (c1)-[:RELATED_TO {weight: 1.0, cross_document: true}]->(c2)
             """,
-            block_id=block_id,
-            questionset_id=f"{block_id}::qs",
-            questions_json=questions_json,
-            total_count=len(questions),
-            difficulty_dist=json.dumps(difficulty_dist),
-            bloom_dist=json.dumps(bloom_dist),
-            generated_at=datetime.utcnow().isoformat(),
             doc_id=doc_id
         )
-    
+
     def persist_to_neo4j(self, doc_id: str, doc_meta: dict, content_blocks: List[ContentBlock]):
         """
         Persist document, content blocks, and questions to Neo4j.
@@ -2890,19 +3166,33 @@ DESCRIPTION: [your detailed description]"""
                 session.execute_write(self._create_content_block, payload)
                 print(f"✅ Created ContentBlock {i+1}/{len(content_blocks)}")
                 
-                # 3. Create QuestionSet for this block (all questions in one node)
+                # 3. Create Concept nodes and TEACHES/REQUIRES relationships
+                if block.concepts:
+                    session.execute_write(
+                        self._create_concept_nodes,
+                        block_id,
+                        block.concepts,
+                        doc_id
+                    )
+                    print(f"  ✅ Created {len(block.concepts)} Concept nodes")
+
+                # 4. Create individual Question nodes (linked to Concepts via TESTS if concepts exist)
                 if block.questions:
                     session.execute_write(
-                        self._create_question_set,
+                        self._create_question_nodes,
                         block_id,
                         block.questions,
                         doc_id
                     )
-                    print(f"  ✅ Created QuestionSet with {len(block.questions)} questions")
+                    print(f"  ✅ Created {len(block.questions)} Question nodes")
 
-            # 4. Create hierarchy nodes (Chapter, Section) for hierarchy-aware retrieval
+            # 6. Create hierarchy nodes (Chapter, Section) for hierarchy-aware retrieval
             session.execute_write(self._create_hierarchy_nodes, doc_id, content_blocks)
             print("✅ Created hierarchy nodes (Chapters, Sections)")
+
+            # 7. Create cross-document concept links
+            session.execute_write(self._create_cross_document_links, doc_id)
+            print("✅ Created cross-document concept links")
 
         persist_elapsed = time.time() - persist_start
         if skipped_blocks > 0:

@@ -159,6 +159,14 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
             print(f"❌ Failed to save report to Postgres: {e}")
             # Don't fail the task — report was generated successfully
 
+        # 5b. Update student mastery graph (non-blocking)
+        try:
+            from services.mastery_service import update_student_mastery
+            update_student_mastery(user_id, exam_id, questions, report_dict)
+            print(f"✅ Student mastery updated in Neo4j for session {exam_id}")
+        except Exception as e:
+            print(f"⚠️ Mastery update failed (non-blocking): {e}")
+
         update_progress(task_id, 90, "cleanup", "Cleaning up...")
 
         # 6. NOW cleanup QP from Redis (after correction is done)

@@ -60,6 +60,9 @@ class State(MessagesState):
     # Language support for Tamil/Indic exams
     language: str = "en"                          # "en", "ta", "hi", etc.
 
+    # Student memory/mastery context (set once at session start, persists via checkpointer)
+    student_persona: Optional[dict] = None
+
 
 
 #redis initialization
@@ -122,6 +125,8 @@ def advance_to_next_question(qp_id: str, current_index: int, reason: str = "answ
                 "bloom_level": q.get('bloom_level', 'remember'),
                 "correct_answer": q.get('correct_answer', ''),
                 "key_points": q.get('key_points', []),
+                "image_url": q.get('image_url'),
+                "image_description": q.get('image_description'),
             }
         }
     except Exception as e:
@@ -297,6 +302,8 @@ def preload_first_question(qp_id: str) -> tuple[dict, int]:
                 "bloom_level": q.get('bloom_level', 'remember'),
                 "correct_answer": q.get('correct_answer', ''),
                 "key_points": q.get('key_points', []),
+                "image_url": q.get('image_url'),
+                "image_description": q.get('image_description'),
             }
             return first_question, len(questions)
         return None, 0
@@ -601,8 +608,29 @@ def agent(state: State) -> State:
         exam_start_time=state.get("exam_start_time") or time.time()
     )
 
-    # Combine: base prompt + summary + question context
-    full_prompt = base_prompt + "\n\n" + summary_section + question_context
+    # Inject student persona (mastery context) if available
+    persona_section = ""
+    persona = state.get("student_persona")
+    if persona:
+        weak = ", ".join(c["name"] for c in persona.get("weak_concepts", [])[:5])
+        strong = ", ".join(c["name"] for c in persona.get("strong_concepts", [])[:3])
+        gaps = ", ".join(
+            f"{g['concept']} (needed for {g['needed_for']})"
+            for g in persona.get("prerequisite_gaps", [])
+        )
+        persona_section = f"""
+[STUDENT PROFILE — adapt your behavior, do NOT read this aloud]
+Weak areas: {weak or 'none identified'}
+Strong areas: {strong or 'none identified'}
+Overall mastery: {persona.get('overall_mastery', 'unknown')}
+Prerequisite gaps: {gaps or 'none'}
+When the student answers questions related to their weak areas, ask one brief follow-up
+to check depth of understanding before moving on. For strong areas, accept answers quickly.
+If you notice improvement on previously weak concepts, briefly acknowledge it.
+"""
+
+    # Combine: persona + base prompt + summary + question context
+    full_prompt = persona_section + base_prompt + "\n\n" + summary_section + question_context
 
     system_message = SystemMessage(content=full_prompt)
 
@@ -627,27 +655,9 @@ def agent(state: State) -> State:
     if not state.get("exam_started") and len(state["messages"]) > 2:
         state["exam_started"] = True
 
-    # Set response metadata for data channel
-    current_question = state.get("current_question")
-    human_messages = [m for m in state["messages"] if isinstance(m, HumanMessage)]
-
-    if True:  # Always set response type
-        if current_question:
-            last_human = human_messages[-1].content if human_messages else ""
-
-            if len(human_messages) == 1:
-                state["response_type"] = "instruction"
-                state["response_options"] = None
-            elif any(p in last_human.lower() for p in ["next question", "next", "skip", "move on", "continue", "proceed", "next one", "go ahead"]) or state.get("exam_started") and current_question.get("text") in response.content:
-                state["response_type"] = "question"
-                state["response_options"] = current_question.get("options") or None
-            else:
-                is_feedback = any(word in response.content.lower() for word in ["correct", "incorrect", "good", "well done", "try again"])
-                state["response_type"] = "feedback" if is_feedback else "follow_up"
-                state["response_options"] = None
-        else:
-            state["response_type"] = "instruction"
-            state["response_options"] = None
+    # NOTE: response_type / response_options are no longer set here.
+    # Data channel messages are now sent by realtime_exam.py using
+    # index-change detection via aget_state(), not keyword matching.
 
     return state
 
