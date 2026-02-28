@@ -329,7 +329,8 @@ function MentalMapTreemap({ data }: { data: MentalMap }) {
                             data={treemapData}
                             dataKey="size"
                             stroke="#fff"
-                            content={({ x, y, width, height, name, fill }: any) => {
+                            // @ts-expect-error Recharts Treemap content prop accepts render functions at runtime
+                            content={({ x, y, width, height, name, fill }: { x: number; y: number; width: number; height: number; name: string; fill: string }) => {
                                 if (width < 30 || height < 20) return null
                                 return (
                                     <g>

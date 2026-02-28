@@ -10,23 +10,25 @@ import {
   Mic,
   FileText,
   Brain,
-  BarChart3,
   GraduationCap,
   Check,
   ArrowRight,
   Play,
   Sparkles,
-  Zap,
   Target,
-  Layers,
   MessageSquare,
   Stethoscope,
   Scale,
   Cpu,
-  Trophy,
   ChevronDown,
   Globe,
   Volume2,
+  Eye,
+  Share2,
+  Clock,
+  TrendingDown,
+  GitBranch,
+  TrendingUp,
   type LucideIcon
 } from "lucide-react"
 
@@ -354,7 +356,7 @@ export default function Home() {
             >
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/80 border border-border/50 text-sm font-medium text-muted-foreground mb-4">
                 <Sparkles className="h-4 w-4 text-primary" />
-                AI-Powered Voice Examinations
+                AI-Powered Visual + Voice Exams
               </span>
             </motion.div>
 
@@ -394,9 +396,9 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.95 }}
             >
-              Traditional studying is passive. VOXAM makes it active. Upload your
-              materials, have real conversations with AI, and discover what you
-              actually know — before your exam does.
+              Upload your materials. Explain concepts out loud. VOXAM tracks what you
+              know, what you&apos;ve forgotten, and what you need next — building a mastery
+              map that makes every exam smarter than the last.
             </motion.p>
 
             <motion.div
@@ -455,54 +457,54 @@ export default function Home() {
             >
               <span className="text-primary font-medium mb-4 block">Features</span>
               <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                Voice-First Learning
+                Voice + Mastery
               </h2>
               <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
-                Experience education reimagined. Our AI understands not just what you say,
-                but how deeply you understand it.
+                Speak to prove understanding. Build a mastery graph that remembers
+                everything — so the AI always knows where to push you next.
               </p>
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <FeatureCard
-                icon={Mic}
-                title="Real-time Voice Exams"
-                description="Feels like talking to a real tutor — instant responses, natural conversation flow. Practice speaking your answers out loud."
+                icon={Eye}
+                title="See It. Speak It."
+                description="Questions, options, and images appear on screen. You explain your answer out loud. Not a phone call — a real exam, with visuals and voice."
                 accent="primary"
                 delay={0}
               />
               <FeatureCard
-                icon={MessageSquare}
-                title="Chat With Your Notes"
-                description="Not ready to talk? Chat with your documents instead. Ask questions, get explanations, and explore concepts at your own pace."
-                accent="accent"
+                icon={Brain}
+                title="Socratic Follow-ups"
+                description="Can't bluff a follow-up question. The AI probes until it finds where understanding breaks — then helps you rebuild it."
+                accent="emerald"
                 delay={0.1}
               />
               <FeatureCard
-                icon={FileText}
-                title="Smart Document Ingestion"
-                description="Drop any PDF or notes — we turn them into personalized exam questions in seconds. No manual setup required."
-                accent="amber"
+                icon={Share2}
+                title="Your Knowledge Graph"
+                description="Every concept you study becomes a node. Prerequisites, connections, mastery levels — all tracked across every exam you take."
+                accent="accent"
                 delay={0.2}
               />
               <FeatureCard
-                icon={Brain}
-                title="Socratic Questioning"
-                description="Don't just answer — explain. Our AI pushes you to truly understand, not just memorize. Build real comprehension."
-                accent="emerald"
+                icon={Clock}
+                title="It Remembers What You Forget"
+                description="Concepts decay over time. VOXAM models how memory fades and surfaces what's slipping — before your exam does."
+                accent="amber"
                 delay={0.3}
               />
               <FeatureCard
                 icon={Target}
-                title="Adaptive Difficulty"
-                description="Start easy, get harder as you improve. The AI meets you where you are and challenges you to grow."
+                title="Adaptive Probing"
+                description="The AI reads your mastery profile before question one. Weak areas get harder follow-ups. Strong areas move fast."
                 accent="primary"
                 delay={0.4}
               />
               <FeatureCard
-                icon={BarChart3}
-                title="Deep Analytics"
-                description="See exactly which concepts you've mastered and which need more work. Know where to focus your study time."
+                icon={MessageSquare}
+                title="Chat With Your Notes"
+                description="Ask anything about your materials. Get answers that cite the exact paragraph. Study at your own pace when you're not ready to talk."
                 accent="accent"
                 delay={0.5}
               />
@@ -555,20 +557,20 @@ export default function Home() {
                 {
                   step: "01",
                   title: "Upload Your Notes",
-                  description: "Drop your PDFs, lecture notes, or textbook chapters. Our AI processes and understands the content in seconds.",
+                  description: "PDFs, textbooks, handwritten notes. AI extracts concepts and builds your knowledge graph — no manual setup required.",
                   icon: FileText
                 },
                 {
                   step: "02",
-                  title: "Start a Voice Exam",
-                  description: "Choose between Exam mode for rigorous testing or Learn mode for guided exploration with hints allowed.",
+                  title: "See Questions. Speak Answers.",
+                  description: "Questions and images appear on screen. Explain your answer out loud. The AI listens, follows up, and adapts in real time.",
                   icon: Mic
                 },
                 {
                   step: "03",
-                  title: "Get Deep Insights",
-                  description: "Receive comprehensive feedback and correction reports that identify exactly where to focus your studying.",
-                  icon: GraduationCap
+                  title: "Watch Your Mastery Grow",
+                  description: "Track what you know, what's fading, and what to study next. Every exam makes the next one smarter.",
+                  icon: TrendingUp
                 }
               ].map((item, index) => (
                 <motion.div
@@ -724,7 +726,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Bloom's Taxonomy Section */}
+        {/* Your Brain, Mapped — Mastery Section */}
         <section className="py-32 relative overflow-hidden">
           <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/2 h-[600px]">
             <FloatingOrb size={400} color="primary" delay={0} />
@@ -739,21 +741,38 @@ export default function Home() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6 }}
               >
-                <span className="text-primary font-medium mb-4 block">Pedagogy First</span>
+                <span className="text-primary font-medium mb-4 block">Mastery System</span>
                 <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
-                  Built on Bloom&apos;s Taxonomy
+                  Your Brain, Mapped
                 </h2>
                 <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
-                  We don&apos;t just ask you to remember facts. Our AI dynamically adjusts
-                  question complexity to traverse all six levels of cognitive learning,
-                  ensuring comprehensive mastery.
+                  Every exam builds your mastery graph. Every concept tracked.
+                  The more you use VOXAM, the smarter it gets about what you need.
                 </p>
 
                 <div className="space-y-4">
                   {[
-                    { title: "Remember & Understand", desc: "Recall facts and explain basic concepts", color: "bg-blue-500" },
-                    { title: "Apply & Analyze", desc: "Use information in new situations and draw connections", color: "bg-purple-500" },
-                    { title: "Evaluate & Create", desc: "Justify decisions and produce original work", color: "bg-primary" }
+                    {
+                      title: "Forgetting Curves",
+                      desc: "We model how memory fades. Get nudged to revisit concepts before they slip away.",
+                      Icon: TrendingDown,
+                      color: "text-amber-500",
+                      bg: "bg-amber-500/20"
+                    },
+                    {
+                      title: "Prerequisite Gaps",
+                      desc: "Struggling with Kirchhoff's Laws? Maybe because Ohm's Law isn't solid yet. We find the root.",
+                      Icon: GitBranch,
+                      color: "text-purple-500",
+                      bg: "bg-purple-500/20"
+                    },
+                    {
+                      title: "Adaptive Exams",
+                      desc: "Your AI examiner reads your mastery profile. It pushes harder where you're weak, moves fast where you're strong.",
+                      Icon: Target,
+                      color: "text-primary",
+                      bg: "bg-primary/20"
+                    }
                   ].map((item, i) => (
                     <motion.div
                       key={i}
@@ -763,7 +782,9 @@ export default function Home() {
                       viewport={{ once: true }}
                       transition={{ duration: 0.4, delay: i * 0.1 }}
                     >
-                      <div className={`w-1.5 h-14 rounded-full ${item.color} shrink-0`} />
+                      <div className={`w-10 h-10 rounded-xl ${item.bg} flex items-center justify-center shrink-0`}>
+                        <item.Icon className={`h-5 w-5 ${item.color}`} />
+                      </div>
                       <div>
                         <h3 className="font-semibold text-lg mb-1">{item.title}</h3>
                         <p className="text-muted-foreground">{item.desc}</p>
@@ -784,32 +805,55 @@ export default function Home() {
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
                   <CardHeader className="relative">
                     <CardTitle className="flex items-center gap-3">
-                      <Layers className="h-6 w-6 text-primary" />
-                      Cognitive Assessment
+                      <Share2 className="h-6 w-6 text-primary" />
+                      Mastery Overview
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="relative space-y-6">
+                  <CardContent className="relative space-y-5">
                     {[
-                      { label: "Knowledge Retrieval", value: 95, color: "bg-blue-500" },
-                      { label: "Critical Analysis", value: 88, color: "bg-purple-500" },
-                      { label: "Creative Synthesis", value: 72, color: "bg-primary" }
+                      { concept: "Ohm's Law", mastery: 92, trend: "stable", lastReview: "2d ago", color: "bg-emerald-500" },
+                      { concept: "Kirchhoff's Laws", mastery: 64, trend: "decaying", lastReview: "12d ago", color: "bg-amber-500" },
+                      { concept: "RC Circuits", mastery: 38, trend: "decaying", lastReview: "21d ago", color: "bg-red-500" },
+                      { concept: "Thevenin's Theorem", mastery: 85, trend: "improving", lastReview: "3d ago", color: "bg-emerald-500" }
                     ].map((item, i) => (
-                      <div key={i} className="space-y-2">
-                        <div className="flex justify-between text-sm font-medium">
-                          <span>{item.label}</span>
-                          <span className="text-muted-foreground">{item.value}%</span>
+                      <motion.div
+                        key={i}
+                        className="space-y-2"
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4, delay: i * 0.15 }}
+                      >
+                        <div className="flex justify-between items-center text-sm">
+                          <span className="font-medium">{item.concept}</span>
+                          <div className="flex items-center gap-2">
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${
+                              item.trend === "stable" ? "bg-emerald-500/10 text-emerald-500" :
+                              item.trend === "improving" ? "bg-blue-500/10 text-blue-500" :
+                              "bg-amber-500/10 text-amber-500"
+                            }`}>
+                              {item.trend === "decaying" ? `fading · ${item.lastReview}` : item.lastReview}
+                            </span>
+                            <span className="text-muted-foreground font-medium">{item.mastery}%</span>
+                          </div>
                         </div>
                         <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
                           <motion.div
                             className={`h-full ${item.color}`}
                             initial={{ width: 0 }}
-                            whileInView={{ width: `${item.value}%` }}
+                            whileInView={{ width: `${item.mastery}%` }}
                             viewport={{ once: true }}
                             transition={{ duration: 1, delay: i * 0.2 }}
                           />
                         </div>
-                      </div>
+                      </motion.div>
                     ))}
+                    <div className="pt-3 border-t border-border/50">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <TrendingDown className="h-3.5 w-3.5 text-amber-500" />
+                        <span>2 concepts need review before they slip</span>
+                      </div>
+                    </div>
                   </CardContent>
                 </Card>
               </motion.div>
@@ -994,7 +1038,7 @@ export default function Home() {
               transition={{ duration: 0.6 }}
             >
               <p className="text-xl md:text-2xl text-muted-foreground font-medium mb-8">
-                Built by students who were tired of passive studying
+                Built by students who were tired of not knowing what they actually know.
               </p>
               <div className="flex flex-wrap justify-center gap-8 md:gap-16">
                 <div className="text-center">
@@ -1002,12 +1046,12 @@ export default function Home() {
                   <div className="text-sm text-muted-foreground">Voice Exams + Chat</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-3xl md:text-4xl font-bold text-gradient mb-2">Any Subject</div>
-                  <div className="text-sm text-muted-foreground">Works with your notes</div>
+                  <div className="text-3xl md:text-4xl font-bold text-gradient mb-2">Concept-Level</div>
+                  <div className="text-sm text-muted-foreground">Mastery tracking</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-3xl md:text-4xl font-bold text-gradient mb-2">Your Pace</div>
-                  <div className="text-sm text-muted-foreground">Learn or Exam mode</div>
+                  <div className="text-3xl md:text-4xl font-bold text-gradient mb-2">Forgetting Curves</div>
+                  <div className="text-sm text-muted-foreground">Memory decay tracking</div>
                 </div>
               </div>
             </motion.div>
@@ -1164,12 +1208,12 @@ export default function Home() {
               transition={{ duration: 0.6 }}
             >
               <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                Stop Reading.
+                Stop Guessing
                 <br />
-                <span className="text-gradient">Start Understanding.</span>
+                <span className="text-gradient">What You Know.</span>
               </h2>
               <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
-                Your first 15 minutes are free. No credit card required.
+                Upload your notes. Build your mastery graph. Know exactly where you stand.
               </p>
               <Link href="/login">
                 <Button size="lg" className="h-14 rounded-full px-10 text-base font-medium glow-blue">
