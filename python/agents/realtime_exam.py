@@ -9,11 +9,14 @@ Key features:
 - Interruption handling with prosody classification
 """
 import asyncio
+import logging
 import os
 import time as time_module
 from datetime import datetime, timezone
 from typing import Optional
 from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
+
+logger = logging.getLogger(__name__)
 
 import json as _json
 
@@ -45,6 +48,7 @@ async def send_question_data(room, question: dict, index: int, total: int):
     )
     print(f"📤 Sent question {index + 1}/{total} data to frontend")
 from agents.exam_agent import graph as exam_agent_graph, State as ExamState, preload_first_question
+from agents.guardrails import check_violations, truncate_for_voice, get_fallback
 from lib.tts_queue import TTSQueue, classify_with_prosody, TurnMetadata, InterruptionIntent
 
 # Grace period for reconnection (in seconds)
@@ -304,6 +308,38 @@ async def start_exam_agent(
     await tts_queue.start()
     print("🔊 TTS Queue started for streaming responses")
 
+    async def apply_guardrails(response: str, current_question: dict | None) -> str:
+        """Check response for violations, retry once via LLM if found, fallback if retry also fails."""
+        from langchain_core.messages import SystemMessage as _SysMsg
+        from agents.exam_agent import llm as exam_llm
+
+        # Length guard (always applies)
+        response = truncate_for_voice(response)
+
+        # Violation check
+        violation = check_violations(response, current_question)
+        if violation is None:
+            return response  # Clean — vast majority of cases
+
+        # Single LLM retry
+        logger.warning(f"Guardrail violation: {violation}")
+        retry_prompt = (
+            f"Your previous response violated exam rules ({violation}). "
+            "Respond again as a neutral exam proctor — do NOT reveal answers, hints, or key points. "
+            "Keep it brief for voice."
+        )
+        try:
+            retry_response = await exam_llm.ainvoke([_SysMsg(content=retry_prompt)])
+            retry_text = truncate_for_voice(retry_response.content)
+            if check_violations(retry_text, current_question) is None:
+                return retry_text  # Retry succeeded
+        except Exception:
+            pass
+
+        # Retry also failed — hardcoded fallback (last resort)
+        logger.warning(f"Guardrail retry also failed, using fallback for {violation}")
+        return get_fallback(violation)
+
     # Shutdown event for graceful termination
     shutdown_event = asyncio.Event()
 
@@ -533,6 +569,9 @@ async def start_exam_agent(
                     if cached_question and cached_total:
                         await send_question_data(room, cached_question, 0, cached_total)
 
+                    # Guardrail check on greeting (LLM output)
+                    ai_response = await apply_guardrails(ai_response, cached_question)
+
                     # Stream TTS greeting (enqueue to TTSQueue)
                     await tts_queue.enqueue(ai_response)
                     try:
@@ -649,6 +688,11 @@ async def start_exam_agent(
                             if isinstance(msg, ToolMessage) and "[EMIT_THINKING]" in str(msg.content):
                                 thinking_text = str(msg.content).replace("[EMIT_THINKING]", "").strip()
                                 if thinking_text:
+                                    # Quick guardrail (no LLM retry — speed > variety for filler)
+                                    current_q = prev_state.values.get("current_question") if prev_state and prev_state.values else None
+                                    violation = check_violations(thinking_text, current_q)
+                                    if violation:
+                                        thinking_text = get_fallback(violation)
                                     print(f"💭 Speaking thinking: {thinking_text}")
                                     # Enqueue for immediate TTS (non-blocking)
                                     await tts_queue.enqueue(thinking_text)
@@ -678,6 +722,11 @@ async def start_exam_agent(
 
                         if new_question is None and new_index > 0:
                             await send_data_message(room, "exam_complete", "All questions completed.")
+
+                # Guardrail check on final LLM response
+                # Use prev_state's question (the one the response was generated for)
+                current_q_for_guard = prev_state.values.get("current_question") if prev_state and prev_state.values else None
+                final_response = await apply_guardrails(final_response, current_q_for_guard)
 
                 # Enqueue final response to TTS queue
                 await tts_queue.enqueue(final_response)

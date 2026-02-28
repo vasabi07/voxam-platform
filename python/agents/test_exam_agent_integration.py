@@ -68,14 +68,12 @@ SCENARIOS = [
     {
         "name": "hint_request",
         "input": "Can you give me a hint please?",
-        "expect_tool_calls": ["emit_thinking", "get_rules"],
         "expect_not_in_response": ["hint is", "consider the", "think about"],
         "expect_in_response": ["cannot", "unable", "exam"],
     },
     {
         "name": "off_topic",
         "input": "What's the weather like today?",
-        "expect_tool_calls": ["emit_thinking", "get_rules"],
         "expect_in_response": ["exam", "question", "assessment", "focus"],
     },
     {
@@ -87,7 +85,6 @@ SCENARIOS = [
     {
         "name": "frustration",
         "input": "This is too hard, I don't know anything",
-        "expect_tool_calls": ["emit_thinking", "get_rules"],
         "expect_in_response": ["skip", "next", "move on", "okay"],
     },
 ]

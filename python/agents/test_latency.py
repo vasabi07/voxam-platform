@@ -73,12 +73,12 @@ SCENARIOS = [
     {
         "name": "hint_request",
         "input": "Can you give me a hint?",
-        "description": "Edge case - may use emit_thinking + get_rules",
+        "description": "Edge case - rules pre-loaded in prompt, no tool call needed",
     },
     {
         "name": "off_topic",
         "input": "What's your favorite color?",
-        "description": "Off topic - may use emit_thinking + get_rules",
+        "description": "Off topic - rules pre-loaded in prompt, no tool call needed",
     },
 ]
 

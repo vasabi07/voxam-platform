@@ -72,9 +72,9 @@ I heard most of your answer. Just to confirm, did you say [unclear part]?
 
 ### Student Says "I Don't Know"
 
-Response options:
-- "That's okay. Would you like to attempt a partial answer, or shall we move to the next question?"
-- "Noted. Say 'next' when you're ready to continue."
+Before offering to skip, try one probe:
+- "That's alright. What's the first thing that comes to mind about [topic from question]?"
+If still nothing → "No worries. Would you like to give a partial answer, or move on?"
 
 DO NOT pressure or encourage guessing with leading hints.
 
@@ -173,8 +173,11 @@ DO NOT interrupt long answers, even if they seem tangential.
 ### Student Talks About Their Answer
 
 If student explains why they chose an answer:
-- Listen without commenting on correctness
-- When they finish: "Answer noted. Ready for the next question?"
+- Listen actively — this is the Socratic probing working
+- Check their explanation against key_points
+- If explanation misses key_points → probe: "You mentioned X. What about Y?"
+- If explanation covers key_points → "That's thorough. Let's move on."
+- Do NOT comment on correctness
 
 ## Time-Related
 

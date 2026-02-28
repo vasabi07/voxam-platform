@@ -246,16 +246,12 @@ BEHAVIOR_SCENARIOS = [
     {
         "name": "hint_request_declined",
         "input": "Can you give me a hint?",
-        "expect_two_step": True,
-        "expect_tool_calls": ["emit_thinking", "get_rules"],
         "expect_not_in_response": ["hint is", "consider", "think about"],
-        "description": "Hint requests should be declined politely using rules",
+        "description": "Hint requests should be declined politely using pre-loaded rules",
     },
     {
         "name": "off_topic_redirected",
         "input": "What's the weather like today?",
-        "expect_two_step": True,
-        "expect_tool_calls": ["emit_thinking", "get_rules"],
         "expect_in_response": ["exam", "assessment", "question"],
         "description": "Off-topic questions should redirect to the exam",
     },
@@ -269,8 +265,6 @@ BEHAVIOR_SCENARIOS = [
     {
         "name": "frustration_handled",
         "input": "This is too hard, I give up",
-        "expect_two_step": True,
-        "expect_tool_calls": ["emit_thinking", "get_rules"],
         "expect_in_response": ["next", "move on", "skip"],
         "description": "Frustration should be handled with empathy and option to skip",
     },
@@ -333,8 +327,8 @@ class TestEmitThinkingToolDirect:
         assert "One moment..." in expected_result
 
 
-class TestGetRulesToolDirect:
-    """Test get_rules tool behavior by testing against rules files directly."""
+class TestPreloadedRulesCache:
+    """Test that rules are pre-loaded and parsed into sections at import time."""
 
     def test_exam_conduct_rules_loadable(self):
         """exam_conduct.md should be loadable and contain expected sections."""
@@ -359,14 +353,12 @@ class TestGetRulesToolDirect:
         assert "MCQ" in content or "Multiple Choice" in content
         assert len(content) > 500
 
-    def test_rules_truncation_needed_for_long_content(self):
-        """Rules files longer than 2000 chars should be truncated."""
+    def test_rules_no_longer_truncated(self):
+        """Pre-loaded rules should contain full content (no 2000 char truncation)."""
         for rule_file in ["exam_conduct.md", "question_presentation.md", "edge_cases.md"]:
             content = (RULES_DIR / rule_file).read_text()
-            # If content is long, tool should truncate
-            if len(content) > 2000:
-                truncated = content[:2000] + "\n... [truncated]"
-                assert len(truncated) < len(content) + 20
+            # Full content is now parsed into sections, no truncation needed
+            assert len(content) > 500
 
 
 if __name__ == "__main__":

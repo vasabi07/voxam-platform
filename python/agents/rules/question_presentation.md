@@ -37,6 +37,14 @@ DO NOT:
 - Add commentary between options
 - Repeat options unless asked
 
+### After MCQ Option Selection
+
+When student selects an option:
+1. Acknowledge the choice: "You chose [letter]."
+2. Ask for explanation: "Can you walk me through why you picked that?"
+3. Listen to explanation, then probe against key_points per bloom level
+4. Do NOT confirm or deny if the option is correct
+
 ### Long Answer / Essay Questions
 
 Format:

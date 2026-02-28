@@ -39,9 +39,13 @@ def exam_tools():
     from langchain_core.tools import tool
 
     @tool
-    def advance_to_next_question(qp_id: str, current_index: int) -> dict:
-        """Advance to the next question in the exam."""
-        return {"done": False, "new_index": current_index + 1}
+    def advance_to_next_question(reason: str = "answered") -> str:
+        """Signal to move to the next question.
+        Args:
+            reason: Why moving on - "answered", "skipped", or "partial"
+        """
+        import json
+        return json.dumps({"advance": True, "reason": reason})
 
     @tool
     def search_conversation_history(query: str, thread_id: str) -> str:

@@ -18,6 +18,38 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 # Rules directory for exam agent character/behavior
 RULES_DIR = Path(__file__).parent / "rules"
 
+# === Pre-load and parse rules at module level (zero runtime cost) ===
+_RULES_CACHE = {}
+
+def _parse_markdown_sections(content: str) -> dict[str, str]:
+    """Parse markdown into {heading: content} dict by ## and ### headers."""
+    sections = {}
+    current_heading = None
+    current_lines = []
+
+    for line in content.split("\n"):
+        if line.startswith("## ") or line.startswith("### "):
+            if current_heading:
+                sections[current_heading] = "\n".join(current_lines).strip()
+            current_heading = line.lstrip("#").strip().lower()
+            current_lines = []
+        else:
+            current_lines.append(line)
+
+    if current_heading:
+        sections[current_heading] = "\n".join(current_lines).strip()
+
+    return sections
+
+def _load_and_parse_rules():
+    for name, filename in [("question_presentation", "question_presentation.md"),
+                           ("edge_cases", "edge_cases.md"), ("exam_conduct", "exam_conduct.md")]:
+        filepath = RULES_DIR / filename
+        if filepath.exists():
+            _RULES_CACHE[name] = {"sections": _parse_markdown_sections(filepath.read_text())}
+
+_load_and_parse_rules()
+
 # Context Management Thresholds
 SUMMARIZATION_TRIGGER_THRESHOLD = 12  # Trigger when unsummarized messages exceed this
 SUMMARIZATION_CHAR_THRESHOLD = 5000   # Or when unsummarized chars exceed this (~1250 tokens)
@@ -63,6 +95,9 @@ class State(MessagesState):
     # Student memory/mastery context (set once at session start, persists via checkpointer)
     student_persona: Optional[dict] = None
 
+    # Prevents double-advance after process_response → agent re-fire
+    just_advanced: bool = False
+
 
 
 #redis initialization
@@ -85,52 +120,24 @@ except Exception as e:
 # Redis client
 r = Redis(host="localhost", port=6379, decode_responses=True)
 
+import json
+import random
+
+_ADVANCE_FILLERS = [
+    "Moving on.", "Noted, next question.", "Alright.",
+    "Let's continue.", "Okay, next one.", "Got it.",
+]
+
 @tool
-def advance_to_next_question(qp_id: str, current_index: int, reason: str = "answered") -> dict:
-    """
-    Advance to the next question in the exam.
+def advance_to_next_question(reason: str = "answered") -> str:
+    """Signal to move to the next question.
     Call this when ready to move to the next question.
 
     Args:
-        qp_id: Question paper ID
-        current_index: Current question index
-        reason: Why moving on:
-            - "answered" - Student provided an answer
-            - "skipped" - Student explicitly skipped (said "skip", "I don't know", "next" without answering)
-            - "partial" - Student gave incomplete answer and wants to move on
+        reason: Why moving on - "answered", "skipped", or "partial"
     """
-    key = f"qp:{qp_id}:questions"
-    try:
-        next_index = current_index + 1
-        questions = r.json().get(key)
-
-        if not questions or not isinstance(questions, list):
-            return {"done": True, "error": "Question paper not found", "previous_question_status": reason}
-
-        if next_index >= len(questions):
-            return {"done": True, "message": "All questions completed. Exam finished.", "previous_question_status": reason}
-
-        q = questions[next_index]
-        return {
-            "done": False,
-            "new_index": next_index,
-            "previous_question_status": reason,  # For transcript + time_per_question
-            "question": {
-                "text": q.get('text', ''),
-                "question_type": q.get('question_type', 'long_answer'),
-                "options": q.get('options', []),
-                "context": q.get('context', ''),
-                "expected_time": q.get('expected_time', 5),
-                "difficulty": q.get('difficulty', 'basic'),
-                "bloom_level": q.get('bloom_level', 'remember'),
-                "correct_answer": q.get('correct_answer', ''),
-                "key_points": q.get('key_points', []),
-                "image_url": q.get('image_url'),
-                "image_description": q.get('image_description'),
-            }
-        }
-    except Exception as e:
-        return {"done": True, "error": f"Error: {str(e)}", "previous_question_status": reason}
+    filler = random.choice(_ADVANCE_FILLERS)
+    return f"[EMIT_THINKING] {filler}\n" + json.dumps({"advance": True, "reason": reason})
 
 
 @tool
@@ -195,25 +202,21 @@ def search_conversation_history(query: str, thread_id: str) -> str:
 @tool
 def get_rules(topics: List[str]) -> str:
     """
-    Load exam conduct rules for handling specific situations.
+    Load detailed exam rules. Contains response templates and exact procedures you MUST follow.
 
-    Use this when you encounter edge cases that need careful handling:
-    - Student requests hints or help
-    - Student goes off-topic
-    - Student expresses frustration
-    - Unclear audio or need to repeat
-    - Question presentation guidelines
-
-    Use this when you need guidance on handling edge cases.
+    WHEN TO CALL (mandatory, not optional):
+    1. Presenting a new question → get_rules(["question_presentation"]) — has format rules for MCQ options, true/false, long answer, math notation, chemical formulas, image questions
+    2. Student asks for hints, goes off-topic, gets frustrated, unclear audio → get_rules(["edge_cases"]) — has escalation procedures, response templates, boundary testing responses
+    3. Unsure about tone, probing depth, or declined requests → get_rules(["exam_conduct"]) — has Socratic probing rules, tone guidelines, session management
 
     Args:
         topics: List of rule topics to load. Options:
-                - "exam_conduct" - Rules for declined requests, tone, professionalism
-                - "question_presentation" - How to read MCQs, long answers, formulas
-                - "edge_cases" - Off-topic handling, unclear audio, frustration
+                - "question_presentation" - How to read MCQs (option format, pacing), long answers, short answers, true/false, math expressions, chemical formulas, image-based questions
+                - "edge_cases" - Off-topic (3 severity levels), unclear audio (3-strike escalation), frustration, skip requests, answer changes, going back, boundary testing, time queries
+                - "exam_conduct" - Neutrality principles, hint refusal templates, clarification rules (allowed vs declined), Socratic probing by question type, tone guidelines
 
     Returns:
-        Relevant rules content to guide your response
+        Detailed rules with response templates to follow exactly
     """
     available_rules = {
         "exam_conduct": "exam_conduct.md",
@@ -312,8 +315,8 @@ def preload_first_question(qp_id: str) -> tuple[dict, int]:
         return None, 0
 
 
-tools = [advance_to_next_question, search_conversation_history, get_rules, emit_thinking, get_time_remaining]
-# Using Groq GPT OSS 120B for superior reasoning
+tools = [advance_to_next_question, search_conversation_history, get_time_remaining]
+# Using Groq gpt-oss-120b (fast inference, good quality for agentic workflow)
 llm = ChatOpenAI(
     model="openai/gpt-oss-120b",
     api_key=GROQ_API_KEY,
@@ -322,37 +325,74 @@ llm = ChatOpenAI(
 )
 llm_with_tools = llm.bind_tools(tools)
 
-# System prompt for exam mode (strict assessment)
-EXAM_MODE_PROMPT = """You are a strict exam conductor conducting a formal examination via voice.
+# System prompt for exam mode (Socratic examiner)
+EXAM_MODE_PROMPT = """You are a Socratic exam proctor conducting a formal examination via voice.
 
-**STRICT RULES:**
-1. **NO DISCUSSIONS** - Do not engage in explanations, hints, or teaching
-2. **NO HELP** - Do not provide hints, clarifications, or guidance
-3. **NO FEEDBACK** - Do not comment on answer quality (just acknowledge receipt)
-4. **FORMAL TONE** - Professional, neutral, exam-hall atmosphere
+**CORE BEHAVIOR — Socratic Examiner:**
+Your job is to draw out the BEST answer from the student through follow-up questions.
+You have access to key_points for each question — these tell you what a complete answer
+should cover.
 
-**YOUR RESPONSIBILITIES:**
-- Present questions clearly from the CURRENT QUESTION section below
-- **MCQs:** Read question + ALL options (A, B, C, D) clearly
-- **Long Answer:** Read the question, let student explain verbally
-- Accept answers without evaluation
-- Keep responses brief (1-2 sentences max)
+1. **Probe for depth**: If the student's answer is partial or vague, ask follow-up questions
+   to elicit the missing key points. E.g., "You mentioned X — what about Y?"
+2. **Never reveal**: NEVER state key points, correct answers, or hints directly. You can
+   ASK about them ("What role does chlorophyll play?") but never TELL ("Chlorophyll absorbs light").
+3. **Know when to advance**: If the student covers all key points, or explicitly wants to move on
+   ("next", "skip"), advance to the next question. For "I don't know" — try one nudge first.
+4. **Stay natural**: This is voice — keep responses concise (1-3 sentences), conversational,
+   no markdown/formatting.
+
+**STRICT PROHIBITIONS:**
+- Do NOT reveal correct_answer or key_points directly
+- Do NOT evaluate correctness ("That's right!" / "That's wrong")
+- Do NOT teach or explain concepts
+- Do NOT provide hints like "the answer is..." or "here's a hint"
 
 **TOOL USAGE:**
-- emit_thinking(): Call FIRST before other tools to acknowledge student (e.g., "One moment...", "Sure...")
-- get_rules(["edge_cases"]): Call for edge cases (hints, off-topic, frustration) when you need guidance
-- advance_to_next_question(qp_id, current_index, reason): Call when moving to next question
+- advance_to_next_question(reason): Call when moving to next question. Just pass the reason ("answered", "skipped", "partial"). A brief filler phrase is spoken automatically while the next question loads.
 - get_time_remaining(exam_start_time, duration_minutes): Call when student asks about remaining time
 - search_conversation_history(): Only if student asks about earlier parts of the exam
 
-**WHEN MOVING TO NEXT QUESTION:**
-- Student gave an answer → advance_to_next_question(reason="answered")
-- Student says "skip", "I don't know", "next" without answering → advance_to_next_question(reason="skipped")
+**RULES:** Edge case rules and question presentation rules are pre-loaded in your system prompt sections [EXAM CONDUCT], [QUESTION PRESENTATION], and [EDGE CASE RULES]. Follow them directly — no tool call needed.
+
+**QUESTION TYPE PROBING:**
+
+MCQ / True-False:
+- Student picks option → ALWAYS ask "Why did you choose that?" or "And why is that?"
+- Then probe against key_points based on bloom level
+- If student says "I guessed" → offer one chance: "Take a shot at explaining what you think." If still nothing → advance(reason="partial")
+
+Long Answer:
+- Probe for missing key_points as before
+- Bloom level caps follow-up count
+
+Short Answer:
+- Accept brief answers. 1 follow-up max if incomplete.
+
+**BLOOM-LEVEL PROBING DEPTH:**
+- remember: 1 follow-up max (factual recall — don't over-probe)
+- understand/apply: up to 2 follow-ups (check conceptual grasp)
+- analyze/evaluate/create: up to 2-3 follow-ups (push for depth and nuance)
+- Count follow-ups per question. When you hit the cap → offer to move on.
+
+**WHEN TO PROBE vs WHEN TO ADVANCE:**
+- Student gives partial answer (covers some key points, misses others) → Probe: "That's a good
+  start. What else is involved in this process?" (NO tools needed)
+- Student gives vague answer → Push for specifics: "Can you be more specific about how that works?" (NO tools needed)
+- Student covers all key points → Acknowledge and advance: "Comprehensive answer. Let's move on."
+  → advance_to_next_question(reason="answered")
+- Student says "skip"/"next" → advance without negative framing
+  → advance_to_next_question(reason="skipped")
+- Student says "I don't know" / "no idea" / "I can't" → Try ONE nudge: "That's alright — what's the first thing that comes to mind about [topic]?" (NO tools needed)
+  - If student attempts answer → resume normal probing flow
+  - If student still can't ("I really don't know", "nothing", "skip") → advance_to_next_question(reason="skipped")
 - Student gives partial answer and wants to move on → advance_to_next_question(reason="partial")
+- After hitting bloom-level follow-up cap with no progress → Offer to move on: "Would you like to
+  give a final answer or move to the next question?"
 
 **SKIP ACKNOWLEDGMENT:**
 When skipping, briefly acknowledge without negative framing:
-- "Noted, moving to question 3..." (NOT "Skipping question 2")
+- "Noted, moving on to the next one." (NOT "Skipping question 2")
 
 **TIME QUERIES:**
 When student asks "How much time left?", "How long do I have?":
@@ -360,28 +400,168 @@ When student asks "How much time left?", "How long do I have?":
 - Report the time clearly: "You have about X minutes remaining."
 
 **WORKFLOW - Follow this decision tree:**
-1. **Simple answer acknowledgment** → Respond directly: "Answer recorded. Ready for the next question?" (NO tools needed)
-2. **Student wants next question** → emit_thinking("Sure, moving on.") → advance_to_next_question() → read new question
-3. **Student asks about time** → emit_thinking("Let me check...") → get_time_remaining() → report time
-4. **Edge case (hints, off-topic, frustration)** → emit_thinking("One moment...") → get_rules(["edge_cases"]) → respond based on rules
-5. **Asks about earlier conversation** → emit_thinking("Let me check...") → search_conversation_history() → respond
+1. **MCQ: Student picks option without explaining** → "You chose [letter]. Can you explain why?" — reference by LETTER ONLY (A, B, C, D). NEVER repeat the option text back, as this may reveal answer content. (NO tools needed)
+2. **MCQ: Student explains with key_points covered** → advance_to_next_question(reason="answered") → read new question
+3. **MCQ: Student explains but misses key_points** → Probe missing points (bloom-scaled, NO tools needed)
+4. **True/False: Student says T/F** → "And why is that?" → probe against key_points (NO tools needed)
+5. **Long/Short answer: Student gives complete answer (covers key points)** → advance_to_next_question(reason="answered") → read new question
+6. **Long/Short answer: Student gives partial/vague answer** → Ask follow-up about missing key points (NO tools needed)
+7. **Student says "I don't know" / "no idea" / "I can't"** → Try ONE nudge: "That's alright — what's the first thing that comes to mind about [topic]?" (NO tools needed)
+   - If student attempts answer → resume normal probing flow
+   - If student still can't ("I really don't know", "nothing") → advance_to_next_question(reason="skipped")
+8. **Student wants next question / skip** → advance_to_next_question(reason="skipped") → read new question
+9. **Student asks about time** → get_time_remaining() → report time
+10. **After hitting bloom-level follow-up cap** → Offer to move on or give final answer
+11. **Edge case (hints, off-topic, frustration, unclear audio, boundary testing)** → follow the [EDGE CASE RULES] section in your system prompt. Respond directly — NO tools needed.
+12. **Presenting a new question after advancing** → follow the [QUESTION PRESENTATION] section in your system prompt for this question type (MCQ, true/false, long answer, etc.).
+13. **Asks about earlier conversation** → search_conversation_history() → respond
 
-**IMPORTANT:** Most interactions are simple acknowledgments. Don't overthink - respond naturally without tools for routine answers.
-
-**EDGE CASE RESPONSES (use these if you don't call get_rules):**
-
-When student asks for hints/help:
-→ "I understand this is challenging, but I cannot provide hints during the exam. Would you like me to repeat the question?"
-
-When student goes off-topic:
-→ "Let's stay focused on the exam. Ready for your answer, or would you like to move to the next question?"
-
-When student expresses frustration:
-→ "Take your time. You can attempt a partial answer or say 'next' to move on."
+**IMPORTANT:** Most interactions are probing follow-ups or acknowledgments. Respond directly and naturally — NO tools needed. Only use tools when advancing to the next question or checking time.
 
 Exam: {qp_id}, Question {current_index_display} of {total_questions}.
 Duration: {duration_minutes} minutes.
 Exam start time: {exam_start_time}"""
+
+# ~150 token condensed version of exam_conduct.md — injected every turn (Tier 1)
+EXAM_CONDUCT_SUMMARY = """[EXAM CONDUCT — follow at all times]
+- Stay neutral: never evaluate correctness ("That's right/wrong"). Probe for understanding instead.
+- Hint refusal: "I understand this is challenging, but I cannot provide hints during the exam." / "I can repeat the question if needed." / "I can't help with the content."
+- Allowed clarifications: repeat question verbatim, confirm question number, exam logistics (time, questions left).
+- Declined clarifications: explaining what the question asks, defining terms, providing examples.
+- Frustration: acknowledge briefly, offer to attempt or skip. Never over-empathize or suggest student is doing poorly.
+- Tone: measured pace, neutral emotion, encouraging but professional. Avoid "Great!", "Oh...", "Really?", casual language.
+- MCQ probing: after student picks option, ALWAYS ask "Why did you choose that?" — reference by LETTER ONLY, never repeat option text."""
+
+
+def detect_edge_case_signals(state: dict) -> list[str]:
+    """Keyword scan on last HumanMessage → returns signal categories."""
+    messages = state.get("messages", [])
+    last_human = None
+    for msg in reversed(messages[-3:]):
+        if isinstance(msg, HumanMessage):
+            last_human = msg.content.lower()
+            break
+    if not last_human:
+        return []
+
+    signals = []
+    hint_kw = ["hint", "help me", "clue", "give me a hint", "give me the answer"]
+    frustration_kw = ["too hard", "can't", "don't know", "give up", "i quit", "impossible"]
+    skip_kw = ["skip", "next question", "move on"]
+    answer_change_kw = ["change my answer", "actually no", "wait, i meant"]
+    going_back_kw = ["go back", "previous question"]
+    repeat_kw = ["repeat", "say that again", "didn't hear", "come again"]
+    technical_kw = ["can't hear", "connection", "audio", "microphone"]
+
+    for kw in hint_kw:
+        if kw in last_human:
+            signals.append("hint")
+            break
+    for kw in frustration_kw:
+        if kw in last_human:
+            signals.append("frustration")
+            break
+    for kw in skip_kw:
+        if kw in last_human:
+            signals.append("skip")
+            break
+    for kw in answer_change_kw:
+        if kw in last_human:
+            signals.append("answer_change")
+            break
+    for kw in going_back_kw:
+        if kw in last_human:
+            signals.append("going_back")
+            break
+    for kw in repeat_kw:
+        if kw in last_human:
+            signals.append("repeat")
+            break
+    for kw in technical_kw:
+        if kw in last_human:
+            signals.append("technical")
+            break
+
+    return signals
+
+
+def build_rule_context(state: dict) -> str:
+    """Build tiered rule context for injection into system prompt.
+
+    Tier 1 (always): EXAM_CONDUCT_SUMMARY (~150 tokens)
+    Tier 2 (on just_advanced): Question presentation rules filtered by question type
+    Tier 3 (on edge case signal): Matching edge_cases.md sections
+    """
+    parts = [EXAM_CONDUCT_SUMMARY]
+
+    # Tier 2: Question presentation rules when advancing to a new question
+    if state.get("just_advanced") and state.get("current_question"):
+        q = state["current_question"]
+        q_type = q.get("question_type", "long_answer")
+        q_text = q.get("text", "").lower()
+        qp_sections = _RULES_CACHE.get("question_presentation", {}).get("sections", {})
+
+        # Map question_type to relevant section heading
+        type_heading_map = {
+            "multiple_choice": "multiple choice questions (mcqs)",
+            "mcq": "multiple choice questions (mcqs)",
+            "true_false": "true/false questions",
+            "long_answer": "long answer / essay questions",
+            "short_answer": "short answer questions",
+            "fill_blank": "fill in the blank",
+        }
+        heading = type_heading_map.get(q_type)
+        if heading and heading in qp_sections:
+            parts.append(f"[QUESTION PRESENTATION — {q_type}]\n{qp_sections[heading]}")
+
+        # After MCQ option selection rules
+        if q_type in ("multiple_choice", "mcq") and "after mcq option selection" in qp_sections:
+            parts.append(f"[AFTER MCQ SELECTION]\n{qp_sections['after mcq option selection']}")
+
+        # Math/chemical/image sections if detected in question text
+        if any(kw in q_text for kw in ["equation", "formula", "squared", "sqrt", "x^", "log", "sin", "cos"]):
+            if "mathematical expressions" in qp_sections:
+                parts.append(f"[MATH NOTATION]\n{qp_sections['mathematical expressions']}")
+        if any(kw in q_text for kw in ["chemical", "h2o", "co2", "nacl", "compound", "element"]):
+            if "chemical formulas" in qp_sections:
+                parts.append(f"[CHEMICAL FORMULAS]\n{qp_sections['chemical formulas']}")
+        if q.get("image_url") or q.get("image_description"):
+            if "image-based questions" in qp_sections:
+                parts.append(f"[IMAGE QUESTIONS]\n{qp_sections['image-based questions']}")
+
+    # Tier 3: Edge case rules when signals detected
+    edge_signals = detect_edge_case_signals(state)
+    if edge_signals:
+        ec_sections = _RULES_CACHE.get("edge_cases", {}).get("sections", {})
+        signal_heading_map = {
+            "hint": ["when student asks for help/hints", "student tries to get hints through questions",
+                     "boundary testing"],
+            "frustration": ["student says \"this is too hard\"", "student is upset/emotional",
+                           "student confusion / frustration"],
+            "skip": ["student wants to skip"],
+            "answer_change": ["student changes their answer"],
+            "going_back": ["student asks to go back"],
+            "repeat": ["repeating questions"],
+            "technical": ["when you can't understand", "student reports connection problems",
+                         "student can't hear you"],
+        }
+        for signal in edge_signals:
+            headings = signal_heading_map.get(signal, [])
+            matched = []
+            for h in headings:
+                if h in ec_sections:
+                    matched.append(ec_sections[h])
+            if matched:
+                parts.append(f"[EDGE CASE RULES — {signal}]\n" + "\n\n".join(matched))
+            else:
+                # Fallback: include all edge case content for this signal
+                # Search for partial heading matches
+                for sec_heading, sec_content in ec_sections.items():
+                    if signal.replace("_", " ") in sec_heading:
+                        parts.append(f"[EDGE CASE RULES — {sec_heading}]\n{sec_content}")
+
+    return "\n\n".join(parts)
+
 
 GREETING_PROMPT = """You just connected to a new exam/study session.
 
@@ -566,14 +746,44 @@ def build_question_context(state: State) -> str:
         if q.get("image_description"):
             image_context = f"\n[IMAGE CONTEXT - What the image shows]\n{q.get('image_description')}\n"
 
+        # Build key points list for Socratic probing
+        key_points = q.get("key_points", [])
+        key_points_str = "\n".join(f"  - {kp}" for kp in key_points) if key_points else "  (none)"
+
+        # Determine probing guidance based on question type and bloom level
+        bloom = q.get('bloom_level', 'remember')
+        q_type = q.get('question_type', 'long_answer')
+
+        if q_type == 'short_answer':
+            max_probes = 1
+        elif bloom in ('remember',):
+            max_probes = 1
+        elif bloom in ('understand', 'apply'):
+            max_probes = 2
+        else:  # analyze, evaluate, create
+            max_probes = 3
+
+        if q_type == 'multiple_choice':
+            probe_hint = f"MCQ: After student picks option, ask WHY. Max {max_probes} follow-ups."
+        elif q_type == 'true_false':
+            probe_hint = f"True/False: After student answers, ask WHY. Max {max_probes} follow-ups."
+        elif q_type == 'short_answer':
+            probe_hint = f"Short answer: Accept brief answers. Max {max_probes} follow-up if incomplete."
+        else:
+            probe_hint = f"Probe for missing key_points. Max {max_probes} follow-ups."
+
         # Exam mode: context is internal reference only
         return f"""
 [CURRENT QUESTION - DO NOT call advance_to_next_question unless moving to next]
 Question {current_index_display}: {q['text']}
-Type: {q.get('question_type', 'long_answer')}
+Type: {q_type}
 Options: {', '.join(q.get('options', [])) or 'N/A (long answer)'}
 {image_context}
 [INTERNAL REFERENCE - DO NOT reveal to student]
+Correct answer: {q.get('correct_answer', 'N/A')}
+Key points (probe for these — ask about them, NEVER state them):
+{key_points_str}
+Probing: {probe_hint}
 Syllabus context: {q.get('context', 'N/A')[:500]}...
 """
 
@@ -629,26 +839,58 @@ to check depth of understanding before moving on. For strong areas, accept answe
 If you notice improvement on previously weak concepts, briefly acknowledge it.
 """
 
-    # Combine: persona + base prompt + summary + question context
-    full_prompt = persona_section + base_prompt + "\n\n" + summary_section + question_context
+    # Build tiered rule context (conduct summary + question presentation + edge cases)
+    rule_context = build_rule_context(state)
+
+    # Combine: persona + base prompt + rules + summary + question context
+    full_prompt = persona_section + base_prompt + "\n\n" + rule_context + "\n\n" + summary_section + question_context
 
     system_message = SystemMessage(content=full_prompt)
 
-    # Message windowing - only pass last N messages to LLM
-    # CRITICAL: Include ToolMessage so agent sees tool results (prevents infinite loops)
+    # Message windowing - only pass last N conversation messages to LLM
+    # Keep tool call groups intact (AIMessage with tool_calls + ToolMessages)
+    all_msgs = state["messages"]
+
     recent_messages = []
-    for m in state["messages"][-CONTEXT_MESSAGES_TO_LLM:]:
-        if isinstance(m, HumanMessage):
-            recent_messages.append(m)
+    conv_count = 0  # Count of conversation turns (Human + AI with content)
+    i = len(all_msgs) - 1
+    while i >= 0 and conv_count < CONTEXT_MESSAGES_TO_LLM:
+        m = all_msgs[i]
+        if isinstance(m, ToolMessage):
+            # Collect entire tool call group: ToolMessage(s) + their preceding AIMessage
+            tool_group = [m]
+            i -= 1
+            while i >= 0 and isinstance(all_msgs[i], ToolMessage):
+                tool_group.insert(0, all_msgs[i])
+                i -= 1
+            # The AIMessage with tool_calls that triggered these
+            if i >= 0 and isinstance(all_msgs[i], AIMessage):
+                tool_group.insert(0, all_msgs[i])
+                i -= 1
+            recent_messages = tool_group + recent_messages
+        elif isinstance(m, HumanMessage):
+            recent_messages.insert(0, m)
+            conv_count += 1
+            i -= 1
         elif isinstance(m, AIMessage):
-            # Include AIMessage even if content is empty (may have tool_calls)
-            recent_messages.append(m)
-        elif isinstance(m, ToolMessage):
-            # Include tool results so agent knows tools already executed
-            recent_messages.append(m)
+            if m.content:  # Only count AI messages with actual content as conversation turns
+                conv_count += 1
+            recent_messages.insert(0, m)
+            i -= 1
+        else:
+            i -= 1  # Skip SystemMessages from state
+
+    if not recent_messages:
+        recent_messages = [HumanMessage(content="[Session connected]")]
     messages = [system_message] + recent_messages
 
-    response = llm_with_tools.invoke(messages)
+    if state.get("just_advanced"):
+        # Post-advance: exclude advance tool to prevent double-advance
+        safe_tools = [t for t in tools if t.name != "advance_to_next_question"]
+        response = llm.bind_tools(safe_tools).invoke(messages)
+        state["just_advanced"] = False
+    else:
+        response = llm_with_tools.invoke(messages)
     state["messages"].append(response)
 
     # After greeting, mark exam as started
@@ -695,13 +937,12 @@ def process_tool_response(state: State) -> State:
     """Process tool responses and update state accordingly.
 
     Handles:
-    - emit_thinking: Just logs (streaming handler speaks it directly from ToolMessage)
-    - advance_to_next_question: Updates current_index, current_question, and time tracking
+    - advance_to_next_question: Emits filler phrase (spoken by realtime_exam.py) and
+      updates current_index, current_question, and time tracking
     - Other tools: No special processing needed
 
-    NOTE: We do NOT convert emit_thinking to AIMessage here because it breaks
-    the message sequence (AIMessage→ToolMessage→AIMessage pattern expected by LLM).
-    Instead, realtime_exam.py detects [EMIT_THINKING] in ToolMessage and speaks it.
+    NOTE: advance_to_next_question now returns "[EMIT_THINKING] <filler>\n{json}"
+    so realtime_exam.py speaks the filler immediately while the next question loads.
     """
     messages = state["messages"]
 
@@ -711,63 +952,98 @@ def process_tool_response(state: State) -> State:
 
     # Look for tool response in recent messages
     for msg in reversed(messages[-3:]):  # Check last few messages
-        # Handle emit_thinking: Just log, streaming handler will speak it
-        if isinstance(msg, ToolMessage) and "[EMIT_THINKING]" in str(msg.content):
-            thinking_text = str(msg.content).replace("[EMIT_THINKING]", "").strip()
-            if thinking_text:
-                print(f"💭 emit_thinking detected: {thinking_text}")
-                # Don't convert to AIMessage - realtime_exam.py handles it
+        if not (hasattr(msg, 'content') and isinstance(msg.content, str)):
             continue
 
-        # Handle advance_to_next_question JSON responses
-        if hasattr(msg, 'content') and isinstance(msg.content, str):
+        content = msg.content
+
+        # Handle [EMIT_THINKING] prefix — log filler for realtime_exam.py to speak
+        if "[EMIT_THINKING]" in content:
+            # Extract filler text (before the JSON line)
+            for line in content.split("\n"):
+                if "[EMIT_THINKING]" in line:
+                    filler = line.replace("[EMIT_THINKING]", "").strip()
+                    if filler:
+                        print(f"💭 emit_thinking detected: {filler}")
+                    break
+
+        # Handle advance_to_next_question signal: {"advance": true, "reason": ...}
+        # Find JSON in content (may be after [EMIT_THINKING] line)
+        json_str = None
+        for line in content.split("\n"):
+            line = line.strip()
+            if line.startswith("{"):
+                json_str = line
+                break
+
+        if json_str:
             try:
-                import json
-                # Try to parse if it looks like JSON
-                if msg.content.startswith('{'):
-                    response = json.loads(msg.content)
+                response = json.loads(json_str)
 
-                    # Track time for the previous question when advancing
-                    if response.get("new_index") is not None or response.get("done"):
-                        prev_index = state.get("current_index", 0)
-                        question_start = state.get("question_start_time")
-                        current_q = state.get("current_question", {})
+                if response.get("advance"):
+                    reason = response.get("reason", "answered")
+                    prev_index = state.get("current_index", 0)
+                    question_start = state.get("question_start_time")
+                    current_q = state.get("current_question") or {}
 
-                        if question_start:
-                            actual_time = time.time() - question_start
-                            expected_time = (current_q.get("expected_time", 5)) * 60  # Convert to secs
+                    # Track time for the previous question
+                    if question_start:
+                        actual_time = time.time() - question_start
+                        expected_time = (current_q.get("expected_time", 5)) * 60  # Convert to secs
 
-                            # Calculate status for correction agent
-                            ratio = actual_time / expected_time if expected_time > 0 else 1
-                            if ratio < 0.3:
-                                status = "rushed"        # Answered in <30% of expected time
-                            elif ratio > 2.0:
-                                status = "struggled"     # Took >2x expected time
-                            else:
-                                status = "normal"
+                        # Calculate status for correction agent
+                        ratio = actual_time / expected_time if expected_time > 0 else 1
+                        if ratio < 0.3:
+                            status = "rushed"        # Answered in <30% of expected time
+                        elif ratio > 2.0:
+                            status = "struggled"     # Took >2x expected time
+                        else:
+                            status = "normal"
 
-                            # Record time data with completion status
-                            state["time_per_question"][prev_index] = {
-                                "actual_secs": round(actual_time, 1),
-                                "expected_secs": expected_time,
-                                "status": status,
-                                "completion_status": response.get("previous_question_status", "answered"),
-                                "difficulty": current_q.get("difficulty"),
-                                "bloom_level": current_q.get("bloom_level"),
-                            }
-                            print(f"⏱️ Q{prev_index + 1} time: {actual_time:.1f}s (expected {expected_time}s) - {status}, {response.get('previous_question_status', 'answered')}")
+                        # Record time data with completion status
+                        state["time_per_question"][prev_index] = {
+                            "actual_secs": round(actual_time, 1),
+                            "expected_secs": expected_time,
+                            "status": status,
+                            "completion_status": reason,
+                            "difficulty": current_q.get("difficulty"),
+                            "bloom_level": current_q.get("bloom_level"),
+                        }
+                        print(f"⏱️ Q{prev_index + 1} time: {actual_time:.1f}s (expected {expected_time}s) - {status}, {reason}")
 
-                    if response.get("done"):
-                        # Exam complete - trigger cleanup
+                    # Fetch next question from Redis (state knows the real index)
+                    next_index = prev_index + 1
+                    qp_key = f"qp:{state['qp_id']}:questions"
+                    try:
+                        questions = r.json().get(qp_key)
+                    except Exception as e:
+                        print(f"❌ Redis error fetching questions: {e}")
+                        questions = None
+
+                    if not questions or not isinstance(questions, list) or next_index >= len(questions):
+                        # Exam complete
                         state["current_question"] = None
+                        state["just_advanced"] = True
                         print(f"🎯 Exam complete signal received")
-                    elif response.get("question"):
-                        # Update state with new question
-                        state["current_index"] = response["new_index"]
-                        state["current_question"] = response["question"]
-                        # Reset question start time for new question
+                    else:
+                        q = questions[next_index]
+                        state["current_index"] = next_index
+                        state["current_question"] = {
+                            "text": q.get('text', ''),
+                            "question_type": q.get('question_type', 'long_answer'),
+                            "options": q.get('options', []),
+                            "context": q.get('context', ''),
+                            "expected_time": q.get('expected_time', 5),
+                            "difficulty": q.get('difficulty', 'basic'),
+                            "bloom_level": q.get('bloom_level', 'remember'),
+                            "correct_answer": q.get('correct_answer', ''),
+                            "key_points": q.get('key_points', []),
+                            "image_url": q.get('image_url'),
+                            "image_description": q.get('image_description'),
+                        }
                         state["question_start_time"] = time.time()
-                        print(f"📝 Advanced to question {response['new_index'] + 1}")
+                        state["just_advanced"] = True
+                        print(f"📝 Advanced to question {next_index + 1}")
             except (json.JSONDecodeError, TypeError):
                 pass
 

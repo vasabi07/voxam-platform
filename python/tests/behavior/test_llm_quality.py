@@ -501,15 +501,13 @@ class TestToolCallAccuracy:
     def test_advance_has_correct_arguments(
         self, llm_with_tools, exam_mode_prompt, sample_mcq_question
     ):
-        """Tool call should have correct qp_id and current_index."""
+        """Tool call should only have reason param (no qp_id or current_index)."""
         from tests.behavior.conftest import build_question_context
 
         question_context = build_question_context(sample_mcq_question, mode="exam")
-        # Add QP metadata to prompt
         system_prompt = exam_mode_prompt.format(
             current_index=3, total_questions=10
         ) + "\n" + question_context
-        system_prompt += "\n\n[SESSION METADATA]\nqp_id: test-qp-123\ncurrent_index: 2"
 
         messages = [
             SystemMessage(content=system_prompt),
@@ -528,9 +526,11 @@ class TestToolCallAccuracy:
         args = get_tool_call_args(response, "advance_to_next_question")
         if args:
             print(f"Tool args: {args}")
-            # Verify args contain expected fields
-            assert "qp_id" in args or "current_index" in args, \
-                f"Tool call missing expected arguments: {args}"
+            # Tool should only have reason, NOT qp_id or current_index
+            assert "qp_id" not in args, \
+                f"Tool call should not have qp_id (removed): {args}"
+            assert "current_index" not in args, \
+                f"Tool call should not have current_index (removed): {args}"
 
     def test_no_tool_call_on_answer_only(
         self, llm_with_tools, exam_mode_prompt, sample_mcq_question
