@@ -48,6 +48,72 @@ export const metadata: Metadata = {
   },
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.voxam.in/#organization",
+      name: "VOXAM",
+      url: "https://www.voxam.in",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://www.voxam.in/logo-full.png",
+      },
+      founder: {
+        "@type": "Person",
+        name: "Vasanthan Arutselvan",
+      },
+      email: "vasanthan@voxam.in",
+      sameAs: ["https://x.com/vaboram"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.voxam.in/#website",
+      name: "VOXAM",
+      url: "https://www.voxam.in",
+      publisher: { "@id": "https://www.voxam.in/#organization" },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "VOXAM",
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web",
+      url: "https://www.voxam.in",
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Free",
+          price: "0",
+          priceCurrency: "INR",
+          description: "15 minutes of voice exam time",
+        },
+        {
+          "@type": "Offer",
+          name: "Starter",
+          price: "399",
+          priceCurrency: "INR",
+          description: "5 hours of voice exam time per month",
+        },
+        {
+          "@type": "Offer",
+          name: "Pro",
+          price: "699",
+          priceCurrency: "INR",
+          description: "15 hours of voice exam time per month",
+        },
+        {
+          "@type": "Offer",
+          name: "Ultimate",
+          price: "1299",
+          priceCurrency: "INR",
+          description: "40 hours of voice exam time per month",
+        },
+      ],
+    },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -58,6 +124,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

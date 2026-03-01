@@ -92,7 +92,7 @@ export async function generateMetadata({
     openGraph: {
       title: post.meta.title,
       description: post.meta.description,
-      url: `https://voxam.in/blog/${post.meta.slug}`,
+      url: `https://www.voxam.in/blog/${post.meta.slug}`,
       siteName: "VOXAM",
       type: "article",
       publishedTime: post.meta.date,
@@ -110,8 +110,33 @@ export default async function BlogPostPage({
   const post = getPostBySlug(slug)
   if (!post) notFound()
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.meta.title,
+    author: {
+      "@type": "Person",
+      name: post.meta.author,
+    },
+    datePublished: post.meta.date,
+    description: post.meta.description,
+    publisher: {
+      "@type": "Organization",
+      name: "VOXAM",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://www.voxam.in/logo-full.png",
+      },
+    },
+    mainEntityOfPage: `https://www.voxam.in/blog/${post.meta.slug}`,
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       <div className="noise-overlay" />
 
       {/* Header */}
