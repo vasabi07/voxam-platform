@@ -9,11 +9,14 @@ export const metadata: Metadata = {
   title: "Blog - VOXAM",
   description:
     "Insights on voice-based learning, active recall, and the future of exam preparation.",
+  alternates: {
+    canonical: "/blog",
+  },
   openGraph: {
     title: "Blog - VOXAM",
     description:
       "Insights on voice-based learning, active recall, and the future of exam preparation.",
-    url: "https://voxam.in/blog",
+    url: "https://www.voxam.in/blog",
     siteName: "VOXAM",
     type: "website",
   },

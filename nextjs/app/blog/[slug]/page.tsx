@@ -89,6 +89,9 @@ export async function generateMetadata({
     title: `${post.meta.title} - VOXAM Blog`,
     description: post.meta.description,
     authors: [{ name: post.meta.author }],
+    alternates: {
+      canonical: `/blog/${post.meta.slug}`,
+    },
     openGraph: {
       title: post.meta.title,
       description: post.meta.description,
