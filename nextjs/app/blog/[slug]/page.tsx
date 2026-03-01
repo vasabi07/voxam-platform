@@ -286,7 +286,7 @@ export default async function BlogPostPage({
             </div>
           </div>
           <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-border/40 text-sm text-muted-foreground">
-            <p>&copy; 2025 VOXAM. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} VOXAM. All rights reserved.</p>
           </div>
         </div>
       </footer>

@@ -360,16 +360,13 @@ export default function Home() {
               </span>
             </motion.div>
 
-            <motion.h1
-              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.1] mb-8"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
+            <h1
+              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.1] mb-8 animate-fade-in-up"
             >
-              Learn by
+              Learn by{' '}
               <br />
               <span className="text-gradient">Speaking</span>
-            </motion.h1>
+            </h1>
 
             {/* Voice Waveform */}
             <motion.div
@@ -1279,7 +1276,7 @@ export default function Home() {
             </div>
           </div>
           <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-border/40 text-sm text-muted-foreground">
-            <p>© 2025 VOXAM. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} VOXAM. All rights reserved.</p>
           </div>
         </div>
       </footer>

@@ -15,6 +15,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.voxam.in"),
+  alternates: {
+    canonical: "/",
+  },
   title: "VOXAM - AI Voice Examination Platform for Students",
   description:
     "VOXAM is an AI-powered voice examination platform. Upload study materials, take voice-based exams with an AI tutor, and get instant feedback. Built for medical, engineering, law, and high school students.",
@@ -37,7 +41,7 @@ export const metadata: Metadata = {
     title: "VOXAM - Learn by Speaking",
     description:
       "Stop re-reading notes. Start explaining them. AI-powered voice examinations.",
-    url: "https://voxam.in",
+    url: "https://www.voxam.in",
     siteName: "VOXAM",
     type: "website",
     images: ["/logo-full.png"],

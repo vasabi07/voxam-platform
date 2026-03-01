@@ -5,43 +5,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts()
 
   const blogUrls: MetadataRoute.Sitemap = posts.map((post) => ({
-    url: `https://voxam.in/blog/${post.meta.slug}`,
+    url: `https://www.voxam.in/blog/${post.meta.slug}`,
     lastModified: new Date(post.meta.date),
-    changeFrequency: "monthly",
-    priority: 0.7,
   }))
 
   return [
     {
-      url: "https://voxam.in",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
+      url: "https://www.voxam.in",
+      lastModified: new Date("2026-02-28"),
     },
     {
-      url: "https://voxam.in/clat",
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
+      url: "https://www.voxam.in/clat",
+      lastModified: new Date("2026-02-28"),
     },
     {
-      url: "https://voxam.in/ncert",
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
+      url: "https://www.voxam.in/ncert",
+      lastModified: new Date("2026-02-28"),
     },
     {
-      url: "https://voxam.in/blog",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
+      url: "https://www.voxam.in/blog",
+      lastModified: new Date("2026-02-28"),
     },
     ...blogUrls,
-    {
-      url: "https://voxam.in/login",
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
   ]
 }
