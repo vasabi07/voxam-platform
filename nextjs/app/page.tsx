@@ -6,6 +6,10 @@ import Image from 'next/image'
 import { motion, useScroll, useTransform, useInView } from 'motion/react'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { ContainerScroll } from "@/components/ui/container-scroll"
+import { GeneralExamPreview } from "@/components/landing/exam-preview"
+import { GeneralFeaturesBento } from "@/components/landing/features-bento"
+import { FeatureSteps } from "@/components/clat/feature-steps"
 import {
   Mic,
   FileText,
@@ -17,19 +21,16 @@ import {
   Sparkles,
   Target,
   MessageSquare,
-  Stethoscope,
   Scale,
-  Cpu,
   ChevronDown,
   Globe,
   Volume2,
-  Eye,
   Share2,
   Clock,
   TrendingDown,
   GitBranch,
   TrendingUp,
-  type LucideIcon
+  Upload,
 } from "lucide-react"
 
 // Animated Voice Waveform Component
@@ -88,97 +89,6 @@ function FloatingOrb({ delay = 0, size = 300, color = "primary" }: { delay?: num
         ease: "easeInOut"
       }}
     />
-  )
-}
-
-// Feature Card with Hover Effect
-function FeatureCard({
-  icon: Icon,
-  title,
-  description,
-  accent = "primary",
-  delay = 0
-}: {
-  icon: LucideIcon
-  title: string
-  description: string
-  accent?: "primary" | "accent" | "amber" | "emerald"
-  delay?: number
-}) {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-100px" })
-
-  const accentColors: Record<string, string> = {
-    primary: "from-primary/20 to-transparent group-hover:from-primary/30",
-    accent: "from-accent/20 to-transparent group-hover:from-accent/30",
-    amber: "from-amber-500/20 to-transparent group-hover:from-amber-500/30",
-    emerald: "from-emerald-500/20 to-transparent group-hover:from-emerald-500/30"
-  }
-
-  const iconColors: Record<string, string> = {
-    primary: "text-primary",
-    accent: "text-accent",
-    amber: "text-amber-500",
-    emerald: "text-emerald-500"
-  }
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 40 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay }}
-    >
-      <Card className="group relative overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm transition-all duration-500 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5">
-        <div className={`absolute inset-0 bg-gradient-to-br ${accentColors[accent]} transition-all duration-500`} />
-        <CardHeader className="relative">
-          <div className={`mb-4 w-14 h-14 rounded-2xl bg-secondary/80 flex items-center justify-center ${iconColors[accent]} transition-transform duration-300 group-hover:scale-110`}>
-            <Icon className="h-7 w-7" />
-          </div>
-          <CardTitle className="text-xl tracking-tight">{title}</CardTitle>
-        </CardHeader>
-        <CardContent className="relative">
-          <p className="text-muted-foreground leading-relaxed">{description}</p>
-        </CardContent>
-      </Card>
-    </motion.div>
-  )
-}
-
-// Stats Counter Component
-function StatCounter({ value, label, suffix = "" }: { value: number; label: string; suffix?: string }) {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true })
-  const [count, setCount] = useState(0)
-
-  useEffect(() => {
-    if (isInView) {
-      const duration = 2000
-      const steps = 60
-      const increment = value / steps
-      let current = 0
-
-      const timer = setInterval(() => {
-        current += increment
-        if (current >= value) {
-          setCount(value)
-          clearInterval(timer)
-        } else {
-          setCount(Math.floor(current))
-        }
-      }, duration / steps)
-
-      return () => clearInterval(timer)
-    }
-  }, [isInView, value])
-
-  return (
-    <div ref={ref} className="text-center">
-      <div className="text-5xl md:text-6xl font-bold tracking-tight text-gradient">
-        {count.toLocaleString()}{suffix}
-      </div>
-      <div className="mt-2 text-muted-foreground">{label}</div>
-    </div>
   )
 }
 
@@ -268,7 +178,7 @@ export default function Home() {
   const heroY = useTransform(scrollYProgress, [0, 0.5], [0, 100])
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+    <div className="theme-scholar min-h-screen bg-background text-foreground overflow-x-hidden">
       {/* Noise Overlay */}
       <div className="noise-overlay" />
 
@@ -293,6 +203,12 @@ export default function Home() {
               className="hover:text-foreground transition-colors"
             >
               Features
+            </button>
+            <button
+              onClick={() => document.getElementById('exam-prep')?.scrollIntoView({ behavior: 'smooth' })}
+              className="hover:text-foreground transition-colors"
+            >
+              Exam Prep
             </button>
             <button
               onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })}
@@ -320,7 +236,7 @@ export default function Home() {
       </header>
 
       <main>
-        {/* Hero Section */}
+        {/* ===== HERO ===== */}
         <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
           {/* Background Effects */}
           <div className="absolute inset-0">
@@ -442,288 +358,172 @@ export default function Home() {
           </motion.div>
         </section>
 
-        {/* Features Section */}
-        <section id="features" className="py-32 relative">
-          <div className="container mx-auto px-6">
+        {/* ===== CONTAINER SCROLL + EXAM PREVIEW ===== */}
+        <section className="py-16 md:py-32 relative">
+          <ContainerScroll
+            titleComponent={
+              <div className="text-center">
+                <span className="text-primary font-medium mb-4 block text-sm tracking-wide uppercase">
+                  See How It Works
+                </span>
+                <h2
+                  className="text-3xl md:text-5xl font-bold tracking-tight"
+                  style={{ fontFamily: "'Clash Display', sans-serif" }}
+                >
+                  Your AI Examiner,{" "}
+                  <span className="text-primary">Live</span>
+                </h2>
+              </div>
+            }
+          >
+            <GeneralExamPreview />
+          </ContainerScroll>
+        </section>
+
+        {/* ===== EXAM PREP ===== */}
+        <section id="exam-prep" className="py-32 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
+          <div className="container mx-auto px-6 relative">
             <motion.div
-              className="text-center mb-20"
+              className="text-center mb-16"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <span className="text-primary font-medium mb-4 block">Features</span>
+              <span className="text-primary font-medium mb-4 block">Exam Prep</span>
               <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                Voice + Mastery
+                Start Practicing Today
               </h2>
               <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
-                Speak to prove understanding. Build a mastery graph that remembers
-                everything — so the AI always knows where to push you next.
+                Pre-built question banks or your own materials. Pick your path.
               </p>
             </motion.div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <FeatureCard
-                icon={Eye}
-                title="See It. Speak It."
-                description="Questions, options, and images appear on screen. You explain your answer out loud. Not a phone call — a real exam, with visuals and voice."
-                accent="primary"
-                delay={0}
-              />
-              <FeatureCard
-                icon={Brain}
-                title="Socratic Follow-ups"
-                description="Can't bluff a follow-up question. The AI probes until it finds where understanding breaks — then helps you rebuild it."
-                accent="emerald"
-                delay={0.1}
-              />
-              <FeatureCard
-                icon={Share2}
-                title="Your Knowledge Graph"
-                description="Every concept you study becomes a node. Prerequisites, connections, mastery levels — all tracked across every exam you take."
-                accent="accent"
-                delay={0.2}
-              />
-              <FeatureCard
-                icon={Clock}
-                title="It Remembers What You Forget"
-                description="Concepts decay over time. VOXAM models how memory fades and surfaces what's slipping — before your exam does."
-                accent="amber"
-                delay={0.3}
-              />
-              <FeatureCard
-                icon={Target}
-                title="Adaptive Probing"
-                description="The AI reads your mastery profile before question one. Weak areas get harder follow-ups. Strong areas move fast."
-                accent="primary"
-                delay={0.4}
-              />
-              <FeatureCard
-                icon={MessageSquare}
-                title="Chat With Your Notes"
-                description="Ask anything about your materials. Get answers that cite the exact paragraph. Study at your own pace when you're not ready to talk."
-                accent="accent"
-                delay={0.5}
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Trust Badges */}
-        <section className="py-16 border-y border-border/40">
-          <div className="container mx-auto px-6">
-            <motion.div
-              className="flex flex-col items-center justify-center gap-4"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <p className="text-sm text-muted-foreground">Backed by</p>
-              <div className="flex items-center gap-8">
-                <Image
-                  src="/startupbanner_deepgram.png"
-                  alt="Deepgram Startup Community - Building Success Together"
-                  width={400}
-                  height={200}
-                  className="h-24 w-auto rounded-lg"
-                />
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* How It Works Section */}
-        <section id="how-it-works" className="py-32 relative bg-secondary/30">
-          <div className="container mx-auto px-6">
-            <motion.div
-              className="text-center mb-20"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="text-primary font-medium mb-4 block">How It Works</span>
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                Three Simple Steps
-              </h2>
-            </motion.div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
-              {[
-                {
-                  step: "01",
-                  title: "Upload Your Notes",
-                  description: "PDFs, textbooks, handwritten notes. AI extracts concepts and builds your knowledge graph — no manual setup required.",
-                  icon: FileText
-                },
-                {
-                  step: "02",
-                  title: "See Questions. Speak Answers.",
-                  description: "Questions and images appear on screen. Explain your answer out loud. The AI listens, follows up, and adapts in real time.",
-                  icon: Mic
-                },
-                {
-                  step: "03",
-                  title: "Watch Your Mastery Grow",
-                  description: "Track what you know, what's fading, and what to study next. Every exam makes the next one smarter.",
-                  icon: TrendingUp
-                }
-              ].map((item, index) => (
-                <motion.div
-                  key={index}
-                  className="relative"
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: index * 0.15 }}
-                >
-                  <div className="flex flex-col items-center text-center">
-                    <div className="relative mb-8">
-                      <div className="absolute inset-0 bg-primary/30 blur-2xl" />
-                      <div className="relative w-20 h-20 rounded-2xl bg-card border border-border/50 flex items-center justify-center">
-                        <item.icon className="h-8 w-8 text-primary" />
-                      </div>
-                      <span className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center">
-                        {item.step}
-                      </span>
-                    </div>
-                    <h3 className="text-2xl font-bold mb-4">{item.title}</h3>
-                    <p className="text-muted-foreground leading-relaxed max-w-sm">{item.description}</p>
-                  </div>
-                  {index < 2 && (
-                    <div className="hidden lg:block absolute top-10 left-[calc(100%+1rem)] w-[calc(100%-2rem)]">
-                      <div className="w-full h-px bg-gradient-to-r from-border via-primary/50 to-border" />
-                    </div>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Multilingual Section */}
-        <section className="py-32 relative overflow-hidden">
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1/2 h-[600px]">
-            <FloatingOrb size={350} color="accent" delay={0} />
-            <FloatingOrb size={250} color="primary" delay={3} />
-          </div>
-
-          <div className="container mx-auto px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+              {/* CLAT Prep Card — Prominent */}
               <motion.div
-                initial={{ opacity: 0, x: -40 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
+                transition={{ duration: 0.5 }}
               >
-                <span className="text-emerald-500 font-medium mb-4 block">Multilingual</span>
-                <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
-                  Take Exams in Your Language
-                </h2>
-                <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
-                  Speak in the language you think in. VOXAM understands and responds in
-                  multiple Indian languages — so language is never a barrier to proving
-                  what you know.
-                </p>
-
-                <div className="space-y-3">
-                  {[
-                    { lang: "Hindi", script: "हिन्दी", live: true },
-                    { lang: "Tamil", script: "தமிழ்", live: true },
-                    { lang: "English", script: "English", live: true },
-                    { lang: "Telugu", script: "తెలుగు", live: false },
-                    { lang: "Kannada", script: "ಕನ್ನಡ", live: false },
-                    { lang: "Bengali", script: "বাংলা", live: false },
-                    { lang: "Marathi", script: "मराठी", live: false },
-                  ].map((item, i) => (
-                    <motion.div
-                      key={i}
-                      className="flex items-center gap-3"
-                      initial={{ opacity: 0, x: -20 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.4, delay: i * 0.07 }}
-                    >
-                      {item.live ? (
-                        <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                      ) : (
-                        <div className="w-2 h-2 rounded-full bg-muted-foreground/30" />
-                      )}
-                      <span className={`font-medium ${item.live ? 'text-foreground' : 'text-muted-foreground/60'}`}>
-                        {item.lang}
-                      </span>
-                      <span className={`text-sm ${item.live ? 'text-muted-foreground' : 'text-muted-foreground/40'}`}>
-                        {item.script}
-                      </span>
-                      {!item.live && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground/60">
-                          Coming Soon
+                <Link href="/clat" className="block group h-full">
+                  <Card className="relative overflow-hidden border-amber-500/30 bg-card/50 backdrop-blur-sm transition-all duration-500 hover:border-amber-500/50 hover:shadow-xl hover:shadow-amber-500/10 h-full">
+                    <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-transparent transition-all duration-500 group-hover:from-amber-500/20" />
+                    <CardHeader className="relative">
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 transition-transform duration-300 group-hover:scale-110">
+                          <Scale className="h-7 w-7" />
+                        </div>
+                        <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-medium text-amber-600">
+                          Launching Soon
                         </span>
-                      )}
-                    </motion.div>
-                  ))}
-                </div>
+                      </div>
+                      <CardTitle className="text-2xl tracking-tight">CLAT Prep</CardTitle>
+                    </CardHeader>
+                    <CardContent className="relative">
+                      <p className="text-muted-foreground leading-relaxed mb-6">
+                        Pre-built question bank for all 5 CLAT sections. Practice legal reasoning,
+                        current affairs, and more with voice-based AI examination.
+                      </p>
+                      <div className="grid grid-cols-3 gap-3 mb-6">
+                        {[
+                          { value: "92K+", label: "Aspirants" },
+                          { value: "25", label: "NLUs" },
+                          { value: "5", label: "Sections" },
+                        ].map((stat) => (
+                          <div key={stat.label} className="text-center p-2 rounded-lg bg-amber-500/5 border border-amber-500/10">
+                            <div className="text-sm font-bold text-amber-600">{stat.value}</div>
+                            <div className="text-[11px] text-muted-foreground">{stat.label}</div>
+                          </div>
+                        ))}
+                      </div>
+                      <span className="inline-flex items-center gap-2 text-amber-600 font-medium group-hover:gap-3 transition-all">
+                        Explore CLAT Prep <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </CardContent>
+                  </Card>
+                </Link>
               </motion.div>
 
+              {/* Upload Your Own Card */}
               <motion.div
-                className="relative"
-                initial={{ opacity: 0, x: 40 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
               >
-                <Card className="relative border-border/50 bg-card/80 backdrop-blur-xl shadow-2xl overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-primary/5" />
-                  <CardHeader className="relative">
-                    <CardTitle className="flex items-center gap-3">
-                      <Globe className="h-6 w-6 text-emerald-500" />
-                      How It Works
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="relative space-y-6">
-                    {[
-                      {
-                        step: "You speak",
-                        desc: "Answer in Hindi, Tamil, or English — however you naturally think",
-                        Icon: Mic
-                      },
-                      {
-                        step: "AI understands",
-                        desc: "Our speech engine processes your language with native-level accuracy",
-                        Icon: Brain
-                      },
-                      {
-                        step: "AI responds",
-                        desc: "Get follow-up questions and feedback in the same language",
-                        Icon: Volume2
-                      }
-                    ].map((item, i) => (
-                      <motion.div
-                        key={i}
-                        className="flex items-start gap-4 p-4 rounded-xl bg-secondary/50"
-                        initial={{ opacity: 0, y: 10 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.4, delay: i * 0.15 }}
-                      >
-                        <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
-                          <item.Icon className="h-5 w-5 text-emerald-500" />
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-emerald-500 mb-1">{item.step}</h3>
-                          <p className="text-sm text-muted-foreground">{item.desc}</p>
-                        </div>
-                      </motion.div>
-                    ))}
-                  </CardContent>
-                </Card>
+                <Link href="/login" className="block group h-full">
+                  <Card className="relative overflow-hidden border-primary/20 bg-card/50 backdrop-blur-sm transition-all duration-500 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 h-full">
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent transition-all duration-500 group-hover:from-primary/10" />
+                    <CardHeader className="relative">
+                      <div className="mb-4 w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary transition-transform duration-300 group-hover:scale-110">
+                        <Upload className="h-7 w-7" />
+                      </div>
+                      <CardTitle className="text-2xl tracking-tight">Upload Your Own</CardTitle>
+                    </CardHeader>
+                    <CardContent className="relative">
+                      <p className="text-muted-foreground leading-relaxed mb-6">
+                        Upload your PDFs, textbook chapters, or handwritten notes. VOXAM extracts
+                        concepts, generates questions, and examines you by voice — for any subject.
+                      </p>
+                      <div className="space-y-3 mb-6">
+                        {[
+                          "Works with any subject or textbook",
+                          "AI generates questions from your material",
+                          "Knowledge graph tracks every concept",
+                        ].map((item) => (
+                          <div key={item} className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                            <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                            {item}
+                          </div>
+                        ))}
+                      </div>
+                      <span className="inline-flex items-center gap-2 text-primary font-medium group-hover:gap-3 transition-all">
+                        Get Started <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </CardContent>
+                  </Card>
+                </Link>
               </motion.div>
             </div>
           </div>
         </section>
 
-        {/* Your Brain, Mapped — Mastery Section */}
+        {/* ===== FEATURES BENTO ===== */}
+        <GeneralFeaturesBento />
+
+        {/* ===== HOW IT WORKS (FeatureSteps Carousel) ===== */}
+        <section id="how-it-works">
+          <FeatureSteps
+            features={[
+              {
+                step: "Step 1",
+                title: "Upload Your Notes",
+                content: "PDFs, textbooks, handwritten notes — AI extracts concepts and builds your knowledge graph. No manual setup required.",
+                image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=1000&auto=format&fit=crop",
+              },
+              {
+                step: "Step 2",
+                title: "See Questions. Speak Answers.",
+                content: "Questions and images appear on screen. Explain your answer out loud. The AI listens, follows up, and adapts in real time.",
+                image: "https://images.unsplash.com/photo-1589903308904-1010c2294adc?w=1000&auto=format&fit=crop",
+              },
+              {
+                step: "Step 3",
+                title: "Watch Your Mastery Grow",
+                content: "Track what you know, what's fading, and what to study next. Every exam makes the next one smarter.",
+                image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop",
+              },
+            ]}
+            title="How It Works"
+            autoPlayInterval={5000}
+            variant="light"
+          />
+        </section>
+
+        {/* ===== MASTERY SYSTEM ===== */}
         <section className="py-32 relative overflow-hidden">
           <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/2 h-[600px]">
             <FloatingOrb size={400} color="primary" delay={0} />
@@ -773,7 +573,7 @@ export default function Home() {
                   ].map((item, i) => (
                     <motion.div
                       key={i}
-                      className="flex items-start gap-4 p-5 rounded-2xl bg-card/50 border border-border/50 backdrop-blur-sm"
+                      className="flex items-start gap-4 p-5 rounded-none bg-card/50 border border-border/50 backdrop-blur-sm"
                       initial={{ opacity: 0, x: -20 }}
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true }}
@@ -858,204 +658,157 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Who Is This For Section */}
-        <section className="py-32 relative bg-secondary/30">
-          <div className="container mx-auto px-6">
-            <motion.div
-              className="text-center mb-16"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="text-primary font-medium mb-4 block">Who Is This For</span>
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                Built For Students Who Want More
-              </h2>
-              <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
-                Whether you&apos;re preparing for board exams, competitive tests, or just want to
-                master your coursework — VOXAM adapts to your subject and level.
-              </p>
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                {
-                  icon: Stethoscope,
-                  title: "Medical Students",
-                  description: "Practice viva voce for anatomy, physiology, and clinical rounds",
-                  accent: "primary"
-                },
-                {
-                  icon: Cpu,
-                  title: "Engineering Students",
-                  description: "Master conceptual subjects like thermodynamics, circuits, and mechanics",
-                  accent: "accent"
-                },
-                {
-                  icon: Scale,
-                  title: "Law Students",
-                  description: "Prepare for moot court and sharpen your case analysis skills",
-                  accent: "amber"
-                },
-                {
-                  icon: GraduationCap,
-                  title: "High School Students",
-                  description: "Get ahead of the curve. Experience the future of learning before everyone else.",
-                  accent: "emerald"
-                }
-              ].map((item, index) => {
-                const accentColors: Record<string, string> = {
-                  primary: "from-primary/20 to-transparent",
-                  accent: "from-accent/20 to-transparent",
-                  amber: "from-amber-500/20 to-transparent",
-                  emerald: "from-emerald-500/20 to-transparent"
-                }
-                const iconColors: Record<string, string> = {
-                  primary: "text-primary",
-                  accent: "text-accent",
-                  amber: "text-amber-500",
-                  emerald: "text-emerald-500"
-                }
-                return (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
-                  >
-                    <Card className="relative overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm h-full">
-                      <div className={`absolute inset-0 bg-gradient-to-br ${accentColors[item.accent]}`} />
-                      <CardHeader className="relative pb-2">
-                        <div className={`mb-3 w-12 h-12 rounded-xl bg-secondary/80 flex items-center justify-center ${iconColors[item.accent]}`}>
-                          <item.icon className="h-6 w-6" />
-                        </div>
-                        <CardTitle className="text-lg">{item.title}</CardTitle>
-                      </CardHeader>
-                      <CardContent className="relative">
-                        <p className="text-sm text-muted-foreground">{item.description}</p>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                )
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Ready-Made Exam Prep Section */}
+        {/* ===== MULTILINGUAL ===== */}
         <section className="py-32 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
-          <div className="container mx-auto px-6 relative">
-            <motion.div
-              className="text-center mb-16"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="text-primary font-medium mb-4 block">Exam Prep</span>
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                Ready-Made Exam Prep
-              </h2>
-              <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
-                No uploads needed. We&apos;ve built the knowledge base. Just start practicing.
-              </p>
-            </motion.div>
+          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1/2 h-[600px]">
+            <FloatingOrb size={350} color="accent" delay={0} />
+            <FloatingOrb size={250} color="primary" delay={3} />
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+          <div className="container mx-auto px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
               <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, x: -40 }}
+                whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.6 }}
               >
-                <Link href="/clat" className="block group">
-                  <Card className="relative overflow-hidden border-amber-500/20 bg-card/50 backdrop-blur-sm transition-all duration-500 hover:border-amber-500/40 hover:shadow-xl hover:shadow-amber-500/10 h-full">
-                    <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-transparent transition-all duration-500 group-hover:from-amber-500/20" />
-                    <CardHeader className="relative">
-                      <div className="mb-4 w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 transition-transform duration-300 group-hover:scale-110">
-                        <Scale className="h-7 w-7" />
-                      </div>
-                      <CardTitle className="text-2xl tracking-tight">CLAT Prep</CardTitle>
-                    </CardHeader>
-                    <CardContent className="relative">
-                      <p className="text-muted-foreground leading-relaxed mb-4">
-                        Pre-built question bank for all 5 CLAT sections. Practice legal reasoning,
-                        current affairs, and more with voice-based AI examination.
-                      </p>
-                      <span className="inline-flex items-center gap-2 text-amber-500 font-medium group-hover:gap-3 transition-all">
-                        Explore CLAT Prep <ArrowRight className="h-4 w-4" />
+                <span className="text-emerald-500 font-medium mb-4 block">Multilingual</span>
+                <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
+                  Take Exams in Your Language
+                </h2>
+                <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
+                  Speak in the language you think in. VOXAM understands and responds in
+                  multiple Indian languages — so language is never a barrier to proving
+                  what you know.
+                </p>
+
+                <div className="space-y-3">
+                  {[
+                    { lang: "Hindi", script: "हिन्दी", live: true },
+                    { lang: "Tamil", script: "தமிழ்", live: true },
+                    { lang: "English", script: "English", live: true },
+                    { lang: "Telugu", script: "తెలుగు", live: false },
+                    { lang: "Kannada", script: "ಕನ್ನಡ", live: false },
+                    { lang: "Bengali", script: "বাংলা", live: false },
+                    { lang: "Marathi", script: "मराठी", live: false },
+                  ].map((item, i) => (
+                    <motion.div
+                      key={i}
+                      className="flex items-center gap-3"
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.4, delay: i * 0.07 }}
+                    >
+                      {item.live ? (
+                        <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                      ) : (
+                        <div className="w-2 h-2 rounded-full bg-muted-foreground/30" />
+                      )}
+                      <span className={`font-medium ${item.live ? 'text-foreground' : 'text-muted-foreground/60'}`}>
+                        {item.lang}
                       </span>
-                    </CardContent>
-                  </Card>
-                </Link>
+                      <span className={`text-sm ${item.live ? 'text-muted-foreground' : 'text-muted-foreground/40'}`}>
+                        {item.script}
+                      </span>
+                      {!item.live && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground/60">
+                          Coming Soon
+                        </span>
+                      )}
+                    </motion.div>
+                  ))}
+                </div>
+
+                <div className="mt-8 flex items-center gap-2 text-xs text-muted-foreground/60">
+                  <span>Voice AI powered by</span>
+                  <span className="font-semibold text-muted-foreground">Sarvam AI</span>
+                </div>
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                className="relative"
+                initial={{ opacity: 0, x: 40 }}
+                whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.1 }}
+                transition={{ duration: 0.6 }}
               >
-                <Link href="/ncert" className="block group">
-                  <Card className="relative overflow-hidden border-emerald-500/20 bg-card/50 backdrop-blur-sm transition-all duration-500 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/10 h-full">
-                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent transition-all duration-500 group-hover:from-emerald-500/20" />
-                    <CardHeader className="relative">
-                      <div className="mb-4 w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 transition-transform duration-300 group-hover:scale-110">
-                        <GraduationCap className="h-7 w-7" />
-                      </div>
-                      <CardTitle className="text-2xl tracking-tight">NCERT Boards</CardTitle>
-                    </CardHeader>
-                    <CardContent className="relative">
-                      <p className="text-muted-foreground leading-relaxed mb-4">
-                        Class 10 & 12 science board prep. Pre-built NCERT knowledge base for
-                        Physics, Chemistry, Biology, and Maths. Just start practicing.
-                      </p>
-                      <span className="inline-flex items-center gap-2 text-emerald-500 font-medium group-hover:gap-3 transition-all">
-                        Explore NCERT Prep <ArrowRight className="h-4 w-4" />
-                      </span>
-                    </CardContent>
-                  </Card>
-                </Link>
+                <Card className="relative border-border/50 bg-card/80 backdrop-blur-xl shadow-2xl overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-primary/5" />
+                  <CardHeader className="relative">
+                    <CardTitle className="flex items-center gap-3">
+                      <Globe className="h-6 w-6 text-emerald-500" />
+                      How It Works
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="relative space-y-6">
+                    {[
+                      {
+                        step: "You speak",
+                        desc: "Answer in Hindi, Tamil, or English — however you naturally think",
+                        Icon: Mic
+                      },
+                      {
+                        step: "AI understands",
+                        desc: "Our speech engine processes your language with native-level accuracy",
+                        Icon: Brain
+                      },
+                      {
+                        step: "AI responds",
+                        desc: "Get follow-up questions and feedback in the same language",
+                        Icon: Volume2
+                      }
+                    ].map((item, i) => (
+                      <motion.div
+                        key={i}
+                        className="flex items-start gap-4 p-4 rounded-xl bg-secondary/50"
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4, delay: i * 0.15 }}
+                      >
+                        <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                          <item.Icon className="h-5 w-5 text-emerald-500" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-emerald-500 mb-1">{item.step}</h3>
+                          <p className="text-sm text-muted-foreground">{item.desc}</p>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </CardContent>
+                </Card>
               </motion.div>
             </div>
           </div>
         </section>
 
-        {/* Platform Stats */}
-        <section className="py-20 relative">
+        {/* ===== TRUST BADGES ===== */}
+        <section className="py-16 border-y border-border/40">
           <div className="container mx-auto px-6">
             <motion.div
-              className="text-center"
+              className="flex flex-col items-center justify-center gap-4"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <p className="text-xl md:text-2xl text-muted-foreground font-medium mb-8">
-                Built by students who were tired of not knowing what they actually know.
-              </p>
-              <div className="flex flex-wrap justify-center gap-8 md:gap-16">
-                <div className="text-center">
-                  <div className="text-3xl md:text-4xl font-bold text-gradient mb-2">2 Modes</div>
-                  <div className="text-sm text-muted-foreground">Voice Exams + Chat</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl md:text-4xl font-bold text-gradient mb-2">Concept-Level</div>
-                  <div className="text-sm text-muted-foreground">Mastery tracking</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl md:text-4xl font-bold text-gradient mb-2">Forgetting Curves</div>
-                  <div className="text-sm text-muted-foreground">Memory decay tracking</div>
-                </div>
+              <p className="text-sm text-muted-foreground">Backed by</p>
+              <div className="flex items-center gap-8">
+                <Image
+                  src="/startupbanner_deepgram.png"
+                  alt="Deepgram Startup Community - Building Success Together"
+                  width={400}
+                  height={200}
+                  className="h-24 w-auto rounded-lg"
+                />
               </div>
             </motion.div>
           </div>
         </section>
 
-        {/* Pricing Section */}
+        {/* ===== PRICING ===== */}
         <section id="pricing" className="py-32 relative">
           <div className="container mx-auto px-6">
             <motion.div
@@ -1127,7 +880,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* FAQ Section */}
+        {/* ===== FAQ ===== */}
         <section id="faq" className="py-32 relative bg-secondary/30">
           <div className="container mx-auto px-6">
             <motion.div
@@ -1174,7 +927,7 @@ export default function Home() {
                   transition={{ duration: 0.4, delay: index * 0.1 }}
                 >
                   <details className="group">
-                    <summary className="flex cursor-pointer items-center justify-between rounded-2xl bg-card/80 border border-border/50 p-6 transition-colors hover:border-primary/30">
+                    <summary className="flex cursor-pointer items-center justify-between rounded-none bg-card/80 border border-border/50 p-6 transition-colors hover:border-primary/30">
                       <span className="font-semibold text-lg">{item.question}</span>
                       <ChevronDown className="h-5 w-5 text-muted-foreground transition-transform group-open:rotate-180" />
                     </summary>
@@ -1188,7 +941,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* CTA Section */}
+        {/* ===== CTA ===== */}
         <section className="py-32 relative overflow-hidden">
           <div className="absolute inset-0">
             <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-background to-accent/10" />
@@ -1250,8 +1003,9 @@ export default function Home() {
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold mb-4">Resources</h3>
+              <h3 className="font-semibold mb-4">Exam Prep</h3>
               <ul className="space-y-3 text-sm text-muted-foreground">
+                <li><Link href="/clat" className="text-amber-600 hover:text-amber-500 transition-colors">CLAT Prep</Link></li>
                 <li><Link href="/blog" className="hover:text-foreground transition-colors">Blog</Link></li>
               </ul>
             </div>
@@ -1267,7 +1021,7 @@ export default function Home() {
             </div>
           </div>
           <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-border/40 text-sm text-muted-foreground">
-            <p>© {new Date().getFullYear()} VOXAM. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} VOXAM. All rights reserved.</p>
           </div>
         </div>
       </footer>

@@ -326,3 +326,43 @@
 .animate-fade-in-up {
   animation: fade-in-up 0.8s ease-out 0.4s both;
 }
+
+/* ===== Scholar theme — landing page only ===== */
+.theme-scholar {
+  --radius: 0rem;
+  --background: #FAF9F7;
+  --foreground: #1C1917;
+  --card: #ffffff;
+  --card-foreground: #1C1917;
+  --popover: #ffffff;
+  --popover-foreground: #1C1917;
+  --primary: #0F766E;
+  --primary-foreground: #ffffff;
+  --secondary: #F0EDEA;
+  --secondary-foreground: #44403C;
+  --muted: #F0EDEA;
+  --muted-foreground: #78716C;
+  --accent: #D97706;
+  --accent-foreground: #ffffff;
+  --border: #E7E5E4;
+  --input: #F0EDEA;
+  --ring: #0F766E;
+}
+
+.theme-scholar .glow-blue {
+  box-shadow: 0 0 60px rgba(15, 118, 110, 0.3), 0 0 100px rgba(15, 118, 110, 0.1);
+}
+
+.theme-scholar .text-gradient {
+  background: linear-gradient(135deg, #0F766E 0%, #D97706 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 8s ease infinite;
+}
+
+.theme-scholar ::selection {
+  background: rgba(15, 118, 110, 0.2);
+  color: #1C1917;
+}

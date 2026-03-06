@@ -1,10 +1,16 @@
 "use client"
 
-import Link from 'next/link'
-import Image from 'next/image'
-import { motion } from 'motion/react'
+import Link from "next/link"
+import Image from "next/image"
+import { motion, useScroll, useTransform } from "motion/react"
+import { useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { MeshGradientBg } from "@/components/ui/mesh-gradient-bg"
+import { ContainerScroll } from "@/components/ui/container-scroll"
+import { ExamPreview } from "@/components/clat/exam-preview"
+import { FeaturesBento } from "@/components/clat/features-bento"
+import { FeatureSteps } from "@/components/clat/feature-steps"
 import {
   Scale,
   ArrowRight,
@@ -12,42 +18,39 @@ import {
   Sparkles,
   BarChart3,
   Lightbulb,
+  Mic,
+  Brain,
+  Newspaper,
+  TrendingUp,
+  Users,
+  GraduationCap,
+  Clock,
+  MessageSquare,
+  Target,
+  Zap,
+  TrendingDown,
+  GitBranch,
+  Share2,
+  FileText,
+  CheckCircle,
+  AlertTriangle,
 } from "lucide-react"
-
-function FloatingOrb({ delay = 0, size = 300, color = "amber" }: { delay?: number; size?: number; color?: string }) {
-  const colorMap: Record<string, string> = {
-    primary: "bg-primary/20",
-    accent: "bg-accent/20",
-    amber: "bg-amber-500/20"
-  }
-
-  return (
-    <motion.div
-      className={`absolute rounded-full blur-3xl ${colorMap[color]}`}
-      style={{ width: size, height: size }}
-      animate={{
-        y: [-20, 20, -20],
-        x: [-10, 10, -10],
-        scale: [1, 1.1, 1]
-      }}
-      transition={{
-        duration: 8,
-        delay,
-        repeat: Infinity,
-        ease: "easeInOut"
-      }}
-    />
-  )
-}
 
 export default function CLATPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
-      <div className="noise-overlay" />
+    <div className="min-h-screen bg-black text-white overflow-x-hidden">
+      {/* Mesh Gradient Background */}
+      <MeshGradientBg
+        colors={["#000000", "#1a0f00", "#3d2200", "#f59e0b"]}
+        speed={0.3}
+        distortion={0.6}
+        swirl={0.5}
+        veilClassName="bg-black/30"
+      />
 
       {/* Header */}
       <header className="fixed top-0 z-50 w-full">
-        <div className="absolute inset-0 bg-background/60 backdrop-blur-xl border-b border-border/40" />
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-xl border-b border-white/10" />
         <div className="relative container mx-auto flex h-20 items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2 group">
             <Image
@@ -55,14 +58,14 @@ export default function CLATPage() {
               alt="VOXAM"
               width={180}
               height={50}
-              className="h-14 w-auto"
+              className="h-14 w-auto invert"
               priority
             />
           </Link>
 
           <div className="flex items-center gap-4">
             <Link href="/login">
-              <Button className="rounded-full px-6 h-11 font-medium bg-amber-500 hover:bg-amber-600 text-white">
+              <Button className="rounded-full px-6 h-11 font-medium bg-amber-500 hover:bg-amber-600 text-black">
                 Start CLAT Prep
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
@@ -72,122 +75,417 @@ export default function CLATPage() {
       </header>
 
       <main>
-        {/* Hero Section */}
-        <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden pt-20">
-          <div className="absolute inset-0">
-            <div className="absolute inset-0 bg-gradient-to-b from-amber-500/10 via-transparent to-transparent" />
-            <FloatingOrb delay={0} size={500} color="amber" />
-            <div className="absolute top-1/3 right-1/4">
-              <FloatingOrb delay={2} size={350} color="amber" />
-            </div>
-            <div className="absolute bottom-1/4 left-1/4">
-              <FloatingOrb delay={4} size={250} color="primary" />
-            </div>
-          </div>
-
+        {/* ===== HERO ===== */}
+        <section className="relative min-h-screen flex items-center justify-center pt-20">
           <div className="relative container mx-auto px-6 text-center py-20">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/10 border border-amber-500/20 text-sm font-medium text-amber-500 mb-6">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/15 border border-amber-500/30 text-sm font-medium text-amber-400 mb-8">
                 <Scale className="h-4 w-4" />
-                CLAT Prep by VOXAM
+                CLAT 2027 Prep
               </span>
             </motion.div>
 
             <motion.h1
-              className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.1] mb-8"
+              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05] mb-8"
+              style={{ fontFamily: "'Clash Display', sans-serif" }}
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
             >
               Crack CLAT.
               <br />
-              <span className="text-amber-500">No Notes Needed.</span>
+              <span className="text-amber-400">Speak Your Answers.</span>
             </motion.h1>
 
             <motion.p
-              className="max-w-2xl mx-auto text-xl md:text-2xl text-foreground/90 font-medium mb-4"
+              className="max-w-2xl mx-auto text-xl md:text-2xl text-white/80 font-medium mb-4"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
             >
-              We&apos;ve built the knowledge base. You just practice.
+              India&apos;s first AI voice examiner for CLAT preparation.
             </motion.p>
 
             <motion.p
-              className="max-w-2xl mx-auto text-lg text-muted-foreground leading-relaxed mb-10"
+              className="max-w-2xl mx-auto text-lg text-white/50 leading-relaxed mb-10"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.7 }}
             >
-              Start your CLAT prep instantly — no uploads, no setup, just voice-based
-              practice with an AI examiner that challenges your reasoning.
+              No uploads. No setup. Pre-built question banks across all 5 sections.
+              <br className="hidden sm:block" />
+              Practice by speaking — the AI challenges your reasoning, not your memory.
             </motion.p>
 
             <motion.div
-              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+              className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
             >
               <Link href="/login">
-                <Button size="lg" className="h-14 rounded-full px-8 text-base font-medium bg-amber-500 hover:bg-amber-600 text-white">
-                  Start CLAT Practice Now
+                <Button size="lg" className="h-14 rounded-full px-10 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
+                  Start Free Practice
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
+              <span className="text-sm text-white/40">15 minutes free. No card required.</span>
+            </motion.div>
+
+            {/* Hero Stats Bar */}
+            <motion.div
+              className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-center"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 1.0 }}
+            >
+              {[
+                { value: "92,000+", label: "CLAT Aspirants" },
+                { value: "25", label: "NLUs" },
+                { value: "120", label: "Questions in 120 min" },
+                { value: "₹4,999", label: "Until CLAT 2027" },
+              ].map((stat) => (
+                <div key={stat.label}>
+                  <div className="text-2xl sm:text-3xl font-bold text-amber-400">{stat.value}</div>
+                  <div className="text-xs sm:text-sm text-white/40 mt-1">{stat.label}</div>
+                </div>
+              ))}
             </motion.div>
           </div>
         </section>
 
-        {/* Why Voice for Law */}
+        {/* ===== PRODUCT PREVIEW (ContainerScroll) ===== */}
+        <section className="py-16 md:py-32 relative">
+          <ContainerScroll
+            titleComponent={
+              <div className="text-center">
+                <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">
+                  See How It Works
+                </span>
+                <h2
+                  className="text-3xl md:text-5xl font-bold tracking-tight"
+                  style={{ fontFamily: "'Clash Display', sans-serif" }}
+                >
+                  Your AI Examiner,{" "}
+                  <span className="text-amber-400">Live</span>
+                </h2>
+              </div>
+            }
+          >
+            <ExamPreview />
+          </ContainerScroll>
+        </section>
+
+        {/* ===== WHY VOICE FOR LAW ===== */}
         <section className="py-24 relative">
           <div className="container mx-auto px-6">
             <motion.div
-              className="max-w-4xl mx-auto"
+              className="max-w-5xl mx-auto"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <Card className="border-amber-500/20 bg-gradient-to-br from-amber-500/5 to-transparent backdrop-blur-sm overflow-hidden">
-                <CardContent className="p-8 md:p-12">
-                  <div className="flex flex-col md:flex-row items-start gap-6">
-                    <div className="w-16 h-16 rounded-2xl bg-amber-500/20 flex items-center justify-center flex-shrink-0">
-                      <Scale className="h-8 w-8 text-amber-500" />
+              <div className="rounded-3xl border border-amber-500/20 bg-white/5 backdrop-blur-sm overflow-hidden p-8 md:p-14">
+                <div className="flex flex-col md:flex-row items-start gap-8">
+                  <div className="w-16 h-16 rounded-2xl bg-amber-500/20 flex items-center justify-center shrink-0">
+                    <Scale className="h-8 w-8 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                      Why Voice Testing for Law?
+                    </h2>
+                    <p className="text-lg text-white/70 leading-relaxed mb-4">
+                      Law is verbal. Lawyers argue, negotiate, and cross-examine — all through speech.
+                      CLAT tests reasoning, not recall. Voice exams force you to <span className="text-amber-400 font-medium">articulate your thinking</span>,
+                      building skills you&apos;ll need for moot courts, vivas, and real legal practice.
+                    </p>
+                    <p className="text-base text-white/50 leading-relaxed mb-8">
+                      CLAT is passage-based — 20,000 words in 120 minutes. Voice practice builds the reasoning speed you need.
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      {[
+                        { label: "Argue", desc: "Present legal arguments out loud" },
+                        { label: "Reason", desc: "Explain your chain of logic" },
+                        { label: "Defend", desc: "Face follow-up challenges" },
+                      ].map((item) => (
+                        <div key={item.label} className="p-4 rounded-xl bg-white/10 border border-white/10">
+                          <div className="font-semibold text-amber-400 mb-1">{item.label}</div>
+                          <div className="text-sm text-white/50">{item.desc}</div>
+                        </div>
+                      ))}
                     </div>
-                    <div>
-                      <h2 className="text-3xl font-bold mb-4">Why Voice Testing for Law?</h2>
-                      <p className="text-lg text-muted-foreground leading-relaxed mb-6">
-                        Law is verbal. Lawyers argue, negotiate, and cross-examine — all through speech.
-                        CLAT tests reasoning, not recall. Voice exams force you to articulate your thinking,
-                        building skills you&apos;ll need for moot courts, interviews, and real legal practice.
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        {[
-                          { label: "Argue", desc: "Present legal arguments out loud" },
-                          { label: "Reason", desc: "Explain your chain of logic" },
-                          { label: "Defend", desc: "Face follow-up challenges" },
-                        ].map((item, i) => (
-                          <div key={i} className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/10">
-                            <div className="font-semibold text-amber-500 mb-1">{item.label}</div>
-                            <div className="text-sm text-muted-foreground">{item.desc}</div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ===== FEATURES BENTO ===== */}
+        <FeaturesBento />
+
+        {/* ===== HOW CLAT PREP WORKS ===== */}
+        <FeatureSteps
+          features={[
+            {
+              step: "Step 1",
+              title: "Read the Passage",
+              content: "Real CLAT-format passages — legal principle + fact scenario. Read at your own pace, just like the actual exam.",
+              image: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=1000&auto=format&fit=crop",
+            },
+            {
+              step: "Step 2",
+              title: "Answer by Voice",
+              content: "The AI examiner asks questions from the passage. Explain your reasoning out loud — no hiding behind option elimination.",
+              image: "https://images.unsplash.com/photo-1589903308904-1010c2294adc?w=1000&auto=format&fit=crop",
+            },
+            {
+              step: "Step 3",
+              title: "Get Challenged",
+              content: "AI follow-ups twist the facts — \"What if she lied about her age?\" Tests whether you actually understood the principle.",
+              image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=1000&auto=format&fit=crop",
+            },
+            {
+              step: "Step 4",
+              title: "Track Mastery",
+              content: "See exactly where you're strong and weak across Constitutional Law, Torts, Contracts, Criminal Law, and current legislation.",
+              image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop",
+            },
+          ]}
+          title="How CLAT Prep Works"
+          autoPlayInterval={5000}
+        />
+
+        {/* ===== MASTERY SYSTEM ===== */}
+        <section className="py-24 relative overflow-hidden">
+          <div className="container mx-auto px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center max-w-6xl mx-auto">
+              <motion.div
+                initial={{ opacity: 0, x: -40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+              >
+                <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">Mastery System</span>
+                <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                  Your Brain, Mapped
+                </h2>
+                <p className="text-lg text-white/50 mb-10 leading-relaxed">
+                  Every exam builds your mastery graph. Every CLAT concept tracked.
+                  The more you practice, the smarter it gets about what you need.
+                </p>
+
+                <div className="space-y-4">
+                  {[
+                    {
+                      title: "Forgetting Curves",
+                      desc: "We model how memory fades. Get nudged to revisit legal principles before they slip away.",
+                      Icon: TrendingDown,
+                    },
+                    {
+                      title: "Prerequisite Gaps",
+                      desc: "Struggling with Tort law? Maybe because Contract basics aren't solid yet. We find the root.",
+                      Icon: GitBranch,
+                    },
+                    {
+                      title: "Adaptive Exams",
+                      desc: "Your AI examiner reads your mastery profile. It pushes harder where you're weak, moves fast where you're strong.",
+                      Icon: Target,
+                    },
+                  ].map((item, i) => (
+                    <motion.div
+                      key={i}
+                      className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm"
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.4, delay: i * 0.1 }}
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                        <item.Icon className="h-5 w-5 text-white" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-lg mb-1">{item.title}</h3>
+                        <p className="text-white/50">{item.desc}</p>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+
+              <motion.div
+                className="relative"
+                initial={{ opacity: 0, x: 40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+              >
+                <div className="rounded-2xl border border-amber-500/20 bg-white/5 backdrop-blur-xl overflow-hidden">
+                  <div className="p-6 border-b border-white/10">
+                    <div className="flex items-center gap-3">
+                      <Share2 className="h-5 w-5 text-white" />
+                      <span className="font-semibold">Mastery Overview</span>
+                    </div>
+                  </div>
+                  <div className="p-6 space-y-5">
+                    {[
+                      { concept: "Contract Law", mastery: 92, trend: "stable", lastReview: "2d ago", color: "bg-emerald-500" },
+                      { concept: "Tort Law", mastery: 64, trend: "decaying", lastReview: "12d ago", color: "bg-amber-500" },
+                      { concept: "Constitutional Rights", mastery: 38, trend: "decaying", lastReview: "21d ago", color: "bg-red-500" },
+                      { concept: "Criminal Law", mastery: 85, trend: "improving", lastReview: "3d ago", color: "bg-emerald-500" },
+                    ].map((item, i) => (
+                      <motion.div
+                        key={i}
+                        className="space-y-2"
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4, delay: i * 0.15 }}
+                      >
+                        <div className="flex justify-between items-center text-sm">
+                          <span className="font-medium text-white/80">{item.concept}</span>
+                          <div className="flex items-center gap-2">
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${
+                              item.trend === "stable" ? "bg-emerald-500/10 text-emerald-400" :
+                              item.trend === "improving" ? "bg-blue-500/10 text-blue-400" :
+                              "bg-amber-500/10 text-amber-400"
+                            }`}>
+                              {item.trend === "decaying" ? `fading · ${item.lastReview}` : item.lastReview}
+                            </span>
+                            <span className="text-white/50 font-medium">{item.mastery}%</span>
                           </div>
-                        ))}
+                        </div>
+                        <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+                          <motion.div
+                            className={`h-full ${item.color}`}
+                            initial={{ width: 0 }}
+                            whileInView={{ width: `${item.mastery}%` }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 1, delay: i * 0.2 }}
+                          />
+                        </div>
+                      </motion.div>
+                    ))}
+                    <div className="pt-3 border-t border-white/10">
+                      <div className="flex items-center gap-2 text-xs text-white/40">
+                        <TrendingDown className="h-3.5 w-3.5 text-amber-400" />
+                        <span>2 topics need review before they slip</span>
                       </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+                </div>
+              </motion.div>
+            </div>
           </div>
         </section>
 
-        {/* 5 CLAT Sections Grid */}
-        <section className="py-24 relative bg-secondary/30">
+        {/* ===== CORRECTION REPORTS ===== */}
+        <section className="py-24 relative">
+          <div className="container mx-auto px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center max-w-6xl mx-auto">
+              {/* Report Preview */}
+              <motion.div
+                className="relative order-2 lg:order-1"
+                initial={{ opacity: 0, x: -40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+              >
+                <div className="rounded-2xl border border-amber-500/20 bg-white/5 backdrop-blur-xl overflow-hidden">
+                  <div className="p-6 border-b border-white/10">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <FileText className="h-5 w-5 text-white" />
+                        <span className="font-semibold">Correction Report</span>
+                      </div>
+                      <span className="text-xs text-white/40">Legal Reasoning · 12 min session</span>
+                    </div>
+                  </div>
+                  <div className="p-6 space-y-4">
+                    {/* Score */}
+                    <div className="flex items-center gap-4 p-4 rounded-xl bg-white/5">
+                      <div className="text-3xl font-bold text-emerald-400">7/10</div>
+                      <div>
+                        <div className="text-sm font-medium text-white/80">Overall Score</div>
+                        <div className="text-xs text-white/40">Above average for this section</div>
+                      </div>
+                    </div>
+
+                    {/* Strengths */}
+                    <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/10">
+                      <div className="flex items-center gap-2 mb-2">
+                        <CheckCircle className="h-4 w-4 text-emerald-400" />
+                        <span className="text-sm font-medium text-emerald-400">Strengths</span>
+                      </div>
+                      <ul className="space-y-1 text-sm text-white/60">
+                        <li>Correctly identified invitation to treat vs offer</li>
+                        <li>Strong grasp of mens rea in criminal scenarios</li>
+                      </ul>
+                    </div>
+
+                    {/* Areas to Improve */}
+                    <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10">
+                      <div className="flex items-center gap-2 mb-2">
+                        <AlertTriangle className="h-4 w-4 text-amber-400" />
+                        <span className="text-sm font-medium text-amber-400">Needs Work</span>
+                      </div>
+                      <ul className="space-y-1 text-sm text-white/60">
+                        <li>Could not cite Pharmaceutical Society v Boots</li>
+                        <li>Confused strict liability with absolute liability</li>
+                      </ul>
+                    </div>
+
+                    {/* Next Steps */}
+                    <div className="pt-3 border-t border-white/10 text-xs text-white/40">
+                      Recommended: Revisit Tort Law — Strict Liability vs Absolute Liability
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Text */}
+              <motion.div
+                className="order-1 lg:order-2"
+                initial={{ opacity: 0, x: 40 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+              >
+                <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">After Every Session</span>
+                <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                  Know Exactly Where You Stand
+                </h2>
+                <p className="text-lg text-white/50 mb-8 leading-relaxed">
+                  Every voice exam ends with a detailed correction report.
+                  What you got right, what you missed, and exactly what to study next.
+                </p>
+
+                <div className="space-y-4">
+                  {[
+                    "Scored breakdown per question with AI reasoning",
+                    "Strengths and weaknesses identified per session",
+                    "Case references and legal principles you missed",
+                    "Personalized study recommendations",
+                    "Track improvement across sessions over time",
+                  ].map((item) => (
+                    <div key={item} className="flex items-start gap-3">
+                      <Check className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+                      <span className="text-white/60">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== VOXAM VS OTHERS ===== */}
+        <section className="py-24 relative">
           <div className="container mx-auto px-6">
             <motion.div
               className="text-center mb-16"
@@ -196,268 +494,10 @@ export default function CLATPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <span className="text-amber-500 font-medium mb-4 block">Complete Coverage</span>
-              <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
-                All 5 CLAT Sections Covered
-              </h2>
-              <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
-                Practice every section with AI-generated questions and real-time voice examination.
-              </p>
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 max-w-5xl mx-auto">
-              {[
-                { name: "English Language", marks: "22-26", desc: "Comprehension passages, inference questions", highlight: false },
-                { name: "Current Affairs & GK", marks: "28-32", desc: "Last 12 months news, static GK", highlight: false },
-                { name: "Legal Reasoning", marks: "28-32", desc: "Fact patterns, legal principles, case application", highlight: true },
-                { name: "Logical Reasoning", marks: "22-26", desc: "Arguments, assumptions, conclusions", highlight: false },
-                { name: "Quantitative", marks: "10-14", desc: "Basic math, data interpretation", highlight: false },
-              ].map((section, index) => (
-                <motion.div
-                  key={section.name}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: index * 0.1 }}
-                >
-                  <Card className={`text-center h-full transition-all duration-300 ${
-                    section.highlight
-                      ? 'border-amber-500 bg-amber-500/10 shadow-lg shadow-amber-500/10'
-                      : 'border-border/50 bg-card/50 hover:border-amber-500/30'
-                  }`}>
-                    <CardContent className="p-5">
-                      <div className={`text-sm font-medium mb-2 ${section.highlight ? 'text-amber-500' : 'text-muted-foreground'}`}>
-                        {section.marks} marks
-                      </div>
-                      <div className={`font-semibold mb-2 ${section.highlight ? 'text-amber-500' : ''}`}>
-                        {section.name}
-                      </div>
-                      <p className="text-xs text-muted-foreground">{section.desc}</p>
-                      {section.highlight && (
-                        <div className="text-xs text-amber-500/80 mt-2 font-medium">Most Critical</div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Sample Interactions */}
-        <section className="py-24 relative overflow-hidden">
-          <div className="absolute -top-48 -left-48">
-            <FloatingOrb size={300} color="amber" delay={1} />
-          </div>
-
-          <div className="container mx-auto px-6 relative">
-            <motion.div
-              className="text-center mb-16"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="text-amber-500 font-medium mb-4 block">See It In Action</span>
-              <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
-                Sample Practice Sessions
-              </h2>
-              <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
-                Here&apos;s what a voice exam session looks like. The AI doesn&apos;t just ask — it challenges.
-              </p>
-            </motion.div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
-              {/* Legal Reasoning Scenario */}
-              <motion.div
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-              >
-                <Card className="border-amber-500/20 bg-card/80 backdrop-blur-sm h-full">
-                  <CardHeader>
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center">
-                        <Scale className="h-5 w-5 text-amber-500" />
-                      </div>
-                      <CardTitle className="text-lg">Legal Reasoning</CardTitle>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10">
-                      <div className="text-xs font-medium text-amber-500 mb-2">AI EXAMINER</div>
-                      <p className="text-sm text-muted-foreground">
-                        &quot;A shopkeeper put up a sign saying &apos;Imported chocolates - Rs 500&apos;. A customer picks up
-                        a box and brings it to the counter. The shopkeeper says the price is actually Rs 800.
-                        Is the shopkeeper bound by the displayed price? What&apos;s the legal principle here?&quot;
-                      </p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-secondary/50">
-                      <div className="text-xs font-medium text-emerald-500 mb-2">STUDENT</div>
-                      <p className="text-sm text-muted-foreground">
-                        &quot;The shopkeeper is not bound because the display is an invitation to treat, not an offer.&quot;
-                      </p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10">
-                      <div className="text-xs font-medium text-amber-500 mb-2">AI FOLLOW-UP</div>
-                      <p className="text-sm text-muted-foreground">
-                        &quot;Good. You&apos;ve identified the principle correctly. But can you explain WHY a price display
-                        is an invitation to treat and not an offer? What case established this?&quot;
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              {/* Logical Reasoning Scenario */}
-              <motion.div
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-              >
-                <Card className="border-amber-500/20 bg-card/80 backdrop-blur-sm h-full">
-                  <CardHeader>
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center">
-                        <Lightbulb className="h-5 w-5 text-amber-500" />
-                      </div>
-                      <CardTitle className="text-lg">Logical Reasoning</CardTitle>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10">
-                      <div className="text-xs font-medium text-amber-500 mb-2">AI EXAMINER</div>
-                      <p className="text-sm text-muted-foreground">
-                        &quot;Consider this argument: &apos;All successful lawyers read extensively. Rahul reads extensively.
-                        Therefore, Rahul is a successful lawyer.&apos; Is this argument valid? What&apos;s the flaw, if any?&quot;
-                      </p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-secondary/50">
-                      <div className="text-xs font-medium text-emerald-500 mb-2">STUDENT</div>
-                      <p className="text-sm text-muted-foreground">
-                        &quot;It&apos;s invalid because just because all successful lawyers read doesn&apos;t mean everyone who reads is a successful lawyer.&quot;
-                      </p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10">
-                      <div className="text-xs font-medium text-amber-500 mb-2">AI FOLLOW-UP</div>
-                      <p className="text-sm text-muted-foreground">
-                        &quot;Exactly — that&apos;s affirming the consequent. Can you give me another example of this fallacy from everyday life?&quot;
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* VOXAM vs Others + What You Get */}
-        <section className="py-24 relative bg-secondary/30">
-          <div className="container mx-auto px-6">
-            <motion.div
-              className="text-center mb-16"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="text-amber-500 font-medium mb-4 block">The VOXAM Difference</span>
-              <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
+              <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">The Difference</span>
+              <h2 className="text-4xl md:text-5xl font-bold tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>
                 Why Students Choose VOXAM
               </h2>
-            </motion.div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
-              {/* What You Get */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-              >
-                <Card className="border-amber-500/20 bg-card/80 backdrop-blur-sm h-full">
-                  <CardHeader>
-                    <CardTitle className="text-xl flex items-center gap-3">
-                      <Sparkles className="h-5 w-5 text-amber-500" />
-                      What You Get
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {[
-                      "Pre-built CLAT question bank — no uploads needed",
-                      "Updated Current Affairs content",
-                      "Legal reasoning fact patterns with case references",
-                      "AI follow-up questions that challenge weak points",
-                      "Comprehensive correction reports after every session",
-                      "Practice all 5 sections via voice or chat",
-                    ].map((item, i) => (
-                      <div key={i} className="flex items-start gap-3">
-                        <Check className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
-                        <span className="text-muted-foreground">{item}</span>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              {/* VOXAM vs Others */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-              >
-                <Card className="border-border/50 bg-card/80 backdrop-blur-sm h-full">
-                  <CardHeader>
-                    <CardTitle className="text-xl flex items-center gap-3">
-                      <BarChart3 className="h-5 w-5 text-amber-500" />
-                      VOXAM vs Others
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-5">
-                    {[
-                      { other: "MCQ clicking", voxam: "Explain your reasoning" },
-                      { other: "Memorization works", voxam: "Understanding required" },
-                      { other: "No follow-ups", voxam: "AI challenges weak points" },
-                      { other: "You find content", voxam: "We provide it" },
-                      { other: "No oral practice", voxam: "Moot court preparation" },
-                    ].map((row, i) => (
-                      <div key={i} className="flex items-center gap-3">
-                        <span className="text-muted-foreground/60 line-through flex-1 text-sm">{row.other}</span>
-                        <ArrowRight className="h-4 w-4 text-amber-500 flex-shrink-0" />
-                        <span className="text-amber-500 font-medium flex-1 text-sm">{row.voxam}</span>
-                      </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* What Gap We're Filling */}
-        <section className="py-24 relative overflow-hidden">
-          <div className="absolute -bottom-48 -right-48">
-            <FloatingOrb size={350} color="amber" delay={2} />
-          </div>
-
-          <div className="container mx-auto px-6 relative">
-            <motion.div
-              className="text-center mb-16"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="text-amber-500 font-medium mb-4 block">The Gap</span>
-              <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
-                What&apos;s Missing in CLAT Prep
-              </h2>
-              <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
-                Current options leave a critical gap. VOXAM fills it.
-              </p>
             </motion.div>
 
             <div className="max-w-4xl mx-auto">
@@ -467,78 +507,223 @@ export default function CLATPage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5 }}
               >
-                <Card className="border-border/50 bg-card/80 backdrop-blur-sm overflow-hidden">
-                  <CardContent className="p-0">
-                    <div className="overflow-x-auto">
-                      <table className="w-full">
-                        <thead>
-                          <tr className="border-b border-border/50">
-                            <th className="text-left p-5 font-semibold">Option</th>
-                            <th className="text-left p-5 font-semibold text-muted-foreground">Problem</th>
-                            <th className="text-left p-5 font-semibold text-amber-500">VOXAM</th>
+                <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-white/10">
+                          <th className="text-left p-5 font-semibold text-white/60">Current Options</th>
+                          <th className="text-left p-5 font-semibold text-white/40">Problem</th>
+                          <th className="text-left p-5 font-semibold text-amber-400">VOXAM</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[
+                          { option: "Unacademy, BYJU's", problem: "Video lectures, not interactive", voxam: "Two-way voice conversation" },
+                          { option: "Mock test apps", problem: "MCQ only, no reasoning required", voxam: "Explain your thinking out loud" },
+                          { option: "Coaching institutes", problem: "₹60K–3L/year, fixed schedule", voxam: "₹4,999 one-time, anytime" },
+                          { option: "Self-study", problem: "No feedback on reasoning", voxam: "AI corrects and guides you" },
+                          { option: "ChatGPT / generic AI", problem: "No CLAT question bank", voxam: "Pre-built, section-wise questions" },
+                        ].map((row, i) => (
+                          <tr key={i} className="border-b border-white/5 last:border-0">
+                            <td className="p-5 font-medium text-white/80">{row.option}</td>
+                            <td className="p-5 text-white/40">{row.problem}</td>
+                            <td className="p-5 text-amber-400 font-medium">{row.voxam}</td>
                           </tr>
-                        </thead>
-                        <tbody>
-                          {[
-                            { option: "Unacademy, BYJU's", problem: "Video lectures, not interactive", voxam: "Two-way conversation" },
-                            { option: "Mock test apps", problem: "MCQ only, no reasoning required", voxam: "Explain your thinking" },
-                            { option: "Coaching institutes", problem: "Expensive, fixed schedule", voxam: "Practice anytime, affordable" },
-                            { option: "Self-study", problem: "No feedback on reasoning", voxam: "AI corrects and guides" },
-                          ].map((row, i) => (
-                            <tr key={i} className="border-b border-border/30 last:border-0">
-                              <td className="p-5 font-medium">{row.option}</td>
-                              <td className="p-5 text-muted-foreground">{row.problem}</td>
-                              <td className="p-5 text-amber-500 font-medium">{row.voxam}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </CardContent>
-                </Card>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </motion.div>
             </div>
           </div>
         </section>
 
-        {/* CTA Section */}
-        <section className="py-32 relative overflow-hidden">
-          <div className="absolute inset-0">
-            <div className="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-background to-amber-500/5" />
-            <FloatingOrb size={400} color="amber" delay={0} />
-            <FloatingOrb size={300} color="amber" delay={2} />
-          </div>
-
-          <div className="container mx-auto px-6 relative">
+        {/* ===== PRICING ===== */}
+        <section className="py-24 relative">
+          <div className="container mx-auto px-6">
             <motion.div
-              className="max-w-3xl mx-auto text-center"
+              className="text-center mb-16"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
+              <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">Pricing</span>
+              <h2 className="text-4xl md:text-5xl font-bold tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                One Plan. Everything Included.
+              </h2>
+              <p className="max-w-xl mx-auto text-lg text-white/50 mt-6">
+                Pay once, prep until CLAT 2027. No subscriptions.
+              </p>
+            </motion.div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-4xl mx-auto items-start">
+              {/* Main Plan */}
+              <motion.div
+                className="lg:col-span-2"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5 }}
+              >
+                <div className="rounded-3xl border-2 border-amber-500/40 bg-white/5 backdrop-blur-sm p-8 md:p-10">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+                    <div>
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-medium text-amber-400 mb-3">
+                        <Zap className="h-3.5 w-3.5" />
+                        CLAT 2027
+                      </div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-5xl font-bold text-white">₹4,999</span>
+                        <span className="text-white/40">one-time</span>
+                      </div>
+                      <p className="text-white/40 text-sm mt-1">Valid until CLAT 2027 exam day</p>
+                    </div>
+                    <Link href="/login">
+                      <Button size="lg" className="h-14 rounded-full px-8 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
+                        Start Free Practice
+                        <ArrowRight className="ml-2 h-5 w-5" />
+                      </Button>
+                    </Link>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    {[
+                      { icon: Mic, text: "300 minutes of voice exam time" },
+                      { icon: Target, text: "All 5 CLAT sections covered" },
+                      { icon: Newspaper, text: "Daily GK & Current Affairs feed" },
+                      { icon: Brain, text: "Mastery tracking & knowledge graph" },
+                      { icon: BarChart3, text: "Correction reports every session" },
+                      { icon: MessageSquare, text: "Unlimited chat-based practice" },
+                    ].map((item) => (
+                      <div key={item.text} className="flex items-start gap-3">
+                        <item.icon className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+                        <span className="text-white/70 text-sm">{item.text}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="text-xs text-white/30">15 minutes free trial included. No credit card required.</p>
+                </div>
+              </motion.div>
+
+              {/* Voice Pack Card */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.15 }}
+              >
+                <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-6 text-center">
+                  <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center mx-auto mb-4">
+                    <Mic className="h-6 w-6 text-amber-400" />
+                  </div>
+                  <h3 className="text-lg font-bold mb-1">Voice Pack</h3>
+                  <p className="text-white/40 text-sm mb-4">Need more voice time?</p>
+                  <div className="mb-4">
+                    <span className="text-3xl font-bold text-white">₹299</span>
+                    <span className="text-white/40 text-sm"> / 100 min</span>
+                  </div>
+                  <div className="space-y-3 text-left mb-6">
+                    {[
+                      "Top up anytime",
+                      "No expiry",
+                      "Works across all sections",
+                    ].map((item) => (
+                      <div key={item} className="flex items-start gap-2.5 text-sm text-white/50">
+                        <Check className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="pt-4 border-t border-white/10">
+                    <p className="text-xs text-white/30">
+                      300 min included with the ₹4,999 plan
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== THE NUMBERS ===== */}
+        <section className="py-24 relative">
+          <div className="container mx-auto px-6">
+            <motion.div
+              className="text-center mb-16"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">The Competition</span>
+              <h2 className="text-4xl md:text-5xl font-bold tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                Why Every Edge Matters
+              </h2>
+            </motion.div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
+              {[
+                { value: "92,344", label: "CLAT registrants in 2026", sub: "Growing 17% year-over-year", icon: Users },
+                { value: "20:1", label: "Competition ratio", sub: "3,500 NLU seats for 72,000+ UG candidates", icon: TrendingUp },
+                { value: "60+", label: "Law colleges accept CLAT", sub: "Beyond the 25 NLUs", icon: GraduationCap },
+              ].map((stat, index) => (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: index * 0.1 }}
+                >
+                  <div className="text-center rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-8">
+                    <stat.icon className="h-8 w-8 text-amber-400 mx-auto mb-4" />
+                    <div className="text-4xl font-bold text-amber-400 mb-2">{stat.value}</div>
+                    <div className="font-medium text-white/80 mb-1">{stat.label}</div>
+                    <div className="text-sm text-white/40">{stat.sub}</div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ===== CTA ===== */}
+        <section className="py-32 relative overflow-hidden">
+          <div className="container mx-auto px-6 relative">
+            <motion.div
+              className="max-w-3xl mx-auto text-center"
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+            >
+              <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6" style={{ fontFamily: "'Clash Display', sans-serif" }}>
                 Stop Memorizing.
                 <br />
-                <span className="text-amber-500">Start Reasoning.</span>
+                <span className="text-amber-400">Start Reasoning.</span>
               </h2>
-              <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
-                Your first 15 minutes are free. No credit card required. No uploads needed.
+              <p className="text-lg text-white/50 mb-4 leading-relaxed">
+                CLAT 2027 is in December. The earlier you start, the stronger your reasoning.
+              </p>
+              <p className="text-base text-white/30 mb-10">
+                15 minutes free. No credit card. No uploads needed.
               </p>
               <Link href="/login">
-                <Button size="lg" className="h-14 rounded-full px-10 text-base font-medium bg-amber-500 hover:bg-amber-600 text-white">
+                <Button size="lg" className="h-14 rounded-full px-10 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
                   Start CLAT Practice Now
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
-              <p className="text-sm text-muted-foreground mt-4">Start practicing in 30 seconds.</p>
             </motion.div>
           </div>
         </section>
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border/40 py-16">
+      <footer className="border-t border-white/10 py-16">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
             <div className="col-span-2 md:col-span-1">
@@ -548,40 +733,40 @@ export default function CLATPage() {
                   alt="VOXAM"
                   width={120}
                   height={35}
-                  className="h-9 w-auto"
+                  className="h-9 w-auto invert"
                 />
               </Link>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Revolutionizing education through conversational AI assessment.
+              <p className="text-sm text-white/40 leading-relaxed">
+                AI-powered voice examination for deeper learning.
               </p>
             </div>
             <div>
-              <h3 className="font-semibold mb-4">Product</h3>
-              <ul className="space-y-3 text-sm text-muted-foreground">
-                <li><Link href="/#features" className="hover:text-foreground transition-colors">Features</Link></li>
-                <li><Link href="/#pricing" className="hover:text-foreground transition-colors">Pricing</Link></li>
-                <li><Link href="/#how-it-works" className="hover:text-foreground transition-colors">How it Works</Link></li>
+              <h3 className="font-semibold mb-4 text-white/80">Product</h3>
+              <ul className="space-y-3 text-sm text-white/40">
+                <li><Link href="/#features" className="hover:text-white transition-colors">Features</Link></li>
+                <li><Link href="/#pricing" className="hover:text-white transition-colors">Pricing</Link></li>
+                <li><Link href="/#how-it-works" className="hover:text-white transition-colors">How it Works</Link></li>
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold mb-4">Exam Prep</h3>
-              <ul className="space-y-3 text-sm text-muted-foreground">
-                <li><Link href="/clat" className="hover:text-foreground transition-colors text-amber-500">CLAT Prep</Link></li>
-                <li><Link href="/ncert" className="hover:text-foreground transition-colors">NCERT Boards</Link></li>
+              <h3 className="font-semibold mb-4 text-white/80">Exam Prep</h3>
+              <ul className="space-y-3 text-sm text-white/40">
+                <li><Link href="/clat" className="text-amber-400 hover:text-amber-300 transition-colors">CLAT Prep</Link></li>
+                <li><Link href="/ncert" className="hover:text-white transition-colors">NCERT Boards</Link></li>
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold mb-4">Contact</h3>
-              <ul className="space-y-3 text-sm text-muted-foreground">
+              <h3 className="font-semibold mb-4 text-white/80">Contact</h3>
+              <ul className="space-y-3 text-sm text-white/40">
                 <li>
-                  <a href="mailto:vasanthan@voxam.in" className="hover:text-foreground transition-colors">
+                  <a href="mailto:vasanthan@voxam.in" className="hover:text-white transition-colors">
                     vasanthan@voxam.in
                   </a>
                 </li>
               </ul>
             </div>
           </div>
-          <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-border/40 text-sm text-muted-foreground">
+          <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/10 text-sm text-white/30">
             <p>&copy; {new Date().getFullYear()} VOXAM. All rights reserved.</p>
           </div>
         </div>
