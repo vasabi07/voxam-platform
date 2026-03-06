@@ -192,7 +192,7 @@ export default function Home() {
               alt="VOXAM"
               width={180}
               height={50}
-              className="h-14 w-auto"
+              className="h-14 w-auto logo-themed"
               priority
             />
           </Link>
@@ -987,7 +987,7 @@ export default function Home() {
                   alt="VOXAM"
                   width={120}
                   height={35}
-                  className="h-9 w-auto"
+                  className="h-9 w-auto logo-themed"
                 />
               </Link>
               <p className="text-sm text-muted-foreground leading-relaxed">
