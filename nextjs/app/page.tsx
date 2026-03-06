@@ -265,7 +265,7 @@ export default function Home() {
             >
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/80 border border-border/50 text-sm font-medium text-muted-foreground mb-4">
                 <Sparkles className="h-4 w-4 text-primary" />
-                AI-Powered Visual + Voice Exams
+                AI Agent-Powered Voice Exams
               </span>
             </motion.div>
 
@@ -363,7 +363,7 @@ export default function Home() {
                   className="text-3xl md:text-5xl font-bold tracking-tight"
                   style={{ fontFamily: "'Clash Display', sans-serif" }}
                 >
-                  Your AI Examiner,{" "}
+                  Your AI Agent Examiner,{" "}
                   <span className="text-primary">Live</span>
                 </h2>
               </div>
@@ -558,7 +558,7 @@ export default function Home() {
                     },
                     {
                       title: "Adaptive Exams",
-                      desc: "Your AI examiner reads your mastery profile. It pushes harder where you're weak, moves fast where you're strong.",
+                      desc: "Your AI agent reads your mastery profile. It pushes harder where you're weak, moves fast where you're strong.",
                       Icon: Target,
                       color: "text-primary",
                       bg: "bg-primary/20"

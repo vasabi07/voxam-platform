@@ -99,7 +99,7 @@ export default function CLATPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
             >
-              India&apos;s first AI voice examiner for CLAT preparation.
+              India&apos;s first AI agent voice examiner for CLAT preparation.
             </motion.p>
 
             <motion.p
@@ -162,7 +162,7 @@ export default function CLATPage() {
                   className="text-3xl md:text-5xl font-bold tracking-tight"
                   style={{ fontFamily: "'Clash Display', sans-serif" }}
                 >
-                  Your AI Examiner,{" "}
+                  Your AI Agent Examiner,{" "}
                   <span className="text-amber-400">Live</span>
                 </h2>
               </div>
@@ -233,7 +233,7 @@ export default function CLATPage() {
             {
               step: "Step 2",
               title: "Answer by Voice",
-              content: "The AI examiner asks questions from the passage. Explain your reasoning out loud — no hiding behind option elimination.",
+              content: "The AI agent asks questions from the passage. Explain your reasoning out loud — no hiding behind option elimination.",
               image: "https://images.unsplash.com/photo-1589903308904-1010c2294adc?w=1000&auto=format&fit=crop",
             },
             {
@@ -286,7 +286,7 @@ export default function CLATPage() {
                     },
                     {
                       title: "Adaptive Exams",
-                      desc: "Your AI examiner reads your mastery profile. It pushes harder where you're weak, moves fast where you're strong.",
+                      desc: "Your AI agent reads your mastery profile. It pushes harder where you're weak, moves fast where you're strong.",
                       Icon: Target,
                     },
                   ].map((item, i) => (
