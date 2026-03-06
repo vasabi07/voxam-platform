@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import { motion, useScroll, useTransform } from "motion/react"
 import { useRef } from "react"
 import { Button } from "@/components/ui/button"
@@ -53,14 +52,7 @@ export default function CLATPage() {
         <div className="absolute inset-0 bg-black/60 backdrop-blur-xl border-b border-white/10" />
         <div className="relative container mx-auto flex h-20 items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2 group">
-            <Image
-              src="/logo-full.png"
-              alt="VOXAM"
-              width={180}
-              height={50}
-              className="h-14 w-auto invert"
-              priority
-            />
+            <span className="text-2xl font-bold tracking-tight text-white" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
           </Link>
 
           <div className="flex items-center gap-4">
@@ -728,13 +720,7 @@ export default function CLATPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
             <div className="col-span-2 md:col-span-1">
               <Link href="/" className="flex items-center gap-2 mb-4">
-                <Image
-                  src="/logo-full.png"
-                  alt="VOXAM"
-                  width={120}
-                  height={35}
-                  className="h-9 w-auto invert"
-                />
+                <span className="text-xl font-bold tracking-tight text-white" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
               </Link>
               <p className="text-sm text-white/40 leading-relaxed">
                 AI-powered voice examination for deeper learning.

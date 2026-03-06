@@ -187,14 +187,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-background/60 backdrop-blur-xl border-b border-border/40" />
         <div className="relative container mx-auto flex h-20 items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2 group">
-            <Image
-              src="/logo-full.png"
-              alt="VOXAM"
-              width={180}
-              height={50}
-              className="h-14 w-auto logo-themed"
-              priority
-            />
+            <span className="text-2xl font-bold tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-10 text-sm font-medium text-muted-foreground">
@@ -364,7 +357,7 @@ export default function Home() {
             titleComponent={
               <div className="text-center">
                 <span className="text-primary font-medium mb-4 block text-sm tracking-wide uppercase">
-                  See How It Works
+                  Live Demo
                 </span>
                 <h2
                   className="text-3xl md:text-5xl font-bold tracking-tight"
@@ -982,13 +975,7 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
             <div className="col-span-2 md:col-span-1">
               <Link href="/" className="flex items-center gap-2 mb-4">
-                <Image
-                  src="/logo-full.png"
-                  alt="VOXAM"
-                  width={120}
-                  height={35}
-                  className="h-9 w-auto logo-themed"
-                />
+                <span className="text-xl font-bold tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
               </Link>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Revolutionizing education through conversational AI assessment.

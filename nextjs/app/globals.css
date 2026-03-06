@@ -369,4 +369,5 @@
 
 .theme-scholar .logo-themed {
   filter: hue-rotate(-45deg) saturate(1.3) brightness(0.85);
+  mix-blend-mode: multiply;
 }
