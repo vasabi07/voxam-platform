@@ -138,13 +138,13 @@ export function GeneralFeaturesBento() {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <span className="text-primary font-medium mb-4 block">Features</span>
+          <span className="text-primary font-medium mb-4 block">The Examination System</span>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-            Voice + Mastery
+            Examination + Measurement
           </h2>
           <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
-            Speak to prove understanding. Build a mastery graph that remembers
-            everything — so the AI always knows where to push you next.
+            The AI examines your understanding. The knowledge graph measures it.
+            Together, they build a personalized examiner that knows exactly where to push you next.
           </p>
         </motion.div>
 
@@ -167,10 +167,10 @@ export function GeneralFeaturesBento() {
                     </div>
                     <div className="space-y-2">
                       <h3 className="text-lg font-semibold">
-                        See It. Speak It.
+                        Voice Examination
                       </h3>
                       <p className="text-sm text-muted-foreground leading-relaxed">
-                        Questions appear on screen. You explain your answer out loud. Not a phone call — a real exam, with visuals and voice.
+                        Questions appear on screen. You explain your answer out loud. The AI verifies whether you understood — or just memorized.
                       </p>
                     </div>
                   </div>
@@ -196,10 +196,10 @@ export function GeneralFeaturesBento() {
                   </div>
                   <div className="mt-6 space-y-2">
                     <h3 className="text-lg font-semibold">
-                      Socratic Follow-ups
+                      Follow-up Probing
                     </h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      The AI probes until it finds where understanding breaks — then helps you rebuild it.
+                      The AI probes until it finds where understanding breaks — then measures the gap precisely.
                     </p>
                   </div>
                   <MiniChatVisual />
@@ -240,13 +240,13 @@ export function GeneralFeaturesBento() {
               {
                 icon: Clock,
                 title: "Memory Tracking",
-                desc: "Models how memory fades. Surfaces what's slipping before your exam does.",
+                desc: "Models YOUR decay rates. Re-examines before concepts slip — not on generic intervals, but personalized to you.",
                 color: "text-amber-500",
               },
               {
                 icon: Target,
                 title: "Adaptive Probing",
-                desc: "AI reads your mastery profile. Weak areas get harder follow-ups. Strong areas move fast.",
+                desc: "Calibrated to YOUR capability profile. Weak areas get harder probing. Strong areas move fast.",
                 color: "text-primary",
               },
               {

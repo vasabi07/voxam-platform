@@ -188,13 +188,13 @@ export function FeaturesBento() {
           transition={{ duration: 0.6 }}
         >
           <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">
-            What You Get
+            The Examination System
           </span>
           <h2
             className="text-4xl md:text-5xl font-bold tracking-tight"
             style={{ fontFamily: "'Clash Display', sans-serif" }}
           >
-            Everything for CLAT 2027
+            Built for How CLAT Actually Works
           </h2>
         </motion.div>
 
@@ -217,10 +217,10 @@ export function FeaturesBento() {
                     </div>
                     <div className="space-y-2">
                       <h3 className="text-lg font-semibold text-white">
-                        Voice Exams
+                        Voice Examination
                       </h3>
                       <p className="text-sm text-white/50 leading-relaxed">
-                        AI examiner asks passage-based questions by voice. You answer by speaking. Follow-ups probe your weak points.
+                        Read the passage. Hear the question. Explain the principle. The AI examiner probes until it knows whether you understood — or just memorized.
                       </p>
                     </div>
                   </div>
@@ -244,10 +244,10 @@ export function FeaturesBento() {
                   </div>
                   <div className="mt-6 space-y-2">
                     <h3 className="text-lg font-semibold text-white">
-                      Mastery System
+                      Personalized Assessment
                     </h3>
                     <p className="text-sm text-white/50 leading-relaxed">
-                      Knowledge graph tracks what you know. Spaced repetition targets your forgetting curves.
+                      Knowledge graph measures what you actually understand. Every exam calibrates to your capability profile.
                     </p>
                   </div>
                   <MasteryBarsVisual />
@@ -273,7 +273,7 @@ export function FeaturesBento() {
                       Daily GK
                     </h3>
                     <p className="text-sm text-white/50 leading-relaxed">
-                      AI-curated daily news digests covering the CLAT window. Quiz yourself on current affairs.
+                      AI-curated daily news digests covering the CLAT window. Get examined on current affairs.
                     </p>
                   </div>
                 </CardContent>

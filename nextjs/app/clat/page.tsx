@@ -22,7 +22,6 @@ import {
   Newspaper,
   TrendingUp,
   Users,
-  GraduationCap,
   Clock,
   MessageSquare,
   Target,
@@ -58,7 +57,7 @@ export default function CLATPage() {
           <div className="flex items-center gap-4">
             <Link href="/login">
               <Button className="rounded-full px-6 h-11 font-medium bg-amber-500 hover:bg-amber-600 text-black">
-                Start CLAT Prep
+                Start CLAT Exam
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
@@ -77,7 +76,7 @@ export default function CLATPage() {
             >
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/15 border border-amber-500/30 text-sm font-medium text-amber-400 mb-8">
                 <Scale className="h-4 w-4" />
-                CLAT 2027 Prep
+                AI Examination Platform
               </span>
             </motion.div>
 
@@ -88,9 +87,9 @@ export default function CLATPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
             >
-              Crack CLAT.
+              CLAT Tests Reasoning.
               <br />
-              <span className="text-amber-400">Speak Your Answers.</span>
+              <span className="text-amber-400">So Does VOXAM.</span>
             </motion.h1>
 
             <motion.p
@@ -99,7 +98,7 @@ export default function CLATPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
             >
-              India&apos;s first AI agent voice examiner for CLAT preparation.
+              The first AI that examines your legal reasoning — not your memory.
             </motion.p>
 
             <motion.p
@@ -108,9 +107,9 @@ export default function CLATPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.7 }}
             >
-              No uploads. No setup. Pre-built question banks across all 5 sections.
+              CLAT gives you 20,000 words in 120 minutes. You can&apos;t pattern-match your way through.
               <br className="hidden sm:block" />
-              Practice by speaking — the AI challenges your reasoning, not your memory.
+              VOXAM makes you articulate, apply, and defend — the way the exam demands.
             </motion.p>
 
             <motion.div
@@ -121,7 +120,7 @@ export default function CLATPage() {
             >
               <Link href="/login">
                 <Button size="lg" className="h-14 rounded-full px-10 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
-                  Start Free Practice
+                  Take Your First Exam
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
@@ -136,9 +135,9 @@ export default function CLATPage() {
               transition={{ duration: 0.8, delay: 1.0 }}
             >
               {[
-                { value: "92,000+", label: "CLAT Aspirants" },
-                { value: "25", label: "NLUs" },
-                { value: "120", label: "Questions in 120 min" },
+                { value: "20,000", label: "Words per paper" },
+                { value: "120", label: "Minutes" },
+                { value: "20:1", label: "Competition ratio" },
                 { value: "₹4,999", label: "Until CLAT 2027" },
               ].map((stat) => (
                 <div key={stat.label}>
@@ -189,21 +188,20 @@ export default function CLATPage() {
                   </div>
                   <div>
                     <h2 className="text-3xl md:text-4xl font-bold mb-6" style={{ fontFamily: "'Clash Display', sans-serif" }}>
-                      Why Voice Testing for Law?
+                      Why Voice Examination for CLAT?
                     </h2>
                     <p className="text-lg text-white/70 leading-relaxed mb-4">
-                      Law is verbal. Lawyers argue, negotiate, and cross-examine — all through speech.
-                      CLAT tests reasoning, not recall. Voice exams force you to <span className="text-amber-400 font-medium">articulate your thinking</span>,
-                      building skills you&apos;ll need for moot courts, vivas, and real legal practice.
+                      CLAT gives you a passage, a legal principle, and a fact pattern. Then it asks: <span className="text-amber-400 font-medium">do you actually understand what you just read?</span>
+                      MCQs let you guess. Voice examination doesn&apos;t — you have to articulate the principle, apply it, and defend your reasoning.
                     </p>
                     <p className="text-base text-white/50 leading-relaxed mb-8">
-                      CLAT is passage-based — 20,000 words in 120 minutes. Voice practice builds the reasoning speed you need.
+                      The students who can explain their answer are the ones who understood the passage. VOXAM measures that.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       {[
-                        { label: "Argue", desc: "Present legal arguments out loud" },
-                        { label: "Reason", desc: "Explain your chain of logic" },
-                        { label: "Defend", desc: "Face follow-up challenges" },
+                        { label: "Apply", desc: "Map the legal principle to the fact pattern" },
+                        { label: "Reason", desc: "Articulate why one answer is correct" },
+                        { label: "Defend", desc: "Handle follow-ups that twist the facts" },
                       ].map((item) => (
                         <div key={item.label} className="p-4 rounded-xl bg-white/10 border border-white/10">
                           <div className="font-semibold text-amber-400 mb-1">{item.label}</div>
@@ -232,8 +230,8 @@ export default function CLATPage() {
             },
             {
               step: "Step 2",
-              title: "Answer by Voice",
-              content: "The AI agent asks questions from the passage. Explain your reasoning out loud — no hiding behind option elimination.",
+              title: "Explain Your Reasoning",
+              content: "The AI examiner asks questions from the passage. Explain your reasoning out loud — no hiding behind option elimination.",
               image: "https://images.unsplash.com/photo-1589903308904-1010c2294adc?w=1000&auto=format&fit=crop",
             },
             {
@@ -244,12 +242,12 @@ export default function CLATPage() {
             },
             {
               step: "Step 4",
-              title: "Track Mastery",
+              title: "Know Where You Stand",
               content: "See exactly where you're strong and weak across Constitutional Law, Torts, Contracts, Criminal Law, and current legislation.",
               image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop",
             },
           ]}
-          title="How CLAT Prep Works"
+          title="How the Examination Works"
           autoPlayInterval={5000}
         />
 
@@ -265,28 +263,27 @@ export default function CLATPage() {
               >
                 <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">Mastery System</span>
                 <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6" style={{ fontFamily: "'Clash Display', sans-serif" }}>
-                  Your Brain, Mapped
+                  Your Legal Reasoning, Measured
                 </h2>
                 <p className="text-lg text-white/50 mb-10 leading-relaxed">
-                  Every exam builds your mastery graph. Every CLAT concept tracked.
-                  The more you practice, the smarter it gets about what you need.
+                  Not a generic mock test. An examiner with memory. VOXAM models your knowledge graph, tracks every CLAT concept, and calibrates every session to your capability profile. Every exam builds on the last.
                 </p>
 
                 <div className="space-y-4">
                   {[
                     {
                       title: "Forgetting Curves",
-                      desc: "We model how memory fades. Get nudged to revisit legal principles before they slip away.",
+                      desc: "Models YOUR decay rates and re-examines before concepts slip. Not generic intervals — personalized to how you forget.",
                       Icon: TrendingDown,
                     },
                     {
                       title: "Prerequisite Gaps",
-                      desc: "Struggling with Tort law? Maybe because Contract basics aren't solid yet. We find the root.",
+                      desc: "Traces YOUR dependency graph to find the root gap. Struggling with Torts? Maybe Contract basics aren't solid yet.",
                       Icon: GitBranch,
                     },
                     {
                       title: "Adaptive Exams",
-                      desc: "Your AI agent reads your mastery profile. It pushes harder where you're weak, moves fast where you're strong.",
+                      desc: "Calibrated to YOUR capability profile. Pushes harder where you're weak, moves fast where you're strong.",
                       Icon: Target,
                     },
                   ].map((item, i) => (
@@ -448,13 +445,13 @@ export default function CLATPage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6 }}
               >
-                <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">After Every Session</span>
+                <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">After Every Examination</span>
                 <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6" style={{ fontFamily: "'Clash Display', sans-serif" }}>
                   Know Exactly Where You Stand
                 </h2>
                 <p className="text-lg text-white/50 mb-8 leading-relaxed">
-                  Every voice exam ends with a detailed correction report.
-                  What you got right, what you missed, and exactly what to study next.
+                  Every examination ends with a detailed correction report.
+                  What you got right, what you missed, and exactly what to revisit next.
                 </p>
 
                 <div className="space-y-4">
@@ -462,7 +459,7 @@ export default function CLATPage() {
                     "Scored breakdown per question with AI reasoning",
                     "Strengths and weaknesses identified per session",
                     "Case references and legal principles you missed",
-                    "Personalized study recommendations",
+                    "Personalized next-step recommendations",
                     "Track improvement across sessions over time",
                   ].map((item) => (
                     <div key={item} className="flex items-start gap-3">
@@ -486,9 +483,9 @@ export default function CLATPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">The Difference</span>
+              <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">Examination vs. Memorization</span>
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>
-                Why Students Choose VOXAM
+                Why Assessment Beats Passive Prep
               </h2>
             </motion.div>
 
@@ -504,18 +501,18 @@ export default function CLATPage() {
                     <table className="w-full">
                       <thead>
                         <tr className="border-b border-white/10">
-                          <th className="text-left p-5 font-semibold text-white/60">Current Options</th>
-                          <th className="text-left p-5 font-semibold text-white/40">Problem</th>
-                          <th className="text-left p-5 font-semibold text-amber-400">VOXAM</th>
+                          <th className="text-left p-5 font-semibold text-white/60">What You&apos;re Doing</th>
+                          <th className="text-left p-5 font-semibold text-white/40">Why It Fails</th>
+                          <th className="text-left p-5 font-semibold text-amber-400">What VOXAM Does</th>
                         </tr>
                       </thead>
                       <tbody>
                         {[
-                          { option: "Unacademy, BYJU's", problem: "Video lectures, not interactive", voxam: "Two-way voice conversation" },
-                          { option: "Mock test apps", problem: "MCQ only, no reasoning required", voxam: "Explain your thinking out loud" },
-                          { option: "Coaching institutes", problem: "₹60K–3L/year, fixed schedule", voxam: "₹4,999 one-time, anytime" },
-                          { option: "Self-study", problem: "No feedback on reasoning", voxam: "AI corrects and guides you" },
-                          { option: "ChatGPT / generic AI", problem: "No CLAT question bank", voxam: "Pre-built, section-wise questions" },
+                          { option: "Video lectures", problem: "You watch. You nod. You forget.", voxam: "You explain. You get challenged. You remember." },
+                          { option: "MCQ mocks", problem: "You eliminate options. You never explain why.", voxam: "You articulate the principle. The AI verifies." },
+                          { option: "Coaching", problem: "One teacher, 200 students. No individual assessment.", voxam: "AI examiner calibrated to you. ₹4,999." },
+                          { option: "Self-study", problem: "You re-read. You highlight. You feel ready. You're not.", voxam: "VOXAM measures whether you actually understood it." },
+                          { option: "ChatGPT", problem: "You ask, it answers. No examination.", voxam: "It asks, you answer. Real assessment." },
                         ].map((row, i) => (
                           <tr key={i} className="border-b border-white/5 last:border-0">
                             <td className="p-5 font-medium text-white/80">{row.option}</td>
@@ -547,7 +544,7 @@ export default function CLATPage() {
                 One Plan. Everything Included.
               </h2>
               <p className="max-w-xl mx-auto text-lg text-white/50 mt-6">
-                Pay once, prep until CLAT 2027. No subscriptions.
+                Pay once, get examined until CLAT 2027. No subscriptions.
               </p>
             </motion.div>
 
@@ -575,7 +572,7 @@ export default function CLATPage() {
                     </div>
                     <Link href="/login">
                       <Button size="lg" className="h-14 rounded-full px-8 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
-                        Start Free Practice
+                        Take Your First Exam
                         <ArrowRight className="ml-2 h-5 w-5" />
                       </Button>
                     </Link>
@@ -588,7 +585,7 @@ export default function CLATPage() {
                       { icon: Newspaper, text: "Daily GK & Current Affairs feed" },
                       { icon: Brain, text: "Mastery tracking & knowledge graph" },
                       { icon: BarChart3, text: "Correction reports every session" },
-                      { icon: MessageSquare, text: "Unlimited chat-based practice" },
+                      { icon: MessageSquare, text: "Unlimited chat-based assessment" },
                     ].map((item) => (
                       <div key={item.text} className="flex items-start gap-3">
                         <item.icon className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
@@ -651,9 +648,9 @@ export default function CLATPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">The Competition</span>
+              <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">The Reality</span>
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>
-                Why Every Edge Matters
+                The Numbers Don&apos;t Lie
               </h2>
             </motion.div>
 
@@ -661,7 +658,7 @@ export default function CLATPage() {
               {[
                 { value: "92,344", label: "CLAT registrants in 2026", sub: "Growing 17% year-over-year", icon: Users },
                 { value: "20:1", label: "Competition ratio", sub: "3,500 NLU seats for 72,000+ UG candidates", icon: TrendingUp },
-                { value: "60+", label: "Law colleges accept CLAT", sub: "Beyond the 25 NLUs", icon: GraduationCap },
+                { value: "0", label: "Second chances on exam day", sub: "You either understood the passage or you didn't", icon: Clock },
               ].map((stat, index) => (
                 <motion.div
                   key={stat.label}
@@ -693,19 +690,19 @@ export default function CLATPage() {
               transition={{ duration: 0.8, ease: "easeOut" }}
             >
               <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6" style={{ fontFamily: "'Clash Display', sans-serif" }}>
-                Stop Memorizing.
+                Stop Preparing.
                 <br />
-                <span className="text-amber-400">Start Reasoning.</span>
+                <span className="text-amber-400">Start Getting Examined.</span>
               </h2>
               <p className="text-lg text-white/50 mb-4 leading-relaxed">
-                CLAT 2027 is in December. The earlier you start, the stronger your reasoning.
+                The students who get examined on their reasoning — not just quizzed on their memory — are the ones who clear the cutoff.
               </p>
               <p className="text-base text-white/30 mb-10">
                 15 minutes free. No credit card. No uploads needed.
               </p>
               <Link href="/login">
                 <Button size="lg" className="h-14 rounded-full px-10 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
-                  Start CLAT Practice Now
+                  Take Your First CLAT Exam
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
@@ -723,7 +720,7 @@ export default function CLATPage() {
                 <span className="text-xl font-bold tracking-tight text-white" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
               </Link>
               <p className="text-sm text-white/40 leading-relaxed">
-                AI-powered voice examination for deeper learning.
+                AI-powered voice examination. Know what you actually understand.
               </p>
             </div>
             <div>

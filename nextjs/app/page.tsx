@@ -265,16 +265,16 @@ export default function Home() {
             >
               <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/80 border border-border/50 text-sm font-medium text-muted-foreground mb-4">
                 <Sparkles className="h-4 w-4 text-primary" />
-                AI Agent-Powered Voice Exams
+                The AI Examination Platform
               </span>
             </motion.div>
 
             <h1
               className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.1] mb-8 animate-fade-in-up"
             >
-              Learn by{' '}
+              You Think You{' '}
               <br />
-              <span className="text-gradient">Speaking</span>
+              <span className="text-gradient">Understand.</span>
             </h1>
 
             {/* Voice Waveform */}
@@ -293,7 +293,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
             >
-              Stop re-reading notes. Start explaining them.
+              Prove it. Out loud.
             </motion.p>
 
             <motion.p
@@ -302,9 +302,9 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.95 }}
             >
-              Upload your materials. Explain concepts out loud. VOXAM tracks what you
-              know, what you&apos;ve forgotten, and what you need next — building a mastery
-              map that makes every exam smarter than the last.
+              Re-reading notes feels like learning. MCQs feel like testing. Neither
+              measures understanding. VOXAM makes you explain, probes your reasoning,
+              and maps what you know vs what you think you know. And it remembers — every exam builds on the last, targeting exactly where your understanding breaks down.
             </motion.p>
 
             <motion.div
@@ -315,7 +315,7 @@ export default function Home() {
             >
               <Link href="/login">
                 <Button size="lg" className="h-14 rounded-full px-8 text-base font-medium glow-blue">
-                  Start Your Free Exam
+                  Take Your First Exam
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
@@ -386,7 +386,7 @@ export default function Home() {
             >
               <span className="text-primary font-medium mb-4 block">Exam Prep</span>
               <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                Start Practicing Today
+                Pick Your Examination
               </h2>
               <p className="max-w-2xl mx-auto text-lg text-muted-foreground">
                 Pre-built question banks or your own materials. Pick your path.
@@ -417,8 +417,7 @@ export default function Home() {
                     </CardHeader>
                     <CardContent className="relative">
                       <p className="text-muted-foreground leading-relaxed mb-6">
-                        Pre-built question bank for all 5 CLAT sections. Practice legal reasoning,
-                        current affairs, and more with voice-based AI examination.
+                        1,000+ passage-based questions across all 5 CLAT sections. No MCQ guessing — the AI examiner measures whether you actually understood the principle.
                       </p>
                       <div className="grid grid-cols-3 gap-3 mb-6">
                         {[
@@ -459,7 +458,7 @@ export default function Home() {
                     <CardContent className="relative">
                       <p className="text-muted-foreground leading-relaxed mb-6">
                         Upload your PDFs, textbook chapters, or handwritten notes. VOXAM extracts
-                        concepts, generates questions, and examines you by voice — for any subject.
+                        concepts, generates questions, and measures your understanding by voice — for any subject.
                       </p>
                       <div className="space-y-3 mb-6">
                         {[
@@ -499,14 +498,14 @@ export default function Home() {
               },
               {
                 step: "Step 2",
-                title: "See Questions. Speak Answers.",
+                title: "Face the Examination",
                 content: "Questions and images appear on screen. Explain your answer out loud. The AI listens, follows up, and adapts in real time.",
                 image: "https://images.unsplash.com/photo-1589903308904-1010c2294adc?w=1000&auto=format&fit=crop",
               },
               {
                 step: "Step 3",
-                title: "Watch Your Mastery Grow",
-                content: "Track what you know, what's fading, and what to study next. Every exam makes the next one smarter.",
+                title: "See Exactly Where You Stand",
+                content: "Track what you know, what's fading, and what to revisit next. Every exam makes the next one smarter.",
                 image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop",
               },
             ]}
@@ -533,32 +532,31 @@ export default function Home() {
               >
                 <span className="text-primary font-medium mb-4 block">Mastery System</span>
                 <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
-                  Your Brain, Mapped
+                  Your Understanding, Measured
                 </h2>
                 <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
-                  Every exam builds your mastery graph. Every concept tracked.
-                  The more you use VOXAM, the smarter it gets about what you need.
+                  Not a generic test. An examiner with memory. VOXAM models YOUR knowledge graph, tracks YOUR forgetting curves, and calibrates every session to YOUR capability profile. Every exam builds on the last.
                 </p>
 
                 <div className="space-y-4">
                   {[
                     {
                       title: "Forgetting Curves",
-                      desc: "We model how memory fades. Get nudged to revisit concepts before they slip away.",
+                      desc: "Models YOUR decay rates and re-examines before concepts slip. Not generic intervals — personalized to how you forget.",
                       Icon: TrendingDown,
                       color: "text-amber-500",
                       bg: "bg-amber-500/20"
                     },
                     {
                       title: "Prerequisite Gaps",
-                      desc: "Struggling with Kirchhoff's Laws? Maybe because Ohm's Law isn't solid yet. We find the root.",
+                      desc: "Traces YOUR dependency graph to find the root gap. Struggling with Kirchhoff's Laws? Maybe because Ohm's Law isn't solid yet.",
                       Icon: GitBranch,
                       color: "text-purple-500",
                       bg: "bg-purple-500/20"
                     },
                     {
                       title: "Adaptive Exams",
-                      desc: "Your AI agent reads your mastery profile. It pushes harder where you're weak, moves fast where you're strong.",
+                      desc: "Calibrated to YOUR capability profile. Pushes harder where you're weak, moves fast where you're strong.",
                       Icon: Target,
                       color: "text-primary",
                       bg: "bg-primary/20"
@@ -668,7 +666,7 @@ export default function Home() {
               >
                 <span className="text-emerald-500 font-medium mb-4 block">Multilingual</span>
                 <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
-                  Take Exams in Your Language
+                  Get Examined in Your Language
                 </h2>
                 <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
                   Speak in the language you think in. VOXAM understands and responds in
@@ -951,16 +949,16 @@ export default function Home() {
               transition={{ duration: 0.6 }}
             >
               <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                Stop Guessing
+                Stop Guessing.
                 <br />
-                <span className="text-gradient">What You Know.</span>
+                <span className="text-gradient">Start Knowing.</span>
               </h2>
               <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
-                Upload your notes. Build your mastery graph. Know exactly where you stand.
+                Upload your notes. Get examined. Know exactly where you stand.
               </p>
               <Link href="/login">
                 <Button size="lg" className="h-14 rounded-full px-10 text-base font-medium glow-blue">
-                  Start Your Free Exam
+                  Take Your First Exam
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
@@ -978,7 +976,7 @@ export default function Home() {
                 <span className="text-xl font-bold tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
               </Link>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Revolutionizing education through conversational AI assessment.
+                AI-powered voice examination. Know what you actually understand.
               </p>
             </div>
             <div>
