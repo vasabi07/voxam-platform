@@ -17,7 +17,6 @@ import {
   GraduationCap,
   Check,
   ArrowRight,
-  Play,
   Sparkles,
   Target,
   MessageSquare,
@@ -319,14 +318,6 @@ export default function Home() {
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
-              <Button
-                size="lg"
-                variant="outline"
-                className="h-14 rounded-full px-8 text-base font-medium border-border/50 hover:bg-secondary/50"
-              >
-                <Play className="mr-2 h-5 w-5" />
-                Watch Demo
-              </Button>
             </motion.div>
           </motion.div>
 
@@ -409,9 +400,6 @@ export default function Home() {
                         <div className="w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 transition-transform duration-300 group-hover:scale-110">
                           <Scale className="h-7 w-7" />
                         </div>
-                        <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-medium text-amber-600">
-                          Launching Soon
-                        </span>
                       </div>
                       <CardTitle className="text-2xl tracking-tight">CLAT Prep</CardTitle>
                     </CardHeader>
@@ -494,19 +482,19 @@ export default function Home() {
                 step: "Step 1",
                 title: "Upload Your Notes",
                 content: "PDFs, textbooks, handwritten notes — AI extracts concepts and builds your knowledge graph. No manual setup required.",
-                image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=1000&auto=format&fit=crop",
+                image: "/steps/step-upload.webp",
               },
               {
                 step: "Step 2",
                 title: "Face the Examination",
                 content: "Questions and images appear on screen. Explain your answer out loud. The AI listens, follows up, and adapts in real time.",
-                image: "https://images.unsplash.com/photo-1589903308904-1010c2294adc?w=1000&auto=format&fit=crop",
+                image: "/steps/step-passage.webp",
               },
               {
                 step: "Step 3",
                 title: "See Exactly Where You Stand",
                 content: "Track what you know, what's fading, and what to revisit next. Every exam makes the next one smarter.",
-                image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop",
+                image: "/steps/step-explain.webp",
               },
             ]}
             title="How It Works"
@@ -712,10 +700,6 @@ export default function Home() {
                   ))}
                 </div>
 
-                <div className="mt-8 flex items-center gap-2 text-xs text-muted-foreground/60">
-                  <span>Voice AI powered by</span>
-                  <span className="font-semibold text-muted-foreground">Sarvam AI</span>
-                </div>
               </motion.div>
 
               <motion.div
@@ -790,9 +774,9 @@ export default function Home() {
                 <Image
                   src="/startupbanner_deepgram.png"
                   alt="Deepgram Startup Community - Building Success Together"
-                  width={400}
-                  height={200}
-                  className="h-24 w-auto rounded-lg"
+                  width={600}
+                  height={300}
+                  className="h-40 w-auto rounded-lg"
                 />
               </div>
             </motion.div>

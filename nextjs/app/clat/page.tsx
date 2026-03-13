@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { motion, useScroll, useTransform } from "motion/react"
 import { useRef } from "react"
 import { Button } from "@/components/ui/button"
@@ -55,7 +56,7 @@ export default function CLATPage() {
           </Link>
 
           <div className="flex items-center gap-4">
-            <Link href="/login">
+            <Link href="/clat/pre-exam">
               <Button className="rounded-full px-6 h-11 font-medium bg-amber-500 hover:bg-amber-600 text-black">
                 Start CLAT Exam
                 <ArrowRight className="ml-2 h-4 w-4" />
@@ -81,7 +82,7 @@ export default function CLATPage() {
             </motion.div>
 
             <motion.h1
-              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05] mb-8"
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mb-8"
               style={{ fontFamily: "'Clash Display', sans-serif" }}
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
@@ -102,6 +103,15 @@ export default function CLATPage() {
             </motion.p>
 
             <motion.p
+              className="max-w-2xl mx-auto text-base text-amber-400/80 font-medium mb-4"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.65 }}
+            >
+              And it remembers where your reasoning broke last time.
+            </motion.p>
+
+            <motion.p
               className="max-w-2xl mx-auto text-lg text-white/50 leading-relaxed mb-10"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -118,7 +128,7 @@ export default function CLATPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
             >
-              <Link href="/login">
+              <Link href="/clat/pre-exam">
                 <Button size="lg" className="h-14 rounded-full px-10 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
                   Take Your First Exam
                   <ArrowRight className="ml-2 h-5 w-5" />
@@ -226,25 +236,25 @@ export default function CLATPage() {
               step: "Step 1",
               title: "Read the Passage",
               content: "Real CLAT-format passages — legal principle + fact scenario. Read at your own pace, just like the actual exam.",
-              image: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=1000&auto=format&fit=crop",
+              image: "/steps/step-challenge.webp",
             },
             {
               step: "Step 2",
               title: "Explain Your Reasoning",
               content: "The AI examiner asks questions from the passage. Explain your reasoning out loud — no hiding behind option elimination.",
-              image: "https://images.unsplash.com/photo-1589903308904-1010c2294adc?w=1000&auto=format&fit=crop",
+              image: "/steps/step-results.webp",
             },
             {
               step: "Step 3",
               title: "Get Challenged",
               content: "AI follow-ups twist the facts — \"What if she lied about her age?\" Tests whether you actually understood the principle.",
-              image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=1000&auto=format&fit=crop",
+              image: "/steps/step-examine.webp",
             },
             {
               step: "Step 4",
               title: "Know Where You Stand",
               content: "See exactly where you're strong and weak across Constitutional Law, Torts, Contracts, Criminal Law, and current legislation.",
-              image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop",
+              image: "/steps/step-mastery.webp",
             },
           ]}
           title="How the Examination Works"
@@ -369,6 +379,74 @@ export default function CLATPage() {
                   </div>
                 </div>
               </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== AN EXAMINER THAT LEARNS YOU ===== */}
+        <section className="py-24 relative">
+          <div className="container mx-auto px-6">
+            <motion.div
+              className="text-center mb-16"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <span className="text-amber-400 font-medium mb-4 block text-sm tracking-wide uppercase">Long-Term Memory</span>
+              <h2 className="text-4xl md:text-5xl font-bold tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                An Examiner That{" "}
+                <span className="text-amber-400">Learns You</span>
+              </h2>
+            </motion.div>
+
+            <div className="max-w-2xl mx-auto">
+              {[
+                {
+                  exam: "1",
+                  text: "The AI discovers you're strong on Contract Law but weak on Torts.",
+                },
+                {
+                  exam: "3",
+                  text: "It probes harder on Tort negligence — the exact concept you struggled with.",
+                },
+                {
+                  exam: "5",
+                  text: "It notices your Constitutional Law knowledge is fading and re-examines before you forget.",
+                },
+              ].map((item, i) => (
+                <motion.div
+                  key={item.exam}
+                  className="flex gap-6 mb-8 last:mb-0"
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: i * 0.15 }}
+                >
+                  {/* Timeline line + badge */}
+                  <div className="flex flex-col items-center">
+                    <div className="w-10 h-10 rounded-full bg-amber-500/20 border-2 border-amber-500/50 flex items-center justify-center shrink-0">
+                      <span className="text-sm font-bold text-amber-400">{item.exam}</span>
+                    </div>
+                    {i < 2 && <div className="w-px flex-1 bg-amber-500/20 mt-2" />}
+                  </div>
+                  {/* Content */}
+                  <div className="pb-8">
+                    <span className="text-xs font-medium text-amber-400/60 uppercase tracking-wide">Exam {item.exam}</span>
+                    <p className="text-lg text-white/70 mt-1">{item.text}</p>
+                  </div>
+                </motion.div>
+              ))}
+
+              <motion.p
+                className="text-center text-white/40 italic mt-8 text-base"
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.5 }}
+              >
+                Every other platform resets between sessions. VOXAM compounds.
+              </motion.p>
             </div>
           </div>
         </section>
@@ -513,6 +591,7 @@ export default function CLATPage() {
                           { option: "Coaching", problem: "One teacher, 200 students. No individual assessment.", voxam: "AI examiner calibrated to you. ₹4,999." },
                           { option: "Self-study", problem: "You re-read. You highlight. You feel ready. You're not.", voxam: "VOXAM measures whether you actually understood it." },
                           { option: "ChatGPT", problem: "You ask, it answers. No examination.", voxam: "It asks, you answer. Real assessment." },
+                          { option: "Other AI tools", problem: "Every session starts from zero. No memory.", voxam: "Remembers your mastery across sessions. Gets harder where you're weak." },
                         ].map((row, i) => (
                           <tr key={i} className="border-b border-white/5 last:border-0">
                             <td className="p-5 font-medium text-white/80">{row.option}</td>
@@ -526,6 +605,30 @@ export default function CLATPage() {
                 </div>
               </motion.div>
             </div>
+          </div>
+        </section>
+
+        {/* ===== BACKED BY ===== */}
+        <section className="py-16 relative">
+          <div className="container mx-auto px-6">
+            <motion.div
+              className="text-center"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+            >
+              <span className="text-sm text-white/40 uppercase tracking-widest mb-6 block">Backed by</span>
+              <div className="flex justify-center">
+                <Image
+                  src="/startupbanner_deepgram.png"
+                  alt="Deepgram Startup Program"
+                  width={600}
+                  height={300}
+                  className="h-40 w-auto rounded-lg"
+                />
+              </div>
+            </motion.div>
           </div>
         </section>
 
@@ -548,53 +651,101 @@ export default function CLATPage() {
               </p>
             </motion.div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-4xl mx-auto items-start">
-              {/* Main Plan */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch">
+              {/* Single Exam Card */}
               <motion.div
-                className="lg:col-span-2"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5 }}
+                className="flex"
               >
-                <div className="rounded-3xl border-2 border-amber-500/40 bg-white/5 backdrop-blur-sm p-8 md:p-10">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-                    <div>
-                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-medium text-amber-400 mb-3">
-                        <Zap className="h-3.5 w-3.5" />
-                        CLAT 2027
-                      </div>
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-5xl font-bold text-white">₹4,999</span>
-                        <span className="text-white/40">one-time</span>
-                      </div>
-                      <p className="text-white/40 text-sm mt-1">Valid until CLAT 2027 exam day</p>
+                <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-6 flex flex-col w-full">
+                  <div className="text-center mb-6">
+                    <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center mx-auto mb-4">
+                      <Sparkles className="h-6 w-6 text-amber-400" />
                     </div>
-                    <Link href="/login">
-                      <Button size="lg" className="h-14 rounded-full px-8 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
-                        Take Your First Exam
-                        <ArrowRight className="ml-2 h-5 w-5" />
+                    <h3 className="text-lg font-bold mb-1">Single Exam</h3>
+                    <p className="text-white/40 text-sm mb-4">Try before you commit</p>
+                    <div className="mb-1">
+                      <span className="text-white/30 line-through text-lg">₹249</span>
+                    </div>
+                    <div>
+                      <span className="text-4xl font-bold text-white">₹149</span>
+                      <span className="text-white/40 text-sm"> early bird</span>
+                    </div>
+                  </div>
+                  <div className="space-y-3 text-left mb-6">
+                    {[
+                      "1 full exam session (15 questions)",
+                      "Detailed correction report",
+                      "30 min voice time included",
+                    ].map((item) => (
+                      <div key={item} className="flex items-start gap-2.5 text-sm text-white/50">
+                        <Check className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-auto">
+                    <Link href="/clat/pre-exam" className="block">
+                      <Button className="w-full rounded-full h-11 font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/10">
+                        Try One Exam
                       </Button>
                     </Link>
                   </div>
+                </div>
+              </motion.div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              {/* Full Plan — Prominent */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="flex"
+              >
+                <div className="rounded-2xl border-2 border-amber-500/40 bg-white/5 backdrop-blur-sm p-6 relative flex flex-col w-full">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                    <span className="px-3 py-1 rounded-full bg-amber-500 text-black text-xs font-bold">Most Popular</span>
+                  </div>
+                  <div className="text-center mb-6">
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-medium text-amber-400 mb-3">
+                      <Zap className="h-3.5 w-3.5" />
+                      CLAT 2027
+                    </div>
+                    <div className="flex items-baseline justify-center gap-2">
+                      <span className="text-4xl font-bold text-white">₹4,999</span>
+                      <span className="text-white/40 text-sm">one-time</span>
+                    </div>
+                    <p className="text-white/40 text-sm mt-1">Valid until CLAT 2027 exam day</p>
+                  </div>
+
+                  <div className="space-y-3 text-left mb-6">
                     {[
-                      { icon: Mic, text: "300 minutes of voice exam time" },
-                      { icon: Target, text: "All 5 CLAT sections covered" },
-                      { icon: Newspaper, text: "Daily GK & Current Affairs feed" },
+                      { icon: Mic, text: "300 min voice exam time" },
+                      { icon: Target, text: "All 5 CLAT sections" },
+                      { icon: Newspaper, text: "Daily GK & Current Affairs" },
                       { icon: Brain, text: "Mastery tracking & knowledge graph" },
                       { icon: BarChart3, text: "Correction reports every session" },
-                      { icon: MessageSquare, text: "Unlimited chat-based assessment" },
+                      { icon: MessageSquare, text: "Unlimited chat assessment" },
                     ].map((item) => (
-                      <div key={item.text} className="flex items-start gap-3">
-                        <item.icon className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-                        <span className="text-white/70 text-sm">{item.text}</span>
+                      <div key={item.text} className="flex items-start gap-2.5 text-sm text-white/70">
+                        <item.icon className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+                        {item.text}
                       </div>
                     ))}
                   </div>
 
-                  <p className="text-xs text-white/30">15 minutes free trial included. No credit card required.</p>
+                  <div className="mt-auto">
+                    <Link href="/clat/pre-exam" className="block">
+                      <Button size="lg" className="w-full rounded-full h-12 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
+                        Take Your First Exam
+                        <ArrowRight className="ml-2 h-5 w-5" />
+                      </Button>
+                    </Link>
+                    <p className="text-xs text-white/30 text-center mt-3">15 minutes free trial included</p>
+                  </div>
                 </div>
               </motion.div>
 
@@ -603,9 +754,10 @@ export default function CLATPage() {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.15 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="flex"
               >
-                <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-6 text-center">
+                <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-6 text-center flex flex-col w-full">
                   <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center mx-auto mb-4">
                     <Mic className="h-6 w-6 text-amber-400" />
                   </div>
@@ -627,7 +779,7 @@ export default function CLATPage() {
                       </div>
                     ))}
                   </div>
-                  <div className="pt-4 border-t border-white/10">
+                  <div className="mt-auto pt-4 border-t border-white/10">
                     <p className="text-xs text-white/30">
                       300 min included with the ₹4,999 plan
                     </p>
@@ -700,7 +852,7 @@ export default function CLATPage() {
               <p className="text-base text-white/30 mb-10">
                 15 minutes free. No credit card. No uploads needed.
               </p>
-              <Link href="/login">
+              <Link href="/clat/pre-exam">
                 <Button size="lg" className="h-14 rounded-full px-10 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
                   Take Your First CLAT Exam
                   <ArrowRight className="ml-2 h-5 w-5" />
