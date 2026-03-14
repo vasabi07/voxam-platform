@@ -149,7 +149,7 @@ function PricingCard({
               </li>
             ))}
           </ul>
-          <Link href="/login" className="block mt-8">
+          <Link href="/clat/beta" className="block mt-8">
             <Button
               className={`w-full h-12 text-base font-medium ${
                 popular ? '' : 'bg-secondary hover:bg-secondary/80 text-foreground'
@@ -217,7 +217,7 @@ export default function Home() {
           </nav>
 
           <div className="flex items-center gap-4">
-            <Link href="/login">
+            <Link href="/clat/beta">
               <Button className="rounded-full px-6 h-11 font-medium">
                 Start Free
                 <ArrowRight className="ml-2 h-4 w-4" />
@@ -312,7 +312,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1 }}
             >
-              <Link href="/login">
+              <Link href="/clat/beta">
                 <Button size="lg" className="h-14 rounded-full px-8 text-base font-medium glow-blue">
                   Take Your First Exam
                   <ArrowRight className="ml-2 h-5 w-5" />
@@ -434,7 +434,7 @@ export default function Home() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: 0.1 }}
               >
-                <Link href="/login" className="block group h-full">
+                <Link href="/clat/beta" className="block group h-full">
                   <Card className="relative overflow-hidden border-primary/20 bg-card/50 backdrop-blur-sm transition-all duration-500 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 h-full">
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent transition-all duration-500 group-hover:from-primary/10" />
                     <CardHeader className="relative">
@@ -482,19 +482,16 @@ export default function Home() {
                 step: "Step 1",
                 title: "Upload Your Notes",
                 content: "PDFs, textbooks, handwritten notes — AI extracts concepts and builds your knowledge graph. No manual setup required.",
-                image: "/steps/step-upload.webp",
               },
               {
                 step: "Step 2",
                 title: "Face the Examination",
                 content: "Questions and images appear on screen. Explain your answer out loud. The AI listens, follows up, and adapts in real time.",
-                image: "/steps/step-passage.webp",
               },
               {
                 step: "Step 3",
                 title: "See Exactly Where You Stand",
                 content: "Track what you know, what's fading, and what to revisit next. Every exam makes the next one smarter.",
-                image: "/steps/step-explain.webp",
               },
             ]}
             title="How It Works"
@@ -940,7 +937,7 @@ export default function Home() {
               <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
                 Upload your notes. Get examined. Know exactly where you stand.
               </p>
-              <Link href="/login">
+              <Link href="/clat/beta">
                 <Button size="lg" className="h-14 rounded-full px-10 text-base font-medium glow-blue">
                   Take Your First Exam
                   <ArrowRight className="ml-2 h-5 w-5" />

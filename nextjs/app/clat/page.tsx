@@ -56,7 +56,7 @@ export default function CLATPage() {
           </Link>
 
           <div className="flex items-center gap-4">
-            <Link href="/clat/pre-exam">
+            <Link href="/clat/beta">
               <Button className="rounded-full px-6 h-11 font-medium bg-amber-500 hover:bg-amber-600 text-black">
                 Start CLAT Exam
                 <ArrowRight className="ml-2 h-4 w-4" />
@@ -117,8 +117,7 @@ export default function CLATPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.7 }}
             >
-              CLAT gives you 20,000 words in 120 minutes. You can&apos;t pattern-match your way through.
-              <br className="hidden sm:block" />
+              CLAT gives you 20,000 words in 120 minutes. You can&apos;t pattern-match your way through.{" "}
               VOXAM makes you articulate, apply, and defend — the way the exam demands.
             </motion.p>
 
@@ -128,7 +127,7 @@ export default function CLATPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
             >
-              <Link href="/clat/pre-exam">
+              <Link href="/clat/beta">
                 <Button size="lg" className="h-14 rounded-full px-10 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
                   Take Your First Exam
                   <ArrowRight className="ml-2 h-5 w-5" />
@@ -236,25 +235,21 @@ export default function CLATPage() {
               step: "Step 1",
               title: "Read the Passage",
               content: "Real CLAT-format passages — legal principle + fact scenario. Read at your own pace, just like the actual exam.",
-              image: "/steps/step-challenge.webp",
             },
             {
               step: "Step 2",
               title: "Explain Your Reasoning",
               content: "The AI examiner asks questions from the passage. Explain your reasoning out loud — no hiding behind option elimination.",
-              image: "/steps/step-results.webp",
             },
             {
               step: "Step 3",
               title: "Get Challenged",
               content: "AI follow-ups twist the facts — \"What if she lied about her age?\" Tests whether you actually understood the principle.",
-              image: "/steps/step-examine.webp",
             },
             {
               step: "Step 4",
               title: "Know Where You Stand",
               content: "See exactly where you're strong and weak across Constitutional Law, Torts, Contracts, Criminal Law, and current legislation.",
-              image: "/steps/step-mastery.webp",
             },
           ]}
           title="How the Examination Works"
@@ -688,7 +683,7 @@ export default function CLATPage() {
                     ))}
                   </div>
                   <div className="mt-auto">
-                    <Link href="/clat/pre-exam" className="block">
+                    <Link href="/clat/beta" className="block">
                       <Button className="w-full rounded-full h-11 font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/10">
                         Try One Exam
                       </Button>
@@ -738,7 +733,7 @@ export default function CLATPage() {
                   </div>
 
                   <div className="mt-auto">
-                    <Link href="/clat/pre-exam" className="block">
+                    <Link href="/clat/beta" className="block">
                       <Button size="lg" className="w-full rounded-full h-12 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
                         Take Your First Exam
                         <ArrowRight className="ml-2 h-5 w-5" />
@@ -852,7 +847,7 @@ export default function CLATPage() {
               <p className="text-base text-white/30 mb-10">
                 15 minutes free. No credit card. No uploads needed.
               </p>
-              <Link href="/clat/pre-exam">
+              <Link href="/clat/beta">
                 <Button size="lg" className="h-14 rounded-full px-10 text-base font-semibold bg-amber-500 hover:bg-amber-600 text-black">
                   Take Your First CLAT Exam
                   <ArrowRight className="ml-2 h-5 w-5" />
