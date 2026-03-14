@@ -99,7 +99,7 @@ export default function CLATPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.6 }}
             >
-              The first AI that examines your legal reasoning — not your memory.
+              The first AI that examines your legal reasoning -not your memory.
             </motion.p>
 
             <motion.p
@@ -118,7 +118,7 @@ export default function CLATPage() {
               transition={{ duration: 0.8, delay: 0.7 }}
             >
               CLAT gives you 20,000 words in 120 minutes. You can&apos;t pattern-match your way through.{" "}
-              VOXAM makes you articulate, apply, and defend — the way the exam demands.
+              VOXAM makes you articulate, apply, and defend -the way the exam demands.
             </motion.p>
 
             <motion.div
@@ -201,7 +201,7 @@ export default function CLATPage() {
                     </h2>
                     <p className="text-lg text-white/70 leading-relaxed mb-4">
                       CLAT gives you a passage, a legal principle, and a fact pattern. Then it asks: <span className="text-amber-400 font-medium">do you actually understand what you just read?</span>
-                      MCQs let you guess. Voice examination doesn&apos;t — you have to articulate the principle, apply it, and defend your reasoning.
+                      MCQs let you guess. Voice examination doesn&apos;t -you have to articulate the principle, apply it, and defend your reasoning.
                     </p>
                     <p className="text-base text-white/50 leading-relaxed mb-8">
                       The students who can explain their answer are the ones who understood the passage. VOXAM measures that.
@@ -234,17 +234,17 @@ export default function CLATPage() {
             {
               step: "Step 1",
               title: "Read the Passage",
-              content: "Real CLAT-format passages — legal principle + fact scenario. Read at your own pace, just like the actual exam.",
+              content: "Real CLAT-format passages -legal principle + fact scenario. Read at your own pace, just like the actual exam.",
             },
             {
               step: "Step 2",
               title: "Explain Your Reasoning",
-              content: "The AI examiner asks questions from the passage. Explain your reasoning out loud — no hiding behind option elimination.",
+              content: "The AI examiner asks questions from the passage. Explain your reasoning out loud -no hiding behind option elimination.",
             },
             {
               step: "Step 3",
               title: "Get Challenged",
-              content: "AI follow-ups twist the facts — \"What if she lied about her age?\" Tests whether you actually understood the principle.",
+              content: "AI follow-ups twist the facts -\"What if she lied about her age?\" Tests whether you actually understood the principle.",
             },
             {
               step: "Step 4",
@@ -278,7 +278,7 @@ export default function CLATPage() {
                   {[
                     {
                       title: "Forgetting Curves",
-                      desc: "Models YOUR decay rates and re-examines before concepts slip. Not generic intervals — personalized to how you forget.",
+                      desc: "Models YOUR decay rates and re-examines before concepts slip. Not generic intervals -personalized to how you forget.",
                       Icon: TrendingDown,
                     },
                     {
@@ -403,7 +403,7 @@ export default function CLATPage() {
                 },
                 {
                   exam: "3",
-                  text: "It probes harder on Tort negligence — the exact concept you struggled with.",
+                  text: "It probes harder on Tort negligence -the exact concept you struggled with.",
                 },
                 {
                   exam: "5",
@@ -504,7 +504,7 @@ export default function CLATPage() {
 
                     {/* Next Steps */}
                     <div className="pt-3 border-t border-white/10 text-xs text-white/40">
-                      Recommended: Revisit Tort Law — Strict Liability vs Absolute Liability
+                      Recommended: Revisit Tort Law -Strict Liability vs Absolute Liability
                     </div>
                   </div>
                 </div>
@@ -692,7 +692,7 @@ export default function CLATPage() {
                 </div>
               </motion.div>
 
-              {/* Full Plan — Prominent */}
+              {/* Full Plan -Prominent */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -842,7 +842,7 @@ export default function CLATPage() {
                 <span className="text-amber-400">Start Getting Examined.</span>
               </h2>
               <p className="text-lg text-white/50 mb-4 leading-relaxed">
-                The students who get examined on their reasoning — not just quizzed on their memory — are the ones who clear the cutoff.
+                The students who get examined on their reasoning -not just quizzed on their memory -are the ones who clear the cutoff.
               </p>
               <p className="text-base text-white/30 mb-10">
                 15 minutes free. No credit card. No uploads needed.

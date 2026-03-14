@@ -303,7 +303,7 @@ export default function Home() {
             >
               Re-reading notes feels like learning. MCQs feel like testing. Neither
               measures understanding. VOXAM makes you explain, probes your reasoning,
-              and maps what you know vs what you think you know. And it remembers — every exam builds on the last, targeting exactly where your understanding breaks down.
+              and maps what you know vs what you think you know. And it remembers -every exam builds on the last, targeting exactly where your understanding breaks down.
             </motion.p>
 
             <motion.div
@@ -385,7 +385,7 @@ export default function Home() {
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-              {/* CLAT Prep Card — Prominent */}
+              {/* CLAT Prep Card -Prominent */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -405,7 +405,7 @@ export default function Home() {
                     </CardHeader>
                     <CardContent className="relative">
                       <p className="text-muted-foreground leading-relaxed mb-6">
-                        1,000+ passage-based questions across all 5 CLAT sections. No MCQ guessing — the AI examiner measures whether you actually understood the principle.
+                        1,000+ passage-based questions across all 5 CLAT sections. No MCQ guessing -the AI examiner measures whether you actually understood the principle.
                       </p>
                       <div className="grid grid-cols-3 gap-3 mb-6">
                         {[
@@ -446,7 +446,7 @@ export default function Home() {
                     <CardContent className="relative">
                       <p className="text-muted-foreground leading-relaxed mb-6">
                         Upload your PDFs, textbook chapters, or handwritten notes. VOXAM extracts
-                        concepts, generates questions, and measures your understanding by voice — for any subject.
+                        concepts, generates questions, and measures your understanding by voice -for any subject.
                       </p>
                       <div className="space-y-3 mb-6">
                         {[
@@ -481,7 +481,7 @@ export default function Home() {
               {
                 step: "Step 1",
                 title: "Upload Your Notes",
-                content: "PDFs, textbooks, handwritten notes — AI extracts concepts and builds your knowledge graph. No manual setup required.",
+                content: "PDFs, textbooks, handwritten notes -AI extracts concepts and builds your knowledge graph. No manual setup required.",
               },
               {
                 step: "Step 2",
@@ -527,7 +527,7 @@ export default function Home() {
                   {[
                     {
                       title: "Forgetting Curves",
-                      desc: "Models YOUR decay rates and re-examines before concepts slip. Not generic intervals — personalized to how you forget.",
+                      desc: "Models YOUR decay rates and re-examines before concepts slip. Not generic intervals -personalized to how you forget.",
                       Icon: TrendingDown,
                       color: "text-amber-500",
                       bg: "bg-amber-500/20"
@@ -655,7 +655,7 @@ export default function Home() {
                 </h2>
                 <p className="text-lg text-muted-foreground mb-10 leading-relaxed">
                   Speak in the language you think in. VOXAM understands and responds in
-                  multiple Indian languages — so language is never a barrier to proving
+                  multiple Indian languages -so language is never a barrier to proving
                   what you know.
                 </p>
 
@@ -718,7 +718,7 @@ export default function Home() {
                     {[
                       {
                         step: "You speak",
-                        desc: "Answer in Hindi, Tamil, or English — however you naturally think",
+                        desc: "Answer in Hindi, Tamil, or English -however you naturally think",
                         Icon: Mic
                       },
                       {
@@ -872,15 +872,15 @@ export default function Home() {
               {[
                 {
                   question: "What subjects does VOXAM work with?",
-                  answer: "Any subject you can upload notes for — medicine, engineering, law, sciences, humanities, and more. If you can study it, VOXAM can examine you on it."
+                  answer: "Any subject you can upload notes for -medicine, engineering, law, sciences, humanities, and more. If you can study it, VOXAM can examine you on it."
                 },
                 {
                   question: "What document types are supported?",
-                  answer: "We support PDF files and images (JPG, PNG). Upload lecture slides, textbook chapters, handwritten notes — if it's readable, we can process it."
+                  answer: "We support PDF files and images (JPG, PNG). Upload lecture slides, textbook chapters, handwritten notes -if it's readable, we can process it."
                 },
                 {
                   question: "What if I don't want to talk?",
-                  answer: "Use chat mode instead. Same AI, same depth — just text-based. Ask questions, get explanations, and explore concepts at your own pace."
+                  answer: "Use chat mode instead. Same AI, same depth -just text-based. Ask questions, get explanations, and explore concepts at your own pace."
                 },
                 {
                   question: "Is my data private?",
