@@ -1,16 +1,16 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "CLAT Exam Preparation with AI Voice Examinations - VOXAM",
+  title: "VOXAM CLAT, AI Voice Examination Platform",
   description:
-    "Prepare for CLAT with AI-powered voice exams. Practice legal reasoning, logical reasoning, English, GK, and quantitative aptitude with instant AI feedback.",
+    "The first AI that examines your CLAT legal reasoning, not your memory. Explain your answer out loud. Get challenged with follow-ups. Know exactly where you stand.",
   alternates: {
     canonical: "/clat",
   },
   openGraph: {
-    title: "CLAT Exam Preparation with AI Voice Examinations - VOXAM",
+    title: "VOXAM CLAT, AI Voice Examination Platform",
     description:
-      "Prepare for CLAT with AI-powered voice exams. Practice legal reasoning, logical reasoning, English, GK, and quantitative aptitude with instant AI feedback.",
+      "The first AI that examines your CLAT legal reasoning, not your memory. Explain your answer out loud. Get challenged with follow-ups. Know exactly where you stand.",
     url: "https://www.voxam.in/clat",
     siteName: "VOXAM",
     type: "website",
