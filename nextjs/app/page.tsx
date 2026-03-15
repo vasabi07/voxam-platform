@@ -30,6 +30,7 @@ import {
   GitBranch,
   TrendingUp,
   Upload,
+  Linkedin,
 } from "lucide-react"
 
 // Animated Voice Waveform Component
@@ -921,6 +922,30 @@ export default function Home() {
             <FloatingOrb size={300} color="accent" delay={2} />
           </div>
 
+          {/* ===== BACKED BY ===== */}
+          <section className="py-16 relative">
+            <div className="container mx-auto px-6">
+              <motion.div
+                className="text-center"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5 }}
+              >
+                <span className="text-sm text-muted-foreground uppercase tracking-widest mb-6 block">Backed by</span>
+                <div className="flex justify-center">
+                  <Image
+                    src="/startupbanner_deepgram.png"
+                    alt="Deepgram Startup Program"
+                    width={600}
+                    height={300}
+                    className="h-40 w-auto rounded-lg"
+                  />
+                </div>
+              </motion.div>
+            </div>
+          </section>
+
           <div className="container mx-auto px-6 relative">
             <motion.div
               className="max-w-3xl mx-auto text-center"
@@ -973,6 +998,7 @@ export default function Home() {
               <ul className="space-y-3 text-sm text-muted-foreground">
                 <li><Link href="/clat" className="text-amber-600 hover:text-amber-500 transition-colors">CLAT Prep</Link></li>
                 <li><Link href="/blog" className="hover:text-foreground transition-colors">Blog</Link></li>
+                <li><Link href="/about" className="hover:text-foreground transition-colors">About</Link></li>
               </ul>
             </div>
             <div>
@@ -981,6 +1007,14 @@ export default function Home() {
                 <li>
                   <a href="mailto:vasanthan@voxam.in" className="hover:text-foreground transition-colors">
                     vasanthan@voxam.in
+                  </a>
+                </li>
+                <li className="flex gap-3 pt-1">
+                  <a href="https://linkedin.com/in/vasanthan-arutselvan" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" aria-label="Personal LinkedIn">
+                    <Linkedin className="h-4 w-4" />
+                  </a>
+                  <a href="https://linkedin.com/company/112977244" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" aria-label="Company LinkedIn">
+                    <Linkedin className="h-4 w-4" />
                   </a>
                 </li>
               </ul>

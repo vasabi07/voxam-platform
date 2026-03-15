@@ -33,6 +33,7 @@ import {
   FileText,
   CheckCircle,
   AlertTriangle,
+  Linkedin,
 } from "lucide-react"
 
 export default function CLATPage() {
@@ -882,7 +883,8 @@ export default function CLATPage() {
               <h3 className="font-semibold mb-4 text-white/80">Exam Prep</h3>
               <ul className="space-y-3 text-sm text-white/40">
                 <li><Link href="/clat" className="text-amber-400 hover:text-amber-300 transition-colors">CLAT Prep</Link></li>
-                <li><Link href="/ncert" className="hover:text-white transition-colors">NCERT Boards</Link></li>
+                <li><Link href="/blog" className="hover:text-white transition-colors">Blog</Link></li>
+                <li><Link href="/about" className="hover:text-white transition-colors">About</Link></li>
               </ul>
             </div>
             <div>
@@ -891,6 +893,14 @@ export default function CLATPage() {
                 <li>
                   <a href="mailto:vasanthan@voxam.in" className="hover:text-white transition-colors">
                     vasanthan@voxam.in
+                  </a>
+                </li>
+                <li className="flex gap-3 pt-1">
+                  <a href="https://linkedin.com/in/vasanthan-arutselvan" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" aria-label="Personal LinkedIn">
+                    <Linkedin className="h-4 w-4" />
+                  </a>
+                  <a href="https://linkedin.com/company/112977244" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" aria-label="Company LinkedIn">
+                    <Linkedin className="h-4 w-4" />
                   </a>
                 </li>
               </ul>
