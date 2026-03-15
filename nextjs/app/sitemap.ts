@@ -12,11 +12,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: "https://www.voxam.in",
-      lastModified: new Date("2026-02-28"),
+      lastModified: new Date("2026-03-15"),
     },
     {
       url: "https://www.voxam.in/clat",
-      lastModified: new Date("2026-02-28"),
+      lastModified: new Date("2026-03-15"),
     },
     {
       url: "https://www.voxam.in/ncert",
@@ -25,6 +25,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: "https://www.voxam.in/blog",
       lastModified: new Date("2026-02-28"),
+    },
+    {
+      url: "https://www.voxam.in/about",
+      lastModified: new Date("2026-03-15"),
     },
     ...blogUrls,
   ]

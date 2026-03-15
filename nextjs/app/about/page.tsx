@@ -5,7 +5,15 @@ import { ArrowLeft, Linkedin } from "lucide-react"
 export const metadata: Metadata = {
   title: "About - VOXAM",
   description: "Meet the team behind VOXAM. We're building AI-powered voice examinations that test understanding, not memory.",
+  alternates: {
+    canonical: "/about",
+  },
   openGraph: {
+    title: "About - VOXAM",
+    description: "Meet the team behind VOXAM. We're building AI-powered voice examinations that test understanding, not memory.",
+  },
+  twitter: {
+    card: "summary",
     title: "About - VOXAM",
     description: "Meet the team behind VOXAM. We're building AI-powered voice examinations that test understanding, not memory.",
   },
@@ -46,7 +54,7 @@ export default function AboutPage() {
         </h1>
 
         <p className="text-lg text-muted-foreground leading-relaxed mb-16">
-          VOXAM is an AI examiner that listens to you explain concepts in your own words, remembers what you struggle with across sessions, and tells you exactly where your understanding breaks down. We're building a future where every Indian student has access to personalized, adaptive assessment, not just another mock test.
+          VOXAM is an AI examiner that listens to you explain concepts in your own words, remembers what you struggle with across sessions, and tells you exactly where your understanding breaks down. We&apos;re building a future where every Indian student has access to personalized, adaptive assessment, not just another mock test.
         </p>
 
         <section className="mb-16">

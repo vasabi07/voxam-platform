@@ -65,7 +65,11 @@ const jsonLd = {
         name: "Vasanthan Arutselvan",
       },
       email: "vasanthan@voxam.in",
-      sameAs: ["https://x.com/vaboram"],
+      sameAs: [
+        "https://x.com/vaboram",
+        "https://linkedin.com/in/vasanthan-arutselvan",
+        "https://linkedin.com/company/112977244",
+      ],
     },
     {
       "@type": "WebSite",
