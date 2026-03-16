@@ -181,6 +181,32 @@ export default function CLATPage() {
           </ContainerScroll>
         </section>
 
+        {/* ===== BACKED BY ===== */}
+        <section className="pb-16 -mt-8 relative">
+          <div className="container mx-auto px-6">
+            <motion.div
+              className="flex flex-col items-center gap-4"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+            >
+              <p className="text-sm text-white/50 uppercase tracking-[0.2em]">Backed by</p>
+              <div className="flex items-center gap-14">
+                <div className="flex flex-col items-center opacity-60 hover:opacity-90 transition-opacity">
+                  <span className="text-2xl font-bold text-white/80">Deepgram</span>
+                  <span className="text-sm text-white/40">Startup Program</span>
+                </div>
+                <div className="w-px h-10 bg-white/20" />
+                <div className="flex flex-col items-center opacity-60 hover:opacity-90 transition-opacity">
+                  <span className="text-2xl font-bold text-white/80">Neo4j</span>
+                  <span className="text-sm text-white/40">Startup Program</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
         {/* ===== WHY VOICE FOR LAW ===== */}
         <section className="py-24 relative">
           <div className="container mx-auto px-6">
@@ -601,30 +627,6 @@ export default function CLATPage() {
                 </div>
               </motion.div>
             </div>
-          </div>
-        </section>
-
-        {/* ===== BACKED BY ===== */}
-        <section className="py-16 relative">
-          <div className="container mx-auto px-6">
-            <motion.div
-              className="text-center"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-            >
-              <span className="text-sm text-white/40 uppercase tracking-widest mb-6 block">Backed by</span>
-              <div className="flex justify-center">
-                <Image
-                  src="/startupbanner_deepgram.png"
-                  alt="Deepgram Startup Program"
-                  width={600}
-                  height={300}
-                  className="h-40 w-auto rounded-lg"
-                />
-              </div>
-            </motion.div>
           </div>
         </section>
 

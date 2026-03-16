@@ -365,6 +365,32 @@ export default function Home() {
           </ContainerScroll>
         </section>
 
+        {/* ===== BACKED BY ===== */}
+        <section className="pb-16 -mt-8 relative">
+          <div className="container mx-auto px-6">
+            <motion.div
+              className="flex flex-col items-center gap-4"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+            >
+              <p className="text-sm text-muted-foreground/80 uppercase tracking-[0.2em]">Backed by</p>
+              <div className="flex items-center gap-14">
+                <div className="flex flex-col items-center opacity-70 hover:opacity-100 transition-opacity">
+                  <span className="text-2xl font-bold text-foreground/70">Deepgram</span>
+                  <span className="text-sm text-muted-foreground/60">Startup Program</span>
+                </div>
+                <div className="w-px h-10 bg-border/50" />
+                <div className="flex flex-col items-center opacity-70 hover:opacity-100 transition-opacity">
+                  <span className="text-2xl font-bold text-foreground/70">Neo4j</span>
+                  <span className="text-sm text-muted-foreground/60">Startup Program</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
         {/* ===== EXAM PREP ===== */}
         <section id="exam-prep" className="py-32 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
@@ -758,28 +784,6 @@ export default function Home() {
         </section>
 
         {/* ===== TRUST BADGES ===== */}
-        <section className="py-16 border-y border-border/40">
-          <div className="container mx-auto px-6">
-            <motion.div
-              className="flex flex-col items-center justify-center gap-4"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <p className="text-sm text-muted-foreground">Backed by</p>
-              <div className="flex items-center gap-8">
-                <Image
-                  src="/startupbanner_deepgram.png"
-                  alt="Deepgram Startup Community - Building Success Together"
-                  width={600}
-                  height={300}
-                  className="h-40 w-auto rounded-lg"
-                />
-              </div>
-            </motion.div>
-          </div>
-        </section>
 
         {/* ===== PRICING ===== */}
         <section id="pricing" className="py-32 relative">
@@ -921,30 +925,6 @@ export default function Home() {
             <FloatingOrb size={400} color="primary" delay={0} />
             <FloatingOrb size={300} color="accent" delay={2} />
           </div>
-
-          {/* ===== BACKED BY ===== */}
-          <section className="py-16 relative">
-            <div className="container mx-auto px-6">
-              <motion.div
-                className="text-center"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-              >
-                <span className="text-sm text-muted-foreground uppercase tracking-widest mb-6 block">Backed by</span>
-                <div className="flex justify-center">
-                  <Image
-                    src="/startupbanner_deepgram.png"
-                    alt="Deepgram Startup Program"
-                    width={600}
-                    height={300}
-                    className="h-40 w-auto rounded-lg"
-                  />
-                </div>
-              </motion.div>
-            </div>
-          </section>
 
           <div className="container mx-auto px-6 relative">
             <motion.div
