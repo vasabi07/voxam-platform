@@ -192,20 +192,20 @@ export default function CLATPage() {
               transition={{ duration: 0.8 }}
             >
               <p className="text-sm text-white/50 uppercase tracking-[0.2em]">Backed by</p>
-              <div className="flex items-center justify-center">
-                <div className="flex items-center justify-center gap-2.5 w-40 opacity-60 hover:opacity-90 transition-opacity">
-                  <svg className="w-6 h-6 shrink-0 fill-white/80" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.203 24H1.517a.364.364 0 0 1-.258-.62l6.239-6.275a.366.366 0 0 1 .259-.108h3.52c2.723 0 5.025-2.127 5.107-4.845a5.004 5.004 0 0 0-4.999-5.148H7.613v4.646c0 .2-.164.364-.365.364H.968a.365.365 0 0 1-.363-.364V.364C.605.164.768 0 .969 0h10.416c6.684 0 12.111 5.485 12.01 12.187C23.293 18.77 17.794 24 11.202 24z"/></svg>
-                  <span className="text-lg font-semibold text-white/80">Deepgram</span>
+              <div className="flex items-center justify-center gap-4 md:gap-0">
+                <div className="flex items-center justify-center gap-1.5 md:gap-2.5 md:w-40 opacity-60 hover:opacity-90 transition-opacity">
+                  <svg className="w-5 h-5 md:w-6 md:h-6 shrink-0 fill-white/80" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.203 24H1.517a.364.364 0 0 1-.258-.62l6.239-6.275a.366.366 0 0 1 .259-.108h3.52c2.723 0 5.025-2.127 5.107-4.845a5.004 5.004 0 0 0-4.999-5.148H7.613v4.646c0 .2-.164.364-.365.364H.968a.365.365 0 0 1-.363-.364V.364C.605.164.768 0 .969 0h10.416c6.684 0 12.111 5.485 12.01 12.187C23.293 18.77 17.794 24 11.202 24z"/></svg>
+                  <span className="text-sm md:text-lg font-semibold text-white/80">Deepgram</span>
                 </div>
-                <div className="w-px h-10 bg-white/20" />
-                <div className="flex items-center justify-center gap-2.5 w-40 opacity-60 hover:opacity-90 transition-opacity">
-                  <svg className="w-6 h-6 shrink-0" fill="#FF4438" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.71 13.145c-1.66 2.092-3.452 4.483-7.038 4.483-3.203 0-4.397-2.825-4.48-5.12.701 1.484 2.073 2.685 4.214 2.63 4.117-.133 6.94-3.852 6.94-7.239 0-4.05-3.022-6.972-8.268-6.972-3.752 0-8.4 1.428-11.455 3.685C2.59 6.937 3.885 9.958 4.35 9.626c2.648-1.904 4.748-3.13 6.784-3.744C8.12 9.244.886 17.05 0 18.425c.1 1.261 1.66 4.648 2.424 4.648.232 0 .431-.133.664-.365a100.49 100.49 0 0 0 5.54-6.765c.222 3.104 1.748 6.898 6.014 6.898 3.819 0 7.604-2.756 9.33-8.965.2-.764-.73-1.361-1.261-.73zm-4.349-5.013c0 1.959-1.926 2.922-3.685 2.922-.941 0-1.664-.247-2.235-.568 1.051-1.592 2.092-3.225 3.21-4.973 1.972.334 2.71 1.43 2.71 2.619z"/></svg>
-                  <span className="text-lg font-semibold text-white/80">Redis</span>
+                <div className="w-px h-8 md:h-10 bg-white/20" />
+                <div className="flex items-center justify-center gap-1.5 md:gap-2.5 md:w-40 opacity-60 hover:opacity-90 transition-opacity">
+                  <svg className="w-5 h-5 md:w-6 md:h-6 shrink-0" fill="#FF4438" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.71 13.145c-1.66 2.092-3.452 4.483-7.038 4.483-3.203 0-4.397-2.825-4.48-5.12.701 1.484 2.073 2.685 4.214 2.63 4.117-.133 6.94-3.852 6.94-7.239 0-4.05-3.022-6.972-8.268-6.972-3.752 0-8.4 1.428-11.455 3.685C2.59 6.937 3.885 9.958 4.35 9.626c2.648-1.904 4.748-3.13 6.784-3.744C8.12 9.244.886 17.05 0 18.425c.1 1.261 1.66 4.648 2.424 4.648.232 0 .431-.133.664-.365a100.49 100.49 0 0 0 5.54-6.765c.222 3.104 1.748 6.898 6.014 6.898 3.819 0 7.604-2.756 9.33-8.965.2-.764-.73-1.361-1.261-.73zm-4.349-5.013c0 1.959-1.926 2.922-3.685 2.922-.941 0-1.664-.247-2.235-.568 1.051-1.592 2.092-3.225 3.21-4.973 1.972.334 2.71 1.43 2.71 2.619z"/></svg>
+                  <span className="text-sm md:text-lg font-semibold text-white/80">Redis</span>
                 </div>
-                <div className="w-px h-10 bg-white/20" />
-                <div className="flex items-center justify-center gap-2.5 w-40 opacity-60 hover:opacity-90 transition-opacity">
-                  <svg className="w-6 h-6 shrink-0" fill="#4581C3" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.629 13.227c-.593 0-1.139.2-1.58.533l-2.892-1.976a2.61 2.61 0 0 0 .101-.711 2.633 2.633 0 0 0-2.629-2.629A2.632 2.632 0 0 0 0 11.073a2.632 2.632 0 0 0 2.629 2.629c.593 0 1.139-.2 1.579-.533L7.1 15.145c-.063.226-.1.465-.1.711 0 .247.037.484.1.711l-2.892 1.976a2.608 2.608 0 0 0-1.579-.533A2.632 2.632 0 0 0 0 20.639a2.632 2.632 0 0 0 2.629 2.629 2.632 2.632 0 0 0 2.629-2.629c0-.247-.037-.485-.101-.711l2.892-1.976c.441.333.987.533 1.58.533a2.633 2.633 0 0 0 2.629-2.629c0-1.45-1.18-2.629-2.629-2.629ZM16.112.732c-4.72 0-7.888 2.748-7.888 8.082v3.802a3.525 3.525 0 0 1 3.071.008v-3.81c0-3.459 1.907-5.237 4.817-5.237s4.817 1.778 4.817 5.237v8.309H24V8.814C24 3.448 20.832.732 16.112.732Z"/></svg>
-                  <span className="text-lg font-semibold text-white/80">Neo4j</span>
+                <div className="w-px h-8 md:h-10 bg-white/20" />
+                <div className="flex items-center justify-center gap-1.5 md:gap-2.5 md:w-40 opacity-60 hover:opacity-90 transition-opacity">
+                  <svg className="w-5 h-5 md:w-6 md:h-6 shrink-0" fill="#4581C3" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.629 13.227c-.593 0-1.139.2-1.58.533l-2.892-1.976a2.61 2.61 0 0 0 .101-.711 2.633 2.633 0 0 0-2.629-2.629A2.632 2.632 0 0 0 0 11.073a2.632 2.632 0 0 0 2.629 2.629c.593 0 1.139-.2 1.579-.533L7.1 15.145c-.063.226-.1.465-.1.711 0 .247.037.484.1.711l-2.892 1.976a2.608 2.608 0 0 0-1.579-.533A2.632 2.632 0 0 0 0 20.639a2.632 2.632 0 0 0 2.629 2.629 2.632 2.632 0 0 0 2.629-2.629c0-.247-.037-.485-.101-.711l2.892-1.976c.441.333.987.533 1.58.533a2.633 2.633 0 0 0 2.629-2.629c0-1.45-1.18-2.629-2.629-2.629ZM16.112.732c-4.72 0-7.888 2.748-7.888 8.082v3.802a3.525 3.525 0 0 1 3.071.008v-3.81c0-3.459 1.907-5.237 4.817-5.237s4.817 1.778 4.817 5.237v8.309H24V8.814C24 3.448 20.832.732 16.112.732Z"/></svg>
+                  <span className="text-sm md:text-lg font-semibold text-white/80">Neo4j</span>
                 </div>
               </div>
             </motion.div>
