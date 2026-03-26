@@ -66,22 +66,45 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
         
         # 1. Get QP from Redis
         questions = r.json().get(f"qp:{qp_id}:questions")
-        
+
+        # Fallback to Postgres if Redis cache expired
         if not questions:
-            raise ValueError(f"No QP found for qp_id: {qp_id}")
+            print(f"⚠️ QP not in Redis, falling back to Postgres for qp_id: {qp_id}")
+            try:
+                from supabase import create_client
+                sb = create_client(
+                    os.getenv("NEXT_PUBLIC_SUPABASE_URL"),
+                    os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+                )
+                qp_record = sb.table("QuestionPaper").select("questions").eq("id", qp_id).execute()
+                if qp_record.data and qp_record.data[0].get("questions"):
+                    questions = qp_record.data[0]["questions"]
+                    print(f"✅ Fetched QP from Postgres ({len(questions)} questions)")
+            except Exception as e:
+                print(f"❌ Postgres QP fallback failed: {e}")
+
+        if not questions:
+            raise ValueError(f"No QP found for qp_id: {qp_id} (checked Redis + Postgres)")
         
         update_progress(task_id, 25, "fetching", "Fetching exam conversation...")
         
-        # 2. Fetch conversation from LangGraph checkpointer
+        # 2. Fetch conversation + time data from LangGraph checkpointer
+        time_per_question = None
+        student_persona = None
+        exam_type = "general"
         try:
             checkpointer = RedisSaver.from_conn_string(REDIS_URI)
             checkpoint = checkpointer.get({"configurable": {"thread_id": thread_id}})
-            
+
             if checkpoint and "messages" in checkpoint:
                 messages = [
                     {"type": msg.type, "content": msg.content}
                     for msg in checkpoint["messages"]
                 ]
+                # Extract time_per_question, student_persona, exam_type from checkpoint state
+                time_per_question = checkpoint.get("time_per_question")
+                student_persona = checkpoint.get("student_persona")
+                exam_type = checkpoint.get("exam_type", "general")
             else:
                 # Fallback: try to get from state
                 messages = []
@@ -102,10 +125,13 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
             user_id=user_id,
             thread_id=thread_id,
             mode="exam",
+            exam_type=exam_type,
             questions=questions,
             messages=messages,
             total_questions=len(questions),
             ended_at=datetime.utcnow(),
+            time_per_question=time_per_question,
+            student_persona=student_persona,
         )
         
         # 4. Generate correction report
@@ -159,19 +185,19 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
             print(f"❌ Failed to save report to Postgres: {e}")
             # Don't fail the task — report was generated successfully
 
-        # 5b. Update student mastery graph (non-blocking)
+        update_progress(task_id, 90, "cleanup", "Cleaning up...")
+
+        # 6. Cleanup QP from Redis (after correction is done)
+        r.delete(f"qp:{qp_id}:questions")
+        print(f"✅ Cleaned up QP: {qp_id}")
+
+        # 7. Update student mastery graph (after report saved + cleanup)
         try:
             from services.mastery_service import update_student_mastery
             update_student_mastery(user_id, exam_id, questions, report_dict)
             print(f"✅ Student mastery updated in Neo4j for session {exam_id}")
         except Exception as e:
             print(f"⚠️ Mastery update failed (non-blocking): {e}")
-
-        update_progress(task_id, 90, "cleanup", "Cleaning up...")
-
-        # 6. NOW cleanup QP from Redis (after correction is done)
-        r.delete(f"qp:{qp_id}:questions")
-        print(f"✅ Cleaned up QP: {qp_id}")
 
         update_progress(task_id, 100, "done", "Correction complete!")
 

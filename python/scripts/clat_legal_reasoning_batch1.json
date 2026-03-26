@@ -1,0 +1,1313 @@
+{
+  "metadata": {
+    "batch": 1,
+    "created": "2026-03-04",
+    "document_id": "clat-ug-legal-reasoning",
+    "document_title": "CLAT UG - Legal Reasoning",
+    "total_passages": 10,
+    "total_questions": 50,
+    "description": "Test batch — 10 passages across Constitutional Law, Torts, Contracts, Criminal Law, Environmental Law"
+  },
+  "passages": [
+    {
+      "id": "P01",
+      "chapter": "Constitutional Law",
+      "section": "Fundamental Rights",
+      "difficulty": "foundation",
+      "concepts_taught": [
+        "Right to Equality",
+        "Reasonable Classification Test"
+      ],
+      "concepts_prerequisites": {
+        "Right to Equality": [
+          "Fundamental Rights"
+        ],
+        "Reasonable Classification Test": [
+          "Right to Equality"
+        ]
+      },
+      "passage": "Article 14 of the Constitution of India guarantees to every person equality before the law and equal protection of the laws within the territory of India. The phrase 'equality before the law' is a negative concept that ensures the absence of any special privilege in favour of any individual, while 'equal protection of the laws' is a positive concept that requires the State to treat similarly situated persons in a similar manner.\n\nHowever, Article 14 does not mandate absolute equality. The Supreme Court, in State of West Bengal v Anwar Ali Sarkar (AIR 1952 SC 75), established the 'reasonable classification' test. Under this test, a classification made by the State is permissible if it satisfies two conditions: first, the classification must be based on an intelligible differentia — that is, there must be a distinguishable difference between those grouped together and those left out; second, the differentia must have a rational nexus to the object sought to be achieved by the statute in question.\n\nSubsequently, the Supreme Court in E.P. Royappa v State of Tamil Nadu (1974) expanded the scope of Article 14 beyond the classification test. The Court held that Article 14 strikes at arbitrariness in State action, observing that equality is a dynamic concept with many aspects and dimensions and cannot be confined within traditional limits.\n\nRahul, a street food vendor in the city of Devgarh, recently received a notice from the Municipal Corporation. A new regulation requires all food vendors operating within 500 metres of government schools to obtain a special hygiene certification costing Rs. 25,000 per year. The regulation applies only to street vendors; restaurants and cafeterias within the same 500-metre zone are exempt from this requirement. Rahul, who has been selling chaat from his cart for twelve years, argues that both street vendors and restaurants serve food to the same school-going children and the hygiene concern applies equally to both categories.",
+      "questions": [
+        {
+          "id": "P01-Q1",
+          "text": "Which of the following best describes the two-fold test established in Anwar Ali Sarkar for permissible classification under Article 14?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "options": [
+            "A. The classification must be based on economic criteria, and it must have received judicial approval before implementation.",
+            "B. The classification must be based on an intelligible differentia, and the differentia must have a rational nexus to the object of the legislation.",
+            "C. The classification must be approved by Parliament, and it must apply uniformly across all States.",
+            "D. The classification must benefit the weaker sections of society, and it must not violate any Directive Principles."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Intelligible differentia",
+            "Rational nexus to object of legislation",
+            "Two conditions for valid classification"
+          ],
+          "tested_concepts": [
+            "Reasonable Classification Test"
+          ]
+        },
+        {
+          "id": "P01-Q2",
+          "text": "Applying the principles discussed in the passage, which of the following arguments would be strongest for Rahul in challenging the regulation?",
+          "bloom_level": "apply",
+          "difficulty": "foundation",
+          "options": [
+            "A. The regulation violates Article 14 because the Municipal Corporation does not have the authority to impose hygiene certifications on food vendors.",
+            "B. The regulation violates Article 14 because Rs. 25,000 is an unreasonably high fee and constitutes an indirect tax on street vendors.",
+            "C. The regulation violates Article 14 because the classification between street vendors and restaurants lacks a rational nexus to the object of ensuring hygiene near schools, since both serve food to the same population.",
+            "D. The regulation violates Article 14 because Rahul has been operating for twelve years and has acquired a right to carry on his business without additional costs."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "No rational nexus between differentia and object",
+            "Same hygiene concern applies to both categories",
+            "Classification is arbitrary"
+          ],
+          "tested_concepts": [
+            "Reasonable Classification Test",
+            "Right to Equality"
+          ]
+        },
+        {
+          "id": "P01-Q3",
+          "text": "If the Municipal Corporation could demonstrate that street food vendors have historically been responsible for 85% of foodborne illness cases near schools while restaurants accounted for only 5%, how would this affect the analysis under Article 14?",
+          "bloom_level": "analyze",
+          "difficulty": "foundation",
+          "options": [
+            "A. It would strengthen the classification only if Rahul himself had caused foodborne illness in the past.",
+            "B. It would strengthen the classification because the differentia (street vendors vs restaurants) would now have a rational nexus to the object (preventing foodborne illness near schools).",
+            "C. It would make no difference because Article 14 guarantees absolute equality and no classification is permissible.",
+            "D. It would weaken the classification because historical data cannot justify future restrictions under the Royappa principle."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Statistical evidence creates rational nexus",
+            "Differentia now connected to legislative object",
+            "Classification becomes reasonable"
+          ],
+          "tested_concepts": [
+            "Reasonable Classification Test"
+          ]
+        },
+        {
+          "id": "P01-Q4",
+          "text": "How did the Supreme Court's reasoning in E.P. Royappa expand upon the traditional understanding of Article 14?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "options": [
+            "A. It held that Article 14 requires the State to provide financial compensation whenever a classification is found to be unreasonable.",
+            "B. It held that Article 14 applies only to citizens and not to all persons within the territory of India.",
+            "C. It held that Article 14 also strikes at arbitrariness in State action, extending protection beyond the classification test to a broader anti-arbitrariness principle.",
+            "D. It held that Article 14 can be suspended during a national emergency."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Anti-arbitrariness doctrine",
+            "Equality as dynamic concept",
+            "Beyond traditional classification test"
+          ],
+          "tested_concepts": [
+            "Right to Equality"
+          ]
+        },
+        {
+          "id": "P01-Q5",
+          "text": "Suppose the regulation was amended to apply to all food establishments — both street vendors and restaurants — operating within 500 metres of government schools, but with a fee of Rs. 25,000 for street vendors and Rs. 5,000 for restaurants. Would this amended regulation survive scrutiny under Article 14?",
+          "bloom_level": "evaluate",
+          "difficulty": "intermediate",
+          "options": [
+            "A. No, because the differential fee structure creates a new classification that requires its own justification — and charging street vendors five times more than restaurants for the same certification lacks rational nexus to the hygiene objective.",
+            "B. Yes, because the regulation now applies to all food establishments equally and any classification within it is a matter of policy, not fundamental rights.",
+            "C. Yes, because the differential fee reflects the different economic capacities of street vendors and restaurants, which is a valid intelligible differentia.",
+            "D. No, because Article 14 prohibits the State from imposing any fee on the exercise of the right to carry on a trade or occupation."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Differential fees create a new classification",
+            "Must independently satisfy rational nexus test",
+            "Higher fee for lower-income group lacks nexus to hygiene objective"
+          ],
+          "tested_concepts": [
+            "Reasonable Classification Test",
+            "Right to Equality"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "chapter": "Constitutional Law",
+      "section": "Fundamental Rights",
+      "difficulty": "intermediate",
+      "concepts_taught": [
+        "Right to Freedom",
+        "Reasonable Restrictions"
+      ],
+      "concepts_prerequisites": {
+        "Right to Freedom": [
+          "Fundamental Rights"
+        ],
+        "Reasonable Restrictions": [
+          "Right to Freedom"
+        ]
+      },
+      "passage": "Article 19(1)(a) of the Constitution of India guarantees to all citizens the right to freedom of speech and expression. This right, however, is not absolute. Article 19(2) empowers the State to impose reasonable restrictions on this right in the interests of the sovereignty and integrity of India, the security of the State, friendly relations with foreign States, public order, decency or morality, contempt of court, defamation, or incitement to an offence.\n\nThe question of what constitutes a 'reasonable restriction' has been examined by the Supreme Court in several landmark decisions. In Shreya Singhal v Union of India (2015), the Court struck down Section 66A of the Information Technology Act, 2000, which criminalised the sending of offensive messages through communication services. The Court held that the provision was vague and overbroad, as terms like 'grossly offensive' and 'menacing' were not defined and could cover a wide range of protected speech. Importantly, the Court drew a distinction between three categories: discussion, advocacy, and incitement — holding that only incitement to an imminent act of violence can be restricted, not mere discussion or advocacy of an unpopular idea.\n\nIn S. Rangarajan v P. Jagjivan Ram (1989), the Court held that the anticipated danger from speech must be judged from the standpoint of a reasonable, strong-minded person, not a weak or overly sensitive individual. The danger should not be remote or far-fetched but must have a proximate and direct nexus with the expression.\n\nKavita, a university professor in the city of Nandpur, regularly publishes articles on her personal blog criticising the State government's education policies. Her most recent article, titled 'Why the New Curriculum Fails Our Students', argues with statistical data that the revised syllabus has led to declining comprehension scores. The State government, citing 'public order concerns', has issued a notice directing Kavita's internet service provider to block access to her blog. The government claims that the article has caused unrest among teachers' unions and could potentially lead to protests.",
+      "questions": [
+        {
+          "id": "P02-Q1",
+          "text": "Based on the distinction drawn by the Supreme Court in Shreya Singhal, into which category would Kavita's blog article most likely fall?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Incitement — since the article has caused unrest among teachers' unions and could lead to protests.",
+            "B. Neither discussion nor incitement — since the article is published on a personal blog, it falls outside the scope of Article 19(1)(a).",
+            "C. Advocacy bordering on incitement — since any criticism of government policy has the inherent potential to disturb public order.",
+            "D. Discussion or advocacy — since the article uses statistical data to critique a policy, it constitutes reasoned argument rather than incitement to any imminent act."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Statistical critique is discussion/advocacy not incitement",
+            "No call to imminent violence",
+            "Shreya Singhal three-tier distinction"
+          ],
+          "tested_concepts": [
+            "Right to Freedom",
+            "Reasonable Restrictions"
+          ]
+        },
+        {
+          "id": "P02-Q2",
+          "text": "Applying the test from S. Rangarajan, which of the following would be the most relevant inquiry in evaluating the government's 'public order' claim?",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Whether a reasonable, strong-minded person reading the article would be incited to violence or disruption, and whether the danger to public order is proximate and direct rather than remote or speculative.",
+            "B. Whether the government sincerely believes that the article poses a threat to public order, regardless of the article's actual content.",
+            "C. Whether any person, including the most sensitive reader, could potentially be disturbed by the content of the article.",
+            "D. Whether the article has received a large number of views, since the reach of speech is the primary factor in determining its potential to disrupt public order."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Standard of reasonable strong-minded person",
+            "Proximate and direct danger test",
+            "Not remote or speculative"
+          ],
+          "tested_concepts": [
+            "Reasonable Restrictions"
+          ]
+        },
+        {
+          "id": "P02-Q3",
+          "text": "Under which of the following grounds listed in Article 19(2) could the State most plausibly attempt to justify the blocking of Kavita's blog?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Defamation — since the article criticises the State government's education policies.",
+            "B. Public order — since the government claims the article has caused unrest and may lead to protests.",
+            "C. Security of the State — since education policy is a matter of national importance.",
+            "D. Decency or morality — since the article's title is provocative and could be considered indecent."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Public order is the relevant ground",
+            "Defamation requires personal reputation damage",
+            "Security of State is a much higher threshold",
+            "Decency/morality is inapplicable to policy critique"
+          ],
+          "tested_concepts": [
+            "Reasonable Restrictions"
+          ]
+        },
+        {
+          "id": "P02-Q4",
+          "text": "If the State government argued that the restriction was necessary because some readers might misinterpret the article and engage in disruptive behaviour, how would this argument fare under the principles established in the cases discussed?",
+          "bloom_level": "evaluate",
+          "difficulty": "intermediate",
+          "options": [
+            "A. The argument would succeed because the State has an overriding duty to prevent any possibility of disruption, however remote.",
+            "B. The argument would fail only if Kavita can prove that no reader has actually misinterpreted her article.",
+            "C. The argument would likely fail because the S. Rangarajan test requires the danger to be judged from the standpoint of a reasonable person, not from the possibility of misinterpretation by a few individuals.",
+            "D. The argument would succeed because Article 19(2) allows restrictions based on potential consequences, not just actual consequences."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Reasonable person standard prevails",
+            "Cannot restrict based on possible misinterpretation",
+            "Remote possibility does not justify restriction"
+          ],
+          "tested_concepts": [
+            "Reasonable Restrictions",
+            "Right to Freedom"
+          ]
+        },
+        {
+          "id": "P02-Q5",
+          "text": "The Supreme Court in Shreya Singhal found Section 66A of the IT Act to be unconstitutional primarily because:",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "options": [
+            "A. The provision imposed criminal penalties, and the Court held that speech can only be regulated through civil remedies.",
+            "B. The provision did not provide for prior judicial approval before prosecuting offenders.",
+            "C. The terms used in the provision, such as 'grossly offensive' and 'menacing', were vague and overbroad, capable of covering constitutionally protected speech.",
+            "D. The provision applied only to electronic communication and not to print media, creating an arbitrary distinction."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Vagueness and overbreadth",
+            "Undefined terms covering protected speech",
+            "Chilling effect on free expression"
+          ],
+          "tested_concepts": [
+            "Right to Freedom",
+            "Reasonable Restrictions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "chapter": "Constitutional Law",
+      "section": "Fundamental Rights",
+      "difficulty": "advanced",
+      "concepts_taught": [
+        "Right to Life & Liberty",
+        "Due Process",
+        "Right to Privacy"
+      ],
+      "concepts_prerequisites": {
+        "Right to Life & Liberty": [
+          "Fundamental Rights"
+        ],
+        "Due Process": [
+          "Right to Life & Liberty"
+        ],
+        "Right to Privacy": [
+          "Right to Life & Liberty"
+        ]
+      },
+      "passage": "Article 21 of the Constitution of India provides that no person shall be deprived of his life or personal liberty except according to procedure established by law. While the text appears narrow, the Supreme Court has progressively expanded its scope through transformative interpretations.\n\nIn Maneka Gandhi v Union of India (AIR 1978 SC 597), the Supreme Court held that the 'procedure established by law' under Article 21 must be right, just and fair, and not arbitrary, fanciful or oppressive. The Court also established the interconnectedness of Articles 14, 19, and 21 — holding that any law depriving personal liberty must satisfy the requirements of all three articles. This decision effectively introduced the due process doctrine into Indian constitutional law.\n\nDecades later, in K.S. Puttaswamy v Union of India (2017), a nine-judge bench unanimously declared that the right to privacy is a fundamental right protected under Article 21. The Court held that privacy encompasses informational privacy (control over personal data), bodily autonomy (right over one's own body), and decisional autonomy (right to make intimate personal choices). Crucially, the Court laid down a triple test for any invasion of privacy by the State: (i) legality — the restriction must be backed by a valid law; (ii) legitimate aim — the law must serve a proper State objective; and (iii) proportionality — the means adopted must be proportionate to the object sought to be achieved.\n\nThe State government of Vidharbh has introduced the 'Safe City Initiative', a programme that installs facial recognition cameras at all major intersections, public parks, markets, and near educational institutions across the city of Amravati. The system captures and stores facial data of every individual who passes through these zones, cross-referencing it with a centralised database of criminal records. The stated objective is to reduce street crime, which has risen by 15% over the past year. Meera, a college student, and several other residents have challenged the programme, arguing that the mass, indiscriminate collection of biometric data of all residents — without any suspicion of wrongdoing — violates their fundamental right to privacy under Article 21.",
+      "questions": [
+        {
+          "id": "P03-Q1",
+          "text": "Applying the triple test from K.S. Puttaswamy, which element of the test would be the most difficult for the State government of Vidharbh to satisfy in defending the Safe City Initiative?",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "options": [
+            "A. All three elements equally — because any facial recognition programme is per se unconstitutional under Indian law.",
+            "B. Legality — because the programme was introduced by the State government rather than by an act of the legislature.",
+            "C. Legitimate aim — because reducing street crime is not a proper State objective recognised under Article 21.",
+            "D. Proportionality — because mass, indiscriminate surveillance of all residents to address a 15% rise in street crime may be disproportionate when less intrusive measures could achieve the same objective."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Proportionality is the hardest to satisfy",
+            "Mass indiscriminate surveillance is disproportionate",
+            "Less intrusive alternatives available",
+            "Crime reduction is a legitimate aim but does not justify any means"
+          ],
+          "tested_concepts": [
+            "Right to Privacy"
+          ]
+        },
+        {
+          "id": "P03-Q2",
+          "text": "How did the decision in Maneka Gandhi v Union of India transform the interpretation of Article 21?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "options": [
+            "A. It held that Article 21 is absolute and cannot be restricted by any procedure, whether fair or unfair.",
+            "B. It held that Article 21 protects only the right to life and does not extend to personal liberty.",
+            "C. It restricted Article 21 to protection against executive action only, excluding legislative action from its scope.",
+            "D. It required that the 'procedure established by law' under Article 21 must be right, just and fair, and established the interconnectedness of Articles 14, 19, and 21 — effectively introducing due process into Indian law."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Procedure must be right just and fair",
+            "Articles 14 19 21 interconnected",
+            "Due process doctrine introduced"
+          ],
+          "tested_concepts": [
+            "Due Process",
+            "Right to Life & Liberty"
+          ]
+        },
+        {
+          "id": "P03-Q3",
+          "text": "Which aspect of the right to privacy, as articulated in K.S. Puttaswamy, is most directly engaged by the facial recognition programme in the passage?",
+          "bloom_level": "apply",
+          "difficulty": "advanced",
+          "options": [
+            "A. All three aspects equally — because any form of surveillance necessarily engages every dimension of privacy.",
+            "B. Decisional autonomy — because the programme restricts the residents' ability to make intimate personal choices about where to travel.",
+            "C. Informational privacy — because the programme captures, stores, and cross-references biometric facial data of individuals without their consent.",
+            "D. Bodily autonomy — because the cameras are physically intrusive and interfere with the residents' movement."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Informational privacy covers control over personal data",
+            "Biometric facial data is personal data",
+            "Collection without consent engages informational privacy"
+          ],
+          "tested_concepts": [
+            "Right to Privacy"
+          ]
+        },
+        {
+          "id": "P03-Q4",
+          "text": "If the State government modified the programme so that facial recognition cameras were installed only at specific high-crime zones identified by data, with captured data automatically deleted after 48 hours unless matched with a suspect, how would this affect the proportionality analysis?",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "options": [
+            "A. It would significantly strengthen the proportionality argument because the restriction is now targeted rather than indiscriminate, and the 48-hour deletion minimises the extent of the privacy invasion.",
+            "B. It would make no difference because any use of facial recognition technology is inherently disproportionate under Article 21.",
+            "C. It would weaken the proportionality argument because restricting cameras to high-crime zones would make the programme less effective at reducing overall crime.",
+            "D. It would strengthen the argument only if the residents of the high-crime zones consented to the surveillance."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Targeted surveillance is more proportionate than mass surveillance",
+            "Data minimisation strengthens proportionality",
+            "Tailored means to achieve the objective"
+          ],
+          "tested_concepts": [
+            "Right to Privacy",
+            "Due Process"
+          ]
+        },
+        {
+          "id": "P03-Q5",
+          "text": "Based on the passage, which of the following statements correctly reflects the relationship between Articles 14, 19, and 21 after the Maneka Gandhi decision?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Any law depriving a person of personal liberty under Article 21 must also satisfy the test of non-arbitrariness under Article 14 and the test of reasonableness under Article 19.",
+            "B. Articles 14, 19, and 21 operate in separate spheres and a law must violate all three simultaneously to be unconstitutional.",
+            "C. Article 21 prevails over Articles 14 and 19 in case of a conflict between the three provisions.",
+            "D. Articles 14 and 19 are subsumed within Article 21, and once Article 21 is satisfied, the other two need not be examined."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Golden triangle of Articles 14 19 21",
+            "Interconnectedness — all three must be satisfied",
+            "Non-arbitrariness plus reasonableness plus fair procedure"
+          ],
+          "tested_concepts": [
+            "Due Process",
+            "Right to Life & Liberty"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "chapter": "Law of Torts",
+      "section": "Negligence",
+      "difficulty": "foundation",
+      "concepts_taught": [
+        "Negligence",
+        "Duty of Care"
+      ],
+      "concepts_prerequisites": {
+        "Negligence": [
+          "Tort Law Basics"
+        ],
+        "Duty of Care": [
+          "Negligence"
+        ]
+      },
+      "passage": "The tort of negligence is established when the plaintiff proves three essential elements: (i) the defendant owed a duty of care to the plaintiff; (ii) the defendant breached that duty by failing to meet the standard of a reasonable person; and (iii) the breach caused damage to the plaintiff that was not too remote.\n\nThe foundational principle of duty of care was established in the landmark case of Donoghue v Stevenson [1932] AC 562. In this case, the House of Lords laid down the 'neighbour principle': a person must take reasonable care to avoid acts or omissions which they can reasonably foresee would be likely to injure their neighbour. The Court defined 'neighbour' as any person so closely and directly affected by one's act that one ought reasonably to have them in contemplation when directing one's mind to the acts or omissions in question. This case also established that a manufacturer owes a duty of care to the ultimate consumer of its products.\n\nIn the Indian context, the Supreme Court in Municipal Corporation of Delhi v Subhagwanti (AIR 1966 SC 1750) applied the principle of res ipsa loquitur — a Latin phrase meaning 'the thing speaks for itself'. In this case, a clock tower belonging to the Municipal Corporation collapsed, causing the death of several persons. The Court held that the mere fact of the collapse was sufficient to raise a presumption of negligence, shifting the burden of proof to the defendant. The doctrine applies when (i) the thing causing damage was under the defendant's control, and (ii) the accident is such as would not ordinarily occur without negligence.\n\nPriya runs a small bakery in the town of Kasauli. She sources her flour from a supplier, MegaMills Ltd. One morning, several customers who purchased bread from Priya's bakery fell ill. An investigation revealed that the flour supplied by MegaMills contained traces of an industrial cleaning agent that had seeped into the flour during a faulty packaging process at MegaMills' factory. Priya herself had no way of detecting the contamination, as the flour appeared and smelled normal.",
+      "questions": [
+        {
+          "id": "P04-Q1",
+          "text": "Based on the principle established in Donoghue v Stevenson, does MegaMills Ltd owe a duty of care to the customers who fell ill?",
+          "bloom_level": "apply",
+          "difficulty": "foundation",
+          "options": [
+            "A. No, because MegaMills sold the flour to Priya and not directly to the customers, so there is no privity of contract with the consumers.",
+            "B. Yes, but only if MegaMills had actual knowledge of the contamination before supplying the flour.",
+            "C. No, because the duty of care in Donoghue v Stevenson applies only to beverages, not to flour or baked goods.",
+            "D. Yes, because as a manufacturer, MegaMills owes a duty of care to the ultimate consumers of its flour, who are its 'neighbours' under the Donoghue v Stevenson principle."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Manufacturer's duty extends to ultimate consumer",
+            "No need for privity of contract",
+            "Neighbour principle — reasonably foreseeable plaintiff"
+          ],
+          "tested_concepts": [
+            "Duty of Care"
+          ]
+        },
+        {
+          "id": "P04-Q2",
+          "text": "Could the doctrine of res ipsa loquitur, as applied in Municipal Corporation of Delhi v Subhagwanti, assist the affected customers in their claim against MegaMills?",
+          "bloom_level": "analyze",
+          "difficulty": "foundation",
+          "options": [
+            "A. Yes, but only if the customers can first prove exactly how the cleaning agent entered the flour.",
+            "B. Yes, because the packaging process was under MegaMills' exclusive control and contamination of flour with industrial cleaning agent would not ordinarily occur without negligence.",
+            "C. No, because Priya purchased the flour voluntarily and thereby assumed the risk of any defects.",
+            "D. No, because res ipsa loquitur applies only to cases involving structural collapse, not food contamination."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Packaging process under defendant's exclusive control",
+            "Contamination would not ordinarily occur without negligence",
+            "Burden shifts to MegaMills to explain"
+          ],
+          "tested_concepts": [
+            "Negligence",
+            "Duty of Care"
+          ]
+        },
+        {
+          "id": "P04-Q3",
+          "text": "Is Priya likely to be held liable in negligence for the illness caused to her customers?",
+          "bloom_level": "apply",
+          "difficulty": "foundation",
+          "options": [
+            "A. Unlikely, because Priya had no way of detecting the contamination — the flour appeared and smelled normal — and she did not breach the standard of care expected of a reasonable bakery owner.",
+            "B. Unlikely, but only because she is a small business owner and the law exempts small businesses from liability in negligence.",
+            "C. Yes, because as the seller of the bread, Priya has an absolute duty to ensure the safety of all ingredients regardless of whether the defect was detectable.",
+            "D. Yes, because Priya should have independently tested the flour before using it, regardless of its appearance."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "No breach of reasonable standard of care",
+            "Defect was not detectable by reasonable means",
+            "Negligence requires breach — no breach here"
+          ],
+          "tested_concepts": [
+            "Negligence",
+            "Duty of Care"
+          ]
+        },
+        {
+          "id": "P04-Q4",
+          "text": "Which of the following correctly states the 'neighbour principle' from Donoghue v Stevenson?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "options": [
+            "A. A person owes a duty of care only to those with whom they have a direct contractual relationship.",
+            "B. A person must take reasonable care to avoid acts or omissions which they can reasonably foresee would be likely to injure those so closely and directly affected by their act that they ought reasonably to have them in contemplation.",
+            "C. A person must take extraordinary care to avoid injury to anyone in the general public, regardless of foreseeability.",
+            "D. A person is liable for all consequences of their actions, whether foreseeable or not, if any person is injured as a result."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Reasonable care",
+            "Reasonably foreseeable injury",
+            "Persons closely and directly affected"
+          ],
+          "tested_concepts": [
+            "Duty of Care"
+          ]
+        },
+        {
+          "id": "P04-Q5",
+          "text": "If MegaMills can prove that it had a rigorous quality control process and the contamination was caused by a one-time malfunction of a newly installed machine, would this constitute a valid defence?",
+          "bloom_level": "evaluate",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Yes, it would be a complete defence because a single incident of machine malfunction amounts to an act of God, which is a recognised exception to negligence.",
+            "B. Yes, because proving the existence of quality control procedures is sufficient to negate the duty of care entirely.",
+            "C. Not a valid defence at all — strict liability applies to all manufacturers, making quality control evidence irrelevant.",
+            "D. Not a complete defence — while evidence of quality control is relevant, MegaMills was still responsible for ensuring that its machinery functioned safely, and the duty of care extends to taking precautions against foreseeable risks including equipment malfunction."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Quality control mitigates but does not eliminate liability",
+            "Equipment malfunction is foreseeable risk",
+            "Not an act of God defence"
+          ],
+          "tested_concepts": [
+            "Negligence",
+            "Duty of Care"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "chapter": "Law of Torts",
+      "section": "Strict Liability",
+      "difficulty": "intermediate",
+      "concepts_taught": [
+        "Strict Liability",
+        "Absolute Liability"
+      ],
+      "concepts_prerequisites": {
+        "Strict Liability": [
+          "Tort Law Basics"
+        ],
+        "Absolute Liability": [
+          "Strict Liability"
+        ]
+      },
+      "passage": "The rule of strict liability was established in the English case of Rylands v Fletcher (1868) LR 3 HL 330. The House of Lords held that a person who, for their own purposes, brings on their land and collects and keeps there anything likely to do mischief if it escapes, must keep it at their peril, and if they fail to do so, they are prima facie answerable for all the damage which is the natural consequence of its escape. The rule applies even without proof of negligence on the part of the defendant. However, the rule in Rylands v Fletcher recognised several exceptions: act of God, act of a third party, the plaintiff's own fault, statutory authority, and consent of the plaintiff.\n\nThe Indian Supreme Court, in M.C. Mehta v Union of India (AIR 1987 SC 1086) — commonly known as the Oleum Gas Leak case — evolved the doctrine of absolute liability, going beyond Rylands v Fletcher. The Court held that an enterprise which is engaged in a hazardous or inherently dangerous activity owes an absolute and non-delegable duty to the community to ensure that no harm results from such activity. Unlike strict liability, absolute liability admits of no exceptions — the defences available under Rylands v Fletcher (such as act of God or act of a third party) do not apply. Furthermore, the Court held that the measure of compensation must be correlated to the magnitude and capacity of the enterprise, so that the compensation serves as a deterrent.\n\nChemTech Industries operates a pesticide manufacturing plant on the outskirts of the town of Bharatpur. Despite installing modern safety systems, a valve malfunction caused by an unexpected and unprecedented earthquake measuring 6.2 on the Richter scale led to a leakage of toxic chemicals into the nearby Mahi river. The leakage contaminated the drinking water supply of three downstream villages, causing respiratory ailments and skin diseases among approximately 200 residents. ChemTech argues that it should not be held liable because the leakage was triggered by a natural disaster — an act of God — and that it had taken all reasonable precautions.",
+      "questions": [
+        {
+          "id": "P05-Q1",
+          "text": "Under the rule in Rylands v Fletcher, would ChemTech's defence of 'act of God' succeed?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Yes, but only if ChemTech can prove that the earthquake was of a magnitude never previously recorded in the region.",
+            "B. No, because the rule in Rylands v Fletcher does not recognise any exceptions whatsoever.",
+            "C. No, because the rule in Rylands v Fletcher applies only to water and not to toxic chemicals.",
+            "D. Under Rylands v Fletcher, the defence of act of God might succeed because the earthquake was an unprecedented natural event beyond ChemTech's control, which is a recognised exception to strict liability."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Act of God is a recognised exception under Rylands v Fletcher",
+            "Unprecedented natural event",
+            "Defence is potentially valid under strict liability"
+          ],
+          "tested_concepts": [
+            "Strict Liability"
+          ]
+        },
+        {
+          "id": "P05-Q2",
+          "text": "How would the outcome differ if the claim were decided under the absolute liability doctrine established in M.C. Mehta v Union of India?",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "options": [
+            "A. ChemTech would not be liable under absolute liability because the doctrine applies only to gas leaks, not to chemical contamination of water.",
+            "B. ChemTech would be liable regardless of the earthquake because absolute liability admits of no exceptions — including act of God — for enterprises engaged in hazardous or inherently dangerous activities.",
+            "C. ChemTech would be liable only if it could not demonstrate that modern safety systems were installed.",
+            "D. The outcome would be the same because absolute liability and strict liability are identical in their treatment of the act of God defence."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Absolute liability admits no exceptions",
+            "Act of God defence not available",
+            "Pesticide manufacturing is inherently dangerous activity"
+          ],
+          "tested_concepts": [
+            "Absolute Liability",
+            "Strict Liability"
+          ]
+        },
+        {
+          "id": "P05-Q3",
+          "text": "Under the principle laid down in M.C. Mehta, how should the quantum of compensation payable by ChemTech be determined?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "options": [
+            "A. The compensation should be limited to the actual medical expenses incurred by the affected residents, regardless of ChemTech's financial capacity.",
+            "B. The compensation should equal the total revenue earned by ChemTech from its pesticide operations in the preceding year.",
+            "C. The compensation should be a fixed statutory amount determined by the Environment Protection Act, irrespective of the damage caused.",
+            "D. The compensation must be correlated to the magnitude and capacity of ChemTech as an enterprise, so that it serves as a deterrent — meaning a large corporation would pay more than a small one for similar harm."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Magnitude and capacity of enterprise",
+            "Compensation as deterrent",
+            "Larger enterprises pay more"
+          ],
+          "tested_concepts": [
+            "Absolute Liability"
+          ]
+        },
+        {
+          "id": "P05-Q4",
+          "text": "Which of the following correctly distinguishes strict liability under Rylands v Fletcher from absolute liability under M.C. Mehta?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Strict liability recognises exceptions such as act of God and act of a third party, while absolute liability admits of no exceptions for enterprises engaged in hazardous activities.",
+            "B. Strict liability was developed by the Indian Supreme Court, while absolute liability originated in English common law.",
+            "C. Strict liability applies only to dangerous activities, while absolute liability applies to all activities regardless of their nature.",
+            "D. Strict liability requires proof of negligence, while absolute liability does not."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Key distinction is availability of exceptions",
+            "Strict liability has exceptions",
+            "Absolute liability has none for hazardous activities"
+          ],
+          "tested_concepts": [
+            "Strict Liability",
+            "Absolute Liability"
+          ]
+        },
+        {
+          "id": "P05-Q5",
+          "text": "If a small artisan workshop that uses a hazardous chemical in limited quantities for craft production experiences a similar leak due to an earthquake, would the absolute liability doctrine from M.C. Mehta apply in the same manner?",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "options": [
+            "A. Yes, the doctrine would apply identically — the small workshop would pay the same compensation as a large corporation for similar harm.",
+            "B. The doctrine would apply, but the workshop could claim the act of God defence because of its small scale.",
+            "C. No, the doctrine would not apply at all because M.C. Mehta applies only to large industrial enterprises.",
+            "D. The doctrine would still apply to any enterprise engaged in hazardous activity, but the quantum of compensation would be significantly lower, as it must be correlated to the magnitude and capacity of the enterprise."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Absolute liability applies regardless of scale if activity is hazardous",
+            "Compensation scaled to enterprise size",
+            "Deterrence principle accounts for capacity"
+          ],
+          "tested_concepts": [
+            "Absolute Liability"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "chapter": "Contract Law",
+      "section": "Offer & Acceptance",
+      "difficulty": "foundation",
+      "concepts_taught": [
+        "Offer & Acceptance",
+        "Communication & Revocation"
+      ],
+      "concepts_prerequisites": {
+        "Offer & Acceptance": [
+          "Contract Law Basics"
+        ],
+        "Communication & Revocation": [
+          "Offer & Acceptance"
+        ]
+      },
+      "passage": "The Indian Contract Act, 1872, governs the formation of contracts in India. Section 2(a) defines a 'proposal' (offer) as when one person signifies to another his willingness to do or abstain from doing anything, with a view to obtaining the assent of that other person. Section 2(b) provides that when the person to whom the proposal is made signifies his assent thereto, the proposal is said to be accepted, and it then becomes a promise.\n\nA critical question in contract law is whether acceptance must be communicated with knowledge of the offer. In Lalman Shukla v Gauri Dutt (1913), the Allahabad High Court held that a person who performs the conditions of a proposal without knowledge of the proposal cannot be said to have accepted it. In that case, a servant who traced a missing boy without knowing of a reward offered by his master was held not entitled to the reward, because acceptance requires knowledge of the offer.\n\nConversely, in the English case of Carlill v Carbolic Smoke Ball Company [1893] 1 QB 256, the Court of Appeal held that a general offer made to the world at large can be accepted by anyone who performs the conditions stated in the offer. The Company had advertised that it would pay a reward to anyone who contracted influenza after using its smoke ball as directed. Mrs. Carlill used the smoke ball and contracted influenza. The Court held that performance of the conditions constituted acceptance, and no separate communication of acceptance was necessary for such a unilateral offer.\n\nSection 4 of the Indian Contract Act provides that the communication of an acceptance is complete as against the proposer when it is put in a course of transmission to him, so as to be out of the power of the acceptor (the postal rule). Section 5 allows the revocation of an acceptance at any time before the communication of the acceptance is complete as against the acceptor — that is, before it reaches the proposer.\n\nArjun, a collector of rare books, sees a notice posted by Nalini on the community board of a local library: 'I will pay Rs. 50,000 to anyone who finds and returns my first-edition copy of Premchand's Godan, lost somewhere in Lucknow.' Arjun, who has read the notice, spots the book at a second-hand bookshop and purchases it for Rs. 500. Before Arjun can deliver the book, Nalini posts a second notice on the same board: 'The reward offer for the lost copy of Godan stands withdrawn.' Arjun did not see the second notice and delivers the book to Nalini the next day.",
+      "questions": [
+        {
+          "id": "P06-Q1",
+          "text": "Based on the principles in the passage, is Nalini's notice on the community board a valid offer capable of acceptance?",
+          "bloom_level": "apply",
+          "difficulty": "foundation",
+          "options": [
+            "A. No, because a notice on a community board does not constitute a legally binding offer.",
+            "B. Yes, it is a general offer made to the world at large, similar to Carlill v Carbolic Smoke Ball Company, and can be accepted by anyone who performs the conditions — namely, finding and returning the book.",
+            "C. No, because an offer must be made to a specific person and cannot be addressed to the public at large.",
+            "D. Yes, but only if Nalini deposited Rs. 50,000 in escrow before posting the notice."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "General offer to the world at large is valid",
+            "Carlill principle applies",
+            "Performance of conditions = acceptance"
+          ],
+          "tested_concepts": [
+            "Offer & Acceptance"
+          ]
+        },
+        {
+          "id": "P06-Q2",
+          "text": "Is Arjun entitled to the reward of Rs. 50,000?",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "options": [
+            "A. No, because Nalini withdrew the offer before Arjun delivered the book, and the revocation was effective from the moment it was posted on the board.",
+            "B. Yes, but only for the amount Arjun spent purchasing the book (Rs. 500), not the full reward.",
+            "C. Yes, because Arjun had knowledge of the offer when he found the book and performed the conditions before he became aware of the revocation — a revocation is effective only when communicated to the offeree.",
+            "D. No, because Arjun found the book at a bookshop rather than 'somewhere in Lucknow' as specified in the offer."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Arjun had knowledge of offer",
+            "Revocation must be communicated to offeree",
+            "Arjun performed conditions before learning of revocation"
+          ],
+          "tested_concepts": [
+            "Offer & Acceptance",
+            "Communication & Revocation"
+          ]
+        },
+        {
+          "id": "P06-Q3",
+          "text": "How would the outcome differ if Arjun had found and returned the book without ever having seen Nalini's notice?",
+          "bloom_level": "apply",
+          "difficulty": "foundation",
+          "options": [
+            "A. Arjun would not be entitled to the reward, following the principle in Lalman Shukla v Gauri Dutt — performance of conditions without knowledge of the offer does not constitute acceptance.",
+            "B. Arjun would still be entitled to the reward because the act of finding and returning the book itself constitutes acceptance, regardless of knowledge.",
+            "C. Arjun would be entitled to the reward because Nalini's obligation arises from moral duty, not from contractual acceptance.",
+            "D. Arjun would be entitled to half the reward as a matter of equity."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Knowledge of offer is essential for acceptance",
+            "Lalman Shukla principle",
+            "No knowledge = no acceptance"
+          ],
+          "tested_concepts": [
+            "Offer & Acceptance"
+          ]
+        },
+        {
+          "id": "P06-Q4",
+          "text": "Under Section 5 of the Indian Contract Act, at what point does Nalini's revocation of the offer become effective against Arjun?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "options": [
+            "A. The revocation is automatically effective after 24 hours of being posted, whether or not Arjun has seen it.",
+            "B. Only when Nalini personally informs Arjun of the withdrawal.",
+            "C. The moment Nalini posts the second notice on the community board, regardless of whether Arjun has seen it.",
+            "D. When it is actually communicated to Arjun — merely posting a notice on the board is not sufficient if Arjun has not seen it."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Revocation must be communicated to be effective",
+            "Posting alone is insufficient",
+            "Must come to knowledge of offeree"
+          ],
+          "tested_concepts": [
+            "Communication & Revocation"
+          ]
+        },
+        {
+          "id": "P06-Q5",
+          "text": "Which of the following correctly states the distinction between Lalman Shukla v Gauri Dutt and Carlill v Carbolic Smoke Ball Company?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "options": [
+            "A. In Lalman Shukla, the offer was a bilateral contract; in Carlill, the offer was also bilateral but the Court made an exception.",
+            "B. In Lalman Shukla, the claimant performed the conditions without knowledge of the offer and was denied the reward; in Carlill, Mrs. Carlill knew of the offer and her performance of the conditions constituted valid acceptance.",
+            "C. In Lalman Shukla, the reward was too small to constitute valid consideration; in Carlill, the Company's deposit of money showed sufficient consideration.",
+            "D. In Lalman Shukla, the Court held that servants cannot claim rewards; in Carlill, the Court held that consumers can always claim rewards."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Knowledge of offer is the distinguishing factor",
+            "Both are general offer cases",
+            "Performance without knowledge is not acceptance"
+          ],
+          "tested_concepts": [
+            "Offer & Acceptance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "chapter": "Contract Law",
+      "section": "Free Consent",
+      "difficulty": "intermediate",
+      "concepts_taught": [
+        "Free Consent",
+        "Coercion & Undue Influence"
+      ],
+      "concepts_prerequisites": {
+        "Free Consent": [
+          "Contract Law Basics"
+        ],
+        "Coercion & Undue Influence": [
+          "Free Consent"
+        ]
+      },
+      "passage": "Section 10 of the Indian Contract Act, 1872, provides that all agreements are contracts if made by the free consent of parties competent to contract, for a lawful consideration and with a lawful object. Section 13 defines consent as two or more persons agreeing upon the same thing in the same sense. Section 14 specifies that consent is free when it is not caused by coercion, undue influence, fraud, misrepresentation, or mistake.\n\nCoercion, defined in Section 15, involves committing or threatening to commit any act forbidden by the Indian Penal Code (now replaced by the Bharatiya Nyaya Sanhita, 2023), or the unlawful detaining or threatening to detain any property, with the intention of causing a person to enter into an agreement. Undue influence, defined in Section 16, arises where the relations subsisting between the parties are such that one party is in a position to dominate the will of the other and uses that position to obtain an unfair advantage.\n\nIn Subhas Chandra Das Mushib v Ganga Prosad Das Mushib (AIR 1967 SC 878), the Supreme Court held that in determining undue influence, the court must consider the relationship between the parties, their relative positions, and their mental and physical condition. The burden of proving that the consent was not obtained through undue influence lies on the party who was in a position of dominance.\n\nUnder Section 19, when consent to an agreement is caused by coercion, fraud, or misrepresentation, the agreement is a contract voidable at the option of the party whose consent was so caused — meaning the aggrieved party may choose to affirm or void the contract.\n\nDr. Sengupta, a 78-year-old retired professor suffering from early-stage dementia, lives alone in Kolkata. His nephew, Bhaskar, who manages Dr. Sengupta's financial affairs under an informal arrangement, presents a deed of gift transferring Dr. Sengupta's ancestral property — valued at approximately Rs. 2.5 crore — to Bhaskar. Bhaskar tells Dr. Sengupta that the document is merely a revised power of attorney needed for routine tax filings. Dr. Sengupta, trusting his nephew, signs the deed without reading it. When Dr. Sengupta's daughter, Ananya, discovers the transfer six months later, she wishes to challenge the deed.",
+      "questions": [
+        {
+          "id": "P07-Q1",
+          "text": "Which of the following vitiating factors is most directly applicable to the transaction between Dr. Sengupta and Bhaskar?",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Only coercion — because Bhaskar forced Dr. Sengupta to sign the deed against his will.",
+            "B. Only mistake — because Dr. Sengupta mistakenly signed the wrong document.",
+            "C. Both undue influence and fraud — Bhaskar was in a position to dominate Dr. Sengupta's will (as the person managing his finances and given his advanced age and dementia), and he also committed fraud by misrepresenting the nature of the document.",
+            "D. Only misrepresentation — because Bhaskar made a false statement, but there was no dominance involved."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Undue influence — position of dominance due to fiduciary role and vulnerability",
+            "Fraud — deliberate misrepresentation of document's nature",
+            "Both vitiating factors present"
+          ],
+          "tested_concepts": [
+            "Free Consent",
+            "Coercion & Undue Influence"
+          ]
+        },
+        {
+          "id": "P07-Q2",
+          "text": "If Ananya challenges the deed on the ground of undue influence, on whom does the burden of proof lie?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "options": [
+            "A. On Ananya — since she is making the allegation, she must prove every element of undue influence beyond reasonable doubt.",
+            "B. On Bhaskar — since he was in a position to dominate Dr. Sengupta's will, the burden shifts to him to prove that the consent was freely given and the transaction was not unconscionable.",
+            "C. On the court — the court must suo motu investigate the transaction without either party bearing the burden.",
+            "D. On Dr. Sengupta — since he signed the document himself, he must prove that he was not of sound mind."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Burden on party in position of dominance",
+            "Subhas Chandra Das Mushib principle",
+            "Must prove consent was free and transaction fair"
+          ],
+          "tested_concepts": [
+            "Coercion & Undue Influence"
+          ]
+        },
+        {
+          "id": "P07-Q3",
+          "text": "What is the legal consequence of the deed of gift if the court finds that Dr. Sengupta's consent was obtained through undue influence?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "options": [
+            "A. The deed remains valid but Bhaskar must pay Dr. Sengupta the market value of the property.",
+            "B. The deed is void ab initio — it is treated as if it never existed and no further action is needed.",
+            "C. The deed is valid but the court can modify its terms to make them fair.",
+            "D. The deed becomes voidable at the option of Dr. Sengupta (or his legal representative) — meaning he can choose to set it aside, but it is not automatically void."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Voidable not void",
+            "At the option of aggrieved party",
+            "Party can affirm or set aside"
+          ],
+          "tested_concepts": [
+            "Free Consent"
+          ]
+        },
+        {
+          "id": "P07-Q4",
+          "text": "Which of the following factors would be most relevant in establishing that Bhaskar was in a 'position to dominate the will' of Dr. Sengupta under Section 16?",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "options": [
+            "A. The market value of the property, since undue influence can only be established for high-value transactions.",
+            "B. Solely the fact that Bhaskar is younger than Dr. Sengupta, since younger persons always dominate older persons.",
+            "C. The combination of Bhaskar's role in managing Dr. Sengupta's financial affairs, Dr. Sengupta's advanced age (78), his early-stage dementia affecting cognitive capacity, and his dependence on Bhaskar as the only family member managing his affairs.",
+            "D. The fact that Dr. Sengupta did not hire a lawyer, since failure to obtain legal advice conclusively proves undue influence."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Fiduciary relationship",
+            "Mental and physical condition",
+            "Dependence on the dominant party",
+            "Totality of circumstances"
+          ],
+          "tested_concepts": [
+            "Coercion & Undue Influence"
+          ]
+        },
+        {
+          "id": "P07-Q5",
+          "text": "If Bhaskar had truthfully told Dr. Sengupta that the document was a deed of gift, and Dr. Sengupta — fully understanding its nature — had signed it voluntarily, would the transaction still be challengeable on the ground of undue influence?",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "options": [
+            "A. No, because undue influence requires a misrepresentation of the nature of the document as an essential element.",
+            "B. Yes, but only if Ananya can prove that Dr. Sengupta's dementia prevented him from understanding the document.",
+            "C. Potentially yes — even if the nature of the document was disclosed, undue influence can still exist if Bhaskar used his position of dominance to obtain an unfair advantage. A gift of property worth Rs. 2.5 crore from a vulnerable person to the person managing his affairs would itself raise a presumption of undue influence that Bhaskar must rebut.",
+            "D. No, because if Dr. Sengupta understood the document and signed voluntarily, consent was free by definition."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Undue influence is about position of dominance not just misrepresentation",
+            "Unfair advantage from vulnerable person raises presumption",
+            "Burden on dominant party to rebut"
+          ],
+          "tested_concepts": [
+            "Coercion & Undue Influence",
+            "Free Consent"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "chapter": "Criminal Law",
+      "section": "Culpable Homicide vs Murder",
+      "difficulty": "advanced",
+      "concepts_taught": [
+        "Culpable Homicide",
+        "Murder"
+      ],
+      "concepts_prerequisites": {
+        "Culpable Homicide": [
+          "Mens Rea",
+          "Actus Reus"
+        ],
+        "Murder": [
+          "Culpable Homicide"
+        ]
+      },
+      "passage": "Section 100 of the Bharatiya Nyaya Sanhita, 2023 (BNS) — formerly Section 299 of the Indian Penal Code (IPC) — defines culpable homicide as causing death by doing an act (i) with the intention of causing death, (ii) with the intention of causing such bodily injury as is likely to cause death, or (iii) with the knowledge that the act is likely to cause death.\n\nSection 101 BNS (formerly Section 300 IPC) elevates culpable homicide to murder when the act is done (i) with the intention of causing death, (ii) with the intention of causing bodily injury that the offender knows to be likely to cause death, (iii) with the intention of causing bodily injury sufficient in the ordinary course of nature to cause death, or (iv) with knowledge that the act is so imminently dangerous that it must in all probability cause death.\n\nThe distinction between the two offences lies in the degree of mens rea. As observed in Reg v Govinda (1876), the key difference is the degree of probability of death: under Section 100 BNS, the knowledge that death is 'likely' suffices, while under Section 101 BNS, the act must be 'so imminently dangerous that it must, in all probability, cause death'.\n\nHowever, Section 101 also enumerates five exceptions under which culpable homicide does not amount to murder, even if the act would otherwise fall within its scope. Exception 1 applies when the offender is deprived of the power of self-control by grave and sudden provocation. In K.M. Nanavati v State of Maharashtra (AIR 1962 SC 605), the Supreme Court held that the test for provocation is whether a reasonable person of the same background would be so provoked as to lose self-control. Crucially, the Court held that premeditation negates the defence — if the accused had time to cool down and still acted, the provocation defence fails.\n\nRakesh and Sudhir are neighbours in the town of Bhopal who have had a long-standing property dispute. One afternoon, Sudhir publicly insults Rakesh at a neighbourhood gathering, using derogatory language about Rakesh's family. Enraged, Rakesh goes home, retrieves a heavy iron rod from his garage, returns to the gathering twenty minutes later, and strikes Sudhir on the head with the rod. Sudhir sustains a severe skull fracture and dies in hospital two days later. The medical evidence confirms that the injury inflicted was sufficient in the ordinary course of nature to cause death.",
+      "questions": [
+        {
+          "id": "P08-Q1",
+          "text": "Does Rakesh's act constitute culpable homicide amounting to murder under Section 101 BNS, or culpable homicide not amounting to murder under Section 100 BNS?",
+          "bloom_level": "apply",
+          "difficulty": "advanced",
+          "options": [
+            "A. It prima facie constitutes murder under Section 101 BNS (Clause 3) — the bodily injury intended was sufficient in the ordinary course of nature to cause death — and Exception 1 (provocation) would not apply because the twenty-minute gap shows premeditation and opportunity to cool down.",
+            "B. It constitutes neither murder nor culpable homicide because Rakesh did not intend to cause death — he only intended to cause injury.",
+            "C. It constitutes murder and no exception applies because property disputes can never give rise to grave and sudden provocation.",
+            "D. It constitutes culpable homicide not amounting to murder because Sudhir provoked Rakesh with derogatory language, which automatically triggers Exception 1."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Section 101 BNS Clause 3 — injury sufficient in ordinary course to cause death",
+            "Exception 1 fails due to cooling time",
+            "Twenty-minute gap shows premeditation"
+          ],
+          "tested_concepts": [
+            "Murder",
+            "Culpable Homicide"
+          ]
+        },
+        {
+          "id": "P08-Q2",
+          "text": "What is the significance of the twenty-minute gap between the provocation and Rakesh's act?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "options": [
+            "A. It is critical because it negates the defence of grave and sudden provocation — the Nanavati ruling established that if the accused had time to cool down and still acted, it shows premeditation rather than loss of self-control.",
+            "B. It is irrelevant because the law does not prescribe any specific time limit for the provocation defence.",
+            "C. It is relevant only to sentencing, not to the question of whether the act amounts to murder.",
+            "D. It supports Rakesh's defence because twenty minutes is too short a period for anyone to regain self-control."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Cooling time negates sudden provocation",
+            "Nanavati principle",
+            "Going home to retrieve weapon shows premeditation"
+          ],
+          "tested_concepts": [
+            "Murder",
+            "Culpable Homicide"
+          ]
+        },
+        {
+          "id": "P08-Q3",
+          "text": "If instead of going home to retrieve the iron rod, Rakesh had immediately picked up a nearby stone and struck Sudhir in the heat of the moment, how would this affect the legal analysis?",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "options": [
+            "A. It would only matter if the stone was lighter than the iron rod, since the weight of the weapon determines whether the act is murder.",
+            "B. Exception 1 to Section 101 BNS would have a much stronger application — the immediacy of the act, the use of a readily available object, and the absence of premeditation would support the claim that Rakesh was deprived of self-control by grave and sudden provocation, potentially reducing the offence to culpable homicide not amounting to murder.",
+            "C. Rakesh would be completely acquitted because provocation by derogatory language always provides a complete defence.",
+            "D. It would make no difference because any act of violence resulting in death constitutes murder regardless of the circumstances."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Immediacy supports loss of self-control",
+            "No premeditation — no going home to arm",
+            "Readily available object vs deliberate weapon retrieval"
+          ],
+          "tested_concepts": [
+            "Culpable Homicide",
+            "Murder"
+          ]
+        },
+        {
+          "id": "P08-Q4",
+          "text": "Under which clause of Section 101 BNS would the prosecution most likely charge Rakesh?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Clause 4 — knowledge that the act is so imminently dangerous that it must in all probability cause death — because using an iron rod is inherently life-threatening.",
+            "B. Clause 2 — the intention to cause bodily injury that the offender knows to be likely to cause death — because Rakesh had personal knowledge of human anatomy.",
+            "C. Clause 3 — the intention to cause bodily injury that is sufficient in the ordinary course of nature to cause death — supported by the medical evidence that the skull fracture was sufficient in the ordinary course to cause death.",
+            "D. Clause 1 — the intention to cause death — because striking someone on the head always implies an intention to cause death."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Section 101 BNS Clause 3 is objective — injury sufficient in ordinary course to cause death",
+            "Medical evidence directly supports Clause 3",
+            "No need to prove specific intention to cause death"
+          ],
+          "tested_concepts": [
+            "Murder"
+          ]
+        },
+        {
+          "id": "P08-Q5",
+          "text": "According to the passage, what is the essential distinction between the mens rea required for culpable homicide under Section 100 BNS and murder under Section 101 BNS?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "options": [
+            "A. The use of a weapon — Section 100 BNS covers cases where no weapon was used while Section 101 BNS covers cases where a weapon was used.",
+            "B. The identity of the victim — Section 100 BNS applies when the victim is unknown and Section 101 BNS applies when the victim is known.",
+            "C. The presence or absence of motive — Section 100 BNS does not require a motive while Section 101 BNS requires proof of motive.",
+            "D. The degree of probability of death — Section 100 BNS requires knowledge that death is 'likely', while Section 101 BNS requires that the act is 'so imminently dangerous that it must, in all probability, cause death'."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Degree of probability of death is the key distinction",
+            "Likely vs must in all probability",
+            "Reg v Govinda principle"
+          ],
+          "tested_concepts": [
+            "Culpable Homicide",
+            "Murder"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "chapter": "Criminal Law",
+      "section": "Right of Private Defence",
+      "difficulty": "intermediate",
+      "concepts_taught": [
+        "Right of Private Defence",
+        "General Exceptions"
+      ],
+      "concepts_prerequisites": {
+        "General Exceptions": [
+          "Mens Rea",
+          "Actus Reus"
+        ],
+        "Right of Private Defence": [
+          "General Exceptions"
+        ]
+      },
+      "passage": "Sections 34 to 44 of the Bharatiya Nyaya Sanhita, 2023 (BNS) — formerly Sections 96 to 106 of the Indian Penal Code (IPC) — lay down the law of private defence. Section 34 BNS provides that nothing is an offence which is done in the exercise of the right of private defence. Section 35 grants every person the right to defend their own body and property, and the body and property of any other person, against certain offences.\n\nHowever, this right is not unlimited. Section 37 BNS provides that there is no right of private defence in cases where there is time to have recourse to the protection of public authorities. The right is also subject to the limitation that the harm inflicted must not exceed what is reasonably necessary for the purpose of defence.\n\nSection 38 BNS specifies the circumstances in which the right of private defence of the body extends to causing the death of the assailant — namely, when the assault reasonably causes apprehension of death, grievous hurt, or certain specified offences.\n\nIn Darshan Singh v State of Punjab (2010), the Supreme Court reiterated that the right of private defence is available only when there is a reasonable apprehension of danger. The force used must be proportionate to the threat, and the defender must not have had time to seek help from public authorities. In Vidhya Singh v State of Madhya Pradesh (1971), the Court held that the right commences as soon as a reasonable apprehension arises and continues as long as the apprehension lasts, but it does not extend to inflicting more harm than is necessary.\n\nLate one evening, Deepa, a shopkeeper in the village of Mandla, is closing her provisions store when two men, Farooque and Irfan, enter and demand that she hand over all the cash in the register. Farooque brandishes a knife and threatens to hurt Deepa if she does not comply. Deepa, who keeps a cricket bat behind the counter for security, swings the bat and strikes Farooque on the arm, causing him to drop the knife. Irfan, seeing Farooque disarmed, turns and flees. Deepa then chases Irfan outside the store and strikes him on the back of the head with the bat as he is running away, causing a serious head injury.",
+      "questions": [
+        {
+          "id": "P09-Q1",
+          "text": "Was Deepa's act of striking Farooque on the arm a legitimate exercise of the right of private defence?",
+          "bloom_level": "apply",
+          "difficulty": "foundation",
+          "options": [
+            "A. Yes, but only because Deepa had a cricket bat — the right of private defence does not extend to improvised weapons.",
+            "B. No, because Deepa should have first attempted to call the police before using force.",
+            "C. Yes, because Farooque's brandishing of a knife created a reasonable apprehension of grievous hurt, and striking his arm with a bat to disarm him was proportionate to the threat.",
+            "D. No, because the right of private defence is not available against robbery."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Reasonable apprehension of grievous hurt from knife",
+            "Proportionate response — striking arm to disarm",
+            "No time to seek police help in the moment"
+          ],
+          "tested_concepts": [
+            "Right of Private Defence"
+          ]
+        },
+        {
+          "id": "P09-Q2",
+          "text": "Was Deepa's act of chasing and striking Irfan as he was fleeing a legitimate exercise of the right of private defence?",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "options": [
+            "A. No, but only because Deepa used excessive force — if she had used a lighter weapon, striking the fleeing Irfan would have been permissible.",
+            "B. No, because once Irfan turned and fled, the reasonable apprehension of danger ceased — the right of private defence does not extend to pursuing and striking a fleeing assailant, as the Vidhya Singh principle limits the right to the duration of the apprehension.",
+            "C. Yes, because Irfan was a participant in the robbery and the right of private defence continues until both assailants have been neutralised.",
+            "D. Yes, because a shopkeeper has an absolute right to protect property from all persons who participated in the attempted robbery."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Fleeing assailant — apprehension has ceased",
+            "Right exists only as long as apprehension lasts",
+            "Pursuit and striking of fleeing person exceeds the right"
+          ],
+          "tested_concepts": [
+            "Right of Private Defence",
+            "General Exceptions"
+          ]
+        },
+        {
+          "id": "P09-Q3",
+          "text": "Under which provision would Deepa's right of private defence extend to potentially causing the death of the assailant?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Section 38 BNS — because the assault by Farooque with a knife reasonably caused apprehension of death or grievous hurt, which is one of the specified circumstances where the right extends to causing death.",
+            "B. Section 35 BNS — because Section 35 grants the right to defend property, which automatically includes the right to cause death.",
+            "C. Section 34 BNS — because Section 34 provides a blanket immunity for all acts done in private defence, including causing death.",
+            "D. Section 37 BNS — because Section 37 specifically extends the right to causing death in cases of robbery."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Section 38 BNS lists specific situations",
+            "Apprehension of death or grievous hurt is one such situation",
+            "Knife assault creates this apprehension"
+          ],
+          "tested_concepts": [
+            "Right of Private Defence"
+          ]
+        },
+        {
+          "id": "P09-Q4",
+          "text": "If Deepa had a mobile phone and could have called the police but chose to use force instead, would this affect her right of private defence against Farooque?",
+          "bloom_level": "evaluate",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Not at all, because the right of private defence is absolute and the availability of alternatives is irrelevant.",
+            "B. Yes, because Section 37 BNS requires exhausting all alternatives, including calling the police, before resorting to force.",
+            "C. Not in the immediate moment — when a person is being threatened with a knife at close range, the danger is imminent and there is no realistic time to call the police before acting in self-defence, regardless of whether a phone is available.",
+            "D. Yes, because the availability of a phone means public authorities were accessible and private defence is therefore barred entirely."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Imminent danger — no realistic time to call police",
+            "Section 37 BNS requires time to seek help — none available here",
+            "Practical impossibility of alternative in the moment"
+          ],
+          "tested_concepts": [
+            "Right of Private Defence",
+            "General Exceptions"
+          ]
+        },
+        {
+          "id": "P09-Q5",
+          "text": "Based on the principles in the passage, which of the following best summarises the limitations on the right of private defence?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "options": [
+            "A. The right is available only when there is reasonable apprehension of danger, the force used must be proportionate to the threat, it lasts only as long as the apprehension continues, and it is unavailable when there is time to seek protection from public authorities.",
+            "B. The right is limited to cases where the defender has obtained prior permission from a magistrate.",
+            "C. The right is available only to victims of violent crimes and not to persons defending property.",
+            "D. The right is absolute and has no limitations once the initial apprehension of danger is established."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Reasonable apprehension required",
+            "Proportionate force",
+            "Duration limited to apprehension",
+            "No time to seek public authority help"
+          ],
+          "tested_concepts": [
+            "Right of Private Defence",
+            "General Exceptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "chapter": "Emerging Areas",
+      "section": "Environmental Law",
+      "difficulty": "foundation",
+      "concepts_taught": [
+        "Precautionary Principle",
+        "Polluter Pays",
+        "Public Trust Doctrine"
+      ],
+      "concepts_prerequisites": {
+        "Precautionary Principle": [
+          "Environmental Law Basics"
+        ],
+        "Polluter Pays": [
+          "Environmental Law Basics"
+        ],
+        "Public Trust Doctrine": [
+          "Environmental Law Basics"
+        ]
+      },
+      "passage": "Indian environmental jurisprudence has developed significantly through judicial innovation, with the Supreme Court incorporating international environmental principles into domestic law.\n\nIn Vellore Citizens Welfare Forum v Union of India (AIR 1996 SC 2715), the Supreme Court declared that the precautionary principle and the polluter pays principle are part of the environmental law of India. The precautionary principle holds that where there are threats of serious and irreversible damage to the environment, the lack of full scientific certainty shall not be used as a reason for postponing measures to prevent environmental degradation. Crucially, the Court shifted the burden of proof: the onus of demonstrating that an activity is environmentally safe lies on the developer or industrialist, not on the affected community.\n\nThe polluter pays principle, as elaborated in Indian Council for Enviro-Legal Action v Union of India (1996), establishes that the polluter is liable to pay the cost of remediation of the damaged environment. The polluter must restore the environment to its original condition and compensate victims for losses suffered. Liability is absolute: if the activity is hazardous or inherently dangerous, the person carrying on such activity is liable irrespective of whether reasonable care was taken.\n\nIn M.C. Mehta v Kamal Nath (1997), the Supreme Court introduced the public trust doctrine into Indian law. The Court held that the State holds natural resources — such as rivers, forests, and air — as a trustee for the public. The State cannot transfer public trust property to a private party if it impairs the public interest. The duty of the State is to protect these resources for the enjoyment of the general public rather than to permit their commercial exploitation for private gain.\n\nGreenValley Estates, a real estate developer, has received permission from the State government of Uttarakhand to construct a luxury resort along the banks of a pristine Himalayan river in the Kumaon hills. The project involves diverting a section of the river to create an artificial lake within the resort premises, cutting down approximately 200 hectares of forest for construction, and building a sewage treatment plant whose effectiveness has not been tested at the altitude and temperature conditions of the site. A local environmental group, Save Kumaon, has challenged the project.",
+      "questions": [
+        {
+          "id": "P10-Q1",
+          "text": "Applying the public trust doctrine from M.C. Mehta v Kamal Nath, on what basis can Save Kumaon challenge the State government's grant of permission to GreenValley Estates?",
+          "bloom_level": "apply",
+          "difficulty": "foundation",
+          "options": [
+            "A. The State holds the river and forest as a trustee for the public and cannot permit their diversion and destruction for the private commercial gain of a resort developer, as this would impair the public interest.",
+            "B. The State can grant permission only if GreenValley Estates obtains the consent of every resident in the Kumaon region.",
+            "C. The State can only grant such permissions to government-owned companies, not to private developers.",
+            "D. The public trust doctrine prohibits all construction activities near rivers, regardless of their impact."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "State as trustee of natural resources",
+            "Cannot transfer to private party if public interest impaired",
+            "River diversion and forest destruction for private gain"
+          ],
+          "tested_concepts": [
+            "Public Trust Doctrine"
+          ]
+        },
+        {
+          "id": "P10-Q2",
+          "text": "The untested sewage treatment plant is most directly relevant to which environmental principle discussed in the passage?",
+          "bloom_level": "apply",
+          "difficulty": "foundation",
+          "options": [
+            "A. The polluter pays principle — because GreenValley Estates will have to pay for any pollution caused by the plant.",
+            "B. The public trust doctrine — because the sewage plant is a public utility that the State must operate as trustee.",
+            "C. None of the above — because the effectiveness of sewage treatment plants is a technical matter, not a legal one.",
+            "D. The precautionary principle — because there is scientific uncertainty about whether the plant will effectively treat sewage at high altitude, and the threat of irreversible damage to the river from untreated sewage justifies preventive measures rather than waiting for proof of harm."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "Scientific uncertainty about effectiveness",
+            "Threat of serious and irreversible damage",
+            "Cannot postpone preventive measures due to lack of certainty"
+          ],
+          "tested_concepts": [
+            "Precautionary Principle"
+          ]
+        },
+        {
+          "id": "P10-Q3",
+          "text": "Under the precautionary principle as laid down in Vellore Citizens Welfare Forum, who bears the burden of proving that the resort project is environmentally safe?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "options": [
+            "A. The State government — as the authority that granted permission, it must defend the environmental safety of the project.",
+            "B. GreenValley Estates, the developer — the onus lies on the developer or industrialist to demonstrate that its activity will not cause environmental harm.",
+            "C. Save Kumaon, the environmental group — they must prove that the project will definitely cause environmental damage before it can be stopped.",
+            "D. An independent scientific body appointed by the court — neither party bears the burden."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Burden on developer/industrialist",
+            "Reversal of traditional burden",
+            "Vellore Citizens Welfare Forum principle"
+          ],
+          "tested_concepts": [
+            "Precautionary Principle"
+          ]
+        },
+        {
+          "id": "P10-Q4",
+          "text": "If the resort is built and the sewage treatment plant fails, causing contamination of the river, which principle would govern GreenValley Estates' liability for clean-up costs?",
+          "bloom_level": "apply",
+          "difficulty": "foundation",
+          "options": [
+            "A. The polluter pays principle — GreenValley Estates would be liable to pay the full cost of remediating the river to its original condition and compensating affected communities, regardless of whether reasonable care was taken.",
+            "B. The public trust doctrine — because the State, as trustee, would bear the costs of clean-up rather than the developer.",
+            "C. The precautionary principle — because the failure could have been prevented by applying precautionary measures.",
+            "D. None of the above — liability would depend solely on whether GreenValley Estates was negligent in maintaining the plant."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Polluter pays for remediation",
+            "Absolute liability for hazardous activity",
+            "Regardless of reasonable care taken"
+          ],
+          "tested_concepts": [
+            "Polluter Pays"
+          ]
+        },
+        {
+          "id": "P10-Q5",
+          "text": "Which of the following best describes why the Supreme Court's approach in these environmental cases represents a departure from traditional tort principles?",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "options": [
+            "A. Traditional tort law provides only monetary damages, while environmental law provides only injunctive relief.",
+            "B. Traditional tort law requires the plaintiff to prove the defendant's fault, but these environmental principles reverse the burden (precautionary), impose absolute liability without exceptions (polluter pays), and create public rights over natural resources that no private party can extinguish (public trust).",
+            "C. Traditional tort law applies only to individuals, while environmental law applies only to corporations.",
+            "D. There is no departure — environmental law is simply a subset of traditional negligence law."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Reversal of burden of proof",
+            "Absolute liability replacing fault-based",
+            "Public rights over natural resources",
+            "Departure from traditional tort principles"
+          ],
+          "tested_concepts": [
+            "Precautionary Principle",
+            "Polluter Pays",
+            "Public Trust Doctrine"
+          ]
+        }
+      ]
+    }
+  ]
+}

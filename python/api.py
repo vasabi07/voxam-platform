@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
@@ -13,10 +13,10 @@ from livekit import api
 
 # SSE streaming imports
 import json
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, JSONResponse
 from langchain_core.messages import HumanMessage, AIMessage
 # Security
-from fastapi import Depends
+from fastapi import Depends, HTTPException
 from security import verify_token
 
 app = FastAPI()
@@ -30,13 +30,18 @@ LIVEKIT_API_KEY = os.getenv("LIVEKIT_API_KEY")
 LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET")
 
 # Apply CORS middleware
+CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
 
 # Chat graph initialization on startup
 @app.on_event("startup")
@@ -168,6 +173,19 @@ async def root():
 
 
 # ============================================================
+# PHONE AGENT ENDPOINT (Twilio Media Streams)
+# ============================================================
+# TwiML is hosted as a TwiML Bin in Twilio Console (no webhook needed).
+# Twilio connects directly to this WebSocket endpoint.
+
+@app.websocket("/ws/phone-agent")
+async def ws_phone_agent(websocket: WebSocket):
+    """WebSocket endpoint for Twilio Media Streams bidirectional audio."""
+    from phone.twilio_handler import phone_agent_websocket
+    await phone_agent_websocket(websocket)
+
+
+# ============================================================
 # R2 UPLOAD ENDPOINTS
 # ============================================================
 
@@ -183,7 +201,7 @@ async def get_presigned_upload_url(request_data: PresignRequest, user: dict = De
     import time
 
     user_id = user.get("sub")
-    filename = request_data.filename
+    filename = os.path.basename(request_data.filename)  # Strip path traversal
     content_type = request_data.content_type
 
     # Generate unique file key
@@ -250,13 +268,14 @@ async def delete_document(document_id: str, user: dict = Depends(verify_token)):
             with driver.session() as session:
                 # Delete document and all related nodes (ContentBlocks, Questions)
                 result = session.run("""
-                    MATCH (d:Document {doc_id: $doc_id})
+                    MATCH (d:Document {documentId: $doc_id})
                     OPTIONAL MATCH (d)-[:HAS_CONTENT_BLOCK]->(cb:ContentBlock)
+                    OPTIONAL MATCH (cb)-[:HAS_QUESTIONS]->(qs)
                     OPTIONAL MATCH (cb)-[:TEACHES]->(c:Concept {doc_id: $doc_id})
                     OPTIONAL MATCH (q:Question {doc_id: $doc_id})
                     OPTIONAL MATCH (d)-[:HAS_CHAPTER]->(ch:Chapter)
                     OPTIONAL MATCH (ch)-[:HAS_SECTION]->(s:Section)
-                    DETACH DELETE q, c, s, ch, cb, d
+                    DETACH DELETE qs, q, c, s, ch, cb, d
                     RETURN count(d) as deleted_docs
                 """, doc_id=document_id)
                 record = result.single()
@@ -467,9 +486,10 @@ async def retry_document_ingestion(document_id: str, user: dict = Depends(verify
             return {"success": False, "error": "Document has no file key - cannot retry"}
 
         # Reset status to PROCESSING
-        supabase.table("Document").update({
+        from lib.supabase_client import with_updated_at
+        supabase.table("Document").update(with_updated_at({
             "status": "PROCESSING"
-        }).eq("id", document_id).execute()
+        })).eq("id", document_id).execute()
 
         # Queue the ingestion task
         task = ingest_document.delay(document_id, user_id, file_key)
@@ -486,6 +506,66 @@ async def retry_document_ingestion(document_id: str, user: dict = Depends(verify
 
     except Exception as e:
         print(f"❌ Retry failed: {e}")
+        return {"success": False, "error": str(e)}
+
+
+# ============================================================
+# SYSTEM DOCUMENTS (CLAT prep content)
+# ============================================================
+
+@app.get("/system-documents")
+async def list_system_documents(user: dict = Depends(verify_token)):
+    """
+    List system-owned documents (e.g., CLAT prep content) available to subscribers.
+    These are pre-loaded content packs not tied to any user's uploads.
+    """
+    from neo4j import GraphDatabase
+
+    neo4j_uri = os.getenv("NEO4J_URI")
+    neo4j_user = os.getenv("NEO4J_USER")
+    neo4j_password = os.getenv("NEO4J_PASSWORD")
+
+    try:
+        driver = GraphDatabase.driver(neo4j_uri, auth=(neo4j_user, neo4j_password))
+        with driver.session() as session:
+            result = session.run(
+                """
+                MATCH (d:Document)
+                WHERE d.system_document = true
+                OPTIONAL MATCH (d)-[:HAS_CHAPTER]->(ch:Chapter)
+                OPTIONAL MATCH (d)-[:HAS_CONTENT_BLOCK]->(cb:ContentBlock)
+                OPTIONAL MATCH (q:Question {doc_id: d.documentId})
+                WITH d,
+                     collect(DISTINCT ch.title) AS chapters,
+                     count(DISTINCT cb) AS block_count,
+                     count(DISTINCT q) AS question_count
+                RETURN d.documentId AS document_id,
+                       d.title AS title,
+                       d.created_at AS created_at,
+                       chapters,
+                       block_count,
+                       question_count
+                """
+            )
+            documents = []
+            for record in result:
+                documents.append({
+                    "document_id": record["document_id"],
+                    "title": record["title"],
+                    "created_at": str(record["created_at"]) if record["created_at"] else None,
+                    "chapters": record["chapters"],
+                    "passage_count": record["block_count"],
+                    "question_count": record["question_count"],
+                })
+        driver.close()
+
+        return {
+            "success": True,
+            "documents": documents,
+            "total": len(documents),
+        }
+    except Exception as e:
+        print(f"Error fetching system documents: {e}")
         return {"success": False, "error": str(e)}
 
 
@@ -538,11 +618,12 @@ async def ingest(request_data: IngestRequest, user: dict = Depends(verify_token)
             return {"error": error_msg}
         print(f"✅ Page credit check passed: {remaining} pages available >= {page_count} pages needed")
     else:
-        from credits import check_pages
-        has_any, remaining = check_pages(user_id)
-        if not has_any:
-            return {"error": "You have no pages remaining. Please purchase more credits."}
-        print(f"✅ Page credit check passed (unknown page count): {remaining} pages available")
+        # DOCX/unknown page count: require at least 5 pages as a safety margin
+        MIN_PAGES_UNKNOWN = 5
+        has_enough, remaining, error_msg = check_pages_for_document(user_id, MIN_PAGES_UNKNOWN)
+        if not has_enough:
+            return {"error": error_msg}
+        print(f"✅ Page credit check passed (unknown page count, min {MIN_PAGES_UNKNOWN}): {remaining} pages available")
     
     if not file_key:
         return {"error": "file_key is required"}
@@ -562,7 +643,7 @@ async def ingest(request_data: IngestRequest, user: dict = Depends(verify_token)
 
 
 @app.get("/task/{task_id}/status")
-async def get_task_status(task_id: str):
+async def get_task_status(task_id: str, user: dict = Depends(verify_token)):
     """
     Get the status of a background task (ingestion or correction).
     """
@@ -643,8 +724,9 @@ async def ingest_local(request_data: IngestLocalRequest):
         
         if supabase_url and supabase_key:
             from supabase import create_client
+            from lib.supabase_client import with_updated_at
             supabase = create_client(supabase_url, supabase_key)
-            
+
             # Insert document record
             doc_result = supabase.table("Document").insert({
                 "id": document_id,
@@ -652,6 +734,7 @@ async def ingest_local(request_data: IngestLocalRequest):
                 "title": title,
                 "status": "PROCESSING",
                 "source": "local",
+                "updatedAt": datetime.now(timezone.utc).isoformat(),
             }).execute()
             print(f"✅ Created Document in Postgres: {document_id}")
         
@@ -686,9 +769,9 @@ async def ingest_local(request_data: IngestLocalRequest):
         
         # Step 3: Update Document status to READY
         if supabase_url and supabase_key:
-            supabase.table("Document").update({
+            supabase.table("Document").update(with_updated_at({
                 "status": "READY"
-            }).eq("id", document_id).execute()
+            })).eq("id", document_id).execute()
             print(f"✅ Document status updated to READY")
         
         elapsed = time.time() - start_time
@@ -717,9 +800,9 @@ async def ingest_local(request_data: IngestLocalRequest):
         # Update status to FAILED
         if supabase_url and supabase_key:
             try:
-                supabase.table("Document").update({
+                supabase.table("Document").update(with_updated_at({
                     "status": "FAILED"
-                }).eq("id", document_id).execute()
+                })).eq("id", document_id).execute()
             except:
                 pass
         
@@ -753,6 +836,7 @@ class ExamSessionRequest(BaseModel):
     mode: str = "exam"  # "exam" or "learn"
     region: str = "global"  # Geo region (TTS routing is driven by language, not region)
     language: str = "en"  # "en", "ta" (Tamil), "hi" (Hindi), etc. — drives TTS provider selection
+    exam_type: str = "general"  # "general" or "clat_legal_reasoning"
 
 
 @app.post("/start-exam-session")
@@ -814,7 +898,7 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
         from redis import Redis
         import json
 
-        redis_client = Redis.from_url("redis://localhost:6379", decode_responses=True)
+        redis_client = Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379"), decode_responses=True)
         cached_qp = redis_client.json().get(f"qp:{qp_id}:questions")
 
         # We need QP duration for EXAM mode credit check
@@ -911,10 +995,19 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
                 session_id=session_id,
                 user_id=user_id,
                 language=language,
+                exam_type=request_data.exam_type if hasattr(request_data, 'exam_type') else "general",
             )
         )
 
         print(f"✅ Agent spawned for room: {room_name}")
+
+        # Extract image URLs for frontend pre-fetching
+        image_urls = []
+        for group in questions:
+            for q in group.get("questions", []):
+                url = q.get("image_url")
+                if url and url not in image_urls:
+                    image_urls.append(url)
 
         # Return connection info to student
         return {
@@ -926,6 +1019,7 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
             "thread_id": thread_id,
             "mode": mode,
             "remaining_minutes": remaining_minutes,
+            "image_urls": image_urls,
             "message": "Exam session started. Agent is joining the room."
         }
         
@@ -947,6 +1041,17 @@ async def create_question_paper(qp_input: QPInputState, user: dict = Depends(ver
     Requires authentication.
     """
     try:
+        # SECURITY: Verify document belongs to the authenticated user
+        user_id = user.get("sub")
+        supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
+        supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        if supabase_url and supabase_key:
+            from supabase import create_client
+            sb = create_client(supabase_url, supabase_key)
+            doc_check = sb.table("Document").select("id").eq("id", qp_input.document_id).eq("userId", user_id).execute()
+            if not doc_check.data:
+                raise HTTPException(status_code=403, detail="Document not found or access denied")
+
         print(f"\n{'='*60}")
         print(f"📝 Generating Question Paper")
         print(f"QP ID: {qp_input.qp_id}")
@@ -954,7 +1059,7 @@ async def create_question_paper(qp_input: QPInputState, user: dict = Depends(ver
         print(f"Questions: {qp_input.num_questions}")
         print(f"Duration: {qp_input.duration} mins")
         print(f"{'='*60}\n")
-        
+
         # Run the question paper generation workflow
         result = qp_workflow.invoke(qp_input)
         
@@ -977,11 +1082,20 @@ async def create_question_paper(qp_input: QPInputState, user: dict = Depends(ver
                 supabase = create_client(supabase_url, supabase_key)
                 
                 # Update QuestionPaper with questions and set status to READY
-                supabase.table("QuestionPaper").update({
+                from lib.supabase_client import with_updated_at
+                supabase.table("QuestionPaper").update(with_updated_at({
                     "questions": grouped_questions,
                     "status": "READY",
-                }).eq("id", qp_input.qp_id).execute()
-                
+                })).eq("id", qp_input.qp_id).execute()
+
+                # Invalidate Redis cache if this QP was previously cached
+                try:
+                    from redis import Redis
+                    _r = Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379/0"), decode_responses=True)
+                    _r.delete(f"qp:{qp_input.qp_id}:questions", f"qp:{qp_input.qp_id}:duration")
+                except Exception:
+                    pass  # Best-effort cache invalidation
+
                 print(f"✅ Saved to Postgres and marked as READY")
                 
             except Exception as e:
@@ -1011,6 +1125,163 @@ async def create_question_paper(qp_input: QPInputState, user: dict = Depends(ver
         traceback.print_exc()
         return {"error": f"Failed to create question paper: {str(e)}"}
 
+
+# ── CLAT Beta Exam ───────────────────────────────────────────────────
+
+CLAT_BETA_QP_ID = os.getenv("CLAT_BETA_QP_ID")
+CLAT_BETA_DOC_ID = os.getenv("CLAT_BETA_DOC_ID")
+
+
+class CLATBetaExamRequest(BaseModel):
+    region: str = "india"
+    language: str = "en"
+
+
+@app.post("/start-clat-beta-exam")
+async def start_clat_beta_exam(request_data: CLATBetaExamRequest, user: dict = Depends(verify_token)):
+    """
+    Start a CLAT Legal Reasoning beta exam session.
+
+    Uses the pre-seeded beta QP (10 questions, 2 passages, 15 min).
+    No document/QP selection needed — just auth token.
+    """
+    try:
+        user_id = user.get("sub")
+        region = request_data.region
+        language = request_data.language
+
+        if not CLAT_BETA_QP_ID or not CLAT_BETA_DOC_ID:
+            return {"error": "CLAT beta not configured. Set CLAT_BETA_QP_ID and CLAT_BETA_DOC_ID env vars."}
+
+        # Step 0: Check voice minutes (15 min needed)
+        from credits import check_voice_minutes
+
+        has_credits, remaining_minutes = check_voice_minutes(user_id)
+        if not has_credits:
+            return {"error": "You have no voice minutes remaining. Please purchase more credits."}
+
+        if remaining_minutes < 15:
+            return {"error": f"This exam requires 15 minutes but you only have {remaining_minutes} minutes remaining."}
+
+        print(f"\n{'='*60}")
+        print(f"🎯 Starting CLAT Beta Exam")
+        print(f"User: {user_id}")
+        print(f"QP: {CLAT_BETA_QP_ID}")
+        print(f"Region: {region.upper()}")
+        print(f"Language: {language.upper()}")
+        print(f"Voice minutes remaining: {remaining_minutes}")
+
+        # Step 1: Check if QP is cached in Redis, if not fetch from Postgres
+        from redis import Redis
+        import json
+
+        redis_client = Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379"), decode_responses=True)
+        cached_qp = redis_client.json().get(f"qp:{CLAT_BETA_QP_ID}:questions")
+
+        if cached_qp:
+            print(f"✅ Beta QP found in Redis cache")
+            questions = cached_qp
+        else:
+            # Fetch from Postgres
+            print(f"📥 Fetching beta QP from Postgres...")
+            supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
+            supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+
+            if not supabase_url or not supabase_key:
+                return {"error": "Supabase credentials not configured"}
+
+            from supabase import create_client as create_supabase
+            supabase = create_supabase(supabase_url, supabase_key)
+
+            result = supabase.table("QuestionPaper").select("questions, status, duration").eq("id", CLAT_BETA_QP_ID).single().execute()
+
+            if not result.data:
+                return {"error": "Beta QP not found in database. Run seed_clat_beta.py first."}
+
+            if result.data.get("status") != "READY":
+                return {"error": f"Beta QP is not ready (status: {result.data.get('status')})"}
+
+            questions = result.data.get("questions")
+            if not questions:
+                return {"error": "Beta QP has no questions"}
+
+            # Cache to Redis
+            redis_client.json().set(f"qp:{CLAT_BETA_QP_ID}:questions", '$', questions)
+            redis_client.expire(f"qp:{CLAT_BETA_QP_ID}:questions", 24 * 60 * 60)  # 24 hours for beta
+            redis_client.set(f"qp:{CLAT_BETA_QP_ID}:duration", "15")
+            redis_client.expire(f"qp:{CLAT_BETA_QP_ID}:duration", 24 * 60 * 60)
+            print(f"✅ Cached {len(questions)} questions to Redis (TTL: 24h)")
+
+        # Step 2: Create ExamSession record in Postgres
+        import uuid
+        from datetime import datetime, timezone
+
+        session_id = str(uuid.uuid4())
+        thread_id = f"{user_id}:{session_id}"
+
+        supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
+        supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        from supabase import create_client as create_supabase
+        supabase = create_supabase(supabase_url, supabase_key)
+
+        supabase.table("ExamSession").insert({
+            "id": session_id,
+            "threadId": thread_id,
+            "mode": "EXAM",
+            "status": "IN_PROGRESS",
+            "language": language,
+            "startedAt": datetime.now(timezone.utc).isoformat(),
+            "updatedAt": datetime.now(timezone.utc).isoformat(),
+            "userId": user_id,
+            "documentId": CLAT_BETA_DOC_ID,
+            "questionPaperId": CLAT_BETA_QP_ID,
+        }).execute()
+
+        print(f"✅ ExamSession created: {session_id}")
+
+        # Step 3: Create LiveKit room + tokens
+        room_name = f"clat-beta-{user_id}-{os.urandom(4).hex()}"
+        agent_token = create_livekit_token("exam-agent", room_name)
+        student_token = create_livekit_token(user_id, room_name)
+
+        # Step 4: Spawn exam agent with CLAT type
+        from agents.realtime_exam import main as start_exam_agent
+
+        asyncio.create_task(
+            start_exam_agent(
+                room_name=room_name,
+                token=agent_token,
+                qp_id=CLAT_BETA_QP_ID,
+                thread_id=thread_id,
+                region=region,
+                session_id=session_id,
+                user_id=user_id,
+                language=language,
+                exam_type="clat_legal_reasoning",
+            )
+        )
+
+        print(f"✅ CLAT agent spawned for room: {room_name}")
+        print(f"{'='*60}\n")
+
+        return {
+            "success": True,
+            "room_name": room_name,
+            "token": student_token,
+            "livekit_url": LIVEKIT_URL,
+            "qp_id": CLAT_BETA_QP_ID,
+            "thread_id": thread_id,
+            "session_id": session_id,
+            "duration": 15,
+            "mode": "exam",
+            "message": "CLAT beta exam started. Agent is joining the room.",
+        }
+
+    except Exception as e:
+        print(f"❌ Error starting CLAT beta exam: {e}")
+        import traceback
+        traceback.print_exc()
+        return {"error": f"Failed to start CLAT beta exam: {str(e)}"}
 
 
 class EndExamRequest(BaseModel):
@@ -1079,6 +1350,8 @@ async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_tok
             last_connected = session_data.data.get("lastConnectedAt")
             if last_connected:
                 last_dt = datetime.fromisoformat(last_connected.replace('Z', '+00:00'))
+                if last_dt.tzinfo is None:
+                    last_dt = last_dt.replace(tzinfo=timezone.utc)
                 additional_seconds = int((datetime.now(timezone.utc) - last_dt).total_seconds())
                 total_seconds += additional_seconds
 
@@ -1089,20 +1362,21 @@ async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_tok
                 print(f"💳 Deducted {minutes_to_deduct} voice minutes (from {total_seconds} seconds connected)")
 
             # Mark credits as deducted and update session
-            supabase.table("ExamSession").update({
+            from lib.supabase_client import with_updated_at
+            supabase.table("ExamSession").update(with_updated_at({
                 "creditsDeducted": True,
                 "totalConnectedSeconds": total_seconds,
-            }).eq("id", session_id).execute()
+            })).eq("id", session_id).execute()
         else:
             print(f"✅ Credits already deducted for session {session_id}, skipping")
 
         # Step 3: Update status to COMPLETED (only if not already terminal)
         current_status = session_data.data.get("status")
         if current_status not in ["COMPLETED", "ABANDONED"]:
-            supabase.table("ExamSession").update({
+            supabase.table("ExamSession").update(with_updated_at({
                 "status": "COMPLETED",
                 "endedAt": datetime.now(timezone.utc).isoformat(),
-            }).eq("id", session_id).execute()
+            })).eq("id", session_id).execute()
             print(f"✅ ExamSession marked as COMPLETED")
 
         # Step 4: Trigger correction (idempotent — skip if report already exists)
@@ -1340,7 +1614,7 @@ async def start_learn_session(request_data: LearnSessionRequest, user: dict = De
         if not is_conversational:
             # Legacy LP flow - verify LP exists in Redis
             print(f"LP ID: {lp_id}")
-            redis_client = Redis.from_url("redis://localhost:6379", decode_responses=True)
+            redis_client = Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379"), decode_responses=True)
             lp_data = redis_client.json().get(f"lp:{lp_id}:topics")
 
             if not lp_data:

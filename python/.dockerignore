@@ -1,0 +1,22 @@
+.venv
+__pycache__
+*.pyc
+.env
+.env.local
+.git
+tests/
+scripts/*.pdf
+scripts/*.json
+*.md
+
+# Media and document files not needed at runtime
+*.wav
+*.mp3
+*.pdf
+*.docx
+tts_samples/
+content/
+
+# Misc
+*.last_correction_thread
+evaluation/

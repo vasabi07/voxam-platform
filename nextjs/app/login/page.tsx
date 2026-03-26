@@ -1,8 +1,8 @@
 'use client'
 
 import { createClient } from '@/lib/supabase/client'
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { loginSchema, registerSchema, type LoginInput, type RegisterInput } from '@/lib/schemas/auth'
@@ -11,15 +11,30 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
-import { Mic, ArrowLeft, Mail, Lock, Eye, EyeOff } from "lucide-react"
+import { Mic, ArrowLeft, Mail, Lock, Eye, EyeOff, Loader2, Scale } from "lucide-react"
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { MeshGradientBg } from "@/components/ui/mesh-gradient-bg"
 
 type AuthMode = 'signin' | 'signup'
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-black">
+        <Loader2 className="h-8 w-8 animate-spin text-amber-500" />
+      </div>
+    }>
+      <LoginPageContent />
+    </Suspense>
+  )
+}
+
+function LoginPageContent() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const nextUrl = searchParams.get('next')
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [mode, setMode] = useState<AuthMode>('signin')
@@ -42,10 +57,15 @@ export default function LoginPage() {
     setGoogleLoading(true)
     const supabase = createClient()
 
+    // Redirect: explicit ?next param > CLAT subdomain detection > default
+    const isClat = typeof window !== 'undefined' && location.hostname === 'clat.voxam.in'
+    const callbackNext = nextUrl || (isClat ? '/clat/pre-exam' : null)
+    const nextParam = callbackNext ? `?next=${callbackNext}` : ''
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${location.origin}/auth/callback`,
+        redirectTo: `${location.origin}/auth/callback${nextParam}`,
       },
     })
 
@@ -64,12 +84,16 @@ export default function LoginPage() {
     try {
       if (mode === 'signup') {
         const { name, email, password } = data as RegisterInput
+        const isClat = typeof window !== 'undefined' && location.hostname === 'clat.voxam.in'
+        const signupNext = nextUrl || (isClat ? '/clat/pre-exam' : null)
+        const nextParam = signupNext ? `?next=${signupNext}` : ''
+
         const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             data: { name },
-            emailRedirectTo: `${location.origin}/auth/callback`,
+            emailRedirectTo: `${location.origin}/auth/callback${nextParam}`,
           },
         })
 
@@ -88,7 +112,8 @@ export default function LoginPage() {
         if (error) throw error
 
         toast.success('Welcome back!')
-        router.push('/coming-soon')
+        const isClat = typeof window !== 'undefined' && location.hostname === 'clat.voxam.in'
+        router.push(nextUrl || (isClat ? '/clat/pre-exam' : '/coming-soon'))
         router.refresh()
       }
     } catch (error) {
@@ -108,26 +133,34 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/30 p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-black text-white p-4 overflow-hidden">
+      <MeshGradientBg
+        colors={["#000000", "#1a0f00", "#3d2200", "#f59e0b"]}
+        speed={0.3}
+        distortion={0.6}
+        swirl={0.5}
+        veilClassName="bg-black/30"
+      />
+
       <Link
         href="/"
-        className="absolute left-4 top-4 flex items-center text-sm font-medium text-muted-foreground hover:text-foreground md:left-8 md:top-8"
+        className="absolute left-4 top-4 flex items-center text-sm font-medium text-white/50 hover:text-white md:left-8 md:top-8 z-10"
       >
         <ArrowLeft className="mr-2 h-4 w-4" />
         Back to Home
       </Link>
 
-      <Card className="w-full max-w-md border-border/50 bg-background/95 shadow-xl backdrop-blur-sm supports-backdrop-filter:bg-background/60">
+      <Card className="relative z-10 w-full max-w-md border-white/10 bg-white/5 shadow-xl backdrop-blur-sm">
         <CardHeader className="space-y-1 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Mic className="h-6 w-6" />
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400">
+            <Scale className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl font-bold">
+          <CardTitle className="text-2xl font-bold text-white">
             {mode === 'signin' ? 'Welcome back' : 'Create an account'}
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-white/50">
             {mode === 'signin'
-              ? 'Sign in to continue your learning journey'
+              ? 'Sign in to continue your exam preparation'
               : 'Start your AI-powered exam preparation'
             }
           </CardDescription>
@@ -137,7 +170,7 @@ export default function LoginPage() {
           {/* Google Sign In */}
           <Button
             variant="outline"
-            className="relative h-12 w-full border-muted-foreground/20 hover:bg-muted/50"
+            className="relative h-12 w-full border-white/20 bg-white/5 hover:bg-white/10 text-white"
             onClick={handleGoogleLogin}
             disabled={googleLoading || loading}
           >
@@ -173,10 +206,10 @@ export default function LoginPage() {
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
-              <Separator />
+              <Separator className="bg-white/10" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
+              <span className="bg-transparent px-2 text-white/40">
                 Or continue with email
               </span>
             </div>
@@ -186,7 +219,7 @@ export default function LoginPage() {
           <form onSubmit={mode === 'signin' ? signinForm.handleSubmit(handleEmailAuth) : signupForm.handleSubmit(handleEmailAuth)} className="space-y-4">
             {mode === 'signup' && (
               <div className="space-y-2">
-                <Label htmlFor="name">Name</Label>
+                <Label htmlFor="name" className="text-white/70">Name</Label>
                 <Input
                   id="name"
                   type="text"
@@ -195,11 +228,12 @@ export default function LoginPage() {
                   {...signupForm.register('name')}
                   aria-invalid={!!signupForm.formState.errors.name}
                   className={cn(
-                    signupForm.formState.errors.name && 'border-destructive focus-visible:ring-destructive'
+                    'border-white/10 bg-white/5 text-white placeholder:text-white/30 focus-visible:ring-amber-500/50',
+                    signupForm.formState.errors.name && 'border-red-500 focus-visible:ring-red-500'
                   )}
                 />
                 {signupForm.formState.errors.name && (
-                  <p className="text-xs text-destructive">
+                  <p className="text-xs text-red-400">
                     {signupForm.formState.errors.name.message}
                   </p>
                 )}
@@ -207,16 +241,16 @@ export default function LoginPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-white/70">Email</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
                 <Input
                   id="email"
                   type="email"
                   placeholder="you@example.com"
                   className={cn(
-                    'pl-10',
-                    activeErrors.email && 'border-destructive focus-visible:ring-destructive'
+                    'pl-10 border-white/10 bg-white/5 text-white placeholder:text-white/30 focus-visible:ring-amber-500/50',
+                    activeErrors.email && 'border-red-500 focus-visible:ring-red-500'
                   )}
                   disabled={loading}
                   {...(mode === 'signin' ? signinForm.register('email') : signupForm.register('email'))}
@@ -224,31 +258,31 @@ export default function LoginPage() {
                 />
               </div>
               {activeErrors.email && (
-                <p className="text-xs text-destructive">{activeErrors.email.message}</p>
+                <p className="text-xs text-red-400">{activeErrors.email.message}</p>
               )}
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password" className="text-white/70">Password</Label>
                 {mode === 'signin' && (
                   <Link
                     href="/forgot-password"
-                    className="text-xs text-primary hover:underline"
+                    className="text-xs text-amber-400 hover:underline"
                   >
                     Forgot password?
                   </Link>
                 )}
               </div>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
                 <Input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Enter your password"
                   className={cn(
-                    'pl-10 pr-10',
-                    activeErrors.password && 'border-destructive focus-visible:ring-destructive'
+                    'pl-10 pr-10 border-white/10 bg-white/5 text-white placeholder:text-white/30 focus-visible:ring-amber-500/50',
+                    activeErrors.password && 'border-red-500 focus-visible:ring-red-500'
                   )}
                   disabled={loading}
                   {...(mode === 'signin' ? signinForm.register('password') : signupForm.register('password'))}
@@ -256,20 +290,20 @@ export default function LoginPage() {
                 />
                 <button
                   type="button"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               {activeErrors.password && (
-                <p className="text-xs text-destructive">{activeErrors.password.message}</p>
+                <p className="text-xs text-red-400">{activeErrors.password.message}</p>
               )}
             </div>
 
             <Button
               type="submit"
-              className="w-full h-11"
+              className="w-full h-11 bg-amber-500 hover:bg-amber-600 text-black font-semibold"
               disabled={loading || googleLoading}
             >
               {loading ? (
@@ -284,13 +318,13 @@ export default function LoginPage() {
           </form>
 
           {/* Toggle Mode */}
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-center text-sm text-white/40">
             {mode === 'signin' ? (
               <>
                 Don&apos;t have an account?{' '}
                 <button
                   type="button"
-                  className="text-primary hover:underline font-medium"
+                  className="text-amber-400 hover:underline font-medium"
                   onClick={() => switchMode('signup')}
                 >
                   Sign up
@@ -301,7 +335,7 @@ export default function LoginPage() {
                 Already have an account?{' '}
                 <button
                   type="button"
-                  className="text-primary hover:underline font-medium"
+                  className="text-amber-400 hover:underline font-medium"
                   onClick={() => switchMode('signin')}
                 >
                   Sign in
@@ -311,14 +345,14 @@ export default function LoginPage() {
           </p>
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-2 text-center text-xs text-muted-foreground">
+        <CardFooter className="flex flex-col gap-2 text-center text-xs text-white/30">
           <p>
             By continuing, you agree to our{" "}
-            <Link href="/terms" className="underline hover:text-primary">
+            <Link href="/terms" className="underline hover:text-amber-400">
               Terms of Service
             </Link>{" "}
             and{" "}
-            <Link href="/privacy" className="underline hover:text-primary">
+            <Link href="/privacy" className="underline hover:text-amber-400">
               Privacy Policy
             </Link>
             .

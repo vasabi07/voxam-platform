@@ -5,7 +5,6 @@ Includes voice minute tracking and credit monitoring.
 
 Key features:
 - Streaming response architecture with TTSQueue
-- Two-step response pattern (emit_thinking → tools → response)
 - Interruption handling with prosody classification
 """
 import asyncio
@@ -14,21 +13,89 @@ import os
 import time as time_module
 from datetime import datetime, timezone
 from typing import Optional
-from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
+from langchain_core.messages import HumanMessage, AIMessage, ToolMessage, RemoveMessage
 
 logger = logging.getLogger(__name__)
 
 import json as _json
+
+# ── Pipeline Latency Metrics ─────────────────────────────────────────
+# Collects per-turn timing for post-session analysis
+_pipeline_metrics: list[dict] = []
+
+def get_pipeline_metrics() -> list[dict]:
+    """Return collected pipeline metrics (for test scripts)."""
+    return _pipeline_metrics
 
 from agents.realtime_base import (
     connect_to_room,
     publish_audio_track,
     create_stt_handler_with_prosody,
     create_stt_handler_sarvam,
-    stream_tts_sentences,
+    generate_and_stream_tts,
     send_data_message,
     convert_to_tanglish,
+    open_tts_ws,
 )
+
+
+# Stop words stripped before overlap check — these inflate the ratio
+# when a student's real answer naturally shares "is", "the", "of" etc.
+_STOP_WORDS = frozenset(
+    "a an the is are was were am be been being do does did has have had "
+    "will shall would should can could may might must it its i me my we "
+    "he she they them their his her you your this that these those "
+    "of in on at to for with and or but not by from as if so no yes "
+    "what which who whom how when where why than into also very "
+    "about between through during before after above below".split()
+)
+
+_PUNCT_TABLE = str.maketrans("", "", ".,;:!?\"'()-")
+
+
+def _content_words(text: str) -> set[str]:
+    """Return lowercase words minus stop words and punctuation."""
+    return set(text.lower().translate(_PUNCT_TABLE).split()) - _STOP_WORDS
+
+
+def is_reading_question(transcript: str, current_question: dict | None) -> bool:
+    """Detect if student is reading the displayed question/options aloud.
+
+    Uses a bidirectional overlap check on content words (stop words stripped):
+    - question_coverage: fraction of question's content words in transcript
+    - transcript_purity: fraction of transcript's content words from question
+    Both must be high — this separates "reading aloud" (high purity) from
+    "answering with natural word reuse" (low purity, student adds new words).
+    """
+    if not current_question or not transcript or len(transcript.split()) < 4:
+        return False
+
+    trans_words = _content_words(transcript)
+    if not trans_words:
+        return False
+
+    # Check against question text
+    q_text = current_question.get("text", "")
+    q_words = _content_words(q_text)
+
+    if len(q_words) >= 3:
+        overlap = len(trans_words & q_words)
+        question_coverage = overlap / len(q_words)
+        transcript_purity = overlap / len(trans_words)
+        # Student covers 60%+ of question AND 60%+ of their speech is question words
+        if question_coverage > 0.6 and transcript_purity > 0.6:
+            return True
+
+    # Check against options (student reading "A carbon dioxide B methane...")
+    options = current_question.get("options", [])
+    if options:
+        opt_words = _content_words(" ".join(str(o) for o in options))
+        if opt_words:
+            overlap = len(trans_words & opt_words)
+            if overlap / len(opt_words) > 0.5 and overlap / len(trans_words) > 0.5:
+                return True
+
+    return False
 
 
 async def send_question_data(room, question: dict, index: int, total: int):
@@ -42,13 +109,36 @@ async def send_question_data(room, question: dict, index: int, total: int):
         "options": question.get("options") or None,
         "difficulty": question.get("difficulty"),
         "image_url": question.get("image_url") or None,
+        # CLAT passage fields (None for non-CLAT questions)
+        "passage_id": question.get("passage_id") or None,
+        "passage_text": question.get("passage_text") or None,
+        "passage_chapter": question.get("passage_chapter") or None,
+        "passage_section": question.get("passage_section") or None,
     }
     await room.local_participant.publish_data(
         _json.dumps(payload).encode(), reliable=True
     )
     print(f"📤 Sent question {index + 1}/{total} data to frontend")
-from agents.exam_agent import graph as exam_agent_graph, State as ExamState, preload_first_question
-from agents.guardrails import check_violations, truncate_for_voice, get_fallback
+
+
+async def send_passage_data(room, question: dict, index: int, total: int):
+    """Send passage-only data via data channel (no question/options yet)."""
+    payload = {
+        "type": "passage",
+        "question_number": index + 1,
+        "total_questions": total,
+        "passage_id": question.get("passage_id") or None,
+        "passage_text": question.get("passage_text") or None,
+        "passage_chapter": question.get("passage_chapter") or None,
+        "passage_section": question.get("passage_section") or None,
+    }
+    await room.local_participant.publish_data(
+        _json.dumps(payload).encode(), reliable=True
+    )
+    print(f"📤 Sent passage data for Q{index + 1}/{total} to frontend")
+
+from agents.exam_agent import get_graph as get_exam_agent_graph, State as ExamState, preload_first_question
+from agents.guardrails import check_violations, truncate_for_voice, get_fallback, strip_internal_notes
 from lib.tts_queue import TTSQueue, classify_with_prosody, TurnMetadata, InterruptionIntent
 
 # Grace period for reconnection (in seconds)
@@ -103,10 +193,11 @@ async def update_connected_time(session_id: str, connected: bool, user_connected
 
         if connected:
             # User connected - record the time
-            supabase.table("ExamSession").update({
+            from lib.supabase_client import with_updated_at
+            supabase.table("ExamSession").update(with_updated_at({
                 "lastConnectedAt": datetime.now(timezone.utc).isoformat(),
                 "lastDisconnectedAt": None,  # Clear disconnect time
-            }).eq("id", session_id).execute()
+            })).eq("id", session_id).execute()
             print(f"✅ Session {session_id}: User connected at {datetime.now(timezone.utc)}")
         else:
             # User disconnected - calculate elapsed time and add to total
@@ -118,14 +209,16 @@ async def update_connected_time(session_id: str, connected: bool, user_connected
                 last_connected = datetime.fromisoformat(
                     session.data["lastConnectedAt"].replace('Z', '+00:00')
                 )
+                if last_connected.tzinfo is None:
+                    last_connected = last_connected.replace(tzinfo=timezone.utc)
                 elapsed_seconds = int((datetime.now(timezone.utc) - last_connected).total_seconds())
                 new_total = session.data.get("totalConnectedSeconds", 0) + elapsed_seconds
 
-                supabase.table("ExamSession").update({
+                supabase.table("ExamSession").update(with_updated_at({
                     "totalConnectedSeconds": new_total,
                     "lastConnectedAt": None,  # Clear - user no longer connected
                     "lastDisconnectedAt": datetime.now(timezone.utc).isoformat(),
-                }).eq("id", session_id).execute()
+                })).eq("id", session_id).execute()
 
                 print(f"✅ Session {session_id}: User disconnected. Added {elapsed_seconds}s, total: {new_total}s")
 
@@ -141,6 +234,7 @@ async def monitor_credit_limit(
     region: str,
     shutdown_event: asyncio.Event,
     tracker: ConnectedTimeTracker = None,
+    dg_ws=None,
 ):
     """
     Background task to monitor user's remaining voice minutes.
@@ -172,7 +266,7 @@ async def monitor_credit_limit(
             if effective_remaining <= 2 and not warned:
                 # Warn user
                 warning_msg = "Warning: You have approximately 2 minutes of voice time remaining. The session will end automatically after that."
-                await stream_tts_sentences(warning_msg, audio_source, region)
+                await generate_and_stream_tts(warning_msg, audio_source, region, dg_ws=dg_ws)
                 await send_data_message(room, "warning", warning_msg)
                 warned = True
                 print(f"⚠️ Credit warning sent to user {user_id}")
@@ -180,7 +274,7 @@ async def monitor_credit_limit(
             elif effective_remaining <= 0:
                 # Force end
                 force_end_msg = "Your voice minutes have been exhausted. The exam will now end. Your progress has been saved."
-                await stream_tts_sentences(force_end_msg, audio_source, region)
+                await generate_and_stream_tts(force_end_msg, audio_source, region, dg_ws=dg_ws)
                 await send_data_message(room, "force_end", force_end_msg)
                 print(f"🛑 Force ending session for user {user_id} - credits exhausted")
 
@@ -257,6 +351,7 @@ async def start_exam_agent(
     session_id: str = None,
     user_id: str = None,
     language: str = "en",
+    exam_type: str = "general",
 ):
     """
     Exam agent that joins a LiveKit room, listens to student audio,
@@ -264,7 +359,6 @@ async def start_exam_agent(
 
     Features:
     - Streaming response architecture with TTSQueue
-    - Two-step response pattern (emit_thinking → tools → response)
     - Interruption handling with prosody classification
     - Tamil/Indic language support via Sarvam
 
@@ -277,7 +371,11 @@ async def start_exam_agent(
         session_id: ExamSession database ID for tracking
         user_id: User ID for credit tracking
         language: Language code ("en", "ta", "hi", etc.) — drives TTS provider selection
+        exam_type: Exam type ("general", "clat_legal_reasoning", etc.)
     """
+    # Initialize async exam agent graph (lazy, first call compiles)
+    exam_agent_graph = await get_exam_agent_graph()
+
     # Connect to LiveKit room
     room = await connect_to_room(room_name, token)
     print(f"📝 QP ID: {qp_id}, Thread ID: {thread_id}")
@@ -287,57 +385,100 @@ async def start_exam_agent(
     # Publish audio track for TTS
     audio_source, audio_track = await publish_audio_track(room)
 
+    # Deepgram TTS WebSocket — opened lazily in trigger_greeting() so the
+    # connection is fresh (no idle timeout risk while waiting for student to join)
+    dg_ws, dg_ws_cleanup = None, None
+
     # Create TTS queue for handling multi-step responses
     async def speak_with_duration(text: str) -> float:
-        """Speak text and return estimated duration.
+        """Speak text and return actual duration.
 
         For Tamil sessions: converts English LLM response to Tanglish before TTS.
+        Checks cancel_event before starting — skips stale messages after interruption.
+        Uses persistent Deepgram WS when available, with auto-reconnect on failure.
         """
+        nonlocal dg_ws, dg_ws_cleanup
+
+        if tts_queue.cancel_event.is_set():
+            return 0.0  # Cancelled, skip
+
         # Convert to Tanglish for Tamil sessions
         if language in ["ta", "ta-IN"]:
             print(f"🇮🇳 Converting to Tanglish: '{text[:50]}...'")
             text = await convert_to_tanglish(text)
             print(f"   → '{text[:50]}...'")
 
-        await stream_tts_sentences(text, audio_source, region, language)
-        # Estimate duration: ~2.5 words per second for TTS
-        word_count = len(text.split())
-        return word_count / 2.5
+        try:
+            duration = await generate_and_stream_tts(
+                text, audio_source, region, language,
+                cancel_event=tts_queue.cancel_event,
+                dg_ws=dg_ws,
+            )
+            # Proactively reconnect WS after cancellation to avoid
+            # stale connection on next TTS attempt
+            if tts_queue.cancel_event.is_set() and dg_ws is not None:
+                try:
+                    if dg_ws_cleanup:
+                        await dg_ws_cleanup()
+                except Exception:
+                    pass
+                try:
+                    dg_ws, dg_ws_cleanup = await open_tts_ws()
+                except Exception:
+                    dg_ws, dg_ws_cleanup = None, None
+            return duration
+        except Exception as e:
+            if dg_ws is None:
+                raise  # REST failed, nothing to retry
+            # WS error — attempt reconnect once
+            print(f"⚠️ TTS WS error: {e}, reconnecting...")
+            try:
+                if dg_ws_cleanup:
+                    await dg_ws_cleanup()
+            except Exception:
+                pass
+            try:
+                dg_ws, dg_ws_cleanup = await open_tts_ws()
+                print("✅ TTS WebSocket reconnected")
+                duration = await generate_and_stream_tts(
+                    text, audio_source, region, language,
+                    cancel_event=tts_queue.cancel_event,
+                    dg_ws=dg_ws,
+                )
+                return duration
+            except Exception as retry_err:
+                print(f"⚠️ TTS WS reconnect failed, falling back to REST: {retry_err}")
+                dg_ws, dg_ws_cleanup = None, None
+                duration = await generate_and_stream_tts(
+                    text, audio_source, region, language,
+                    cancel_event=tts_queue.cancel_event,
+                )
+                return duration
 
     tts_queue = TTSQueue(speak_with_duration, min_gap=0.3)
     await tts_queue.start()
     print("🔊 TTS Queue started for streaming responses")
 
+    def on_partial_speech(transcript: str):
+        """Sync callback: stop TTS when real words detected (>10 chars, filtered by STT handler)."""
+        if not greeting_sent:
+            return  # Ignore STT during greeting — let it finish uninterrupted
+        if tts_queue.is_speaking:
+            print(f"🎤 VAD: Speech confirmed — stopping TTS: '{transcript[:40]}...'")
+            tts_queue.interrupt_on_speech()
+
     async def apply_guardrails(response: str, current_question: dict | None) -> str:
-        """Check response for violations, retry once via LLM if found, fallback if retry also fails."""
-        from langchain_core.messages import SystemMessage as _SysMsg
-        from agents.exam_agent import llm as exam_llm
+        """Check response for violations and return hardcoded fallback on violation.
 
-        # Length guard (always applies)
+        No LLM retry — retry lacks exam context and produces nonsensical output
+        like "Good luck studying!" mid-exam. Hardcoded fallbacks are safer for voice.
+        """
+        response = strip_internal_notes(response)
         response = truncate_for_voice(response)
-
-        # Violation check
         violation = check_violations(response, current_question)
         if violation is None:
-            return response  # Clean — vast majority of cases
-
-        # Single LLM retry
+            return response
         logger.warning(f"Guardrail violation: {violation}")
-        retry_prompt = (
-            f"Your previous response violated exam rules ({violation}). "
-            "Respond again as a neutral exam proctor — do NOT reveal answers, hints, or key points. "
-            "Keep it brief for voice."
-        )
-        try:
-            retry_response = await exam_llm.ainvoke([_SysMsg(content=retry_prompt)])
-            retry_text = truncate_for_voice(retry_response.content)
-            if check_violations(retry_text, current_question) is None:
-                return retry_text  # Retry succeeded
-        except Exception:
-            pass
-
-        # Retry also failed — hardcoded fallback (last resort)
-        logger.warning(f"Guardrail retry also failed, using fallback for {violation}")
         return get_fallback(violation)
 
     # Shutdown event for graceful termination
@@ -351,7 +492,7 @@ async def start_exam_agent(
     # Start credit monitoring if session_id and user_id provided
     if session_id and user_id:
         asyncio.create_task(
-            monitor_credit_limit(session_id, user_id, room, audio_source, region, shutdown_event, tracker)
+            monitor_credit_limit(session_id, user_id, room, audio_source, region, shutdown_event, tracker, dg_ws=dg_ws)
         )
         print(f"📊 Credit monitor started for session {session_id}")
 
@@ -371,10 +512,10 @@ async def start_exam_agent(
                 ).eq("id", session_id).single().execute()
 
                 # Mark session as abandoned
-                supabase.table("ExamSession").update({
+                supabase.table("ExamSession").update(with_updated_at({
                     "status": "ABANDONED",
                     "endedAt": datetime.now(timezone.utc).isoformat(),
-                }).eq("id", session_id).execute()
+                })).eq("id", session_id).execute()
 
                 # Deduct credits only if not already deducted
                 if session.data and not session.data.get("creditsDeducted"):
@@ -384,9 +525,9 @@ async def start_exam_agent(
                         deduct_voice_minutes(user_id, minutes)
                         print(f"💳 Deducted {minutes} minutes for abandoned session")
 
-                    supabase.table("ExamSession").update({
+                    supabase.table("ExamSession").update(with_updated_at({
                         "creditsDeducted": True,
-                    }).eq("id", session_id).execute()
+                    })).eq("id", session_id).execute()
                 else:
                     print(f"✅ Credits already deducted for session {session_id}, skipping")
 
@@ -409,6 +550,11 @@ async def start_exam_agent(
         student_connected = True
         tracker.on_connect()
 
+        # Cancel initial join timer if running
+        if initial_join_timer and not initial_join_timer.done():
+            initial_join_timer.cancel()
+            print("✅ Initial join timer cancelled - student connected")
+
         # Cancel reconnect timer if running
         if reconnect_timer_task and not reconnect_timer_task.done():
             reconnect_timer_task.cancel()
@@ -423,7 +569,7 @@ async def start_exam_agent(
             nonlocal greeting_sent
             try:
                 config = {"configurable": {"thread_id": thread_id}}
-                saved_state = exam_agent_graph.get_state(config)
+                saved_state = await exam_agent_graph.aget_state(config)
 
                 if saved_state and saved_state.values and saved_state.values.get("exam_started"):
                     # This is a reconnection - provide context
@@ -465,6 +611,36 @@ async def start_exam_agent(
         print(f"⏳ Starting {RECONNECT_GRACE_PERIOD}s reconnect grace period...")
         reconnect_timer_task = asyncio.create_task(handle_reconnect_timeout())
 
+    # Initial join timeout - clean up if user never connects (pre-fetch created the session)
+    INITIAL_JOIN_TIMEOUT = 180  # 3 minutes
+    initial_join_timer = None
+
+    async def handle_initial_join_timeout():
+        """Clean up if no participant joins within the timeout."""
+        await asyncio.sleep(INITIAL_JOIN_TIMEOUT)
+        if not student_connected and not greeting_sent:
+            print(f"⏰ No participant joined within {INITIAL_JOIN_TIMEOUT}s - shutting down agent")
+            if session_id:
+                try:
+                    supabase = get_supabase_client()
+                    supabase.table("ExamSession").update(with_updated_at({
+                        "status": "ABANDONED",
+                        "endedAt": datetime.now(timezone.utc).isoformat(),
+                    })).eq("id", session_id).execute()
+                except Exception as e:
+                    print(f"⚠️ Error marking session abandoned on join timeout: {e}")
+            shutdown_event.set()
+            await room.disconnect()
+
+    initial_join_timer = asyncio.create_task(handle_initial_join_timeout())
+
+    # Check for participants who joined before handlers were registered (race condition)
+    for p in room.remote_participants.values():
+        if not p.identity.startswith("exam-agent"):
+            print(f"👤 Participant already in room: {p.identity} (detected post-handler setup)")
+            on_participant_connected(p)
+            break
+
     # Preload first question (done once)
     first_invocation = True
     cached_question = None
@@ -479,7 +655,7 @@ async def start_exam_agent(
 
     async def trigger_greeting():
         """Trigger the greeting when student connects (before they speak)."""
-        nonlocal first_invocation, cached_question, cached_total, greeting_sent, exam_start_ts, exam_duration_mins
+        nonlocal first_invocation, cached_question, cached_total, greeting_sent, exam_start_ts, exam_duration_mins, dg_ws, dg_ws_cleanup
 
         async with greeting_lock:
             if greeting_sent:
@@ -502,7 +678,7 @@ async def start_exam_agent(
                 # Read QP duration from Redis (set by /start-exam-session)
                 try:
                     from redis import Redis
-                    _redis = Redis.from_url("redis://localhost:6379", decode_responses=True)
+                    _redis = Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379"), decode_responses=True)
                     cached_dur = _redis.get(f"qp:{qp_id}:duration")
                     exam_duration_mins = int(cached_dur) if cached_dur else 15
                 except Exception:
@@ -513,7 +689,7 @@ async def start_exam_agent(
                 student_persona = None
                 try:
                     from redis import Redis as _Redis
-                    _r = _Redis.from_url("redis://localhost:6379", decode_responses=True)
+                    _r = _Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379"), decode_responses=True)
                     import json as _json_mod
                     all_qs = _r.json().get(f"qp:{qp_id}:questions")
                     if all_qs and user_id:
@@ -542,6 +718,7 @@ async def start_exam_agent(
                     exam_start_time=now,  # Initialize exam start time
                     question_start_time=now,  # First question starts now
                     student_persona=student_persona,  # Mastery context
+                    exam_type=exam_type,  # "general" or "clat_legal_reasoning"
                 )
 
                 # Configuration for checkpointer
@@ -565,20 +742,32 @@ async def start_exam_agent(
                     # Send greeting via data channel
                     await send_data_message(room, "instruction", ai_response)
 
-                    # Send first question data so frontend shows Q1 immediately
+                    # Send passage data only so frontend shows reading pane during greeting
                     if cached_question and cached_total:
-                        await send_question_data(room, cached_question, 0, cached_total)
+                        await send_passage_data(room, cached_question, 0, cached_total)
 
-                    # Guardrail check on greeting (LLM output)
-                    ai_response = await apply_guardrails(ai_response, cached_question)
+                    # Open Deepgram TTS WebSocket now (fresh connection, no idle risk)
+                    try:
+                        dg_ws, dg_ws_cleanup = await open_tts_ws()
+                        print("✅ Deepgram TTS WebSocket opened (fresh for greeting)")
+                    except Exception as e:
+                        print(f"⚠️ TTS WebSocket failed, using REST fallback: {e}")
 
-                    # Stream TTS greeting (enqueue to TTSQueue)
-                    await tts_queue.enqueue(ai_response)
+                    # Stream TTS greeting sentence-by-sentence.
+                    # Splitting prevents a single long TTS call (~20s) from
+                    # failing silently if the Deepgram WS drops mid-stream.
+                    from agents.realtime_base import split_into_sentences
+                    for sentence in split_into_sentences(ai_response):
+                        await tts_queue.enqueue(sentence)
                     try:
                         await asyncio.wait_for(tts_queue.wait_until_empty(), timeout=30.0)
                     except asyncio.TimeoutError:
                         print("⚠️ TTS queue timeout during greeting - continuing anyway")
                     print("✅ Greeting complete")
+
+                    # Now send full question data (question + options) after greeting TTS completes
+                    if cached_question and cached_total:
+                        await send_question_data(room, cached_question, 0, cached_total)
 
                 greeting_sent = True
 
@@ -604,7 +793,6 @@ async def start_exam_agent(
     async def process_complete_transcript_with_prosody(full_transcript: str, metadata: TurnMetadata):
         """
         Process complete user utterance with the exam agent using streaming.
-        Handles two-step responses (emit_thinking → processing → response).
         """
         nonlocal first_invocation, cached_question, cached_total, greeting_sent
 
@@ -613,23 +801,41 @@ async def start_exam_agent(
                 print("⚠️ Empty transcript, skipping")
                 return
 
-            # Check for interruption during TTS playback
-            if tts_queue.is_speaking:
+            # Drop any STT that arrives before greeting finishes
+            if not greeting_sent:
+                print(f"🔇 Ignoring STT during greeting: '{full_transcript[:40]}...'")
+                return
+
+            # Check for interruption during TTS playback.
+            # on_partial may have already stopped TTS (speech_interrupted=True)
+            # before EndOfTurn fires, so check both flags.
+            was_interrupted = tts_queue.speech_interrupted
+            if tts_queue.is_speaking or was_interrupted:
+                tts_queue.speech_interrupted = False  # Reset flag
                 intent = classify_with_prosody(full_transcript, metadata)
                 print(f"🎯 Interruption detected! Intent: {intent.value}")
 
                 if intent == InterruptionIntent.ACKNOWLEDGMENT:
-                    # "okay", "sure" → let TTS continue
-                    print("✅ Acknowledgment - continuing TTS")
+                    # "okay", "sure" → ignore
+                    print("✅ Acknowledgment — ignoring")
                     return
                 elif intent == InterruptionIntent.CANCEL:
-                    # "stop", "wait" → clear queue
-                    print("🛑 Cancel - clearing TTS queue")
+                    # "stop", "wait" → clear queue (TTS may already be stopped)
+                    print("🛑 Cancel — clearing TTS queue")
                     await tts_queue.clear_and_interrupt()
                     return
                 # NEW_INPUT → clear queue and process
-                print("🆕 New input - clearing queue and processing")
+                print("🆕 New input — clearing queue and processing")
                 await tts_queue.clear_and_interrupt()
+
+            # ── Latency tracking ──
+            t_stt_done = time_module.time()  # STT EndOfTurn timestamp
+            turn_metrics = {
+                "turn": len(_pipeline_metrics) + 1,
+                "transcript": full_transcript[:80],
+                "stt_turn_ms": round(metadata.duration_ms, 1),
+                "word_count": metadata.word_count,
+            }
 
             print(f"\n{'='*60}")
             print(f"🤖 Processing transcript with exam agent (streaming)...")
@@ -650,32 +856,77 @@ async def start_exam_agent(
             config = {"configurable": {"thread_id": thread_id}}
 
             # Capture previous index before running the graph
+            t_state_start = time_module.time()
             prev_state = await exam_agent_graph.aget_state(config)
             prev_index = prev_state.values.get("current_index", 0) if prev_state and prev_state.values else None
+            turn_metrics["state_fetch_ms"] = round((time_module.time() - t_state_start) * 1000, 1)
+
+            # Pre-filter: passage acknowledgment — student said "ready" after passage read
+            if prev_state and prev_state.values and prev_state.values.get("waiting_for_passage_ack"):
+                current_q_ack = prev_state.values.get("current_question")
+                idx_ack = prev_state.values.get("current_index", 0)
+                total_ack = prev_state.values.get("total_questions")
+                if current_q_ack and total_ack:
+                    await send_question_data(room, current_q_ack, idx_ack, total_ack)
+                # Fall through to normal graph invocation — agent() will present the question
+
+            # Pre-filter: detect student reading question aloud
+            current_q = prev_state.values.get("current_question") if prev_state and prev_state.values else None
+            if is_reading_question(full_transcript, current_q):
+                print(f"🔇 Student reading question aloud — intercepted")
+                await tts_queue.enqueue(
+                    "Please don't read the question out loud. Take your time and tell me your answer when you're ready."
+                )
+                try:
+                    await asyncio.wait_for(tts_queue.wait_until_empty(), timeout=15.0)
+                except asyncio.TimeoutError:
+                    pass
+                return
 
             # Checkpointer automatically restores all state fields from last invocation.
             # add_messages reducer appends the new HumanMessage to existing messages.
             # No manual restoration needed for current_index, current_question, time tracking, etc.
-            exam_state = {"messages": [HumanMessage(content=full_transcript)]}
+            #
+            # If student interrupted, remove the last AIMessage from state — the student
+            # only heard part of it, so the LLM shouldn't reference the unheard portion.
+            messages_input = []
+            if was_interrupted and prev_state and prev_state.values:
+                for msg in reversed(prev_state.values.get("messages", [])):
+                    if isinstance(msg, AIMessage) and msg.content:
+                        messages_input.append(RemoveMessage(id=msg.id))
+                        print(f"🗑️ Removing interrupted AIMessage from state: '{msg.content[:50]}...'")
+                        break
+            messages_input.append(HumanMessage(content=full_transcript))
+            exam_state = {"messages": messages_input}
 
             # Track the final response
             final_response = None
+            final_response_id = None
             question_data_sent = False  # Ensure we only send once per turn
+            pending_question_data = None  # Deferred until after LLM response
+
+            # ── LLM timing ──
+            t_llm_start = time_module.time()
+            t_llm_first_event = None
 
             # Stream agent responses as they're emitted
             async for event in exam_agent_graph.astream(exam_state, config=config):
+                if t_llm_first_event is None:
+                    t_llm_first_event = time_module.time()
+
                 for node_name, state_update in event.items():
                     print(f"📥 Event from node: {node_name}")
 
-                    # Eagerly send question data as soon as process_response
-                    # updates the index — arrives while LLM is still generating
-                    if node_name == "process_response" and not question_data_sent:
+                    # Capture question data from advance node — don't send yet.
+                    # We defer sending until after the LLM response so the
+                    # frontend updates at the same moment the agent speaks.
+                    if node_name == "advance" and not question_data_sent:
                         new_index = state_update.get("current_index")
                         new_question = state_update.get("current_question")
                         total_q = state_update.get("total_questions") or cached_total
 
                         if new_question and new_index is not None and new_index != prev_index:
-                            await send_question_data(room, new_question, new_index, total_q)
+                            pending_question_data = (new_question, new_index, total_q)
                             question_data_sent = True
                         elif new_question is None and new_index is not None and new_index > 0:
                             await send_data_message(room, "exam_complete", "All questions completed.")
@@ -684,23 +935,16 @@ async def start_exam_agent(
                     # Check for messages in state updates
                     if "messages" in state_update:
                         for msg in state_update["messages"]:
-                            # Handle emit_thinking: Speak immediately for two-step UX
-                            if isinstance(msg, ToolMessage) and "[EMIT_THINKING]" in str(msg.content):
-                                thinking_text = str(msg.content).replace("[EMIT_THINKING]", "").strip()
-                                if thinking_text:
-                                    # Quick guardrail (no LLM retry — speed > variety for filler)
-                                    current_q = prev_state.values.get("current_question") if prev_state and prev_state.values else None
-                                    violation = check_violations(thinking_text, current_q)
-                                    if violation:
-                                        thinking_text = get_fallback(violation)
-                                    print(f"💭 Speaking thinking: {thinking_text}")
-                                    # Enqueue for immediate TTS (non-blocking)
-                                    await tts_queue.enqueue(thinking_text)
-                                continue
-
                             # Handle AI messages (final response)
                             if isinstance(msg, AIMessage) and msg.content:
                                 final_response = msg.content
+                                final_response_id = msg.id
+
+            t_llm_done = time_module.time()
+            turn_metrics["llm_total_ms"] = round((t_llm_done - t_llm_start) * 1000, 1)
+            if t_llm_first_event:
+                turn_metrics["llm_ttfe_ms"] = round((t_llm_first_event - t_llm_start) * 1000, 1)
+            turn_metrics["response_chars"] = len(final_response) if final_response else 0
 
             if final_response:
                 print(f"\n{'='*60}")
@@ -708,7 +952,7 @@ async def start_exam_agent(
                 print(f"{final_response}")
                 print(f"{'='*60}\n")
 
-                # Fallback: if process_response didn't fire (e.g. no tool call),
+                # Fallback: if advance node didn't fire (e.g. no tool call),
                 # check post-state for advancement we might have missed
                 if not question_data_sent:
                     post_state = await exam_agent_graph.aget_state(config)
@@ -726,7 +970,61 @@ async def start_exam_agent(
                 # Guardrail check on final LLM response
                 # Use prev_state's question (the one the response was generated for)
                 current_q_for_guard = prev_state.values.get("current_question") if prev_state and prev_state.values else None
+                original_response = final_response
                 final_response = await apply_guardrails(final_response, current_q_for_guard)
+
+                # Sync cleaned response back to LangGraph state so the LLM,
+                # correction agent, and summarizer all see what was actually spoken
+                if final_response != original_response and final_response_id:
+                    await exam_agent_graph.aupdate_state(
+                        config,
+                        {"messages": [AIMessage(content=final_response, id=final_response_id)]},
+                    )
+                    logger.info("Guardrail patched AI message in state")
+
+                # Send pending question data now that LLM response is ready
+                # (syncs frontend question card with agent speech)
+                if pending_question_data:
+                    q, idx, total = pending_question_data
+                    prev_pid = prev_state.values.get("current_passage_id") if prev_state and prev_state.values else None
+                    new_pid = q.get("passage_id")
+
+                    if new_pid and new_pid != prev_pid:
+                        # Passage transition — read passage deterministically via TTS
+                        # 1. Send passage data to frontend (reading pane)
+                        await send_passage_data(room, q, idx, total)
+                        # 2. TTS the agent's transition comment (sentence-split)
+                        from agents.realtime_base import split_into_sentences as _split_sentences
+                        if final_response:
+                            for sent in _split_sentences(final_response):
+                                await tts_queue.enqueue(sent)
+                        # 3. TTS passage intro + full passage text
+                        chapter = q.get("passage_chapter", "")
+                        section = q.get("passage_section", "")
+                        if chapter or section:
+                            passage_intro = f"Here's a new passage from {chapter}, {section}."
+                        else:
+                            passage_intro = "Here's the next passage."
+                        await tts_queue.enqueue(passage_intro)
+                        passage_text = q.get("passage_text", "")
+                        if passage_text:
+                            for sent in _split_sentences(passage_text):
+                                await tts_queue.enqueue(sent)
+                        await tts_queue.enqueue("Let me know when you're ready for the questions on this passage.")
+                        # Wait for TTS to complete
+                        try:
+                            await asyncio.wait_for(tts_queue.wait_until_empty(), timeout=60.0)
+                        except asyncio.TimeoutError:
+                            print("⚠️ TTS queue timeout during passage read - continuing anyway")
+                        # DON'T send question data yet — wait for student "ready"
+                        _pipeline_metrics.append(turn_metrics)
+                        return
+                    else:
+                        # Same passage or no passage — send question data immediately
+                        await send_question_data(room, q, idx, total)
+
+                # ── TTS timing ──
+                t_tts_enqueue = time_module.time()
 
                 # Enqueue final response to TTS queue
                 await tts_queue.enqueue(final_response)
@@ -736,6 +1034,19 @@ async def start_exam_agent(
                     await asyncio.wait_for(tts_queue.wait_until_empty(), timeout=30.0)
                 except asyncio.TimeoutError:
                     print("⚠️ TTS queue timeout - continuing anyway")
+
+                t_tts_done = time_module.time()
+                turn_metrics["tts_total_ms"] = round((t_tts_done - t_tts_enqueue) * 1000, 1)
+                turn_metrics["e2e_ms"] = round((t_tts_done - t_stt_done) * 1000, 1)
+                turn_metrics["stt_to_speech_ms"] = round((t_tts_enqueue - t_stt_done) * 1000, 1)
+
+                _pipeline_metrics.append(turn_metrics)
+                print(f"\n📊 LATENCY Turn {turn_metrics['turn']}: "
+                      f"STT→LLM={turn_metrics.get('state_fetch_ms',0):.0f}ms | "
+                      f"LLM={turn_metrics['llm_total_ms']:.0f}ms (TTFE={turn_metrics.get('llm_ttfe_ms',0):.0f}ms) | "
+                      f"TTS={turn_metrics['tts_total_ms']:.0f}ms | "
+                      f"E2E={turn_metrics['e2e_ms']:.0f}ms | "
+                      f"STT→Speech={turn_metrics['stt_to_speech_ms']:.0f}ms")
                 print("✅ Agent response complete")
 
                 # Check for time warnings locally (no Redis roundtrip)
@@ -803,6 +1114,7 @@ async def start_exam_agent(
                 create_stt_handler_with_prosody(
                     track=track,
                     on_end_of_turn=process_complete_transcript_with_prosody,
+                    on_partial=on_partial_speech,
                 )
             )
 
@@ -811,6 +1123,13 @@ async def start_exam_agent(
     try:
         await asyncio.Future()  # Run forever until disconnected
     finally:
+        # Cleanup TTS WebSocket
+        if dg_ws_cleanup:
+            try:
+                await dg_ws_cleanup()
+                print("🔇 TTS WebSocket closed")
+            except Exception as e:
+                print(f"⚠️ TTS WS cleanup error: {e}")
         # Cleanup TTS queue on shutdown
         await tts_queue.stop()
         print("🔇 TTS Queue stopped")
@@ -825,6 +1144,7 @@ async def main(
     session_id: str = None,
     user_id: str = None,
     language: str = "en",
+    exam_type: str = "general",
 ):
     """
     Main entry point - called from API endpoint.
@@ -845,11 +1165,13 @@ async def main(
         print(f"Language: {language.upper()}")
         print(f"Session: {session_id}")
         print(f"User: {user_id}")
+        print(f"Exam Type: {exam_type.upper()}")
         print(f"{'='*60}\n")
 
         await start_exam_agent(
             room_name, token, qp_id, thread_id, region,
-            session_id=session_id, user_id=user_id, language=language
+            session_id=session_id, user_id=user_id, language=language,
+            exam_type=exam_type,
         )
 
     except KeyboardInterrupt:

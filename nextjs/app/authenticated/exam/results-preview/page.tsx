@@ -216,11 +216,13 @@ const BLOOM_LEVELS = [
 ]
 
 function BloomTaxonomyChart({ breakdown }: { breakdown: BloomBreakdown }) {
-    const data = BLOOM_LEVELS.map(level => ({
-        subject: level.label,
-        score: breakdown[level.key as keyof BloomBreakdown] || 0,
-        fullMark: 100,
-    }))
+    const data = BLOOM_LEVELS
+        .filter(level => breakdown[level.key as keyof BloomBreakdown] != null)
+        .map(level => ({
+            subject: level.label,
+            score: breakdown[level.key as keyof BloomBreakdown] || 0,
+            fullMark: 100,
+        }))
 
     return (
         <div className="w-full h-[300px]">
@@ -450,9 +452,9 @@ export default function ResultsPreviewPage() {
                         <CardContent>
                             <BloomTaxonomyChart breakdown={bloomBreakdown!} />
 
-                            {/* Legend with descriptions */}
+                            {/* Legend with descriptions — only tested levels */}
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
-                                {BLOOM_LEVELS.map(level => {
+                                {BLOOM_LEVELS.filter(level => bloomBreakdown?.[level.key as keyof BloomBreakdown] != null).map(level => {
                                     const score = bloomBreakdown?.[level.key as keyof BloomBreakdown] || 0
                                     return (
                                         <div key={level.key} className="text-sm">

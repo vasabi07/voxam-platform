@@ -80,6 +80,7 @@ def ingest_document(
         # Import here to avoid circular imports and ensure fresh config
         from ingestion_workflow import IngestionPipeline
         from r2 import get_file
+        from lib.supabase_client import with_updated_at
         import asyncio
 
         # ===== Step 1: Download file from R2 =====
@@ -106,7 +107,7 @@ def ingest_document(
                 os_env.getenv("NEXT_PUBLIC_SUPABASE_URL"),
                 os_env.getenv("SUPABASE_SERVICE_ROLE_KEY")
             )
-            sb.table("Document").update({"status": "PROCESSING"}).eq("id", document_id).execute()
+            sb.table("Document").update(with_updated_at({"status": "PROCESSING"})).eq("id", document_id).execute()
         except Exception as status_err:
             print(f"⚠️ Failed to set PROCESSING status: {status_err}")
 
@@ -171,10 +172,10 @@ def ingest_document(
                 os_env.getenv("NEXT_PUBLIC_SUPABASE_URL"),
                 os_env.getenv("SUPABASE_SERVICE_ROLE_KEY")
             )
-            supabase.table("Document").update({
+            supabase.table("Document").update(with_updated_at({
                 "pageCount": page_count,
                 "status": "READY"
-            }).eq("id", document_id).execute()
+            })).eq("id", document_id).execute()
         except Exception as status_error:
             print(f"⚠️ Failed to update document status to READY: {status_error}")
 
@@ -224,9 +225,9 @@ def ingest_document(
                     os_env.getenv("NEXT_PUBLIC_SUPABASE_URL"),
                     os_env.getenv("SUPABASE_SERVICE_ROLE_KEY")
                 )
-                supabase.table("Document").update({
+                supabase.table("Document").update(with_updated_at({
                     "status": "FAILED"
-                }).eq("id", document_id).execute()
+                })).eq("id", document_id).execute()
                 print(f"❌ Document {document_id} marked as FAILED after {max_retries} retries")
             except Exception as status_error:
                 print(f"⚠️ Failed to update document status: {status_error}")

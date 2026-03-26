@@ -30,12 +30,12 @@ llm = ChatOpenAI(
 # ============ Schemas ============
 
 class BloomBreakdown(BaseModel):
-    remember: float = Field(default=0.0, description="Score % for remember-level questions")
-    understand: float = Field(default=0.0, description="Score % for understand-level questions")
-    apply: float = Field(default=0.0, description="Score % for apply-level questions")
-    analyze: float = Field(default=0.0, description="Score % for analyze-level questions")
-    evaluate: float = Field(default=0.0, description="Score % for evaluate-level questions")
-    create: float = Field(default=0.0, description="Score % for create-level questions")
+    remember: Optional[float] = Field(default=None, description="Score % for remember-level questions (None = not tested)")
+    understand: Optional[float] = Field(default=None, description="Score % for understand-level questions (None = not tested)")
+    apply: Optional[float] = Field(default=None, description="Score % for apply-level questions (None = not tested)")
+    analyze: Optional[float] = Field(default=None, description="Score % for analyze-level questions (None = not tested)")
+    evaluate: Optional[float] = Field(default=None, description="Score % for evaluate-level questions (None = not tested)")
+    create: Optional[float] = Field(default=None, description="Score % for create-level questions (None = not tested)")
 
 
 class QuestionResult(BaseModel):
@@ -52,32 +52,58 @@ class QuestionResult(BaseModel):
     improvement_tips: str = ""
 
 
+class PassageBreakdown(BaseModel):
+    """CLAT-specific: per-passage comprehension analysis."""
+    passage_id: str
+    passage_topic: str                  # e.g., "Constitutional Law — Fundamental Rights"
+    comprehension_score: float          # 0-100
+    questions_in_passage: int
+    questions_correct: int
+    legal_principles_tested: list[str]
+    principles_demonstrated: list[str]
+    principles_missed: list[str]
+    feedback: str
+
+
+class ConceptResult(BaseModel):
+    """CLAT-specific: per-concept mastery analysis."""
+    concept: str                        # e.g., "Reasonable Classification Test"
+    questions_tested: int
+    avg_score: float                    # 0-1
+    demonstrated: bool                  # Did student show understanding?
+    feedback: str
+
+
 class CorrectionReport(BaseModel):
     exam_id: str
     user_id: str
-    
+
     # Scores
     total_score: float = Field(ge=0.0, le=100.0)
     questions_attempted: int
     questions_correct: int
-    
+
     # Bloom's Taxonomy Breakdown
     bloom_breakdown: BloomBreakdown
-    
-    # Difficulty Breakdown
-    basic_score: float = 0.0
-    intermediate_score: float = 0.0
-    advanced_score: float = 0.0
-    
+
+    # Difficulty Breakdown (None = not tested at this level)
+    basic_score: Optional[float] = None
+    intermediate_score: Optional[float] = None
+    advanced_score: Optional[float] = None
+
     # Analysis
     strengths: list[str] = []
     weaknesses: list[str] = []
     overall_feedback: str
     study_recommendations: list[str] = []
-    
+
     # Per-question breakdown
     question_results: list[QuestionResult] = []
-    
+
+    # CLAT-specific (optional, only populated for CLAT exams)
+    passage_breakdowns: list[PassageBreakdown] = []
+    concept_results: list[ConceptResult] = []
+
     # Meta
     generated_at: datetime = Field(default_factory=datetime.utcnow)
     model_used: str = "Kimi-K2-Thinking"
@@ -89,23 +115,29 @@ class CorrectionInput(BaseModel):
     user_id: str
     thread_id: str
     mode: str = "exam"
+    exam_type: str = "general"  # "general" or "clat_legal_reasoning"
     questions: list[dict]  # From QP in Redis
     messages: list[dict]   # From conversation
     total_questions: int
     started_at: Optional[datetime] = None
     ended_at: Optional[datetime] = None
+    time_per_question: Optional[dict] = None  # {index: {actual_secs, expected_secs, status, ...}}
+    student_persona: Optional[dict] = None  # Snapshot from exam start checkpoint
 
 
 # ============ Prompts ============
 
 CORRECTION_PROMPT = """You are an expert exam evaluator and educational analyst.
 
-## STUDENT HISTORY
-{student_history}
+## STUDENT PROFILE (at exam start)
+{student_profile}
 
-IMPORTANT: Use this history ONLY for contextual feedback (e.g., "You've improved on X since last time").
-Do NOT let history influence scoring — grade strictly against key_points and correct_answer.
-When evaluating, note improvement or persistent weakness. Include concept-level analysis in your feedback.
+IMPORTANT: Use this profile ONLY for contextual feedback — do NOT let it influence scoring.
+Grade strictly against key_points and correct_answer. Then use the profile to add insight:
+- For weak areas: note if answers confirm the weakness or show improvement
+- For prerequisite gaps: note if answers reveal missing foundation knowledge
+- For strong areas: note if performance matches expected strength or unexpectedly drops
+- Reference specific concept names in feedback when relevant
 
 ## EXAM QUESTIONS
 Each question has metadata including bloom_level (remember/understand/apply/analyze/evaluate/create), difficulty (basic/intermediate/advanced), correct_answer, and key_points.
@@ -113,6 +145,9 @@ Each question has metadata including bloom_level (remember/understand/apply/anal
 ```json
 {questions_json}
 ```
+
+## TIME PER QUESTION
+{time_data}
 
 ## EXAM CONVERSATION
 This is the full conversation between the exam agent and student. Extract the student's answers for each question.
@@ -151,6 +186,93 @@ Return ONLY valid JSON matching this schema (no markdown code blocks):
 """
 
 
+CLAT_CORRECTION_PROMPT = """You are an expert CLAT (Common Law Admission Test) evaluator specializing in legal reasoning assessment.
+
+## STUDENT PROFILE (at exam start)
+{student_profile}
+
+IMPORTANT: Use this profile ONLY for contextual feedback — do NOT let it influence scoring.
+Grade strictly against key_points, correct_answer, and legal reasoning quality.
+
+## EXAM FORMAT
+This is a CLAT Legal Reasoning exam. Questions are grouped by PASSAGE — each passage presents a legal scenario, and 4-5 questions test the student's understanding of that passage. The student answers via voice (spoken responses), so evaluate the substance of their reasoning, not the formality of their language.
+
+Each question includes:
+- `passage_id`, `passage_text`, `passage_chapter`, `passage_section` — the legal passage context
+- `tested_concepts` — specific legal principles being tested (e.g., "Reasonable Classification Test", "Right to Equality")
+- `options` — MCQ choices (A, B, C, D)
+- `correct_answer` — the correct option
+- `key_points` — reasoning points that justify the correct answer
+- `bloom_level` — cognitive level (remember/understand/apply/analyze/evaluate)
+
+```json
+{questions_json}
+```
+
+## TIME PER QUESTION
+{time_data}
+
+## EXAM CONVERSATION
+This is the full voice conversation between the AI proctor and student. The student's answers may span multiple turns (initial answer, follow-up probing, self-correction). Track the FULL arc of each answer — the student may start wrong and arrive at the correct reasoning through dialogue.
+
+```
+{conversation}
+```
+
+## YOUR TASK
+
+### 1. Per-Question Analysis
+For each question:
+- **Identify the student's final answer** from the conversation (they may revise across turns)
+- **Score the MCQ choice**: 1.0 if correct option selected, 0.0 if wrong, 0.5 if they showed correct reasoning but picked wrong option
+- **Evaluate legal reasoning quality** (beyond just picking the right letter):
+  - Did they cite the correct legal principle/test/case?
+  - Did they correctly apply the principle to the passage facts?
+  - Did they distinguish between similar concepts?
+  - Quality of legal analysis (articulation, not just "right answer")
+- **Note probing behavior**: If the agent probed and the student improved their answer, credit the final reasoning
+- **key_points_covered**: Which key reasoning points did they demonstrate?
+- **key_points_missed**: Which key reasoning points were absent?
+- **feedback**: Specific, constructive — reference the legal principle by name
+- **improvement_tips**: What the student should study to strengthen this area
+
+### 2. Passage-Level Breakdown (CRITICAL for CLAT)
+For EACH passage (group questions by `passage_id`):
+- **comprehension_score** (0-100): How well did the student understand the passage's legal scenario?
+- **legal_principles_tested**: All concepts tested across the passage's questions
+- **principles_demonstrated**: Concepts the student showed understanding of
+- **principles_missed**: Concepts the student failed to grasp or apply
+- **feedback**: Passage-level assessment — did they understand the core legal issue?
+
+### 3. Concept-Level Analysis
+For EACH unique concept from `tested_concepts` across all questions:
+- **questions_tested**: How many questions tested this concept?
+- **avg_score**: Average score across questions testing this concept (0-1)
+- **demonstrated**: Did the student show genuine understanding (not just lucky MCQ picks)?
+- **feedback**: What specifically to study about this concept
+
+### 4. Bloom's Taxonomy Breakdown
+Group questions by bloom_level, calculate average score per level (0-100).
+
+### 5. Difficulty Breakdown
+Group by difficulty (basic/intermediate/advanced), calculate average scores.
+
+### 6. Overall Analysis
+- **strengths** (3-5): Specific legal reasoning strengths — reference principles/concepts by name
+- **weaknesses** (3-5): Specific gaps — reference the legal concepts and passage contexts
+- **overall_feedback**: 2-3 paragraph assessment of the student's legal reasoning ability, referencing specific passages and concepts
+- **study_recommendations** (3-5): CLAT-specific recommendations:
+  - Reference specific legal principles/cases to review
+  - Suggest passage types to practice with (e.g., "Constitutional Law passages involving Article 14 classification tests")
+  - Reference Bloom's levels where the student struggled
+  - Suggest study strategies (e.g., "Practice distinguishing between Anwar Ali Sarkar two-fold test and Royappa anti-arbitrariness principle")
+
+## OUTPUT FORMAT
+Return ONLY valid JSON matching this schema (no markdown code blocks):
+{output_schema}
+"""
+
+
 def format_conversation(messages: list[dict]) -> str:
     """Format messages for the prompt."""
     lines = []
@@ -170,47 +292,101 @@ def format_conversation(messages: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _format_student_profile(persona: Optional[dict]) -> str:
+    """Format student persona snapshot into structured context for the LLM."""
+    if not persona:
+        return "First exam — no prior mastery data available."
+
+    lines = []
+
+    overall = persona.get("overall_mastery")
+    if overall is not None:
+        lines.append(f"Overall mastery: {overall:.0%}")
+
+    weak = persona.get("weak_concepts", [])
+    if weak:
+        lines.append("\nWeak concepts (decay-adjusted):")
+        for c in weak:
+            name = c.get("name", c) if isinstance(c, dict) else c
+            score = c.get("effective_score") if isinstance(c, dict) else None
+            trend = c.get("trend") if isinstance(c, dict) else None
+            parts = [f"  - {name}"]
+            if score is not None:
+                parts.append(f"({score:.0%})")
+            if trend:
+                parts.append(f"[{trend}]")
+            lines.append(" ".join(parts))
+
+    strong = persona.get("strong_concepts", [])
+    if strong:
+        lines.append("\nStrong concepts:")
+        for c in strong:
+            name = c.get("name", c) if isinstance(c, dict) else c
+            score = c.get("effective_score") if isinstance(c, dict) else None
+            parts = [f"  - {name}"]
+            if score is not None:
+                parts.append(f"({score:.0%})")
+            lines.append(" ".join(parts))
+
+    gaps = persona.get("prerequisite_gaps", [])
+    if gaps:
+        lines.append("\nPrerequisite gaps:")
+        for g in gaps:
+            if isinstance(g, dict):
+                lines.append(f"  - Missing: {g.get('missing', '?')} (needed for: {g.get('needed_for', '?')})")
+            else:
+                lines.append(f"  - {g}")
+
+    return "\n".join(lines) if lines else "No mastery data in profile."
+
+
 def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
     """
     Generate a detailed correction report using Kimi-K2-Thinking.
-    
+
     Args:
         input_data: CorrectionInput with questions and conversation
-        
+
     Returns:
         CorrectionReport with full analysis
     """
-    # Fetch student history context for personalized evaluation
-    student_history = "This is the student's first exam. No prior history."
-    try:
-        from services.mastery_service import build_history_context
-        # Extract doc_id from the first question's question_id (format: {doc_id}::block::{n}::q::{m})
-        doc_id = None
-        if input_data.questions:
-            qid = input_data.questions[0].get("question_id", "")
-            parts = qid.split("::block::")
-            if len(parts) >= 1 and parts[0]:
-                doc_id = parts[0]
-        if doc_id and input_data.user_id:
-            student_history = build_history_context(input_data.user_id, doc_id)
-    except Exception as e:
-        print(f"⚠️ Failed to fetch student history (non-blocking): {e}")
+    # Format student profile from checkpoint persona snapshot
+    student_profile = _format_student_profile(input_data.student_persona)
 
     # Build the prompt
     output_schema = CorrectionReport.model_json_schema()
 
-    prompt = CORRECTION_PROMPT.format(
-        student_history=student_history,
+    # Format timing data
+    if input_data.time_per_question:
+        time_lines = []
+        for idx, data in sorted(input_data.time_per_question.items(), key=lambda x: int(x[0])):
+            time_lines.append(
+                f"Q{int(idx)+1}: {data.get('actual_secs', '?')}s actual / {data.get('expected_secs', '?')}s expected — {data.get('status', 'unknown')}"
+            )
+        time_data = "Per-question timing (use to note rushed or struggled questions):\n" + "\n".join(time_lines)
+    else:
+        time_data = "No timing data available."
+
+    # Select prompt based on exam type
+    is_clat = input_data.exam_type.startswith("clat")
+    prompt_template = CLAT_CORRECTION_PROMPT if is_clat else CORRECTION_PROMPT
+
+    prompt = prompt_template.format(
+        student_profile=student_profile,
         questions_json=json.dumps(input_data.questions, indent=2, default=str),
+        time_data=time_data,
         conversation=format_conversation(input_data.messages),
         output_schema=json.dumps(output_schema, indent=2)
     )
-    
+
     print(f"📝 Generating correction report for exam {input_data.exam_id}...")
-    print(f"   Questions: {len(input_data.questions)}, Messages: {len(input_data.messages)}")
-    
+    print(f"   Exam type: {input_data.exam_type}, Questions: {len(input_data.questions)}, Messages: {len(input_data.messages)}")
+
+    # CLAT reports are larger (passage breakdowns + concept results) — use higher token limit
+    call_llm = llm.bind(max_tokens=16000) if is_clat else llm
+
     # Call Kimi-K2-Thinking
-    response = llm.invoke(prompt)
+    response = call_llm.invoke(prompt)
     
     # Parse JSON response
     try:
@@ -229,8 +405,31 @@ def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
         report_data["user_id"] = input_data.user_id
         report_data["generated_at"] = datetime.utcnow().isoformat()
         report_data["model_used"] = "Kimi-K2-Thinking"
-        
-        return CorrectionReport(**report_data)
+
+        report = CorrectionReport(**report_data)
+
+        # Post-process: null out untested bloom levels and difficulty scores
+        # so they show "Not tested" instead of a misleading 0%
+        tested_blooms = set()
+        tested_difficulties = set()
+        for qr in report.question_results:
+            if qr.bloom_level:
+                tested_blooms.add(qr.bloom_level.lower())
+            if qr.difficulty:
+                tested_difficulties.add(qr.difficulty.lower())
+
+        for level in ("remember", "understand", "apply", "analyze", "evaluate", "create"):
+            if level not in tested_blooms:
+                setattr(report.bloom_breakdown, level, None)
+
+        if "basic" not in tested_difficulties:
+            report.basic_score = None
+        if "intermediate" not in tested_difficulties:
+            report.intermediate_score = None
+        if "advanced" not in tested_difficulties:
+            report.advanced_score = None
+
+        return report
         
     except json.JSONDecodeError as e:
         print(f"❌ Failed to parse Kimi response: {e}")

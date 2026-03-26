@@ -78,9 +78,10 @@ def classify_interruption(transcript: str) -> InterruptionIntent:
     if text_clean in CANCEL_EXACT_PATTERNS:
         return InterruptionIntent.CANCEL
 
-    # Check for pattern containment (phrases)
-    for pattern in ACKNOWLEDGMENT_PATTERNS:
-        if pattern in text_clean and len(text_clean) < 20:
+    # Short utterances (≤2 words): check if any word is an acknowledgment
+    words = text_clean.split()
+    if len(words) <= 2:
+        if any(w in ACKNOWLEDGMENT_PATTERNS for w in words):
             return InterruptionIntent.ACKNOWLEDGMENT
 
     # Only check cancel patterns that are safe for substring matching
@@ -223,6 +224,43 @@ class TTSQueue:
         self.current_message: Optional[str] = None
         self._empty_event = asyncio.Event()
         self._empty_event.set()  # Start as empty
+        self._cancel_event = asyncio.Event()
+        self._speech_interrupted = False
+
+    @property
+    def cancel_event(self) -> asyncio.Event:
+        """Event that is set when TTS should be cancelled (e.g. user interruption)."""
+        return self._cancel_event
+
+    @property
+    def speech_interrupted(self) -> bool:
+        """True if TTS was interrupted by confirmed user speech (on_partial)."""
+        return self._speech_interrupted
+
+    @speech_interrupted.setter
+    def speech_interrupted(self, value: bool):
+        self._speech_interrupted = value
+
+    def interrupt_on_speech(self):
+        """Immediately stop TTS when user starts speaking.
+
+        Called synchronously from Deepgram's on_message handler when a partial
+        transcript confirms real speech (>10 chars).  Sets cancel_event (aborts
+        current TTS WS/REST call) and clears any queued messages so they don't
+        play after the current one stops.
+
+        asyncio.Event.set() and queue.get_nowait() are both sync-safe.
+        """
+        if not self.is_speaking:
+            return  # Nothing to interrupt
+        self._cancel_event.set()
+        self._speech_interrupted = True
+        # Clear queue synchronously (get_nowait is sync-safe)
+        while not self.queue.empty():
+            try:
+                self.queue.get_nowait()
+            except asyncio.QueueEmpty:
+                break
 
     async def start(self):
         """Start the TTS worker task."""
@@ -276,6 +314,7 @@ class TTSQueue:
         Clear queue and optionally speak an interrupt message.
         Use when user starts speaking (barge-in).
         """
+        self._cancel_event.set()
         await self._clear_queue()
 
         if interrupt_message:
@@ -310,16 +349,21 @@ class TTSQueue:
                 # Mark as speaking
                 self.is_speaking = True
                 self.current_message = msg.text
+                self._cancel_event.clear()
 
                 try:
                     # Actually speak (streams audio to LiveKit)
+                    import time as _time
+                    start = _time.time()
                     duration = await self.speak_fn(msg.text)
+                    elapsed = _time.time() - start
 
-                    # IMPORTANT: speak_fn returns when STREAMING completes,
-                    # but audio PLAYBACK takes longer. We must wait for playback
-                    # so is_speaking stays True while student hears the audio.
-                    if duration > 0:
-                        await asyncio.sleep(duration)
+                    # Audio plays during streaming, so subtract elapsed time.
+                    # Only wait for remaining playback (if generation was faster
+                    # than audio duration).
+                    remaining = max(0, duration - elapsed)
+                    if remaining > 0:
+                        await asyncio.sleep(remaining)
 
                     # Then add gap between messages for natural pacing
                     gap = max(self.min_gap, msg.min_delay_after)

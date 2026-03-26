@@ -1,5 +1,6 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import { AuthenticatedNavbar } from '@/components/authenticated-nav'
 import { FeedbackWidget } from "@/components/FeedbackWidget"
 import { OnboardingTour } from "@/components/OnboardingTour"
@@ -9,14 +10,17 @@ export default function AuthenticatedLayout({
 }: {
   children: React.ReactNode
 }) {
+  const pathname = usePathname()
+  const isExamPage = pathname?.startsWith("/authenticated/exam")
+
   return (
     <div className="relative flex h-screen w-full flex-col bg-background text-foreground overflow-hidden">
-      <AuthenticatedNavbar />
+      {!isExamPage && <AuthenticatedNavbar />}
       <main className="flex-1 min-h-0 overflow-auto">
         {children}
       </main>
-      <OnboardingTour />
-      <FeedbackWidget />
+      {!isExamPage && <OnboardingTour />}
+      {!isExamPage && <FeedbackWidget />}
     </div>
   )
 }

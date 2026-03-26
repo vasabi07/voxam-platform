@@ -32,6 +32,13 @@ def get_supabase_admin() -> Client:
     return create_client(url, key)
 
 
+def with_updated_at(data: dict) -> dict:
+    """Add updatedAt timestamp for Prisma @updatedAt compatibility."""
+    from datetime import datetime, timezone
+    data["updatedAt"] = datetime.now(timezone.utc).isoformat()
+    return data
+
+
 def get_supabase_for_user(access_token: str) -> Client:
     """
     Returns a Supabase client that acts on behalf of a specific user.

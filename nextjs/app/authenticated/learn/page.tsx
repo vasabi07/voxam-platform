@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
-import { LiveKitRoom, RoomAudioRenderer, useVoiceAssistant, useLocalParticipant, useRemoteParticipants, RoomContext, useDataChannel } from "@livekit/components-react"
+import { LiveKitRoom, RoomAudioRenderer, useVoiceAssistant, useLocalParticipant, useRemoteParticipants, useDataChannel } from "@livekit/components-react"
 import "@livekit/components-styles"
 import { Room } from "livekit-client"
 import { motion, AnimatePresence } from "motion/react"
@@ -114,8 +114,8 @@ const LearnPage = () => {
           </Card>
         </div>
       ) : sessionStarted && sessionInfo ? (
-        <RoomContext.Provider value={room}>
-          <LiveKitRoom
+        <LiveKitRoom
+            room={room}
             serverUrl={sessionInfo.livekit_url}
             token={sessionInfo.token}
             connect={true}
@@ -127,7 +127,6 @@ const LearnPage = () => {
             <LearnRoomContent onEndSession={endSession} />
             <RoomAudioRenderer />
           </LiveKitRoom>
-        </RoomContext.Provider>
       ) : null}
     </div>
   )

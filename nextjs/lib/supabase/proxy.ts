@@ -95,10 +95,20 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Redirect authenticated users to coming-soon (backend not live yet)
-  // Remove this block when backend is deployed
+  // Exception: CLAT beta routes are allowed through
+  const hostname = request.headers.get('host') || ''
+  const isClat = hostname.startsWith('clat.voxam.in')
+  const pathname = request.nextUrl.pathname
+
+  // CLAT beta: allow exam room + results pages through
+  const isClatAllowedRoute =
+    isClat || pathname.startsWith('/clat/') ||
+    pathname.startsWith('/authenticated/exam')
+
   if (
     user &&
-    request.nextUrl.pathname.startsWith('/authenticated')
+    request.nextUrl.pathname.startsWith('/authenticated') &&
+    !isClatAllowedRoute
   ) {
     const url = request.nextUrl.clone()
     url.pathname = '/coming-soon'
@@ -107,6 +117,16 @@ export async function updateSession(request: NextRequest) {
       redirectResponse.cookies.set(cookie.name, cookie.value, cookie)
     })
     return redirectResponse
+  }
+
+  // CLAT subdomain: redirect root to CLAT landing page
+  if (isClat && pathname === '/') {
+    const url = request.nextUrl.clone()
+    url.pathname = '/clat'
+    return NextResponse.rewrite(url, {
+      request,
+      headers: supabaseResponse.headers,
+    })
   }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is. If you're

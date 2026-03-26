@@ -38,6 +38,24 @@ FALLBACK_RESPONSES = {
 }
 
 
+def strip_internal_notes(response: str) -> str:
+    """Remove parenthetical meta-commentary that should never be spoken aloud.
+
+    Catches patterns like (Note: ...), (Internal: ...), (Waiting for response),
+    (Action: ...) etc. that LLMs sometimes emit as stage directions.
+    """
+    # Match parenthetical notes: (Note: ...), (Internal: ...), (Waiting ...), etc.
+    cleaned = re.sub(
+        r'\((?:Note|Internal|Waiting|Action|Stage direction|Thinking|Aside|Meta)[^)]*\)',
+        '',
+        response,
+        flags=re.IGNORECASE,
+    )
+    # Collapse any resulting double spaces or leading/trailing whitespace
+    cleaned = re.sub(r'  +', ' ', cleaned).strip()
+    return cleaned
+
+
 def check_violations(response: str, current_question: dict | None = None) -> str | None:
     """Check for direct answer/key-point leakage. Returns violation type or None.
 

@@ -477,11 +477,11 @@ def store_in_postgres(state: QPInputState) -> QPInputState:
         supabase = create_client(supabase_url, supabase_service_key)
         
         # Update QuestionPaper with status=READY and questions JSON
-        result = supabase.table("QuestionPaper").update({
+        from lib.supabase_client import with_updated_at
+        result = supabase.table("QuestionPaper").update(with_updated_at({
             "status": "READY",
             "questions": state.grouped_questions,  # Supabase handles JSON serialization
-            "updatedAt": "now()"  # Use current timestamp
-        }).eq("id", qp_id).execute()
+        })).eq("id", qp_id).execute()
         
         if result.data:
             print(f"✅ Updated QuestionPaper {qp_id} in Postgres with status=READY")

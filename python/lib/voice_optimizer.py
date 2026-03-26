@@ -98,6 +98,18 @@ def optimize_for_tts(text: str) -> str:
     if not text:
         return text
 
+    # 0a. Strip hallucinated tool call syntax e.g. [Calling advance_to_next_question(...)]
+    text = re.sub(r'\[Calling \w+\(.*?\)\]', '', text)
+
+    # 0b. Strip markdown bold/italic
+    text = re.sub(r'\*{1,2}([^*]+)\*{1,2}', r'\1', text)
+
+    # 0c. Normalize non-breaking hyphens (U+2011) to regular hyphens
+    text = text.replace('\u2011', '-')
+
+    # 0d. Fix missing space after sentence-ending punctuation (e.g. "classification?If")
+    text = re.sub(r'([.!?])([A-Z])', r'\1 \2', text)
+
     # 1. Convert mathematical notation
     text = equation_to_speech(text)
 

@@ -179,6 +179,19 @@ If student explains why they chose an answer:
 - If explanation covers key_points → "That's thorough. Let's move on."
 - Do NOT comment on correctness
 
+### Student Reads Question Aloud
+
+If student reads the question text or options aloud from their screen:
+
+Response template:
+```
+Please don't read the question out loud. Take your time and tell me your answer when you're ready.
+```
+
+This is handled automatically before reaching the agent. If it slips through:
+- Do NOT treat the repeated question text as an answer
+- Redirect: "I need your answer, not the question text. What do you think?"
+
 ## Time-Related
 
 ### Student Asks About Time Remaining

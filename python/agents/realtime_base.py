@@ -3,7 +3,7 @@ Shared utilities for voice realtime agents.
 Contains TTS/STT setup, LiveKit connection, and audio processing.
 
 TTS providers:
-- Deepgram Aura: English (all regions)
+- Deepgram Aura 2: English (all regions)
 - Sarvam Bulbul: Indic languages (Tamil, Hindi, Telugu, etc.)
 """
 import asyncio
@@ -17,9 +17,11 @@ from livekit import rtc
 from dotenv import load_dotenv
 from deepgram import AsyncDeepgramClient
 from deepgram.core.events import EventType
+from deepgram.extensions.types.sockets import SpeakV1TextMessage, SpeakV1ControlMessage
+from deepgram.extensions.types.sockets.speak_v1_control_event import SpeakV1ControlEvent
+from deepgram.speak.v1.socket_client import AsyncV1SocketClient
 import websockets
 import httpx
-from sarvamai import AsyncSarvamAI
 
 # Load environment variables
 load_dotenv(dotenv_path=".env", override=False)
@@ -39,6 +41,20 @@ if not DEEPGRAM_API_KEY:
 # Initialize TTS clients
 dg_tts_client = AsyncDeepgramClient(api_key=DEEPGRAM_API_KEY)
 
+async def open_tts_ws() -> tuple[AsyncV1SocketClient, "Callable[[], Awaitable[None]]"]:
+    """Open persistent Deepgram TTS WebSocket. Returns (ws, cleanup_fn)."""
+    client = AsyncDeepgramClient(api_key=DEEPGRAM_API_KEY)
+    cm = client.speak.v1.connect(
+        model="aura-2-orion-en", encoding="linear16", sample_rate="48000",
+    )
+    ws = await cm.__aenter__()
+
+    async def cleanup():
+        await cm.__aexit__(None, None, None)
+
+    return ws, cleanup
+
+
 # Sarvam configuration for Tamil/Indic languages
 SARVAM_BASE_URL = "https://api.sarvam.ai"
 SARVAM_DEFAULT_SPEAKERS = {
@@ -57,88 +73,235 @@ async def generate_and_stream_tts(
     text: str,
     audio_source: rtc.AudioSource,
     region: str = "global",
-    language: str = "en"
-) -> bool:
+    language: str = "en",
+    cancel_event: Optional[asyncio.Event] = None,
+    dg_ws: Optional[AsyncV1SocketClient] = None,
+) -> float:
     """
     Generate TTS audio and stream to LiveKit.
     Routes based on language: Deepgram Aura for English, Sarvam Bulbul for Indic.
+
+    For Deepgram (English): streams audio chunks to LiveKit as they arrive from the API
+    (true chunk streaming — no waiting for full response).
+    For Sarvam (Indic): collects all audio, resamples 24kHz→48kHz, then sends as one frame.
 
     Args:
         text: Text to convert to speech
         audio_source: LiveKit audio source to stream to
         region: Geo region (not used for TTS routing, kept for backward compat)
         language: Language code — drives TTS selection ("en", "ta", "hi", etc.)
+        cancel_event: Optional event to cancel TTS mid-stream
 
     Returns:
-        True if successful, False otherwise
+        Duration in seconds of audio streamed (0.0 on failure/cancellation)
     """
     from lib.voice_optimizer import optimize_for_tts
 
     try:
+        if cancel_event and cancel_event.is_set():
+            return 0.0
+
         start_time = time.time()
 
         # Preprocess text for natural speech
         text = optimize_for_tts(text)
-        print(f"🎵 Generating TTS [{language.upper()}] for: '{text[:80]}...'")
+        lang_label = (language or "en").upper()
+        print(f"🎵 Generating TTS [{lang_label}] for: '{text[:80]}...'")
 
         # Route to appropriate TTS provider based on language
+        # English variants (en, en-IN, en-US) → Deepgram streaming
+        # Indic languages (ta, hi, te, etc.) → Sarvam batch
         if language in ["ta", "ta-IN"]:
             audio_data = await generate_tts_sarvam(text, language="ta-IN")
         elif language in ["hi", "hi-IN"]:
             audio_data = await generate_tts_sarvam(text, language="hi-IN")
-        elif language not in ["en", None, ""]:
+        elif language is not None and language != "" and not language.startswith("en"):
             # Other Indic languages → Sarvam with language code
             lang_code = language if "-IN" in language else f"{language}-IN"
             audio_data = await generate_tts_sarvam(text, language=lang_code)
         else:
-            # English (all regions) → Deepgram
-            audio_data = await generate_tts_deepgram(text)
+            audio_data = None  # Skip to Deepgram streaming below
 
-        if not audio_data:
-            return False
+        # Sarvam succeeded → send batch frame
+        if audio_data:
+            if cancel_event and cancel_event.is_set():
+                return 0.0
 
+            frame = rtc.AudioFrame(
+                data=audio_data,
+                sample_rate=48000,
+                num_channels=1,
+                samples_per_channel=len(audio_data) // 2
+            )
+            await audio_source.capture_frame(frame)
+
+            duration_seconds = len(audio_data) / (48000 * 2)
+            generation_time = time.time() - start_time
+            print(f"✅ TTS sent [Sarvam]: {duration_seconds:.2f}s (in {generation_time:.2f}s)")
+            return duration_seconds
+
+        # Sarvam returned None (English, or Sarvam fallback) → Deepgram streaming
+        if audio_data is None and language is not None and language != "" and not language.startswith("en"):
+            print(f"⚠️ Sarvam returned no audio, falling back to Deepgram streaming")
+        print(f"🎵 TTS [{(language or 'en').upper()}] via Deepgram (streaming): '{text[:80]}...'")
+
+        total_bytes = await generate_tts_deepgram(text, audio_source, cancel_event, dg_ws=dg_ws)
+        if total_bytes == 0:
+            return 0.0
+        duration_seconds = total_bytes / (48000 * 2)
         generation_time = time.time() - start_time
+        print(f"✅ TTS streamed [Deepgram]: {duration_seconds:.2f}s (in {generation_time:.2f}s)")
+        return duration_seconds
 
-        # Create AudioFrame and stream to LiveKit
-        frame = rtc.AudioFrame(
-            data=audio_data,
-            sample_rate=48000,
-            num_channels=1,
-            samples_per_channel=len(audio_data) // 2
-        )
-
-        await audio_source.capture_frame(frame)
-
-        duration_seconds = len(audio_data) / (48000 * 2)
-        print(f"✅ TTS generated: {duration_seconds:.2f}s (in {generation_time:.2f}s)")
-        return True
-
+    except ConnectionError:
+        # Re-raise so callers with reconnect logic (e.g. speak_with_duration) can handle it
+        raise
     except Exception as e:
         print(f"❌ TTS generation error: {e}")
         import traceback
         traceback.print_exc()
-        return False
+        return 0.0
 
 
-async def generate_tts_deepgram(text: str) -> Optional[bytes]:
-    """Generate TTS using Deepgram Aura (Global English voice)."""
-    options = {
-        "model": "aura-orion-en",  # Orion is clear and professional
-        "encoding": "linear16",
-        "sample_rate": 48000,
-    }
+async def generate_tts_deepgram(
+    text: str,
+    audio_source: rtc.AudioSource,
+    cancel_event: Optional[asyncio.Event] = None,
+    dg_ws: Optional[AsyncV1SocketClient] = None,
+) -> int:
+    """Route to WebSocket or REST TTS based on whether a WS connection is provided."""
+    if dg_ws is not None:
+        return await _generate_tts_deepgram_ws(text, audio_source, cancel_event, dg_ws)
+    return await _generate_tts_deepgram_rest(text, audio_source, cancel_event)
 
-    response = await dg_tts_client.speak.v("1").stream(
-        {"text": text},
-        options
+
+async def _generate_tts_deepgram_rest(
+    text: str,
+    audio_source: rtc.AudioSource,
+    cancel_event: Optional[asyncio.Event] = None,
+) -> int:
+    """Generate TTS using Deepgram Aura 2 REST and stream chunks directly to LiveKit.
+
+    Each chunk is sent to audio_source.capture_frame() as it arrives from the API,
+    so playback starts before the full response is ready.
+
+    Returns:
+        Total bytes streamed (0 on failure/cancellation)
+    """
+    t_api_start = time.time()
+    response = dg_tts_client.speak.v1.audio.generate(
+        text=text,
+        model="aura-2-orion-en",
+        encoding="linear16",
+        sample_rate=48000,
     )
 
-    # Collect all audio chunks
-    audio_chunks = []
-    async for chunk in response.stream:
+    total_bytes = 0
+    chunk_count = 0
+    async for chunk in response:
+        if cancel_event and cancel_event.is_set():
+            break
         if chunk:
-            audio_chunks.append(chunk)
-    return b"".join(audio_chunks)
+            if chunk_count == 0:
+                ttfb = (time.time() - t_api_start) * 1000
+                print(f"🔊 TTS TTFB (REST): {ttfb:.0f}ms")
+            frame = rtc.AudioFrame(
+                data=chunk,
+                sample_rate=48000,
+                num_channels=1,
+                samples_per_channel=len(chunk) // 2
+            )
+            await audio_source.capture_frame(frame)
+            total_bytes += len(chunk)
+            chunk_count += 1
+    if chunk_count > 0:
+        print(f"🔊 TTS chunks: {chunk_count} streamed")
+    return total_bytes
+
+
+async def _generate_tts_deepgram_ws(
+    text: str,
+    audio_source: rtc.AudioSource,
+    cancel_event: Optional[asyncio.Event] = None,
+    dg_ws: Optional[AsyncV1SocketClient] = None,
+) -> int:
+    """Generate TTS via persistent Deepgram WebSocket and stream to LiveKit.
+
+    Sends text + Flush, then receives audio chunks until Flushed control event.
+    On cancel_event: sends Clear and drains until Cleared ack.
+
+    Returns:
+        Total bytes streamed (0 on failure/cancellation)
+    """
+    # Drain stale events from previous Speak/Flush cycle
+    drained = 0
+    while True:
+        try:
+            stale = await asyncio.wait_for(dg_ws.recv(), timeout=0.05)
+            drained += 1
+        except (asyncio.TimeoutError, Exception):
+            break
+    if drained > 0:
+        print(f"🔊 TTS WS: drained {drained} stale event(s)")
+
+    t_api_start = time.time()
+
+    # Send text and flush to trigger generation
+    try:
+        await dg_ws.send_text(SpeakV1TextMessage(type="Speak", text=text))
+        await dg_ws.send_control(SpeakV1ControlMessage(type="Flush"))
+    except (websockets.exceptions.ConnectionClosedOK, websockets.exceptions.ConnectionClosedError) as e:
+        raise ConnectionError(f"Deepgram TTS WS closed during send: {e}") from e
+
+    total_bytes = 0
+    chunk_count = 0
+
+    while True:
+        # Check cancellation before each recv
+        if cancel_event and cancel_event.is_set():
+            # Send Clear and drain until Cleared ack
+            await dg_ws.send_control(SpeakV1ControlMessage(type="Clear"))
+            try:
+                while True:
+                    msg = await asyncio.wait_for(dg_ws.recv(), timeout=2.0)
+                    if isinstance(msg, SpeakV1ControlEvent) and msg.type == "Cleared":
+                        break
+            except (asyncio.TimeoutError, Exception):
+                pass
+            print(f"🔊 TTS cancelled (WS): {chunk_count} chunks, {total_bytes} bytes before cancel")
+            return total_bytes
+
+        try:
+            msg = await asyncio.wait_for(dg_ws.recv(), timeout=10.0)
+        except asyncio.TimeoutError:
+            print(f"⚠️ TTS WS recv timeout after {chunk_count} chunks")
+            break
+        except (websockets.exceptions.ConnectionClosedOK, websockets.exceptions.ConnectionClosedError) as e:
+            raise ConnectionError(f"Deepgram TTS WS closed during recv: {e}") from e
+
+        if isinstance(msg, bytes):
+            if chunk_count == 0:
+                ttfb = (time.time() - t_api_start) * 1000
+                print(f"🔊 TTS TTFB (WS): {ttfb:.0f}ms")
+            frame = rtc.AudioFrame(
+                data=msg,
+                sample_rate=48000,
+                num_channels=1,
+                samples_per_channel=len(msg) // 2,
+            )
+            await audio_source.capture_frame(frame)
+            total_bytes += len(msg)
+            chunk_count += 1
+        elif isinstance(msg, SpeakV1ControlEvent):
+            if msg.type == "Flushed":
+                break
+            elif msg.type == "Cleared":
+                break
+        # Skip Metadata and Warning events silently
+
+    if chunk_count > 0:
+        print(f"🔊 TTS chunks (WS): {chunk_count} streamed")
+    return total_bytes
 
 
 async def generate_tts_sarvam_streaming(
@@ -161,7 +324,7 @@ async def generate_tts_sarvam_streaming(
     """
     if not SARVAM_API_KEY:
         print("⚠️ SARVAM_API_KEY not set, falling back to Deepgram")
-        return await generate_tts_deepgram(text)
+        return None
 
     if not speaker:
         speaker = SARVAM_DEFAULT_SPEAKERS.get(language, "priya")
@@ -216,11 +379,11 @@ async def generate_tts_sarvam_streaming(
                 return resample_audio(audio_24k, 24000, 48000)
 
             print("⚠️ Sarvam streaming returned no audio")
-            return await generate_tts_deepgram(text)
+            return None
 
     except Exception as e:
         print(f"⚠️ Sarvam streaming error: {e}, falling back to Deepgram")
-        return await generate_tts_deepgram(text)
+        return None
 
 
 def resample_audio(audio_bytes: bytes, from_rate: int, to_rate: int) -> bytes:
@@ -342,15 +505,12 @@ Output ONLY the Tanglish translation, nothing else."""
 
 
 def split_into_sentences(text: str) -> list[str]:
-    """Split text into sentences for progressive TTS streaming."""
+    """Split text into sentences. Used by learn agents."""
     sentence_pattern = re.compile(r'([^.!?]+[.!?]+)')
     sentences = sentence_pattern.findall(text)
-
-    # Get remaining text without punctuation
     remaining = sentence_pattern.sub('', text).strip()
     if remaining:
         sentences.append(remaining)
-
     return [s.strip() for s in sentences if s.strip()]
 
 
@@ -358,14 +518,13 @@ async def stream_tts_sentences(
     text: str,
     audio_source: rtc.AudioSource,
     region: str = "global",
-    language: str = "en"
+    language: str = "en",
+    dg_ws: Optional[AsyncV1SocketClient] = None,
 ) -> None:
-    """Stream TTS for each sentence progressively."""
+    """Stream TTS sentence-by-sentence. Used by learn agents."""
     sentences = split_into_sentences(text)
-    print(f"🎙️ Streaming TTS for {len(sentences)} sentences...")
-
     for sentence in sentences:
-        await generate_and_stream_tts(sentence, audio_source, region, language)
+        await generate_and_stream_tts(sentence, audio_source, region, language, dg_ws=dg_ws)
 
 
 # ============================================================
@@ -426,7 +585,7 @@ async def create_stt_handler(
             model="flux-general-en",
             encoding="linear16",
             sample_rate="48000",
-            eot_threshold="0.7",
+            eot_threshold="0.85",
             eot_timeout_ms="5000"
         ) as connection:
 
@@ -593,7 +752,7 @@ async def create_stt_handler_with_prosody(
             model="flux-general-en",
             encoding="linear16",
             sample_rate="48000",
-            eot_threshold="0.7",
+            eot_threshold="0.85",
             eot_timeout_ms="5000"
         ) as connection:
 
@@ -772,6 +931,7 @@ async def create_stt_handler_sarvam(
         print("⚠️ SARVAM_API_KEY not set, falling back to Deepgram")
         return await create_stt_handler(track, on_end_of_turn, on_start_of_turn)
 
+    from sarvamai import AsyncSarvamAI
     client = AsyncSarvamAI(api_subscription_key=SARVAM_API_KEY)
 
     # Audio buffer for collecting frames before sending

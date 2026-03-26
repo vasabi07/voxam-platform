@@ -1,0 +1,409 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "created": "2026-03-04",
+    "description": "Verified legal reference DB for CLAT UG Legal Reasoning content generation",
+    "coverage": "Test batch — 10 topics across Constitutional Law, Torts, Contracts, Criminal Law, Environmental Law"
+  },
+  "statutes": {
+    "constitution_of_india": {
+      "article_14": {
+        "text": "The State shall not deny to any person equality before the law or the equal protection of the laws within the territory of India.",
+        "part": "III",
+        "subject": "Right to Equality",
+        "source": "legislative.gov.in"
+      },
+      "article_19": {
+        "text": "All citizens shall have the right — (a) to freedom of speech and expression; (b) to assemble peaceably and without arms; (c) to form associations or unions; (d) to move freely throughout the territory of India; (e) to reside and settle in any part of the territory of India; (g) to practise any profession, or to carry on any occupation, trade or business.",
+        "clause_2": "Nothing in sub-clause (a) of clause (1) shall affect the operation of any existing law, or prevent the State from making any law, in so far as such law imposes reasonable restrictions on the exercise of the right conferred by the said sub-clause in the interests of the sovereignty and integrity of India, the security of the State, friendly relations with foreign States, public order, decency or morality or in relation to contempt of court, defamation or incitement to an offence.",
+        "part": "III",
+        "subject": "Protection of certain rights regarding freedom of speech, etc.",
+        "source": "legislative.gov.in"
+      },
+      "article_21": {
+        "text": "No person shall be deprived of his life or personal liberty except according to procedure established by law.",
+        "part": "III",
+        "subject": "Protection of life and personal liberty",
+        "source": "legislative.gov.in"
+      },
+      "article_21A": {
+        "text": "The State shall provide free and compulsory education to all children of the age of six to fourteen years in such manner as the State may, by law, determine.",
+        "part": "III",
+        "subject": "Right to education",
+        "source": "legislative.gov.in"
+      },
+      "article_32": {
+        "text": "The right to move the Supreme Court by appropriate proceedings for the enforcement of the rights conferred by this Part is guaranteed.",
+        "part": "III",
+        "subject": "Remedies for enforcement of rights",
+        "source": "legislative.gov.in"
+      }
+    },
+    "indian_contract_act_1872": {
+      "section_2_a": {
+        "text": "When one person signifies to another his willingness to do or to abstain from doing anything, with a view to obtaining the assent of that other to such act or abstinence, he is said to make a proposal.",
+        "subject": "Definitions — Proposal"
+      },
+      "section_2_b": {
+        "text": "When the person to whom the proposal is made signifies his assent thereto, the proposal is said to be accepted. A proposal, when accepted, becomes a promise.",
+        "subject": "Definitions — Acceptance"
+      },
+      "section_3": {
+        "text": "The communication of proposals, the acceptance of proposals, and the revocation of proposals and acceptances, respectively, are deemed to be made by any act or omission of the party proposing, accepting or revoking, by which he intends to communicate such proposal, acceptance or revocation, or which has the effect of communicating it.",
+        "subject": "Communication, acceptance and revocation of proposals"
+      },
+      "section_4": {
+        "text": "The communication of a proposal is complete when it comes to the knowledge of the person to whom it is made. The communication of an acceptance is complete — as against the proposer, when it is put in a course of transmission to him, so as to be out of the power of the acceptor; as against the acceptor, when it comes to the knowledge of the proposer.",
+        "subject": "Communication when complete"
+      },
+      "section_5": {
+        "text": "A proposal may be revoked at any time before the communication of its acceptance is complete as against the proposer, but not afterwards. An acceptance may be revoked at any time before the communication of the acceptance is complete as against the acceptor, but not afterwards.",
+        "subject": "Revocation of proposals and acceptances"
+      },
+      "section_10": {
+        "text": "All agreements are contracts if they are made by the free consent of parties competent to contract, for a lawful consideration and with a lawful object, and are not hereby expressly declared to be void.",
+        "subject": "What agreements are contracts"
+      },
+      "section_13": {
+        "text": "Two or more persons are said to consent when they agree upon the same thing in the same sense.",
+        "subject": "Consent defined"
+      },
+      "section_14": {
+        "text": "Consent is said to be free when it is not caused by — (1) coercion, as defined in section 15, or (2) undue influence, as defined in section 16, or (3) fraud, as defined in section 17, or (4) misrepresentation, as defined in section 18, or (5) mistake, subject to the provisions of sections 20, 21 and 22.",
+        "subject": "Free consent defined"
+      },
+      "section_15": {
+        "text": "Coercion is the committing, or threatening to commit, any act forbidden by the Indian Penal Code, or the unlawful detaining, or threatening to detain, any property, to the prejudice of any person whatever, with the intention of causing any person to enter into an agreement.",
+        "subject": "Coercion defined"
+      },
+      "section_16": {
+        "text": "A contract is said to be induced by 'undue influence' where the relations subsisting between the parties are such that one of the parties is in a position to dominate the will of the other and uses that position to obtain an unfair advantage over the other.",
+        "subject": "Undue influence defined"
+      },
+      "section_17": {
+        "text": "Fraud means and includes any of the following acts committed by a party to a contract, or with his connivance, or by his agent, with intent to deceive another party thereto or his agent, or to induce him to enter into the contract.",
+        "subject": "Fraud defined"
+      },
+      "section_19": {
+        "text": "When consent to an agreement is caused by coercion, fraud or misrepresentation, the agreement is a contract voidable at the option of the party whose consent was so caused.",
+        "subject": "Voidability of agreements without free consent"
+      }
+    },
+    "bharatiya_nyaya_sanhita_2023": {
+      "_note": "Replaced the Indian Penal Code 1860 (IPC) w.e.f. 1 July 2024. Section mapping: IPC S.96→BNS S.34, IPC S.97→BNS S.35, IPC S.99→BNS S.37, IPC S.100→BNS S.38, IPC S.299→BNS S.100, IPC S.300→BNS S.101, IPC S.302→BNS S.103",
+      "section_34": {
+        "text": "Nothing is an offence which is done in the exercise of the right of private defence.",
+        "subject": "Right of private defence",
+        "old_ipc": "Section 96"
+      },
+      "section_35": {
+        "text": "Every person has a right, subject to the restrictions contained in section 37, to defend — First, his own body, and the body of any other person, against any offence affecting the human body; Secondly, the property, whether movable or immovable, of himself or of any other person, against any act which is an offence falling under the definition of theft, robbery, mischief or criminal trespass.",
+        "subject": "Right of private defence of the body and of property",
+        "old_ipc": "Section 97"
+      },
+      "section_37": {
+        "text": "There is no right of private defence against an act which does not reasonably cause the apprehension of death or of grievous hurt, if done, or attempted to be done, by a public servant acting in good faith under colour of his office. There is no right of private defence in cases in which there is time to have recourse to the protection of the public authorities.",
+        "subject": "Acts against which there is no right of private defence",
+        "old_ipc": "Section 99"
+      },
+      "section_38": {
+        "text": "The right of private defence of the body extends, under the restrictions mentioned in section 37, to the voluntary causing of death or of any other harm to the assailant, if the offence which occasions the exercise of the right be of any of the descriptions hereinafter enumerated: assault reasonably causing apprehension of death; assault reasonably causing apprehension of grievous hurt; assault with the intention of committing rape; assault with the intention of kidnapping or abducting; assault with the intention of wrongfully confining a person, under circumstances which may reasonably cause him to apprehend that he will be unable to have recourse to the public authorities.",
+        "subject": "When the right of private defence of the body extends to causing death",
+        "old_ipc": "Section 100"
+      },
+      "section_100": {
+        "text": "Whoever causes death by doing an act with the intention of causing death, or with the intention of causing such bodily injury as is likely to cause death, or with the knowledge that he is likely by such act to cause death, commits culpable homicide.",
+        "subject": "Culpable homicide",
+        "old_ipc": "Section 299"
+      },
+      "section_101": {
+        "text": "Except in the cases hereinafter excepted, culpable homicide is murder, if the act by which the death is caused is done with the intention of causing death, or if it is done with the intention of causing such bodily injury as the offender knows to be likely to cause the death of the person to whom the harm is caused, or if it is done with the intention of causing bodily injury to any person and the bodily injury intended to be inflicted is sufficient in the ordinary course of nature to cause death, or if the person committing the act knows that it is so imminently dangerous that it must, in all probability, cause death or such bodily injury as is likely to cause death, and commits such act without any excuse for incurring the risk of causing death or such injury as aforesaid.",
+        "subject": "Murder",
+        "old_ipc": "Section 300",
+        "exceptions": [
+          "Exception 1: Grave and sudden provocation — culpable homicide is not murder if the offender, whilst deprived of the power of self-control by grave and sudden provocation, causes the death of the person who gave the provocation.",
+          "Exception 2: Private defence — culpable homicide is not murder if the offender, in the exercise in good faith of the right of private defence, exceeds the power given to him by law and causes death without premeditation.",
+          "Exception 3: Public servant — culpable homicide is not murder if the offender, being a public servant, exceeds the powers given to him by law and causes death without ill-will.",
+          "Exception 4: Sudden fight — culpable homicide is not murder if it is committed without premeditation in a sudden fight in the heat of passion upon a sudden quarrel.",
+          "Exception 5: Consent — culpable homicide is not murder when the person whose death is caused, being above the age of eighteen years, suffers death or takes the risk of death with his own consent."
+        ]
+      }
+    },
+    "information_technology_act_2000": {
+      "section_66a": {
+        "text": "Any person who sends, by means of a computer resource or a communication device, any information that is grossly offensive or has menacing character; or any information which he knows to be false, but for the purpose of causing annoyance, inconvenience, danger, obstruction, insult, injury, criminal intimidation, enmity, hatred or ill will. [Struck down as unconstitutional by the Supreme Court in Shreya Singhal v Union of India (2015)]",
+        "subject": "Punishment for sending offensive messages through communication service",
+        "status": "struck_down"
+      }
+    },
+    "environment_protection_act_1986": {
+      "section_3": {
+        "text": "The Central Government shall have the power to take all such measures as it deems necessary or expedient for the purpose of protecting and improving the quality of the environment and preventing, controlling and abating environmental pollution.",
+        "subject": "Power of Central Government to take measures to protect environment"
+      }
+    },
+    "bharatiya_nagarik_suraksha_sanhita_2023": {
+      "_note": "Replaced CrPC (Code of Criminal Procedure, 1973) w.e.f. 1 July 2024. Key section mapping: CrPC S.41→BNSS S.35 (Arrest), CrPC S.154→BNSS S.173 (FIR), CrPC S.161→BNSS S.180 (Witness examination), CrPC S.167→BNSS S.187 (Remand), CrPC S.313→BNSS S.337 (Examination of accused), CrPC S.436→BNSS S.478 (Bail), CrPC S.438→BNSS S.482 (Anticipatory bail)"
+    },
+    "bharatiya_sakshya_adhiniyam_2023": {
+      "_note": "Replaced Indian Evidence Act, 1872 w.e.f. 1 July 2024. Key section mapping: IEA S.3→BSA S.2 (Definitions), IEA S.45→BSA S.39 (Expert opinion), IEA S.65B→BSA S.63 (Electronic evidence admissibility), IEA S.27→BSA S.23 (Confession leading to discovery)"
+    },
+    "digital_personal_data_protection_act_2023": {
+      "_note": "DPDPA 2023 — India's comprehensive data protection law. Key concepts: Data Fiduciary (entity determining purpose/means of processing), Data Principal (individual whose data is processed), Consent (free, specific, informed, unconditional), Data Protection Board of India (adjudicatory body), Significant Data Fiduciary (higher obligations), Right to erasure, Right to grievance redressal. Penalties up to Rs 250 crore."
+    },
+    "juvenile_justice_act_2015": {
+      "_note": "JJ (Care and Protection of Children) Act, 2015. Key concepts: Child in Conflict with Law (below 18 years), Juvenile Justice Board (district-level), Children's Court, age determination (ossification test), heinous offences by children aged 16-18 may be tried as adults, Child Welfare Committee, adoption procedures."
+    },
+    "pocso_act_2012": {
+      "_note": "Protection of Children from Sexual Offences Act, 2012. Key concepts: gender-neutral protection for children under 18, penetrative sexual assault (S.3), aggravated penetrative sexual assault (S.5), sexual harassment (S.11), mandatory reporting (S.19), Special Courts, presumption of guilt (S.29-30), child-friendly procedures."
+    }
+  },
+  "cases": [
+    {
+      "name": "State of West Bengal v Anwar Ali Sarkar",
+      "citation": "AIR 1952 SC 75",
+      "court": "Supreme Court of India",
+      "year": 1952,
+      "principle": "Classification under Article 14 must satisfy two tests: (i) intelligible differentia — the classification must be based on a distinguishable difference, and (ii) rational nexus — the differentia must have a reasonable relation to the object of the legislation.",
+      "topics": ["Constitutional Law", "Fundamental Rights", "Right to Equality", "Article 14"],
+      "verified_source": "indiankanoon.org/doc/166749/"
+    },
+    {
+      "name": "E.P. Royappa v State of Tamil Nadu",
+      "citation": "(1974) 4 SCC 3",
+      "court": "Supreme Court of India",
+      "year": 1974,
+      "principle": "Equality is a dynamic concept with many aspects and dimensions. It cannot be confined within traditional and doctrinaire limits. Article 14 strikes at arbitrariness in State action.",
+      "topics": ["Constitutional Law", "Fundamental Rights", "Right to Equality", "Article 14"],
+      "verified_source": "indiankanoon.org/doc/723695/"
+    },
+    {
+      "name": "Shreya Singhal v Union of India",
+      "citation": "(2015) 5 SCC 1",
+      "court": "Supreme Court of India",
+      "year": 2015,
+      "principle": "Section 66A of the IT Act struck down as unconstitutional for violating Article 19(1)(a). The court distinguished between discussion, advocacy, and incitement — only the last can be restricted. Vague and overbroad restrictions on speech are unconstitutional.",
+      "topics": ["Constitutional Law", "Fundamental Rights", "Freedom of Speech", "Article 19", "Reasonable Restrictions"],
+      "verified_source": "indiankanoon.org/doc/110813550/"
+    },
+    {
+      "name": "S. Rangarajan v P. Jagjivan Ram",
+      "citation": "(1989) 2 SCC 574",
+      "court": "Supreme Court of India",
+      "year": 1989,
+      "principle": "The effect of the speech on the audience must be judged from the standards of a reasonable, strong-minded person. The anticipated danger of the speech should not be remote, conjectural or far-fetched. It should have proximate and direct nexus with the expression.",
+      "topics": ["Constitutional Law", "Fundamental Rights", "Freedom of Speech", "Article 19"],
+      "verified_source": "indiankanoon.org/doc/341773/"
+    },
+    {
+      "name": "Maneka Gandhi v Union of India",
+      "citation": "AIR 1978 SC 597",
+      "court": "Supreme Court of India",
+      "year": 1978,
+      "principle": "Article 21 protection is not limited to mere animal existence. The procedure established by law must be right, just and fair, not arbitrary, fanciful or oppressive. Articles 14, 19 and 21 are not mutually exclusive — they form an interconnected trinity.",
+      "topics": ["Constitutional Law", "Fundamental Rights", "Right to Life", "Article 21", "Due Process"],
+      "verified_source": "indiankanoon.org/doc/1766147/"
+    },
+    {
+      "name": "K.S. Puttaswamy v Union of India",
+      "citation": "(2017) 10 SCC 1",
+      "court": "Supreme Court of India",
+      "year": 2017,
+      "principle": "Right to privacy is a fundamental right protected under Article 21. Privacy includes informational privacy, bodily autonomy, and decisional autonomy. Any invasion of privacy must satisfy the triple test: legality (existence of law), legitimate aim (proper state objective), and proportionality.",
+      "topics": ["Constitutional Law", "Fundamental Rights", "Right to Life", "Article 21", "Right to Privacy"],
+      "verified_source": "indiankanoon.org/doc/127517806/"
+    },
+    {
+      "name": "Vishaka v State of Rajasthan",
+      "citation": "AIR 1997 SC 3011",
+      "court": "Supreme Court of India",
+      "year": 1997,
+      "principle": "In the absence of legislation, the Supreme Court can lay down guidelines (Vishaka Guidelines) to fill the legislative vacuum, exercising powers under Article 32 read with Article 21. Right to life includes right to live with dignity, free from sexual harassment at workplace.",
+      "topics": ["Constitutional Law", "Fundamental Rights", "Right to Life", "Article 21", "Article 32"],
+      "verified_source": "indiankanoon.org/doc/1031794/"
+    },
+    {
+      "name": "Donoghue v Stevenson",
+      "citation": "[1932] AC 562",
+      "court": "House of Lords (UK)",
+      "year": 1932,
+      "principle": "The neighbour principle: You must take reasonable care to avoid acts or omissions which you can reasonably foresee would be likely to injure your neighbour. A manufacturer owes a duty of care to the ultimate consumer.",
+      "topics": ["Torts", "Negligence", "Duty of Care"],
+      "verified_source": "Common law landmark — universally cited"
+    },
+    {
+      "name": "Municipal Corporation of Delhi v Subhagwanti",
+      "citation": "AIR 1966 SC 1750",
+      "court": "Supreme Court of India",
+      "year": 1966,
+      "principle": "Applied the principle of res ipsa loquitur (the thing speaks for itself). When a clock tower collapsed causing death, the doctrine shifts the burden of proof to the defendant. The thing causing damage must be under the defendant's control, and the accident must be such as would not ordinarily occur without negligence.",
+      "topics": ["Torts", "Negligence", "Res Ipsa Loquitur"],
+      "verified_source": "indiankanoon.org/doc/1306953/"
+    },
+    {
+      "name": "Rylands v Fletcher",
+      "citation": "(1868) LR 3 HL 330",
+      "court": "House of Lords (UK)",
+      "year": 1868,
+      "principle": "A person who for his own purposes brings on his lands and collects and keeps there anything likely to do mischief if it escapes, must keep it at his peril, and if he does not do so, is prima facie answerable for all the damage which is the natural consequence of its escape. This is the rule of strict liability.",
+      "topics": ["Torts", "Strict Liability"],
+      "verified_source": "Common law landmark — universally cited"
+    },
+    {
+      "name": "M.C. Mehta v Union of India",
+      "citation": "AIR 1987 SC 1086",
+      "court": "Supreme Court of India",
+      "year": 1987,
+      "principle": "Evolved the principle of absolute liability (going beyond Rylands v Fletcher). An enterprise engaged in inherently dangerous or hazardous activity owes an absolute and non-delegable duty to the community. No exceptions (act of God, third party, consent) apply. The measure of compensation must correlate to the magnitude and capacity of the enterprise. Known as the Oleum Gas Leak case.",
+      "topics": ["Torts", "Strict Liability", "Absolute Liability", "Environmental Law"],
+      "verified_source": "indiankanoon.org/doc/10906/"
+    },
+    {
+      "name": "Lalman Shukla v Gauri Dutt",
+      "citation": "(1913) 11 ALJ 489",
+      "court": "Allahabad High Court",
+      "year": 1913,
+      "principle": "Acceptance must be communicated and there must be knowledge of the proposal for a valid contract. A person who performs an act without knowledge of the offer cannot claim to have accepted it. Performance of conditions of a proposal without knowledge of the proposal does not constitute acceptance.",
+      "topics": ["Contract Law", "Offer & Acceptance"],
+      "verified_source": "indiankanoon.org/doc/234422/"
+    },
+    {
+      "name": "Carlill v Carbolic Smoke Ball Company",
+      "citation": "[1893] 1 QB 256",
+      "court": "Court of Appeal (UK)",
+      "year": 1893,
+      "principle": "A general offer can be made to the world at large (unilateral offer). Performance of conditions constitutes acceptance — no separate communication of acceptance is needed for a unilateral contract. Depositing money as a show of sincerity constitutes consideration.",
+      "topics": ["Contract Law", "Offer & Acceptance", "General Offer"],
+      "verified_source": "Common law landmark — universally cited"
+    },
+    {
+      "name": "Ranee Annapurni v Swaminatha",
+      "citation": "ILR (1910) 34 Mad 7",
+      "court": "Madras High Court",
+      "year": 1910,
+      "principle": "Undue influence: where the relations subsisting between the parties are such that one party is in a position to dominate the will of the other, and uses that position to obtain an unfair advantage, the contract is voidable.",
+      "topics": ["Contract Law", "Free Consent", "Undue Influence"],
+      "verified_source": "Indian legal textbook standard citation"
+    },
+    {
+      "name": "Subhas Chandra Das Mushib v Ganga Prosad Das Mushib",
+      "citation": "AIR 1967 SC 878",
+      "court": "Supreme Court of India",
+      "year": 1967,
+      "principle": "The relationship of the parties, the relative position of the parties, and their mental and physical condition must be considered to determine undue influence. The burden of proving that the consent was not obtained through undue influence lies on the party in a position of dominance.",
+      "topics": ["Contract Law", "Free Consent", "Undue Influence"],
+      "verified_source": "indiankanoon.org/doc/1303084/"
+    },
+    {
+      "name": "Vellaikkal Ammal v Arunachalam",
+      "citation": "AIR 1964 Mad 529",
+      "court": "Madras High Court",
+      "year": 1964,
+      "principle": "Where a pardanashin woman executes a deed, the burden is on the person claiming under the deed to prove that it was executed with free consent and after full understanding of its nature and implications.",
+      "topics": ["Contract Law", "Free Consent", "Undue Influence"],
+      "verified_source": "Indian legal textbook standard citation"
+    },
+    {
+      "name": "Indian Oil Corporation v NEPC India Ltd",
+      "citation": "(2006) 6 SCC 736",
+      "court": "Supreme Court of India",
+      "year": 2006,
+      "principle": "The postal rule (Adams v Lindsell) applies in India. The communication of acceptance is complete as against the proposer when the letter of acceptance is posted. Section 4 of the Indian Contract Act governs when acceptance becomes binding.",
+      "topics": ["Contract Law", "Offer & Acceptance", "Postal Rule"],
+      "verified_source": "indiankanoon.org/doc/1069072/"
+    },
+    {
+      "name": "Vellore Citizens Welfare Forum v Union of India",
+      "citation": "AIR 1996 SC 2715",
+      "court": "Supreme Court of India",
+      "year": 1996,
+      "principle": "The precautionary principle and the polluter pays principle are part of the environmental law of India. The precautionary principle requires that where there are threats of serious and irreversible damage, lack of full scientific certainty shall not be used as a reason for postponing measures to prevent environmental degradation. The onus of proof is on the developer/industrialist.",
+      "topics": ["Environmental Law", "Precautionary Principle", "Polluter Pays"],
+      "verified_source": "indiankanoon.org/doc/1934103/"
+    },
+    {
+      "name": "Indian Council for Enviro-Legal Action v Union of India",
+      "citation": "(1996) 3 SCC 212",
+      "court": "Supreme Court of India",
+      "year": 1996,
+      "principle": "Polluter pays principle: the polluter is liable to pay the cost of remediation of the damaged environment. Once the activity carried on is hazardous or inherently dangerous, the person carrying on such activity is liable to make good the loss caused to any other person by his activity irrespective of the fact whether he took reasonable care.",
+      "topics": ["Environmental Law", "Polluter Pays", "Absolute Liability"],
+      "verified_source": "indiankanoon.org/doc/1356184/"
+    },
+    {
+      "name": "M.C. Mehta v Kamal Nath",
+      "citation": "(1997) 1 SCC 388",
+      "court": "Supreme Court of India",
+      "year": 1997,
+      "principle": "Public trust doctrine: the state holds natural resources (rivers, forests, air) as a trustee for the public. The state cannot transfer public trust property to a private party if it impairs the public interest. The state has a duty to protect natural resources for the enjoyment of the general public.",
+      "topics": ["Environmental Law", "Public Trust Doctrine"],
+      "verified_source": "indiankanoon.org/doc/339675/"
+    },
+    {
+      "name": "Reg v Govinda",
+      "citation": "(1876) ILR 1 Bom 342",
+      "court": "Bombay High Court",
+      "year": 1876,
+      "principle": "Distinguished culpable homicide from murder. Culpable homicide requires knowledge that death is likely. Murder requires intention to cause death or such bodily injury as the offender knows to be likely to cause death. The degree of probability of death distinguishes the two offences.",
+      "topics": ["Criminal Law", "Culpable Homicide", "Murder"],
+      "verified_source": "Indian criminal law textbook standard citation"
+    },
+    {
+      "name": "K.M. Nanavati v State of Maharashtra",
+      "citation": "AIR 1962 SC 605",
+      "court": "Supreme Court of India",
+      "year": 1962,
+      "principle": "Exception 1 to Section 300 IPC (now Section 101 BNS) (grave and sudden provocation) requires that the provocation be grave and sudden enough to deprive a reasonable person of self-control. The test is whether a reasonable person belonging to the same class of society would be so provoked as to lose self-control. Premeditation negates the defence of provocation.",
+      "topics": ["Criminal Law", "Culpable Homicide", "Murder", "Grave and Sudden Provocation"],
+      "verified_source": "indiankanoon.org/doc/1570430/"
+    },
+    {
+      "name": "Darshan Singh v State of Punjab",
+      "citation": "(2010) 2 SCC 333",
+      "court": "Supreme Court of India",
+      "year": 2010,
+      "principle": "Right of private defence under Sections 96-106 IPC (now Sections 34-44 BNS): The right of private defence is available only when there is a reasonable apprehension of danger. The force used must be proportionate to the threat. There must be no time to have recourse to the protection of public authorities.",
+      "topics": ["Criminal Law", "Right of Private Defence", "General Exceptions"],
+      "verified_source": "indiankanoon.org/doc/1627547/"
+    },
+    {
+      "name": "Vidhya Singh v State of Madhya Pradesh",
+      "citation": "(1971) 3 SCC 244",
+      "court": "Supreme Court of India",
+      "year": 1971,
+      "principle": "The right of private defence extends to causing death if there is reasonable apprehension of death or grievous hurt. The right commences as soon as a reasonable apprehension arises and continues as long as the apprehension lasts. It does not extend to inflicting more harm than is necessary for the purpose of defence.",
+      "topics": ["Criminal Law", "Right of Private Defence"],
+      "verified_source": "indiankanoon.org/doc/544548/"
+    }
+  ],
+  "concepts_map": {
+    "constitutional_law": [
+      "Constitution Basics", "Fundamental Rights", "Right to Equality",
+      "Reasonable Classification Test", "Right to Freedom", "Reasonable Restrictions",
+      "Right to Life & Liberty", "Due Process", "Right to Privacy"
+    ],
+    "tort_law": [
+      "Tort Law Basics", "Negligence", "Duty of Care", "Breach & Causation",
+      "Res Ipsa Loquitur", "Strict Liability", "Absolute Liability"
+    ],
+    "contract_law": [
+      "Contract Law Basics", "Offer & Acceptance", "Communication & Revocation",
+      "Consideration", "Free Consent", "Coercion & Undue Influence",
+      "Fraud & Misrepresentation"
+    ],
+    "criminal_law": [
+      "Criminal Law Basics", "Mens Rea", "Actus Reus", "General Exceptions",
+      "Right of Private Defence", "Culpable Homicide", "Murder",
+      "Criminal Procedure Basics", "FIR & Investigation", "Arrest & Bail"
+    ],
+    "environmental_law": [
+      "Environmental Law Basics", "Precautionary Principle", "Polluter Pays",
+      "Public Trust Doctrine", "Absolute Liability"
+    ],
+    "emerging_areas": [
+      "Data Protection & Privacy", "DPDPA Basics", "Consent in Data Processing",
+      "Juvenile Justice", "POCSO", "Geographical Indications",
+      "Press & Media Freedom"
+    ]
+  }
+}
