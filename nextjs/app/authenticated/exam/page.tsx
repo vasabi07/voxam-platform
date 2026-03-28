@@ -7,24 +7,15 @@ import "@livekit/components-styles"
 import { Room } from "livekit-client"
 import { v4 as uuidv4 } from "uuid"
 import { createClient } from "@/lib/supabase/client"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { Progress } from "@/components/ui/progress"
+import { BarVisualizer } from "@/components/ui/bar-visualizer"
 import {
   Mic,
   MicOff,
   PhoneOff,
-  Menu,
-  Timer,
-  MessageSquare,
   Loader2,
   AlertTriangle,
   Clock,
-  Shield,
-  BookOpen,
-  Infinity
 } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
@@ -52,6 +43,7 @@ const ExamPage = () => {
   const [error, setError] = useState<string | null>(null)
   const [isMounted, setIsMounted] = useState(false)
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null) // seconds
+  const [timerStarted, setTimerStarted] = useState(false) // only start when first question arrives
   const [examDuration, setExamDuration] = useState<number>(60) // minutes
   const [warningsShown, setWarningsShown] = useState<Set<string>>(new Set())
   const searchParams = useSearchParams()
@@ -112,9 +104,9 @@ const ExamPage = () => {
     }
   }, [searchParams])
 
-  // Countdown timer effect
+  // Countdown timer effect - only starts when first question is presented
   useEffect(() => {
-    if (!examStarted || timeRemaining === null || examMode === "learn") return
+    if (!examStarted || !timerStarted || timeRemaining === null || examMode === "learn") return
 
     const interval = setInterval(() => {
       setTimeRemaining(prev => {
@@ -175,14 +167,6 @@ const ExamPage = () => {
       }, 1500)
     }
   }, [timeRemaining, examStarted, examMode, warningsShown])
-
-  // Format time as MM:SS
-  const formatTime = (seconds: number | null): string => {
-    if (seconds === null) return `${examDuration}:00`
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`
-  }
 
   if (!isMounted) return null
 
@@ -293,56 +277,48 @@ const ExamPage = () => {
   }
 
   return (
-    <div className="relative flex h-screen w-full flex-col overflow-hidden bg-black text-white font-sans selection:bg-amber-500/20">
-      {/* Background Gradient */}
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-amber-900/30 via-black to-black opacity-60"></div>
+    <div className="relative flex h-screen w-full flex-col overflow-hidden bg-zinc-950 text-zinc-100 selection:bg-zinc-700/40">
 
       {!examStarted ? (
-        // Initial State UI
-        <div className="flex-1 relative flex items-center justify-center p-4 md:p-8">
-          <div className="flex flex-col items-center justify-center gap-6">
-            <div className="text-center space-y-2">
-              <h1 className="text-4xl font-bold tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</h1>
-              <p className="text-white/50">
-                {examMode === "exam" ? "Strict Exam Mode" : "Interactive Learning Mode"}
+        <div className="flex-1 flex items-center justify-center p-4 md:p-8">
+          <div className="flex flex-col items-center justify-center gap-8">
+            <div className="text-center space-y-3">
+              <h1 className="text-3xl font-semibold tracking-tight text-zinc-100" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</h1>
+              <p className="text-sm text-zinc-500">
+                {examMode === "exam" ? "Timed examination" : "Interactive learning"}
               </p>
             </div>
 
             {error && (
-              <div className="bg-red-500/10 text-red-400 px-4 py-2 rounded-md text-sm border border-red-500/20">
+              <div className="text-red-400 text-sm px-4 py-2 rounded-lg bg-red-500/5 border border-red-500/10">
                 {error}
               </div>
             )}
 
-            <div className="flex flex-col gap-4 items-center">
-              <div className="flex items-center gap-2 bg-white/5 p-1 rounded-full border border-white/10">
-                <Button
-                  variant="ghost"
+            <div className="flex flex-col gap-5 items-center">
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-zinc-900 border border-zinc-800">
+                <button
                   onClick={() => setExamMode("exam")}
-                  className={cn("rounded-full", examMode === "exam" ? "bg-amber-500 text-black hover:bg-amber-600" : "text-white/60 hover:text-white hover:bg-white/10")}
-                  size="sm"
+                  className={cn("px-4 py-1.5 rounded-md text-sm font-medium transition-colors", examMode === "exam" ? "bg-zinc-100 text-zinc-900" : "text-zinc-500 hover:text-zinc-300")}
                 >
-                  Exam Mode
-                </Button>
-                <Button
-                  variant="ghost"
+                  Exam
+                </button>
+                <button
                   onClick={() => setExamMode("learn")}
-                  className={cn("rounded-full", examMode === "learn" ? "bg-amber-500 text-black hover:bg-amber-600" : "text-white/60 hover:text-white hover:bg-white/10")}
-                  size="sm"
+                  className={cn("px-4 py-1.5 rounded-md text-sm font-medium transition-colors", examMode === "learn" ? "bg-zinc-100 text-zinc-900" : "text-zinc-500 hover:text-zinc-300")}
                 >
-                  Learn Mode
-                </Button>
+                  Learn
+                </button>
               </div>
 
               <Button
                 onClick={startExam}
-                size="lg"
                 disabled={isLoading}
-                className="rounded-full px-8 shadow-lg shadow-amber-500/20 h-14 text-lg bg-amber-500 hover:bg-amber-600 text-black font-semibold"
+                className="rounded-lg px-8 h-11 text-sm font-medium bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Connecting...
                   </>
                 ) : (
@@ -368,6 +344,7 @@ const ExamPage = () => {
               <ExamRoomContent
                 examMode={examMode}
                 onEndExam={endExam}
+                onTimerStart={() => setTimerStarted(true)}
                 timeRemaining={timeRemaining}
                 examDuration={examDuration}
               />
@@ -382,11 +359,13 @@ const ExamPage = () => {
 function ExamRoomContent({
   examMode,
   onEndExam,
+  onTimerStart,
   timeRemaining,
   examDuration,
 }: {
   examMode: "exam" | "learn"
   onEndExam: () => void
+  onTimerStart: () => void
   timeRemaining: number | null
   examDuration: number
 }) {
@@ -402,6 +381,7 @@ function ExamRoomContent({
   const [isMuted, setIsMuted] = useState(false)
   const remoteParticipants = useRemoteParticipants()
   const [agentConnected, setAgentConnected] = useState(false)
+  const [instructionMessage, setInstructionMessage] = useState<string | null>(null)
 
   // === Data Channel for receiving question data from agent ===
   const [currentQuestion, setCurrentQuestion] = useState<{
@@ -435,7 +415,7 @@ function ExamRoomContent({
 
       switch (payload.type) {
         case "passage":
-          // Passage-only data sent during greeting - show reading pane without question
+          setInstructionMessage(null) // Clear greeting text
           setCurrentPassage({
             passageText: payload.passage_text,
             passageChapter: payload.passage_chapter,
@@ -450,6 +430,8 @@ function ExamRoomContent({
           break
 
         case "question":
+          setInstructionMessage(null) // Clear greeting text
+          onTimerStart() // Start exam timer on first question
           setCurrentPassage(null) // Clear passage-only state
           setCurrentQuestion({
             type: payload.type,
@@ -506,7 +488,8 @@ function ExamRoomContent({
           break
 
         case "instruction":
-          // Greeting / reconnection — spoken via TTS, no toast needed
+          // Show greeting text on screen while TTS plays
+          setInstructionMessage(payload.text || "")
           break
 
         default:
@@ -548,230 +531,172 @@ function ExamRoomContent({
 
   return (
     <>
-      {/* Top Bar */}
-      <header className="sticky top-0 z-50 flex items-center justify-between px-6 py-3 bg-black/80 backdrop-blur-md border-b border-white/10">
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-bold tracking-tight text-white" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
-        </div>
+      {/* Header */}
+      <header className="sticky top-0 z-50 flex items-center justify-between px-5 py-2.5 bg-zinc-950 border-b border-zinc-800/60">
+        <span className="text-sm font-semibold tracking-tight text-zinc-300" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
 
-        <div className="flex items-center gap-3">
-          {/* Mode Badge */}
-          <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-sm border ${
-            examMode === "exam"
-              ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
-              : "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-          }`}>
-            {examMode === "exam" ? (
-              <Shield className="h-3.5 w-3.5" />
-            ) : (
-              <BookOpen className="h-3.5 w-3.5" />
-            )}
-            <span className="text-sm font-semibold">
-              {examMode === "exam" ? "Exam Mode" : "Learn Mode"}
-            </span>
-          </div>
+        <div className="flex items-center gap-2.5">
+          {/* Progress */}
+          <span className="text-xs text-zinc-500 font-medium tabular-nums">
+            {questionProgress.current}<span className="text-zinc-700 mx-0.5">/</span>{questionProgress.total}
+          </span>
 
-          {/* Question Progress Indicator */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 backdrop-blur-sm border border-white/10">
-            <span className="text-sm font-medium text-white/40">Question</span>
-            <span className="text-sm font-bold text-white">
-              {questionProgress.current} / {questionProgress.total}
-            </span>
-          </div>
-
-          {/* Timer Badge (EXAM) or No Time Limit Badge (LEARN) */}
-          {examMode === "learn" && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
-              <Infinity className="h-3.5 w-3.5" />
-              <span className="text-sm font-medium">No time limit</span>
-            </div>
-          )}
+          {/* Timer */}
           {examMode === "exam" && timeRemaining !== null && (
-            <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-sm border ${
-              timeRemaining < 60
-                ? "bg-red-500/20 border-red-500/50 text-red-400"
-                : timeRemaining < 300
-                  ? "bg-amber-500/20 border-amber-500/50 text-amber-400"
-                  : "bg-white/5 border-white/10 text-white"
-            }`}>
-              <Timer className="h-4 w-4" />
-              <span className="text-sm font-mono font-bold">{formatTime(timeRemaining)}</span>
+            <span className={cn(
+              "text-xs font-mono font-medium tabular-nums px-2 py-0.5 rounded-md",
+              timeRemaining < 60 ? "text-red-400 bg-red-500/8" :
+              timeRemaining < 300 ? "text-amber-400 bg-amber-500/8" :
+              "text-zinc-400"
+            )}>
+              {formatTime(timeRemaining)}
+            </span>
+          )}
+
+          {/* Voice state */}
+          {(state === "speaking" || state === "listening") && (
+            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md">
+              <div className={cn(
+                "h-1.5 w-1.5 rounded-full",
+                state === "listening" ? "bg-emerald-400 animate-pulse" : "bg-amber-400 animate-pulse"
+              )} />
+              <span className={cn(
+                "text-xs font-medium",
+                state === "listening" ? "text-emerald-400" : "text-amber-400"
+              )}>
+                {state === "listening" ? "Listening" : "Speaking"}
+              </span>
             </div>
           )}
 
-          <div className={`px-2.5 py-1 rounded-full text-xs font-medium ${agentConnected ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-white/5 text-white/40 border border-white/10"}`}>
-            {agentConnected ? "Connected" : "Connecting..."}
-          </div>
-
-          {/* Listening indicator */}
-          {state === "listening" && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30">
-              <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-xs font-medium text-emerald-400">Listening</span>
-            </div>
-          )}
-          {state === "speaking" && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30">
-              <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-              <span className="text-xs font-medium text-amber-400">Speaking</span>
-            </div>
-          )}
-
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full">
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <SheetHeader>
-                <SheetTitle>Exam Controls</SheetTitle>
-              </SheetHeader>
-              <div className="mt-6 space-y-6">
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Progress</span>
-                    <span className="font-medium">{questionProgress.current} / {questionProgress.total}</span>
-                  </div>
-                  <Progress value={(questionProgress.current / questionProgress.total) * 100} className="h-2" />
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Time Remaining</span>
-                    <span className={`font-medium font-mono ${timeRemaining !== null && timeRemaining < 300 ? 'text-red-500' : ''}`}>
-                      {formatTime(timeRemaining)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Timer className="h-4 w-4" />
-                    <span>{examDuration} min {examMode === "learn" ? "(No limit)" : "exam"}</span>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Mode</label>
-                  <div className={`flex items-center gap-2 p-2 rounded-md border text-sm ${
-                    examMode === "exam" ? "bg-muted/50" : "bg-emerald-500/10 border-emerald-500/30"
-                  }`}>
-                    {examMode === "exam" ? (
-                      <><Shield className="h-4 w-4" /> Exam Mode - Timed, strict</>
-                    ) : (
-                      <><BookOpen className="h-4 w-4 text-emerald-600" /> Learn Mode - Interactive, no time limit</>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </SheetContent>
-          </Sheet>
+          {/* Connection */}
+          <div className={cn(
+            "h-1.5 w-1.5 rounded-full",
+            agentConnected ? "bg-emerald-400" : "bg-zinc-600 animate-pulse"
+          )} />
         </div>
       </header>
 
-      {/* Main Content - Passage on top, Question below */}
-      <main className="flex-1 overflow-y-auto p-4 md:p-6 pb-28">
-        <div className="w-full max-w-4xl mx-auto space-y-4">
-          {/* Passage Reading Pane */}
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto pb-28">
+        <div className="w-full max-w-3xl mx-auto px-6 py-8">
+
+          {/* Passage */}
           {activePassage?.passageText ? (
-            <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm shadow-lg">
-              <div className="border-b border-white/10 bg-white/5 py-3 px-6 rounded-t-2xl">
-                <h3 className="flex items-center gap-2 text-base font-semibold text-white">
-                  <BookOpen className="h-4 w-4 text-amber-400" />
-                  {activePassage.passageChapter || "Reading Passage"}
-                  {activePassage.passageSection ? ` - ${activePassage.passageSection}` : ""}
-                </h3>
-              </div>
-              <div className="p-6">
-                <div className="text-sm leading-relaxed text-white/80 whitespace-pre-wrap">
-                  {activePassage.passageText}
-                </div>
+            <div className="mb-8">
+              <p className="text-[11px] uppercase tracking-widest text-zinc-600 font-medium mb-4">
+                {activePassage.passageChapter || "Passage"}
+                {activePassage.passageSection ? ` \u00B7 ${activePassage.passageSection}` : ""}
+              </p>
+              <div className="text-[15px] leading-[1.85] text-zinc-300 max-w-prose whitespace-pre-wrap">
+                {activePassage.passageText}
               </div>
             </div>
           ) : (
             !currentQuestion && (
-              <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm shadow-lg">
-                <div className="flex flex-col items-center justify-center py-16 text-center text-white/40">
-                  <MessageSquare className="h-12 w-12 mb-4 opacity-50" />
-                  <p className="text-lg font-medium">Waiting for the examiner...</p>
-                  <p className="text-sm mt-2">The AI examiner will read a passage and ask questions.</p>
-                </div>
+              <div className="flex flex-col items-center justify-center py-24 text-center">
+                {instructionMessage ? (
+                  <>
+                    <BarVisualizer
+                      state="speaking"
+                      barCount={5}
+                      demo={true}
+                      className="h-8 w-20 bg-transparent mb-6 [&_div]:bg-amber-400/60"
+                      centerAlign
+                    />
+                    <p className="text-sm text-zinc-400 max-w-sm leading-relaxed whitespace-pre-line">{instructionMessage}</p>
+                  </>
+                ) : (
+                  <>
+                    <div className="h-1.5 w-1.5 rounded-full bg-zinc-600 animate-pulse mb-6" />
+                    <p className="text-sm text-zinc-500">Connecting to examiner...</p>
+                  </>
+                )}
               </div>
             )
           )}
 
-          {/* Question + Options Card */}
+          {/* Question */}
           {currentQuestion && (
-            <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm shadow-lg">
-              <div className="p-6 space-y-4">
-                <div className="p-4 rounded-lg bg-amber-500/5 border border-amber-500/10">
-                  <div className="flex items-center gap-2 mb-3">
-                    <h3 className="font-semibold text-lg text-white">
-                      Question {currentQuestion.questionNumber || ""}
-                    </h3>
-                    {currentQuestion.difficulty && (
-                      <span className={cn(
-                        "text-xs capitalize px-2 py-0.5 rounded-full border",
-                        currentQuestion.difficulty === "advanced" ? "bg-red-500/20 text-red-400 border-red-500/30"
-                          : currentQuestion.difficulty === "intermediate" ? "bg-amber-500/20 text-amber-400 border-amber-500/30"
-                          : "bg-white/10 text-white/60 border-white/10"
-                      )}>
-                        {currentQuestion.difficulty}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-white/90 leading-relaxed whitespace-pre-wrap">
-                    {currentQuestion.text}
-                  </p>
-                  {currentQuestion.imageUrl && (
-                    <img
-                      src={currentQuestion.imageUrl}
-                      alt="Question image"
-                      className="mt-3 rounded-lg max-h-64 object-contain border border-white/10"
-                    />
+            <>
+              {activePassage?.passageText && (
+                <div className="border-t border-zinc-800/60 my-8" />
+              )}
+
+              <div className="mb-6">
+                <div className="flex items-baseline gap-3 mb-4">
+                  <span className="text-xs font-medium text-zinc-600 uppercase tracking-wider">
+                    Q{currentQuestion.questionNumber}
+                  </span>
+                  {currentQuestion.difficulty && (
+                    <span className={cn(
+                      "text-[10px] uppercase tracking-wider font-medium",
+                      currentQuestion.difficulty === "advanced" ? "text-red-400/70" :
+                      currentQuestion.difficulty === "intermediate" ? "text-amber-400/70" :
+                      "text-zinc-600"
+                    )}>
+                      {currentQuestion.difficulty}
+                    </span>
                   )}
                 </div>
 
-                {/* MCQ Options */}
-                {currentQuestion.options && currentQuestion.options.length > 0 && (
-                  <div className="space-y-2">
-                    <h4 className="text-sm font-medium text-white/40">Options (answer by speaking):</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                      {currentQuestion.options.map((option, idx) => (
-                        <div
-                          key={idx}
-                          className="p-3 rounded-lg border border-white/10 bg-white/5 text-white/80"
-                        >
-                          <span className="font-medium mr-2 text-amber-400">{String.fromCharCode(65 + idx)}.</span>
-                          {option}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                <p className="text-[15px] leading-[1.75] text-zinc-200 whitespace-pre-wrap">
+                  {currentQuestion.text}
+                </p>
+
+                {currentQuestion.imageUrl && (
+                  <img
+                    src={currentQuestion.imageUrl}
+                    alt="Question image"
+                    className="mt-4 rounded-lg max-h-56 object-contain border border-zinc-800"
+                  />
                 )}
               </div>
-            </div>
+
+              {/* Options */}
+              {currentQuestion.options && currentQuestion.options.length > 0 && (
+                <div className="space-y-0 border-t border-zinc-800/60 pt-5">
+                  {currentQuestion.options.map((option, idx) => (
+                    <div
+                      key={idx}
+                      className={cn(
+                        "flex items-start gap-3 py-3 text-sm",
+                        idx < currentQuestion.options!.length - 1 && "border-b border-zinc-800/40"
+                      )}
+                    >
+                      <span className="text-zinc-500 font-medium shrink-0 w-5 text-right">
+                        {String.fromCharCode(65 + idx)}.
+                      </span>
+                      <span className="text-zinc-400 leading-relaxed">{option}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
       </main>
 
       {/* Floating Control Bar */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-        <div className="flex items-center gap-4 p-2 rounded-full bg-black/80 backdrop-blur-md border border-white/10 shadow-2xl">
-          <Button
-            variant="ghost"
-            size="icon"
-            className={cn("h-12 w-12 rounded-full", isMuted ? "bg-red-500/20 text-red-400 hover:bg-red-500/30 hover:text-red-400" : "bg-white/10 text-white hover:bg-white/20 hover:text-white")}
+      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50">
+        <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 shadow-2xl shadow-black/50">
+          <button
+            className={cn(
+              "h-10 w-10 rounded-lg flex items-center justify-center transition-colors",
+              isMuted ? "bg-red-500/10 text-red-400" : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+            )}
             onClick={toggleMute}
           >
-            {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
-          </Button>
+            {isMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          </button>
 
-          <Button
-            className="h-14 rounded-full shadow-lg px-6 gap-2 bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30"
+          <button
+            className="h-10 rounded-lg px-4 flex items-center gap-2 text-red-400 hover:bg-red-500/10 transition-colors"
             onClick={handleEndExam}
           >
-            <PhoneOff className="h-5 w-5" />
-            <span className="text-sm font-semibold">{examMode === "exam" ? "End Exam" : "End Session"}</span>
-          </Button>
+            <PhoneOff className="h-3.5 w-3.5" />
+            <span className="text-xs font-medium">{examMode === "exam" ? "End Exam" : "End Session"}</span>
+          </button>
         </div>
       </div>
     </>
@@ -782,8 +707,8 @@ function ExamRoomContent({
 export default function ExamPageWrapper() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-black">
-        <Loader2 className="h-8 w-8 animate-spin text-amber-500" />
+      <div className="min-h-screen flex items-center justify-center bg-zinc-950">
+        <Loader2 className="h-5 w-5 animate-spin text-zinc-500" />
       </div>
     }>
       <ExamPage />

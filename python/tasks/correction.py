@@ -93,22 +93,22 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
         student_persona = None
         exam_type = "general"
         try:
-            checkpointer = RedisSaver.from_conn_string(REDIS_URI)
-            checkpoint = checkpointer.get({"configurable": {"thread_id": thread_id}})
+            with RedisSaver.from_conn_string(REDIS_URI) as checkpointer:
+                result = checkpointer.get_tuple({"configurable": {"thread_id": thread_id}})
 
-            if checkpoint and "messages" in checkpoint:
-                messages = [
-                    {"type": msg.type, "content": msg.content}
-                    for msg in checkpoint["messages"]
-                ]
-                # Extract time_per_question, student_persona, exam_type from checkpoint state
-                time_per_question = checkpoint.get("time_per_question")
-                student_persona = checkpoint.get("student_persona")
-                exam_type = checkpoint.get("exam_type", "general")
-            else:
-                # Fallback: try to get from state
-                messages = []
-                print(f"⚠️ No checkpoint found for thread: {thread_id}")
+                if result and result.checkpoint:
+                    state = result.checkpoint.get("channel_values", {})
+                    raw_messages = state.get("messages", [])
+                    messages = [
+                        {"type": msg.type, "content": msg.content}
+                        for msg in raw_messages
+                    ]
+                    time_per_question = state.get("time_per_question")
+                    student_persona = state.get("student_persona")
+                    exam_type = state.get("exam_type", "general")
+                else:
+                    messages = []
+                    print(f"⚠️ No checkpoint found for thread: {thread_id}")
         except Exception as e:
             print(f"⚠️ Error fetching checkpoint: {e}")
             messages = []
@@ -166,7 +166,9 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
                 elif score >= 40: grade = "D"
                 else: grade = "F"
 
+                import uuid
                 supabase.table("CorrectionReport").insert({
+                    "id": str(uuid.uuid4()),
                     "examSessionId": exam_id,
                     "score": int(score),
                     "grade": grade,

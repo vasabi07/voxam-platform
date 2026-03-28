@@ -190,10 +190,10 @@ async def update_connected_time(session_id: str, connected: bool, user_connected
     """
     try:
         supabase = get_supabase_client()
+        from lib.supabase_client import with_updated_at
 
         if connected:
             # User connected - record the time
-            from lib.supabase_client import with_updated_at
             supabase.table("ExamSession").update(with_updated_at({
                 "lastConnectedAt": datetime.now(timezone.utc).isoformat(),
                 "lastDisconnectedAt": None,  # Clear disconnect time
@@ -373,6 +373,8 @@ async def start_exam_agent(
         language: Language code ("en", "ta", "hi", etc.) — drives TTS provider selection
         exam_type: Exam type ("general", "clat_legal_reasoning", etc.)
     """
+    from livekit import rtc
+
     # Initialize async exam agent graph (lazy, first call compiles)
     exam_agent_graph = await get_exam_agent_graph()
 
@@ -455,7 +457,7 @@ async def start_exam_agent(
                 )
                 return duration
 
-    tts_queue = TTSQueue(speak_with_duration, min_gap=0.3)
+    tts_queue = TTSQueue(speak_with_duration, min_gap=0.3, audio_source=audio_source)
     await tts_queue.start()
     print("🔊 TTS Queue started for streaming responses")
 
@@ -466,6 +468,7 @@ async def start_exam_agent(
         if tts_queue.is_speaking:
             print(f"🎤 VAD: Speech confirmed — stopping TTS: '{transcript[:40]}...'")
             tts_queue.interrupt_on_speech()
+            audio_source.clear_queue()  # Flush LiveKit audio buffer immediately
 
     async def apply_guardrails(response: str, current_question: dict | None) -> str:
         """Check response for violations and return hardcoded fallback on violation.
@@ -512,7 +515,8 @@ async def start_exam_agent(
                 ).eq("id", session_id).single().execute()
 
                 # Mark session as abandoned
-                supabase.table("ExamSession").update(with_updated_at({
+                from lib.supabase_client import with_updated_at as _with_updated_at2
+                supabase.table("ExamSession").update(_with_updated_at2({
                     "status": "ABANDONED",
                     "endedAt": datetime.now(timezone.utc).isoformat(),
                 })).eq("id", session_id).execute()
@@ -623,7 +627,8 @@ async def start_exam_agent(
             if session_id:
                 try:
                     supabase = get_supabase_client()
-                    supabase.table("ExamSession").update(with_updated_at({
+                    from lib.supabase_client import with_updated_at as _with_updated_at
+                    supabase.table("ExamSession").update(_with_updated_at({
                         "status": "ABANDONED",
                         "endedAt": datetime.now(timezone.utc).isoformat(),
                     })).eq("id", session_id).execute()
@@ -639,12 +644,20 @@ async def start_exam_agent(
         if not p.identity.startswith("exam-agent"):
             print(f"👤 Participant already in room: {p.identity} (detected post-handler setup)")
             on_participant_connected(p)
+            # Also handle already-published audio tracks
+            for pub in p.track_publications.values():
+                if pub.track and pub.track.kind == rtc.TrackKind.KIND_AUDIO:
+                    print(f"🎧 Found existing audio track from {p.identity}")
+                    on_track_subscribed(pub.track, pub, p)
             break
 
     # Preload first question (done once)
     first_invocation = True
     cached_question = None
     cached_total = None
+
+    # Transcript deduplication (prevents double-processing on interruption race)
+    last_processed = {"text": "", "time": 0.0}
     greeting_sent = False  # Track if greeting has been sent
     greeting_lock = asyncio.Lock()  # Prevent race between connect and first speech
 
@@ -742,9 +755,8 @@ async def start_exam_agent(
                     # Send greeting via data channel
                     await send_data_message(room, "instruction", ai_response)
 
-                    # Send passage data only so frontend shows reading pane during greeting
-                    if cached_question and cached_total:
-                        await send_passage_data(room, cached_question, 0, cached_total)
+                    # Don't send passage/question data yet - wait for student to say "Yes"
+                    # Passage + question are sent when the first question triggers passage-reading flow
 
                     # Open Deepgram TTS WebSocket now (fresh connection, no idle risk)
                     try:
@@ -764,10 +776,6 @@ async def start_exam_agent(
                     except asyncio.TimeoutError:
                         print("⚠️ TTS queue timeout during greeting - continuing anyway")
                     print("✅ Greeting complete")
-
-                    # Now send full question data (question + options) after greeting TTS completes
-                    if cached_question and cached_total:
-                        await send_question_data(room, cached_question, 0, cached_total)
 
                 greeting_sent = True
 
@@ -794,12 +802,20 @@ async def start_exam_agent(
         """
         Process complete user utterance with the exam agent using streaming.
         """
-        nonlocal first_invocation, cached_question, cached_total, greeting_sent
+        nonlocal first_invocation, cached_question, cached_total, greeting_sent, last_processed
 
         try:
             if not full_transcript.strip():
                 print("⚠️ Empty transcript, skipping")
                 return
+
+            # Dedup: skip if same transcript within 2 seconds (interruption race)
+            now = time_module.time()
+            if full_transcript == last_processed["text"] and now - last_processed["time"] < 2.0:
+                print(f"⚠️ Duplicate transcript skipped: '{full_transcript[:40]}...'")
+                return
+            last_processed["text"] = full_transcript
+            last_processed["time"] = now
 
             # Drop any STT that arrives before greeting finishes
             if not greeting_sent:
@@ -1001,16 +1017,13 @@ async def start_exam_agent(
                         # 3. TTS passage intro + full passage text
                         chapter = q.get("passage_chapter", "")
                         section = q.get("passage_section", "")
+                        is_first_passage = prev_pid is None
                         if chapter or section:
-                            passage_intro = f"Here's a new passage from {chapter}, {section}."
+                            passage_intro = f"Here's a passage from {chapter}, {section}." if is_first_passage else f"Here's a new passage from {chapter}, {section}."
                         else:
-                            passage_intro = "Here's the next passage."
+                            passage_intro = "Here's the first passage." if is_first_passage else "Here's the next passage."
                         await tts_queue.enqueue(passage_intro)
-                        passage_text = q.get("passage_text", "")
-                        if passage_text:
-                            for sent in _split_sentences(passage_text):
-                                await tts_queue.enqueue(sent)
-                        await tts_queue.enqueue("Let me know when you're ready for the questions on this passage.")
+                        await tts_queue.enqueue("Take a look at the passage on your screen and let me know when you're ready.")
                         # Wait for TTS to complete
                         try:
                             await asyncio.wait_for(tts_queue.wait_until_empty(), timeout=60.0)
@@ -1048,6 +1061,7 @@ async def start_exam_agent(
                       f"E2E={turn_metrics['e2e_ms']:.0f}ms | "
                       f"STT→Speech={turn_metrics['stt_to_speech_ms']:.0f}ms")
                 print("✅ Agent response complete")
+                last_processed["time"] = time_module.time()  # Extend dedup window through turn
 
                 # Check for time warnings locally (no Redis roundtrip)
                 if exam_start_ts and exam_duration_mins:

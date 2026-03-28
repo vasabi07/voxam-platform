@@ -39,6 +39,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Hold references to background tasks so GC doesn't destroy them
+_background_tasks: set = set()
+
 @app.get("/health")
 async def health():
     return {"status": "ok"}
@@ -985,7 +988,7 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
         # Step 6: Spawn the agent in background
         from agents.realtime_exam import main as start_exam_agent
 
-        asyncio.create_task(
+        task = asyncio.create_task(
             start_exam_agent(
                 room_name=room_name,
                 token=agent_token,
@@ -998,6 +1001,8 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
                 exam_type=request_data.exam_type if hasattr(request_data, 'exam_type') else "general",
             )
         )
+        _background_tasks.add(task)
+        task.add_done_callback(_background_tasks.discard)
 
         print(f"✅ Agent spawned for room: {room_name}")
 
@@ -1247,7 +1252,7 @@ async def start_clat_beta_exam(request_data: CLATBetaExamRequest, user: dict = D
         # Step 4: Spawn exam agent with CLAT type
         from agents.realtime_exam import main as start_exam_agent
 
-        asyncio.create_task(
+        task = asyncio.create_task(
             start_exam_agent(
                 room_name=room_name,
                 token=agent_token,
@@ -1260,6 +1265,8 @@ async def start_clat_beta_exam(request_data: CLATBetaExamRequest, user: dict = D
                 exam_type="clat_legal_reasoning",
             )
         )
+        _background_tasks.add(task)
+        task.add_done_callback(_background_tasks.discard)
 
         print(f"✅ CLAT agent spawned for room: {room_name}")
         print(f"{'='*60}\n")
@@ -1382,9 +1389,9 @@ async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_tok
         # Step 4: Trigger correction (idempotent — skip if report already exists)
         existing_report = supabase.table("CorrectionReport").select("id, score, grade").eq(
             "examSessionId", session_id
-        ).maybe_single().execute()
+        ).limit(1).execute()
 
-        if existing_report and existing_report.data:
+        if existing_report and existing_report.data and len(existing_report.data) > 0:
             print(f"✅ Correction report already exists for session {session_id}, skipping")
             return {
                 "success": True,
@@ -1637,7 +1644,7 @@ async def start_learn_session(request_data: LearnSessionRequest, user: dict = De
         # Spawn the learn agent in background (streaming version)
         from agents.realtime_learn_streaming import main as start_learn_agent
 
-        asyncio.create_task(
+        task = asyncio.create_task(
             start_learn_agent(
                 room_name=room_name,
                 token=agent_token,
@@ -1647,6 +1654,8 @@ async def start_learn_session(request_data: LearnSessionRequest, user: dict = De
                 user_id=user_id  # Required for conversational flow
             )
         )
+        _background_tasks.add(task)
+        task.add_done_callback(_background_tasks.discard)
 
         print(f"✅ Learn agent spawned for room: {room_name}")
 

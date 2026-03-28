@@ -548,7 +548,7 @@ async def connect_to_room(room_name: str, token: str) -> rtc.Room:
 
 async def publish_audio_track(room: rtc.Room) -> tuple[rtc.AudioSource, rtc.LocalAudioTrack]:
     """Create and publish audio source for TTS output."""
-    audio_source = rtc.AudioSource(48000, 1)  # 48kHz, mono
+    audio_source = rtc.AudioSource(48000, 1, queue_size_ms=5000)  # 48kHz, mono, 5s buffer
     audio_track = rtc.LocalAudioTrack.create_audio_track("agent_voice", audio_source)
     await room.local_participant.publish_track(audio_track)
     print("🔊 Published agent audio track for TTS output")

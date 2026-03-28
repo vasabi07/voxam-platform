@@ -215,9 +215,11 @@ class TTSQueue:
         self,
         speak_fn: Callable[[str], Awaitable[float]],  # Returns duration spoken
         min_gap: float = 0.3,  # Minimum gap between messages
+        audio_source=None,  # LiveKit AudioSource for wait_for_playout
     ):
         self.speak_fn = speak_fn
         self.min_gap = min_gap
+        self.audio_source = audio_source
         self.queue: asyncio.Queue[TTSMessage | None] = asyncio.Queue()
         self.worker_task: Optional[asyncio.Task] = None
         self.is_speaking = False
@@ -353,21 +355,20 @@ class TTSQueue:
 
                 try:
                     # Actually speak (streams audio to LiveKit)
-                    import time as _time
-                    start = _time.time()
-                    duration = await self.speak_fn(msg.text)
-                    elapsed = _time.time() - start
+                    await self.speak_fn(msg.text)
 
-                    # Audio plays during streaming, so subtract elapsed time.
-                    # Only wait for remaining playback (if generation was faster
-                    # than audio duration).
-                    remaining = max(0, duration - elapsed)
-                    if remaining > 0:
-                        await asyncio.sleep(remaining)
+                    # Wait for LiveKit to finish playing all queued audio
+                    if self.audio_source and not self._cancel_event.is_set():
+                        try:
+                            await asyncio.wait_for(self.audio_source.wait_for_playout(), timeout=5.0)
+                        except asyncio.TimeoutError:
+                            print("⚠️ wait_for_playout timed out (5s) - continuing")
+                        except Exception:
+                            pass
 
                     # Then add gap between messages for natural pacing
                     gap = max(self.min_gap, msg.min_delay_after)
-                    if gap > 0:
+                    if gap > 0 and not self._cancel_event.is_set():
                         await asyncio.sleep(gap)
 
                 except Exception as e:

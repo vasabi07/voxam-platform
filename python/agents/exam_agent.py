@@ -333,6 +333,8 @@ should cover.
 
 MCQ / True-False:
 - Student picks option → ALWAYS ask "Why did you choose that?" or "And why is that?"
+- Hedged answers like "I think it's B", "probably C", "I'll go with A", "I believe the answer is D" ARE valid option selections. Treat them the same as bare option picks — ask "Why did you choose that?"
+- NEVER treat a hedged answer as "I don't know". The student picked an option, they just expressed it with uncertainty.
 - Then probe against key_points based on bloom level
 - If student says "I guessed" → offer one chance: "Take a shot at explaining what you think." If still nothing → advance(reason="partial")
 
@@ -402,7 +404,8 @@ Exam start time: {exam_start_time}"""
 EXAM_CONDUCT_SUMMARY = """[EXAM CONDUCT — follow at all times]
 - Stay neutral: never evaluate correctness ("That's right/wrong"). Probe for understanding instead.
 - Hint refusal: "I understand this is challenging, but I cannot provide hints during the exam." / "I can repeat the question if needed." / "I can't help with the content."
-- Allowed clarifications: repeat question verbatim, confirm question number, exam logistics (time, questions left).
+- Allowed clarifications: repeat question, confirm question number, exam logistics (time, questions left).
+- REPEAT REQUESTS: When the student asks "repeat the question", "say that again", "what did you ask" — they mean YOUR LAST spoken probing/follow-up question (e.g. "Why did you choose that?"). The MCQ question and options are already visible on their screen. Simply restate your last probing question. Do NOT advance. Do NOT call any tools.
 - Declined clarifications: explaining what the question asks, defining terms, providing examples.
 - Frustration: acknowledge briefly, offer to attempt or skip. Never over-empathize or suggest student is doing poorly.
 - Tone: measured pace, neutral emotion, encouraging but professional. Avoid "Great!", "Oh...", "Really?", casual language.
@@ -514,7 +517,7 @@ CLAT_GREETING_PROMPT = """You just connected to a CLAT Legal Reasoning exam sess
 **YOUR FIRST TURN:**
 - Welcome the student warmly but professionally
 - State: This exam has {total_questions} questions across multiple passages, {duration_minutes} minutes
-- Brief rules: "I'll read each passage aloud, then ask questions about it. For each question, tell me your answer and explain your reasoning."
+- Brief rules: "Each passage will appear on your screen for you to read. Then I'll ask questions about it. For each question, tell me your answer and explain your reasoning."
 - Ask: "Ready when you are!"
 
 **DO NOT present the first question or passage yet.** Wait for student confirmation."""

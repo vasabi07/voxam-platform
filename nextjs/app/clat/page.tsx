@@ -58,9 +58,10 @@ export default function CLATPage() {
 
           <div className="flex items-center gap-4">
             <Link href="/clat/beta">
-              <Button className="rounded-full px-6 h-11 font-medium bg-amber-500 hover:bg-amber-600 text-black">
-                Start CLAT Exam
-                <ArrowRight className="ml-2 h-4 w-4" />
+              <Button className="rounded-full px-4 sm:px-6 h-10 sm:h-11 text-sm font-medium bg-amber-500 hover:bg-amber-600 text-black">
+                <span className="hidden sm:inline">Start CLAT Exam</span>
+                <span className="sm:hidden">Start Exam</span>
+                <ArrowRight className="ml-1.5 h-4 w-4" />
               </Button>
             </Link>
           </div>

@@ -257,7 +257,7 @@ function ResultsContent() {
     useEffect(() => {
         let cancelled = false
         let attempts = 0
-        const MAX_ATTEMPTS = 60 // 3 min at 3s intervals
+        const MAX_ATTEMPTS = 48 // 4 min at 5s intervals
 
         // Progress messages shown while waiting for correction report
         const messages = [
@@ -283,7 +283,7 @@ function ResultsContent() {
                     return
                 }
                 attempts++
-                await new Promise(r => setTimeout(r, 3000))
+                await new Promise(r => setTimeout(r, 5000))
             }
             if (!cancelled) {
                 setError("Report generation is taking longer than expected. Please refresh the page.")

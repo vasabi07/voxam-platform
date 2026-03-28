@@ -277,8 +277,8 @@ export default function CLATPreExamPage() {
             </h2>
             <div className="space-y-3 text-sm text-white/70">
               {[
-                "The AI examiner will read a legal passage aloud. Follow along on screen.",
-                "After the passage, it will ask questions one at a time.",
+                "A legal passage will appear on your screen. Read it carefully, then tell the AI you're ready.",
+                "The AI will ask questions about the passage one at a time.",
                 "Answer by speaking. Say the option letter (A, B, C, D) and explain your reasoning.",
                 "The AI may ask follow-up questions to test your understanding deeper.",
                 "After all questions, you'll receive a detailed correction report.",

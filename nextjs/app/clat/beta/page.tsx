@@ -96,19 +96,19 @@ export default function BetaWaitlistPage() {
                 <p className="text-white/40">We&apos;ll reach out when it&apos;s your turn.</p>
               </motion.div>
             ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+              <form onSubmit={handleSubmit} className="max-w-sm mx-auto space-y-3">
                 <input
                   type="email"
                   required
                   placeholder="your@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="flex-1 h-12 px-5 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-white/30 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/30 transition-colors"
+                  className="w-full h-12 px-5 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-white/30 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/30 transition-colors"
                 />
                 <Button
                   type="submit"
                   disabled={status === "loading"}
-                  className="h-12 rounded-full px-8 font-semibold bg-amber-500 hover:bg-amber-600 text-black disabled:opacity-50"
+                  className="w-full h-12 rounded-xl font-semibold bg-amber-500 hover:bg-amber-600 text-black disabled:opacity-50"
                 >
                   {status === "loading" ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
