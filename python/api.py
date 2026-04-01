@@ -706,7 +706,7 @@ async def ingest_local(request_data: IngestLocalRequest):
     cors_origins = os.getenv("CORS_ORIGINS", "")
     if cors_origins.startswith("https://"):
         raise HTTPException(status_code=404, detail="Not found")
-    """
+
     import time
     from pathlib import Path
     
@@ -845,7 +845,7 @@ class ExamSessionRequest(BaseModel):
     session_id: str  # ExamSession database ID for tracking
     mode: str = "exam"  # "exam" or "learn"
     region: str = "global"  # Geo region (TTS routing is driven by language, not region)
-    language: str = "en"  # "en", "ta" (Tamil), "hi" (Hindi), etc. — drives TTS provider selection
+    language: str = "en"  # "en", "ta" (Tamil), "hi" (Hindi), etc. - drives TTS provider selection
     exam_type: str = "general"  # "general" or "clat_legal_reasoning"
 
 
@@ -1155,7 +1155,7 @@ async def start_clat_beta_exam(request_data: CLATBetaExamRequest, user: dict = D
     Start a CLAT Legal Reasoning beta exam session.
 
     Uses the pre-seeded beta QP (10 questions, 2 passages, 15 min).
-    No document/QP selection needed — just auth token.
+    No document/QP selection needed - just auth token.
     """
     try:
         user_id = user.get("sub")
@@ -1312,10 +1312,10 @@ async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_tok
 
     Idempotent design:
     - Credits: checks `creditsDeducted` flag before deducting, sets it after
-    - Correction: checks if CorrectionReport already exists → returns it instead of re-triggering
+    - Correction: checks if CorrectionReport already exists -> returns it instead of re-triggering
     - Status: marks COMPLETED only if not already COMPLETED/ABANDONED
 
-    Returns immediately — frontend polls /exam-report/{session_id} for the correction report.
+    Returns immediately - frontend polls /exam-report/{session_id} for the correction report.
     """
     try:
         session_id = request_data.session_id
@@ -1355,7 +1355,7 @@ async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_tok
         if session_data.data.get("userId") != user_id:
             return {"error": "Access denied"}
 
-        # Step 2: Deduct credits (idempotent — skip if already done)
+        # Step 2: Deduct credits (idempotent - skip if already done)
         minutes_to_deduct = 0
         if not session_data.data.get("creditsDeducted"):
             total_seconds = session_data.data.get("totalConnectedSeconds", 0)
@@ -1393,7 +1393,7 @@ async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_tok
             })).eq("id", session_id).execute()
             print(f"✅ ExamSession marked as COMPLETED")
 
-        # Step 4: Trigger correction (idempotent — skip if report already exists)
+        # Step 4: Trigger correction (idempotent - skip if report already exists)
         existing_report = supabase.table("CorrectionReport").select("id, score, grade").eq(
             "examSessionId", session_id
         ).limit(1).execute()
