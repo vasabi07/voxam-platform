@@ -639,18 +639,6 @@ async def start_exam_agent(
 
     initial_join_timer = asyncio.create_task(handle_initial_join_timeout())
 
-    # Check for participants who joined before handlers were registered (race condition)
-    for p in room.remote_participants.values():
-        if not p.identity.startswith("exam-agent"):
-            print(f"👤 Participant already in room: {p.identity} (detected post-handler setup)")
-            on_participant_connected(p)
-            # Also handle already-published audio tracks
-            for pub in p.track_publications.values():
-                if pub.track and pub.track.kind == rtc.TrackKind.KIND_AUDIO:
-                    print(f"🎧 Found existing audio track from {p.identity}")
-                    on_track_subscribed(pub.track, pub, p)
-            break
-
     # Preload first question (done once)
     first_invocation = True
     cached_question = None
@@ -876,6 +864,32 @@ async def start_exam_agent(
             prev_state = await exam_agent_graph.aget_state(config)
             prev_index = prev_state.values.get("current_index", 0) if prev_state and prev_state.values else None
             turn_metrics["state_fetch_ms"] = round((time_module.time() - t_state_start) * 1000, 1)
+
+            # First turn after greeting — show passage, ask student to read it
+            was_exam_started = prev_state.values.get("exam_started", False) if prev_state and prev_state.values else True
+            if not was_exam_started and cached_question and cached_total:
+                q = cached_question
+                if q.get("passage_id"):
+                    # Send passage to frontend for reading
+                    await send_passage_data(room, q, 0, cached_total)
+                    print(f"📤 Sent first passage data to frontend")
+                    # TTS: announce passage
+                    chapter = q.get("passage_chapter", "")
+                    section = q.get("passage_section", "")
+                    intro = f"Here's a passage from {chapter}, {section}." if (chapter or section) else "Here's the first passage."
+                    await tts_queue.enqueue(intro)
+                    await tts_queue.enqueue("Take a look at the passage on your screen and let me know when you're ready.")
+                    try:
+                        await asyncio.wait_for(tts_queue.wait_until_empty(), timeout=30.0)
+                    except asyncio.TimeoutError:
+                        pass
+                    # Set waiting_for_passage_ack in graph state so next turn sends question
+                    await exam_agent_graph.aupdate_state(
+                        config,
+                        {"waiting_for_passage_ack": True, "exam_started": True},
+                    )
+                    _pipeline_metrics.append(turn_metrics)
+                    return  # Don't run LLM - just wait for "ready"
 
             # Pre-filter: passage acknowledgment — student said "ready" after passage read
             if prev_state and prev_state.values and prev_state.values.get("waiting_for_passage_ack"):
@@ -1131,6 +1145,18 @@ async def start_exam_agent(
                     on_partial=on_partial_speech,
                 )
             )
+
+    # Check for participants who joined before handlers were registered (race condition)
+    for p in room.remote_participants.values():
+        if not p.identity.startswith("exam-agent"):
+            print(f"👤 Participant already in room: {p.identity} (detected post-handler setup)")
+            on_participant_connected(p)
+            # Also handle already-published audio tracks
+            for pub in p.track_publications.values():
+                if pub.track and pub.track.kind == rtc.TrackKind.KIND_AUDIO:
+                    print(f"🎧 Found existing audio track from {p.identity}")
+                    on_track_subscribed(pub.track, pub, p)
+            break
 
     # Wait for room to close
     print("✅ Exam agent ready and listening...")

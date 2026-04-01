@@ -694,11 +694,18 @@ async def ingest_local(request_data: IngestLocalRequest):
     """
     Ingest a local file synchronously (for testing).
     Bypasses R2 and Celery for quick local testing.
-    
+
     1. Creates Document in Postgres
     2. Runs ingestion pipeline synchronously
     3. Saves questions to Neo4j
     4. Updates Document status to READY
+
+    Blocked in production (when CORS_ORIGINS is set to https://).
+    """
+    # Block in production - this endpoint has no auth and is for local testing only
+    cors_origins = os.getenv("CORS_ORIGINS", "")
+    if cors_origins.startswith("https://"):
+        raise HTTPException(status_code=404, detail="Not found")
     """
     import time
     from pathlib import Path

@@ -355,16 +355,15 @@ class TTSQueue:
 
                 try:
                     # Actually speak (streams audio to LiveKit)
-                    await self.speak_fn(msg.text)
+                    import time as _time
+                    start = _time.time()
+                    duration = await self.speak_fn(msg.text)
+                    elapsed = _time.time() - start
 
-                    # Wait for LiveKit to finish playing all queued audio
-                    if self.audio_source and not self._cancel_event.is_set():
-                        try:
-                            await asyncio.wait_for(self.audio_source.wait_for_playout(), timeout=5.0)
-                        except asyncio.TimeoutError:
-                            print("⚠️ wait_for_playout timed out (5s) - continuing")
-                        except Exception:
-                            pass
+                    # Wait for remaining playback time (audio plays during streaming)
+                    remaining = max(0, duration - elapsed)
+                    if remaining > 0 and not self._cancel_event.is_set():
+                        await asyncio.sleep(remaining)
 
                     # Then add gap between messages for natural pacing
                     gap = max(self.min_gap, msg.min_delay_after)

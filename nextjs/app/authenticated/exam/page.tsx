@@ -46,6 +46,8 @@ const ExamPage = () => {
   const [timerStarted, setTimerStarted] = useState(false) // only start when first question arrives
   const [examDuration, setExamDuration] = useState<number>(60) // minutes
   const [warningsShown, setWarningsShown] = useState<Set<string>>(new Set())
+  const [isEnding, setIsEnding] = useState(false)
+  const [isDisconnected, setIsDisconnected] = useState(false)
   const searchParams = useSearchParams()
 
   // Create room instance with optimizations
@@ -119,7 +121,7 @@ const ExamPage = () => {
     }, 1000)
 
     return () => clearInterval(interval)
-  }, [examStarted, examMode, timeRemaining !== null])
+  }, [examStarted, examMode, timerStarted])
 
   // Time-up notifications and auto-submit
   useEffect(() => {
@@ -237,6 +239,7 @@ const ExamPage = () => {
     // Guard against double-firing (onDisconnected callback + manual call)
     if (isEndingRef.current) return
     isEndingRef.current = true
+    setIsEnding(true)
 
     // Call /end-exam API to trigger correction + credit deduction
     if (sessionInfo?.session_id && sessionInfo.session_id !== "unknown") {
@@ -246,7 +249,7 @@ const ExamPage = () => {
 
         if (session?.access_token) {
           const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-          await fetch(`${apiUrl}/end-exam`, {
+          const response = await fetch(`${apiUrl}/end-exam`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -258,11 +261,33 @@ const ExamPage = () => {
               qp_id: sessionInfo.qp_id,
             }),
           })
+
+          if (!response.ok) {
+            throw new Error(`Server error: ${response.status}`)
+          }
+
+          const data = await response.json()
+          if (data.error) {
+            throw new Error(data.error)
+          }
         }
       } catch (err) {
         console.error("Error calling /end-exam:", err)
+        toast.error("Failed to submit exam", {
+          description: "Please try again. Your progress is saved.",
+          duration: 5000,
+        })
+        // Reset guards so user can retry
+        isEndingRef.current = false
+        setIsEnding(false)
+        return
       }
     }
+
+    // Success - show toast, disconnect, navigate
+    toast.success(examMode === "exam" ? "Exam submitted!" : "Session ended!", {
+      description: examMode === "exam" ? "Your answers have been recorded." : "Your learning session has ended."
+    })
 
     room.disconnect()
 
@@ -274,6 +299,13 @@ const ExamPage = () => {
       setExamStarted(false)
       setSessionInfo(null)
     }
+  }
+
+  const handleDisconnect = () => {
+    // Don't end exam on disconnect - show reconnecting state
+    // Only ignore if user already initiated end
+    if (isEndingRef.current) return
+    setIsDisconnected(true)
   }
 
   return (
@@ -338,7 +370,7 @@ const ExamPage = () => {
               connect={true}
               audio={true}
               video={false}
-              onDisconnected={endExam}
+              onDisconnected={handleDisconnect}
               className="flex-1 flex flex-col h-full"
             >
               <ExamRoomContent
@@ -347,6 +379,9 @@ const ExamPage = () => {
                 onTimerStart={() => setTimerStarted(true)}
                 timeRemaining={timeRemaining}
                 examDuration={examDuration}
+                isEnding={isEnding}
+                isDisconnected={isDisconnected}
+                onReconnected={() => setIsDisconnected(false)}
               />
               <RoomAudioRenderer />
             </LiveKitRoom>
@@ -362,12 +397,18 @@ function ExamRoomContent({
   onTimerStart,
   timeRemaining,
   examDuration,
+  isEnding,
+  isDisconnected,
+  onReconnected,
 }: {
   examMode: "exam" | "learn"
   onEndExam: () => void
   onTimerStart: () => void
   timeRemaining: number | null
   examDuration: number
+  isEnding: boolean
+  isDisconnected: boolean
+  onReconnected: () => void
 }) {
   // Format time as MM:SS
   const formatTime = (seconds: number | null): string => {
@@ -415,7 +456,8 @@ function ExamRoomContent({
 
       switch (payload.type) {
         case "passage":
-          setInstructionMessage(null) // Clear greeting text
+          setInstructionMessage(null)
+          setCurrentQuestion(null) // Clear old question so new passage shows
           setCurrentPassage({
             passageText: payload.passage_text,
             passageChapter: payload.passage_chapter,
@@ -478,13 +520,18 @@ function ExamRoomContent({
 
         case "exam_complete":
           toast.success("All questions answered!", {
-            description: "Your exam is being submitted.",
+            description: examMode === "exam"
+              ? "Your exam is being submitted."
+              : "You can end the session or continue discussing.",
             duration: 5000,
           })
           setQuestionProgress(prev => ({
             current: prev.total,
             total: prev.total,
           }))
+          if (examMode === "exam") {
+            setTimeout(() => onEndExam(), 3000)
+          }
           break
 
         case "instruction":
@@ -503,6 +550,7 @@ function ExamRoomContent({
   useEffect(() => {
     if (remoteParticipants.length > 0) {
       setAgentConnected(true)
+      if (isDisconnected) onReconnected()
     } else {
       setAgentConnected(false)
     }
@@ -516,11 +564,7 @@ function ExamRoomContent({
     }
   }
 
-  // Handle manual exam end with toast
   const handleEndExam = () => {
-    toast.success(examMode === "exam" ? "Exam submitted!" : "Session ended!", {
-      description: examMode === "exam" ? "Your answers have been recorded." : "Your learning session has ended."
-    })
     onEndExam()
   }
 
@@ -531,6 +575,23 @@ function ExamRoomContent({
 
   return (
     <>
+      {/* Connection lost overlay */}
+      {isDisconnected && (
+        <div className="fixed inset-0 z-[60] bg-zinc-950/80 backdrop-blur-sm flex items-center justify-center">
+          <div className="text-center space-y-4">
+            <Loader2 className="h-6 w-6 animate-spin text-zinc-400 mx-auto" />
+            <p className="text-sm text-zinc-300">Connection lost. Reconnecting...</p>
+            <p className="text-xs text-zinc-500">Your progress is saved. Please wait.</p>
+            <button
+              onClick={onEndExam}
+              className="mt-4 text-xs text-red-400 hover:text-red-300 underline"
+            >
+              End exam instead
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <header className="sticky top-0 z-50 flex items-center justify-between px-5 py-2.5 bg-zinc-950 border-b border-zinc-800/60">
         <span className="text-sm font-semibold tracking-tight text-zinc-300" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
@@ -667,7 +728,7 @@ function ExamRoomContent({
                       <span className="text-zinc-500 font-medium shrink-0 w-5 text-right">
                         {String.fromCharCode(65 + idx)}.
                       </span>
-                      <span className="text-zinc-400 leading-relaxed">{option}</span>
+                      <span className="text-zinc-400 leading-relaxed">{option.replace(/^[A-Da-d][\.\)]\s*/, '')}</span>
                     </div>
                   ))}
                 </div>
@@ -690,12 +751,36 @@ function ExamRoomContent({
             {isMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
           </button>
 
+          {/* Voice visualizer */}
+          {(state === "speaking" || state === "listening") && (
+            <BarVisualizer
+              state={state}
+              barCount={5}
+              demo={true}
+              centerAlign
+              className={cn(
+                "h-8 w-16 bg-transparent rounded-lg",
+                state === "speaking" ? "[&_div]:bg-amber-400/70" : "[&_div]:bg-emerald-400/70"
+              )}
+            />
+          )}
+
           <button
-            className="h-10 rounded-lg px-4 flex items-center gap-2 text-red-400 hover:bg-red-500/10 transition-colors"
+            className="h-10 rounded-lg px-4 flex items-center gap-2 text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleEndExam}
+            disabled={isEnding}
           >
-            <PhoneOff className="h-3.5 w-3.5" />
-            <span className="text-xs font-medium">{examMode === "exam" ? "End Exam" : "End Session"}</span>
+            {isEnding ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span className="text-xs font-medium">Submitting...</span>
+              </>
+            ) : (
+              <>
+                <PhoneOff className="h-3.5 w-3.5" />
+                <span className="text-xs font-medium">{examMode === "exam" ? "End Exam" : "End Session"}</span>
+              </>
+            )}
           </button>
         </div>
       </div>
