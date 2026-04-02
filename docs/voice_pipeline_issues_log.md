@@ -1,6 +1,72 @@
-# Voice Pipeline Issues Log (March 26-28, 2026)
+# Voice Pipeline Issues Log
 
-Issues encountered during CLAT beta local testing of the exam voice pipeline.
+Issues encountered during CLAT beta testing of the exam voice pipeline.
+
+---
+
+## Phase 2: First Production Beta Test (April 2, 2026)
+
+Issues discovered during the first live beta test on production.
+
+### 13. Passage Transition - Q6 Text Spoken Before Passage Intro
+**When**: Production beta test, April 2
+**Symptom**: Q6 text was spoken BEFORE "here is the next passage, let me know when you're ready". Then "yes"/"I'm ready" was ignored. Saying "we can move on" skipped Q6 entirely.
+**Root cause (3 sub-bugs)**:
+- **Bug A - `_is_passage_transition` flag lost during checkpointing**: The leading underscore caused the field to be dropped during Redis checkpoint serialization between advance -> summarization -> agent nodes. Agent node saw `is_passage_transition=False`, output full Q6 text instead of just the transition comment. In `realtime_exam.py`, passage transition WAS detected via passage_id comparison, so passage intro was queued to TTS - but `final_response` already contained Q6 text, which got enqueued FIRST.
+- **Bug B - "Yes"/"I'm ready" classified as filler**: The interruption classifier in `tts_queue.py` treated "yes", "okay", "I'm ready" as `ACKNOWLEDGMENT` (filler). When TTS was still playing the passage intro and student said "ready", it was classified as ACKNOWLEDGMENT and returned early. The passage ack never reached the graph.
+- **Bug C - `waiting_for_passage_ack` not surviving checkpoint**: The advance node set `waiting_for_passage_ack=True`, but the flag showed as `False` in the final state after the graph invocation, so the realtime handler's ack check never fired.
+**Fix**:
+- Renamed `_is_passage_transition` to `is_passage_transition` (removed underscore) so it survives Redis serialization.
+- Added override in `realtime_exam.py`: when `waiting_for_passage_ack=True` in graph state, ACKNOWLEDGMENT classification is overridden to process as real input.
+- Ensured `waiting_for_passage_ack` persists through the checkpoint chain.
+**Files**: `python/agents/exam_agent.py`, `python/agents/realtime_exam.py`
+**Status**: Fixed
+
+### 14. Option Text Recital Counts as Key Point Coverage
+**When**: Production beta test, April 2
+**Symptom**: Student said "B, The classification must be based on an intelligible differentia, and the differentia must have a rational nexus to the object of the legislation" (reading back the option text verbatim). Agent advanced immediately to next question without probing "Why did you choose that?"
+**Root cause**: Two-part failure. (1) `_check_key_point_coverage` had an option recital filter that correctly excluded the verbatim text from key point matching, resulting in `is_covered=False`. But (2) when `is_covered=False`, no system signal was injected at all - neither advance nor probe. The LLM saw what looked like a complete, correct answer and called `advance_to_next_question` on its own.
+**Fix**: Added a new return value `has_option_recital` from `_check_key_point_coverage`. When option recital is detected and key points are not genuinely covered, a counter-signal is injected: "Student just recited the option text verbatim. This is NOT reasoning. Ask them to explain in their own words. Do NOT advance."
+**Files**: `python/agents/exam_agent.py`
+**Status**: Fixed
+
+### 15. Results Page Text Unreadable in CLAT Dark Mode
+**When**: Production beta test, April 2
+**Symptom**: Text on the correction report page appears black on dark background, making it unreadable.
+**Root cause**: Many text elements don't use the `isClat` conditional styling. The page has a `mutedText` variable (`isClat ? "text-white/50" : "text-muted-foreground"`) but it's inconsistently applied. Affected: question text in QuestionCard, strengths/weaknesses list items, study recommendations, "Exam Results" heading, multiple CardTitle elements.
+**Fix**: Add `isClat` conditional text colors to all affected elements.
+**Files**: `nextjs/app/authenticated/exam/[sessionId]/results/page.tsx`
+**Status**: Pending
+
+### 16. Login Redirect Lost After OAuth
+**When**: Production beta test, April 2
+**Symptom**: After Google OAuth, user lands on `/coming-soon` instead of `/clat/pre-exam`.
+**Root cause**: Supabase drops query params during OAuth redirect. The `?next=/clat/pre-exam` param never reaches `/auth/callback`. The callback defaults to `/coming-soon`.
+**Fix**: Store `next` destination in a cookie before OAuth redirect, read cookie in callback, redirect there, delete cookie.
+**Files**: `nextjs/app/login/page.tsx`, `nextjs/app/auth/callback/route.ts`
+**Status**: Pending
+
+### 17. No LangSmith Tracing for Beta Sessions
+**When**: Production beta test, April 2
+**Symptom**: No observability into beta tester exam sessions. Can't trace LLM calls, tool invocations, or state transitions.
+**Root cause**: No LangSmith/LangChain tracing env vars configured.
+**Fix**: Add `LANGCHAIN_TRACING_V2=true`, `LANGCHAIN_API_KEY`, `LANGCHAIN_PROJECT=voxam-clat-beta` to `.env` on VM. LangGraph auto-detects these.
+**Files**: VM `.env` only (no code changes)
+**Status**: Pending
+
+### 18. Correction Report Slow on DeepInfra
+**When**: Production beta test, April 2
+**Symptom**: Correction report generation takes too long via DeepInfra Kimi-K2-Thinking.
+**Root cause**: DeepInfra latency for reasoning model.
+**Fix**: Switch to Groq which now offers Kimi K2 on their LPU infrastructure. Change `base_url` and `api_key` in correction agent.
+**Files**: `python/agents/correction_agent.py`
+**Status**: Pending
+
+---
+
+## Phase 1: Local Testing (March 26-28, 2026)
+
+Issues encountered during initial local CLAT beta testing.
 
 ---
 

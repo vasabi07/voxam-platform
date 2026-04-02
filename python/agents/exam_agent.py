@@ -1003,22 +1003,44 @@ def check_time_warnings(state: State) -> tuple[Optional[str], dict]:
     return None, state_updates
 
 
-def _check_key_point_coverage(messages: list, key_points: list[str]) -> tuple[bool, int, int]:
+def _check_key_point_coverage(messages: list, key_points: list[str], options: list[str] | None = None) -> tuple[bool, int, int, bool]:
     """Check if recent student messages cover the key points.
 
-    Returns (is_covered, covered_count, total_count)
+    Returns (is_covered, covered_count, total_count, has_option_recital)
+
+    If options are provided, filters out student messages that are just
+    reciting an option verbatim (not genuine reasoning).
     """
     if not key_points:
-        return False, 0, 0
+        return False, 0, 0, False
 
     # Collect recent human messages (last 6 messages to catch current question's exchanges)
-    student_text = " ".join(
+    human_messages = [
         m.content.lower() for m in messages[-6:]
         if isinstance(m, HumanMessage) and m.content
-    )
+    ]
+
+    # Filter out messages that are just reciting an option text
+    has_option_recital = False
+    if options and human_messages:
+        opt_words_sets = [set(opt.lower().split()) for opt in options]
+        filtered = []
+        for msg in human_messages:
+            msg_words = set(msg.split())
+            is_option_recital = any(
+                len(msg_words & opt_set) / max(len(opt_set), 1) > 0.7
+                for opt_set in opt_words_sets
+            )
+            if is_option_recital:
+                has_option_recital = True
+            else:
+                filtered.append(msg)
+        human_messages = filtered
+
+    student_text = " ".join(human_messages)
 
     if not student_text:
-        return False, 0, len(key_points)
+        return False, 0, len(key_points), has_option_recital
 
     # Legal stop words that appear in nearly any legal answer — filter to avoid false positives
     legal_stop_words = frozenset({"argument", "strongest", "principle", "based", "case", "court",
@@ -1039,7 +1061,7 @@ def _check_key_point_coverage(messages: list, key_points: list[str]) -> tuple[bo
 
     total = len(key_points)
     is_covered = covered >= max(1, total * 0.8)  # 80% threshold
-    return is_covered, covered, total
+    return is_covered, covered, total, has_option_recital
 
 
 def build_question_context(state: State) -> str:
@@ -1296,10 +1318,14 @@ If you notice improvement on previously weak concepts, briefly acknowledge it.
     if state.get("waiting_for_passage_ack"):
         pass  # Skip advance signal — student hasn't answered yet, just acknowledged passage
     elif not state.get("just_advanced") and state.get("exam_started"):
-        is_covered, covered, total = _check_key_point_coverage(state["messages"], key_points)
+        is_covered, covered, total, has_option_recital = _check_key_point_coverage(state["messages"], key_points, q.get("options"))
         remaining_probes = max(0, 2 - follow_ups)
 
-        if is_covered and remaining_probes == 0:
+        if has_option_recital and not is_covered:
+            # Student just read back the option text — not genuine reasoning
+            advance_signal = f"\n\n[SYSTEM: The student just recited the option text verbatim instead of explaining their reasoning. This does NOT count as understanding. Do NOT advance. Ask them to explain WHY they chose that option in their own words - what reasoning from the passage led them to that answer? Do NOT call advance_to_next_question.]\n"
+            print(f"🔁 Option recital detected — forcing probe")
+        elif is_covered and remaining_probes == 0:
             # 3rd probe or later — advance now
             advance_signal = f"\n\n[SYSTEM: Student's answer covers {covered}/{total} key points after {follow_ups} probes. ADVANCE NOW. Call advance_to_next_question(reason=\"answered\"). Do NOT ask another follow-up.]\n"
             print(f"✅ Key points covered ({covered}/{total}) after {follow_ups} probes, signaling advance")
@@ -1366,8 +1392,10 @@ If you notice improvement on previously weak concepts, briefly acknowledge it.
         recent_messages = [HumanMessage(content="[Session connected]")]
     messages = [system_message] + recent_messages
 
-    if state.get("waiting_for_passage_ack"):
+    if state.get("waiting_for_passage_ack") and not state.get("just_advanced"):
         # Student acknowledged passage (said "ready") — now present the question
+        # Guard: only when NOT just_advanced (just_advanced means we just came from
+        # the advance node in the same invocation, not from the student saying "ready")
         q = state.get("current_question")
         if q:
             idx = state.get("current_index", 0) + 1
