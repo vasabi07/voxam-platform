@@ -18,8 +18,10 @@ export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
 
-  // If a "next" param was passed (e.g. /login?next=/dashboard), redirect there
-  const next = searchParams.get('next') ?? '/coming-soon'
+  // Read next destination from query param or cookie (OAuth drops query params)
+  const cookieStore = await cookies()
+  const cookieNext = cookieStore.get('auth_next')?.value
+  const next = searchParams.get('next') || cookieNext || '/coming-soon'
 
   if (code) {
     const supabase = await createClient()
@@ -102,8 +104,10 @@ export async function GET(request: Request) {
         // Don't block login on user creation failure
       }
 
-      // Success! Redirect to the dashboard or home page
-      return NextResponse.redirect(`${origin}${next}`)
+      // Success! Redirect to the destination, clear auth_next cookie
+      const response = NextResponse.redirect(`${origin}${next}`)
+      response.cookies.delete('auth_next')
+      return response
     }
   }
 

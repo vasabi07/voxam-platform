@@ -110,7 +110,7 @@ class State(MessagesState):
     passage_performance: Optional[dict] = None  # Aggregated stats for just-completed passage
     pre_advance_content: Optional[str] = None  # Graceful transition text from AIMessage before advance
     waiting_for_passage_ack: bool = False        # True when new passage read, waiting for student "ready"
-    _is_passage_transition: bool = False          # Internal flag: current advance is a passage transition
+    is_passage_transition: bool = False          # Internal flag: current advance is a passage transition
 
 
 
@@ -1392,14 +1392,14 @@ If you notice improvement on previously weak concepts, briefly acknowledge it.
         if q:
             idx = state.get("current_index", 0) + 1
             # Check if this is a passage transition (flag set by advance_question)
-            if state.get("_is_passage_transition"):
+            if state.get("is_passage_transition"):
                 # Passage transition — output only the transition comment.
                 # Passage reading + "ready?" handled by realtime_exam.py.
                 if pre_advance:
                     response = AIMessage(content=pre_advance)
                 else:
                     response = AIMessage(content="Let's move to the next section.")
-                state["_is_passage_transition"] = False
+                state["is_passage_transition"] = False
                 # Keep waiting_for_passage_ack = True — cleared on next student turn
             else:
                 text = f"Question {idx}: {q['text']}"
@@ -1610,7 +1610,7 @@ def advance_question(state: State) -> Command:
 
     if is_passage_transition:
         updates["waiting_for_passage_ack"] = True
-        updates["_is_passage_transition"] = True
+        updates["is_passage_transition"] = True
         return Command(update=updates, goto="summarization")
     return Command(update=updates, goto="agent")
 

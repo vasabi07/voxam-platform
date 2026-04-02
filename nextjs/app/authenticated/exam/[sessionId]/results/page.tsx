@@ -166,11 +166,11 @@ function QuestionCard({ question, index, isClat }: { question: QuestionResult; i
                     {question.is_correct === true && <CheckCircle2 className="h-4 w-4 text-green-500" />}
                     {question.is_correct === false && <XCircle className="h-4 w-4 text-red-500" />}
                 </div>
-                <span className="text-sm font-bold">{Math.round(question.score * 100)}%</span>
+                <span className={`text-sm font-bold ${isClat ? "text-white" : ""}`}>{Math.round(question.score * 100)}%</span>
             </div>
 
             {/* Question Text */}
-            <p className="text-sm font-medium mb-2">{question.question_text}</p>
+            <p className={`text-sm font-medium mb-2 ${isClat ? "text-white" : ""}`}>{question.question_text}</p>
 
             {/* User Answer Summary (if available) */}
             {question.user_answer_summary && (
@@ -389,7 +389,7 @@ function ResultsContent() {
                         <ArrowLeft className="h-5 w-5" />
                     </Button>
                     <div>
-                        <h1 className="text-2xl font-bold">Exam Results</h1>
+                        <h1 className={`text-2xl font-bold ${isClat ? "text-white" : ""}`}>Exam Results</h1>
                         <p className={mutedText}>{report.examSession.document.title}</p>
                     </div>
                 </div>
@@ -411,7 +411,7 @@ function ResultsContent() {
                             <div className="flex-1 max-w-md w-full space-y-2">
                                 <div className="flex justify-between">
                                     <span className={mutedText}>Score</span>
-                                    <span className="font-bold">{report.score}%</span>
+                                    <span className={`font-bold ${isClat ? "text-white" : ""}`}>{report.score}%</span>
                                 </div>
                                 <Progress value={report.score} className={`h-3 ${getScoreColor(report.score)}`} />
                                 {report.reportJson?.questions_attempted !== undefined && (
@@ -428,7 +428,7 @@ function ResultsContent() {
                 {hasBloomData && (
                     <Card className={cardCls}>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
+                            <CardTitle className={`flex items-center gap-2 ${isClat ? "text-white" : ""}`}>
                                 <Brain className={`h-5 w-5 ${isClat ? "text-amber-400" : "text-primary"}`} />
                                 Bloom&apos;s Taxonomy Analysis
                             </CardTitle>
@@ -446,7 +446,7 @@ function ResultsContent() {
                                     return (
                                         <div key={level.key} className="text-sm">
                                             <div className="flex items-center justify-between">
-                                                <span className="font-medium">{level.label}</span>
+                                                <span className={`font-medium ${isClat ? "text-white" : ""}`}>{level.label}</span>
                                                 <span className={`font-bold ${score >= 70 ? 'text-green-500' : score >= 40 ? 'text-yellow-500' : 'text-red-500'}`}>
                                                     {Math.round(score)}%
                                                 </span>
@@ -463,7 +463,7 @@ function ResultsContent() {
                 {/* Summary */}
                 <Card className={cardCls}>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
+                        <CardTitle className={`flex items-center gap-2 ${isClat ? "text-white" : ""}`}>
                             <Target className="h-5 w-5" />
                             Overall Feedback
                         </CardTitle>
@@ -487,7 +487,7 @@ function ResultsContent() {
                                 {report.strengths.map((strength, idx) => (
                                     <li key={idx} className="flex items-start gap-2">
                                         <CheckCircle2 className="h-4 w-4 text-green-500 mt-1 shrink-0" />
-                                        <span className="text-sm">{strength}</span>
+                                        <span className={`text-sm ${isClat ? "text-white/70" : ""}`}>{strength}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -506,7 +506,7 @@ function ResultsContent() {
                                 {report.weaknesses.map((weakness, idx) => (
                                     <li key={idx} className="flex items-start gap-2">
                                         <XCircle className="h-4 w-4 text-amber-500 mt-1 shrink-0" />
-                                        <span className="text-sm">{weakness}</span>
+                                        <span className={`text-sm ${isClat ? "text-white/70" : ""}`}>{weakness}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -517,7 +517,7 @@ function ResultsContent() {
                 {/* Recommendations */}
                 <Card className={cardCls}>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
+                        <CardTitle className={`flex items-center gap-2 ${isClat ? "text-white" : ""}`}>
                             <BookOpen className="h-5 w-5" />
                             Study Recommendations
                         </CardTitle>
@@ -527,7 +527,7 @@ function ResultsContent() {
                             {report.recommendations.map((rec, idx) => (
                                 <li key={idx} className={`flex items-start gap-3 p-3 rounded-lg ${isClat ? "bg-white/5" : "bg-muted/50"}`}>
                                     <Badge variant="outline" className={`shrink-0 ${isClat ? "border-white/20 text-white/70" : ""}`}>{idx + 1}</Badge>
-                                    <span className="text-sm">{rec}</span>
+                                    <span className={`text-sm ${isClat ? "text-white/70" : ""}`}>{rec}</span>
                                 </li>
                             ))}
                         </ul>
@@ -538,7 +538,7 @@ function ResultsContent() {
                 {report.reportJson?.question_results && report.reportJson.question_results.length > 0 && (
                     <Card className={cardCls}>
                         <CardHeader>
-                            <CardTitle>Question-by-Question Analysis</CardTitle>
+                            <CardTitle className={isClat ? "text-white" : ""}>Question-by-Question Analysis</CardTitle>
                             <CardDescription className={isClat ? "text-white/40" : ""}>
                                 Click on each question to see detailed feedback, key points, and improvement tips
                             </CardDescription>

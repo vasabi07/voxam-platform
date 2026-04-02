@@ -820,9 +820,16 @@ async def start_exam_agent(
                 print(f"🎯 Interruption detected! Intent: {intent.value}")
 
                 if intent == InterruptionIntent.ACKNOWLEDGMENT:
-                    # "okay", "sure" → ignore
-                    print("✅ Acknowledgment — ignoring")
-                    return
+                    # Check if we're waiting for passage ack — "yes"/"ready" IS the ack
+                    quick_state = await exam_agent_graph.aget_state(config)
+                    if quick_state and quick_state.values and quick_state.values.get("waiting_for_passage_ack"):
+                        print("📖 Passage ack detected — processing as input")
+                        await tts_queue.clear_and_interrupt()
+                        # Fall through to graph invocation
+                    else:
+                        # "okay", "sure" → ignore (filler during TTS)
+                        print("✅ Acknowledgment — ignoring")
+                        return
                 elif intent == InterruptionIntent.CANCEL:
                     # "stop", "wait" → clear queue (TTS may already be stopped)
                     print("🛑 Cancel — clearing TTS queue")

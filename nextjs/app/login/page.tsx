@@ -60,12 +60,16 @@ function LoginPageContent() {
     // Redirect: explicit ?next param > CLAT subdomain detection > default
     const isClat = typeof window !== 'undefined' && location.hostname === 'clat.voxam.in'
     const callbackNext = nextUrl || (isClat ? '/clat/pre-exam' : null)
-    const nextParam = callbackNext ? `?next=${callbackNext}` : ''
+
+    // Store next destination in cookie - Supabase OAuth drops query params
+    if (callbackNext) {
+      document.cookie = `auth_next=${callbackNext};path=/;max-age=600;SameSite=Lax`
+    }
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${location.origin}/auth/callback${nextParam}`,
+        redirectTo: `${location.origin}/auth/callback`,
       },
     })
 
