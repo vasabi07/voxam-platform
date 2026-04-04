@@ -54,7 +54,29 @@ Issues discovered during the first live beta test on production.
 **Files**: VM `.env` only (no code changes)
 **Status**: Pending
 
-### 18. Correction Report Slow on DeepInfra
+### 18. Agent Skips Probing When Student Gives Option + Reasoning Together
+**When**: Production beta test, April 2; confirmed via local replay April 4
+**Symptom**: When student gives answer and reasoning in one message (e.g., "B, because the Anwar Ali Sarkar test requires intelligible differentia and rational nexus"), the agent advances immediately to the next question without any follow-up probing. 8/10 questions had zero probing in the beta test.
+**Root cause**: Two compounding issues:
+- **Conflicting prompt instructions**: The CLAT prompt had "ADVANCE DECISIVELY: One good explanation = advance" (line 441) directly contradicting "If they've been probed at least twice, advance" (line 484). The general prompt also had "If the student's EXPLANATION covers ALL key_points, you MUST call advance. Do NOT ask another follow-up" (line 355). The LLM followed the "advance immediately" rules because they were labeled MANDATORY and DECISIVELY.
+- **No code-level enforcement**: The advance_signal system only injected guidance when `is_covered=True` (telling the LLM to probe more), but the LLM ignored these signals and called `advance_to_next_question` directly. No code prevented the tool from executing.
+**Fix (three layers)**:
+1. **Prompt alignment**: Replaced "ADVANCE DECISIVELY / One good explanation = advance" with "ALWAYS PROBE BEFORE ADVANCING: Even if the student gives a perfect answer, you MUST ask at least one follow-up before advancing." Updated both general and CLAT prompts to be consistent.
+2. **Hard guard in advance node**: Added code check in `advance_question()` that rejects the tool call when `follow_up_count < 1` and `reason="answered"`. Returns a ToolMessage error telling the LLM to probe first. The error message is context-aware: bare option gets "ask WHY", option+reasoning gets "probe deeper" (e.g., counterarguments, passage evidence, specific legal elements).
+3. **Option recital detection**: When student reads back the option text verbatim, a counter-signal is injected telling the LLM this is NOT genuine reasoning.
+**Testing**: Local replay test confirmed 10/10 questions probed (vs 2/10 before fix). Probes are contextual - "What's the strongest counterargument?", "Which specific facts in the passage?" - not generic "why did you choose that?" when reasoning was already given.
+**Files**: `python/agents/exam_agent.py`
+**Status**: Fixed
+
+### 19. Correction Report Question Numbers Off-by-One
+**When**: Production beta test, April 2
+**Symptom**: Correction report shows Q2-Q11 instead of Q1-Q10. No Q1 exists.
+**Root cause**: The correction prompt doesn't specify that `question_index` in `QuestionResult` must be 0-based. The LLM naturally outputs 1-based indices (first question = 1). Frontend at `results/page.tsx:154` does `Q{question.question_index + 1}` expecting 0-based input. So LLM outputs 1 → frontend shows Q2, etc.
+**Fix**: Pending - add explicit 0-based instruction to prompt and pre-index questions in the data passed to the LLM.
+**Files**: `python/agents/correction_agent.py`, `nextjs/app/authenticated/exam/[sessionId]/results/page.tsx`
+**Status**: Pending
+
+### 20. Correction Report Slow on DeepInfra
 **When**: Production beta test, April 2
 **Symptom**: Correction report generation takes too long via DeepInfra Kimi-K2-Thinking.
 **Root cause**: DeepInfra latency for reasoning model.
