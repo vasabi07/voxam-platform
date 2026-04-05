@@ -6,9 +6,11 @@ import { LiveKitRoom, RoomAudioRenderer, useVoiceAssistant, useLocalParticipant,
 import "@livekit/components-styles"
 import { Room } from "livekit-client"
 import { v4 as uuidv4 } from "uuid"
+import { Source_Serif_4 } from "next/font/google"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
-import { BarVisualizer } from "@/components/ui/bar-visualizer"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Mic,
   MicOff,
@@ -16,9 +18,17 @@ import {
   Loader2,
   AlertTriangle,
   Clock,
+  BookOpen,
+  HelpCircle,
 } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
+
+const serifFont = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-serif-passage",
+})
 
 interface ExamSessionResponse {
   success: boolean
@@ -309,7 +319,7 @@ const ExamPage = () => {
   }
 
   return (
-    <div className="relative flex h-screen w-full flex-col overflow-hidden bg-zinc-950 text-zinc-100 selection:bg-zinc-700/40">
+    <div className={cn(serifFont.variable, "relative flex h-screen w-full flex-col overflow-hidden bg-zinc-950 text-zinc-100 selection:bg-zinc-700/40")}>
 
       {!examStarted ? (
         <div className="flex-1 flex items-center justify-center p-4 md:p-8">
@@ -417,8 +427,12 @@ function ExamRoomContent({
     const secs = seconds % 60
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`
   }
-  const { state } = useVoiceAssistant()
+  const { state, agentTranscriptions } = useVoiceAssistant()
   const { localParticipant } = useLocalParticipant()
+
+  // Get latest agent caption for the voice UI
+  const lastTranscription = agentTranscriptions?.[agentTranscriptions.length - 1]
+  const agentCaption = state === "speaking" && lastTranscription?.text ? lastTranscription.text : ""
   const [isMuted, setIsMuted] = useState(false)
   const remoteParticipants = useRemoteParticipants()
   const [agentConnected, setAgentConnected] = useState(false)
@@ -593,13 +607,13 @@ function ExamRoomContent({
       )}
 
       {/* Header */}
-      <header className="sticky top-0 z-50 flex items-center justify-between px-5 py-2.5 bg-zinc-950 border-b border-zinc-800/60">
+      <header className="sticky top-0 z-50 flex items-center justify-between px-5 py-2.5 bg-zinc-950/95 backdrop-blur-sm border-b border-zinc-800/60">
         <span className="text-sm font-semibold tracking-tight text-zinc-300" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           {/* Progress */}
           <span className="text-xs text-zinc-500 font-medium tabular-nums">
-            {questionProgress.current}<span className="text-zinc-700 mx-0.5">/</span>{questionProgress.total}
+            Q{questionProgress.current}<span className="text-zinc-700 mx-0.5">/</span>{questionProgress.total}
           </span>
 
           {/* Timer */}
@@ -614,22 +628,6 @@ function ExamRoomContent({
             </span>
           )}
 
-          {/* Voice state */}
-          {(state === "speaking" || state === "listening") && (
-            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md">
-              <div className={cn(
-                "h-1.5 w-1.5 rounded-full",
-                state === "listening" ? "bg-emerald-400 animate-pulse" : "bg-amber-400 animate-pulse"
-              )} />
-              <span className={cn(
-                "text-xs font-medium",
-                state === "listening" ? "text-emerald-400" : "text-amber-400"
-              )}>
-                {state === "listening" ? "Listening" : "Speaking"}
-              </span>
-            </div>
-          )}
-
           {/* Connection */}
           <div className={cn(
             "h-1.5 w-1.5 rounded-full",
@@ -638,152 +636,238 @@ function ExamRoomContent({
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 overflow-y-auto pb-28">
-        <div className="w-full max-w-3xl mx-auto px-6 py-8">
-
-          {/* Passage */}
-          {activePassage?.passageText ? (
-            <div className="mb-8">
-              <p className="text-[11px] uppercase tracking-widest text-zinc-600 font-medium mb-4">
-                {activePassage.passageChapter || "Passage"}
-                {activePassage.passageSection ? ` \u00B7 ${activePassage.passageSection}` : ""}
-              </p>
-              <div className="text-[15px] leading-[1.85] text-zinc-300 max-w-prose whitespace-pre-wrap">
-                {activePassage.passageText}
-              </div>
-            </div>
-          ) : (
-            !currentQuestion && (
-              <div className="flex flex-col items-center justify-center py-24 text-center">
-                {instructionMessage ? (
-                  <>
-                    <BarVisualizer
-                      state="speaking"
-                      barCount={5}
-                      demo={true}
-                      className="h-8 w-20 bg-transparent mb-6 [&_div]:bg-amber-400/60"
-                      centerAlign
-                    />
-                    <p className="text-sm text-zinc-400 max-w-sm leading-relaxed whitespace-pre-line">{instructionMessage}</p>
-                  </>
-                ) : (
-                  <>
-                    <div className="h-1.5 w-1.5 rounded-full bg-zinc-600 animate-pulse mb-6" />
-                    <p className="text-sm text-zinc-500">Connecting to examiner...</p>
-                  </>
-                )}
-              </div>
-            )
-          )}
-
-          {/* Question */}
-          {currentQuestion && (
-            <>
-              {activePassage?.passageText && (
-                <div className="border-t border-zinc-800/60 my-8" />
-              )}
-
-              <div className="mb-6">
-                <div className="flex items-baseline gap-3 mb-4">
-                  <span className="text-xs font-medium text-zinc-600 uppercase tracking-wider">
-                    Q{currentQuestion.questionNumber}
-                  </span>
-                  {currentQuestion.difficulty && (
-                    <span className={cn(
-                      "text-[10px] uppercase tracking-wider font-medium",
-                      currentQuestion.difficulty === "advanced" ? "text-red-400/70" :
-                      currentQuestion.difficulty === "intermediate" ? "text-amber-400/70" :
-                      "text-zinc-600"
-                    )}>
-                      {currentQuestion.difficulty}
-                    </span>
-                  )}
-                </div>
-
-                <p className="text-[15px] leading-[1.75] text-zinc-200 whitespace-pre-wrap">
-                  {currentQuestion.text}
-                </p>
-
-                {currentQuestion.imageUrl && (
-                  <img
-                    src={currentQuestion.imageUrl}
-                    alt="Question image"
-                    className="mt-4 rounded-lg max-h-56 object-contain border border-zinc-800"
-                  />
-                )}
-              </div>
-
-              {/* Options */}
-              {currentQuestion.options && currentQuestion.options.length > 0 && (
-                <div className="space-y-0 border-t border-zinc-800/60 pt-5">
-                  {currentQuestion.options.map((option, idx) => (
-                    <div
-                      key={idx}
-                      className={cn(
-                        "flex items-start gap-3 py-3 text-sm",
-                        idx < currentQuestion.options!.length - 1 && "border-b border-zinc-800/40"
-                      )}
-                    >
-                      <span className="text-zinc-500 font-medium shrink-0 w-5 text-right">
-                        {String.fromCharCode(65 + idx)}.
-                      </span>
-                      <span className="text-zinc-400 leading-relaxed">{option.replace(/^[A-Da-d][\.\)]\s*/, '')}</span>
-                    </div>
+      {/* Pre-exam: waiting for connection / greeting */}
+      {!activePassage?.passageText && !currentQuestion && (
+        <main className="flex-1 flex items-center justify-center">
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+            {instructionMessage ? (
+              <>
+                <div className="flex items-center gap-[3px] h-5 mb-6">
+                  {[4,7,5,8,4,6,3].map((h, i) => (
+                    <div key={i} className="w-[2.5px] rounded-full bg-amber-400/60 animate-[waveform_0.8s_ease-in-out_infinite_alternate]" style={{ height: `${h*2.2}px`, animationDelay: `${i*80}ms` }} />
                   ))}
                 </div>
-              )}
-            </>
-          )}
-        </div>
-      </main>
+                <p className="text-sm text-zinc-400 max-w-sm leading-relaxed whitespace-pre-line">{instructionMessage}</p>
+              </>
+            ) : (
+              <>
+                <div className="h-1.5 w-1.5 rounded-full bg-zinc-600 animate-pulse mb-6" />
+                <p className="text-sm text-zinc-500">Connecting to examiner...</p>
+              </>
+            )}
+          </div>
+        </main>
+      )}
 
-      {/* Floating Control Bar */}
-      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50">
-        <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 shadow-2xl shadow-black/50">
+      {/* Desktop: Split Pane (passage left, question right) */}
+      {(activePassage?.passageText || currentQuestion) && (
+        <>
+          <div className="hidden md:grid md:grid-cols-2 flex-1" style={{ height: "calc(100vh - 45px - 44px)" }}>
+            {/* Left: Passage */}
+            <div className="border-r border-zinc-800/40 overflow-hidden flex flex-col">
+              <div className="shrink-0 px-7 h-[52px] flex items-center gap-2.5 border-b border-zinc-800/50">
+                <BookOpen className="w-3.5 h-3.5 text-amber-500/60 shrink-0" />
+                <span className="text-[11px] uppercase tracking-[0.15em] text-zinc-500 font-medium">
+                  {activePassage?.passageChapter || "Passage"}
+                </span>
+                {activePassage?.passageSection && (
+                  <>
+                    <span className="text-zinc-700">&middot;</span>
+                    <span className="text-[11px] text-zinc-500">{activePassage.passageSection}</span>
+                  </>
+                )}
+              </div>
+              <ScrollArea className="flex-1">
+                {activePassage?.passageText ? (
+                  <div className={cn(serifFont.className, "text-[15px] leading-[2] text-zinc-300/90 px-7 py-6 pr-5")}>
+                    {activePassage.passageText}
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center h-full py-20">
+                    <p className="text-sm text-zinc-600">Waiting for passage...</p>
+                  </div>
+                )}
+              </ScrollArea>
+            </div>
+
+            {/* Right: Question */}
+            <div className="overflow-hidden flex flex-col">
+              <div className="shrink-0 px-7 h-[52px] flex items-center gap-3 border-b border-zinc-800/50">
+                {currentQuestion && (
+                  <>
+                    <span className="text-[13px] font-semibold text-zinc-300 tabular-nums">
+                      Q{currentQuestion.questionNumber}
+                      <span className="text-zinc-700 font-normal mx-1.5">/</span>
+                      <span className="text-zinc-600 font-normal">{questionProgress.total}</span>
+                    </span>
+                    {currentQuestion.difficulty && (
+                      <span className={cn(
+                        "text-[10px] uppercase tracking-wider font-medium",
+                        currentQuestion.difficulty === "advanced" ? "text-red-400/70" :
+                        currentQuestion.difficulty === "intermediate" ? "text-amber-400/70" :
+                        "text-zinc-600"
+                      )}>
+                        {currentQuestion.difficulty}
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+              <ScrollArea className="flex-1">
+                {currentQuestion ? (
+                  <div className="px-7 py-6">
+                    <p className="text-[15px] leading-[1.8] text-zinc-200 mb-8">
+                      {currentQuestion.text}
+                    </p>
+                    {currentQuestion.imageUrl && (
+                      <img src={currentQuestion.imageUrl} alt="Question image" className="mt-4 mb-6 rounded-lg max-h-56 object-contain border border-zinc-800" />
+                    )}
+                    {currentQuestion.options && currentQuestion.options.length > 0 && (
+                      <div className="space-y-3">
+                        {currentQuestion.options.map((option, idx) => (
+                          <div key={idx} className="group flex items-start gap-4 p-4 rounded-xl border border-zinc-800/60 bg-zinc-900/30">
+                            <span className="text-[13px] font-semibold text-zinc-500 shrink-0 w-6 h-6 flex items-center justify-center rounded-md bg-zinc-800/80">
+                              {String.fromCharCode(65 + idx)}
+                            </span>
+                            <span className="text-[14px] text-zinc-400 leading-relaxed">{option.replace(/^[A-Da-d][\.\)]\s*/, '')}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center h-full py-20">
+                    <p className="text-sm text-zinc-600">Waiting for question...</p>
+                  </div>
+                )}
+              </ScrollArea>
+            </div>
+          </div>
+
+          {/* Mobile: Tabs */}
+          <div className="md:hidden flex-1 flex flex-col" style={{ height: "calc(100vh - 45px - 44px)" }}>
+            <Tabs defaultValue="question" className="flex-1 flex flex-col">
+              <TabsList className="shrink-0 mx-4 mt-3 bg-zinc-900/80 border border-zinc-800/60">
+                <TabsTrigger value="passage" className="gap-1.5 text-xs data-[state=active]:bg-zinc-800">
+                  <BookOpen className="w-3 h-3" />
+                  Passage
+                </TabsTrigger>
+                <TabsTrigger value="question" className="gap-1.5 text-xs data-[state=active]:bg-zinc-800">
+                  <HelpCircle className="w-3 h-3" />
+                  Question
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="passage" className="flex-1 overflow-hidden mt-0">
+                <ScrollArea className="h-full">
+                  {activePassage?.passageText ? (
+                    <div className={cn(serifFont.className, "text-[15px] leading-[2] text-zinc-300/90 px-6 py-5")}>
+                      {activePassage.passageText}
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center py-20">
+                      <p className="text-sm text-zinc-600">Waiting for passage...</p>
+                    </div>
+                  )}
+                </ScrollArea>
+              </TabsContent>
+              <TabsContent value="question" className="flex-1 overflow-hidden mt-0">
+                <ScrollArea className="h-full">
+                  {currentQuestion ? (
+                    <div className="px-6 py-5">
+                      <div className="flex items-center gap-3 mb-4">
+                        <span className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Q{currentQuestion.questionNumber}</span>
+                        {currentQuestion.difficulty && (
+                          <span className={cn("text-[10px] uppercase tracking-wider font-medium", currentQuestion.difficulty === "intermediate" ? "text-amber-400/70" : "text-zinc-600")}>
+                            {currentQuestion.difficulty}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[15px] leading-[1.75] text-zinc-200 mb-6">{currentQuestion.text}</p>
+                      {currentQuestion.options && currentQuestion.options.length > 0 && (
+                        <div className="space-y-3">
+                          {currentQuestion.options.map((option, idx) => (
+                            <div key={idx} className="flex items-start gap-4 p-4 rounded-xl border border-zinc-800/60 bg-zinc-900/30">
+                              <span className="text-[13px] font-semibold text-zinc-500 shrink-0 w-6 h-6 flex items-center justify-center rounded-md bg-zinc-800/80">
+                                {String.fromCharCode(65 + idx)}
+                              </span>
+                              <span className="text-[14px] text-zinc-400 leading-relaxed">{option.replace(/^[A-Da-d][\.\)]\s*/, '')}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center py-20">
+                      <p className="text-sm text-zinc-600">Waiting for question...</p>
+                    </div>
+                  )}
+                </ScrollArea>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </>
+      )}
+
+      {/* Voice UI: Waveform + Caption + Controls */}
+      <div className="fixed bottom-0 left-0 right-0 z-50">
+        <div className="flex items-center gap-3 px-5 py-3 bg-zinc-950/90 backdrop-blur-sm border-t border-zinc-800/40">
+          {/* Mic toggle */}
           <button
             className={cn(
-              "h-10 w-10 rounded-lg flex items-center justify-center transition-colors",
+              "h-9 w-9 rounded-lg flex items-center justify-center transition-colors shrink-0",
               isMuted ? "bg-red-500/10 text-red-400" : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
             )}
             onClick={toggleMute}
           >
-            {isMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            {isMuted ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
           </button>
 
-          {/* Voice visualizer */}
-          {(state === "speaking" || state === "listening") && (
-            <BarVisualizer
-              state={state}
-              barCount={5}
-              demo={true}
-              centerAlign
-              className={cn(
-                "h-8 w-16 bg-transparent rounded-lg",
-                state === "speaking" ? "[&_div]:bg-amber-400/70" : "[&_div]:bg-emerald-400/70"
-              )}
-            />
-          )}
+          {/* Waveform - animated when speaking */}
+          <div className="flex items-center gap-[3px] h-5 shrink-0">
+            {[4,7,5,8,4,6,3,7,5].map((h, i) => (
+              <div
+                key={i}
+                className={cn(
+                  "w-[2.5px] rounded-full transition-all duration-300",
+                  state === "speaking"
+                    ? "bg-amber-400/80 animate-[waveform_0.8s_ease-in-out_infinite_alternate]"
+                    : "bg-zinc-700 h-[3px]"
+                )}
+                style={state === "speaking" ? { height: `${h*2.2}px`, animationDelay: `${i*80}ms` } : undefined}
+              />
+            ))}
+          </div>
 
+          {/* Agent caption */}
+          <p className={cn(
+            "text-[13px] leading-snug max-w-md truncate transition-all duration-500 flex-1",
+            state === "speaking" && agentCaption ? "text-zinc-300" : "text-zinc-700"
+          )}>
+            {agentCaption}
+          </p>
+
+          {/* End exam */}
           <button
-            className="h-10 rounded-lg px-4 flex items-center gap-2 text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-3 py-1.5 rounded-lg bg-red-500/8 border border-red-500/15 text-red-400/70 text-[11px] font-medium hover:bg-red-500/15 hover:text-red-400 transition-colors shrink-0 flex items-center gap-1.5 disabled:opacity-50"
             onClick={handleEndExam}
             disabled={isEnding}
           >
             {isEnding ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span className="text-xs font-medium">Submitting...</span>
-              </>
+              <><Loader2 className="h-3 w-3 animate-spin" /> Submitting...</>
             ) : (
-              <>
-                <PhoneOff className="h-3.5 w-3.5" />
-                <span className="text-xs font-medium">{examMode === "exam" ? "End Exam" : "End Session"}</span>
-              </>
+              <><PhoneOff className="h-3 w-3" /> {examMode === "exam" ? "End Exam" : "End Session"}</>
             )}
           </button>
         </div>
       </div>
+
+      {/* Waveform animation keyframes */}
+      <style jsx>{`
+        @keyframes waveform {
+          0% { transform: scaleY(0.4); }
+          100% { transform: scaleY(1); }
+        }
+      `}</style>
     </>
   )
 }
