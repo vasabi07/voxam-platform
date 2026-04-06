@@ -198,8 +198,16 @@ export default function CLATPreExamPage() {
 
   if (isAuthenticated === null) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-amber-500" />
+      <div className="min-h-screen bg-black flex flex-col items-center justify-center px-6">
+        <div className="w-full max-w-md space-y-6 animate-pulse">
+          <div className="h-8 w-32 bg-white/10 rounded mx-auto" />
+          <div className="h-4 w-48 bg-white/5 rounded mx-auto" />
+          <div className="space-y-3 mt-8">
+            <div className="h-12 w-full bg-white/10 rounded-lg" />
+            <div className="h-12 w-full bg-white/5 rounded-lg" />
+          </div>
+          <div className="h-11 w-full bg-white/10 rounded-lg mt-4" />
+        </div>
       </div>
     )
   }

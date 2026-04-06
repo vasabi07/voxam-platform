@@ -3,9 +3,8 @@
 import { useState, useEffect } from "react";
 import { Source_Serif_4 } from "next/font/google";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { BookOpen, HelpCircle } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 const serifFont = Source_Serif_4({
   subsets: ["latin"],
@@ -267,6 +266,7 @@ function QuestionPanel({
 
 export default function ExamPreviewPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [passageExpanded, setPassageExpanded] = useState(true);
   const [voiceState, setVoiceState] = useState<"speaking" | "listening">("speaking");
   const question = ALL_QUESTIONS[currentIndex];
   const passage = PASSAGES[question.passageIndex];
@@ -310,7 +310,7 @@ export default function ExamPreviewPage() {
   }, []);
 
   return (
-    <div className={cn(serifFont.variable, "min-h-screen bg-zinc-950 text-zinc-100 flex flex-col")}>
+    <div className={cn(serifFont.variable, "bg-zinc-950 text-zinc-100 flex flex-col")} style={{ height: "100dvh" }}>
       {/* Header */}
       <header className="sticky top-0 z-50 flex items-center justify-between px-5 py-2.5 bg-zinc-950/95 backdrop-blur-sm border-b border-zinc-800/60">
         <span
@@ -337,7 +337,7 @@ export default function ExamPreviewPage() {
       </header>
 
       {/* Desktop: Split Pane */}
-      <div className="hidden md:grid md:grid-cols-2 flex-1" style={{ height: "calc(100vh - 45px)" }}>
+      <div className="hidden md:grid md:grid-cols-2 flex-1" style={{ height: "calc(100dvh - 45px - 44px - var(--safe-bottom))" }}>
         <div className="border-r border-zinc-800/40 overflow-hidden">
           <PassagePanel passage={passage} />
         </div>
@@ -346,26 +346,59 @@ export default function ExamPreviewPage() {
         </div>
       </div>
 
-      {/* Mobile: Tabs */}
-      <div className="md:hidden flex-1 flex flex-col" style={{ height: "calc(100vh - 45px)" }}>
-        <Tabs defaultValue="question" className="flex-1 flex flex-col">
-          <TabsList className="shrink-0 mx-4 mt-3 bg-zinc-900/80 border border-zinc-800/60">
-            <TabsTrigger value="passage" className="gap-1.5 text-xs data-[state=active]:bg-zinc-800">
-              <BookOpen className="w-3 h-3" />
-              Passage
-            </TabsTrigger>
-            <TabsTrigger value="question" className="gap-1.5 text-xs data-[state=active]:bg-zinc-800">
-              <HelpCircle className="w-3 h-3" />
-              Question
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="passage" className="flex-1 overflow-hidden mt-0">
-            <PassagePanel passage={passage} />
-          </TabsContent>
-          <TabsContent value="question" className="flex-1 overflow-hidden mt-0">
-            <QuestionPanel question={question} totalQuestions={ALL_QUESTIONS.length} />
-          </TabsContent>
-        </Tabs>
+      {/* Mobile: Collapsible passage + question */}
+      <div className="md:hidden flex-1 overflow-y-auto" style={{ paddingBottom: "calc(44px + var(--safe-bottom) + 8px)" }}>
+        {/* Collapsible Passage */}
+        <div className="border-b border-zinc-800/50">
+          <button
+            onClick={() => setPassageExpanded(!passageExpanded)}
+            className="w-full flex items-center justify-between px-5 py-3 text-left"
+          >
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-3.5 h-3.5 text-amber-500/60 shrink-0" />
+              <span className="text-[11px] uppercase tracking-[0.15em] text-zinc-500 font-medium">
+                {passage.chapter}
+              </span>
+              <span className="text-zinc-700">&middot;</span>
+              <span className="text-[11px] text-zinc-500">{passage.section}</span>
+            </div>
+            <svg
+              className={cn("w-4 h-4 text-zinc-500 transition-transform", passageExpanded && "rotate-180")}
+              fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          {passageExpanded && (
+            <div className="max-h-[40dvh] overflow-y-auto border-t border-zinc-800/30">
+              <div className={cn(serifFont.className, "text-[14px] leading-[1.9] text-zinc-300/90 px-5 py-4")}>
+                {passage.text}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Question + Options */}
+        <div className="px-5 py-5">
+          <div className="flex items-center gap-3 mb-4">
+            <span className="text-[13px] font-semibold text-zinc-300 tabular-nums">
+              Q{question.questionNumber}
+              <span className="text-zinc-700 font-normal mx-1.5">/</span>
+              <span className="text-zinc-600 font-normal">{ALL_QUESTIONS.length}</span>
+            </span>
+          </div>
+          <p className="text-[15px] leading-[1.75] text-zinc-200 mb-6">{question.text}</p>
+          <div className="space-y-3">
+            {question.options.map((option, idx) => (
+              <div key={idx} className="flex items-start gap-3 p-3.5 rounded-xl border border-zinc-800/60 bg-zinc-900/30">
+                <span className="text-[12px] font-semibold text-zinc-500 shrink-0 w-6 h-6 flex items-center justify-center rounded-md bg-zinc-800/80">
+                  {String.fromCharCode(65 + idx)}
+                </span>
+                <span className="text-[13px] text-zinc-400 leading-relaxed">{option}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Voice UI: Waveform + Caption + End Exam */}

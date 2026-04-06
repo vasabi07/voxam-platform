@@ -3,6 +3,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Safe area insets for iOS notch/home indicator and Android cutouts */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* Custom fonts - Clash Display + Outfit */
 @font-face {
   font-family: 'Clash Display';
