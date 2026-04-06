@@ -586,7 +586,8 @@ async def create_stt_handler(
             encoding="linear16",
             sample_rate="48000",
             eot_threshold="0.85",
-            eot_timeout_ms="5000"
+            eot_timeout_ms="5000",
+            keyterm=["Option A", "Option B", "Option C", "Option D"],
         ) as connection:
 
             def on_message(message) -> None:
@@ -753,7 +754,8 @@ async def create_stt_handler_with_prosody(
             encoding="linear16",
             sample_rate="48000",
             eot_threshold="0.85",
-            eot_timeout_ms="5000"
+            eot_timeout_ms="5000",
+            keyterm=["Option A", "Option B", "Option C", "Option D"],
         ) as connection:
 
             def on_message(message) -> None:

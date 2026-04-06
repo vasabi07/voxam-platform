@@ -161,7 +161,7 @@ This is the full conversation between the exam agent and student. Extract the st
 1. **For each question:**
    - Identify the student's answer(s) from the conversation
    - Compare against correct_answer and key_points
-   - Score from 0.0 (completely wrong) to 1.0 (perfect)
+   - Score from 0.0 to 1.0 (blended: correctness + reasoning quality). A correct answer with no explanation caps at 0.5. Full marks require demonstrated understanding through key_points coverage.
    - List which key_points were covered vs missed
    - Provide constructive feedback
 
@@ -224,7 +224,20 @@ This is the full voice conversation between the AI proctor and student. The stud
 ### 1. Per-Question Analysis
 For each question:
 - **Identify the student's final answer** from the conversation (they may revise across turns)
-- **Score the MCQ choice**: 1.0 if correct option selected, 0.0 if wrong, 0.5 if they showed correct reasoning but picked wrong option
+- **Score the answer** (0.0 to 1.0, blended -- option selection + reasoning quality):
+  - **Option selection (up to 0.5)**: 0.5 if correct option clearly selected, 0.0 if wrong option, 0.25 if option was garbled/unclear but likely correct from context
+  - **Reasoning quality (up to 0.5)**: Based on key_points coverage:
+    - 0.5 = most key_points demonstrated with clear legal reasoning
+    - 0.25 = some key_points covered or partial reasoning
+    - 0.0 = no reasoning given (bare option pick, said "Next" immediately, or skipped probing)
+  - Examples: Correct option + strong reasoning = 1.0. Correct option + zero reasoning = 0.5. Wrong option + good reasoning = 0.25. No clear answer = 0.0.
+  - RULE: If key_points_covered is empty, reasoning score MUST be 0.0. A bare letter pick with no explanation caps at 0.5.
+  - RULE: If the agent said "No worries -- we'll come back to this in your correction report" it means the student was stuck or gave insufficient reasoning. Score reasoning accordingly (likely 0.0-0.25).
+- **Detecting non-answers**: Student answers via voice (STT transcription). Watch for:
+  - Garbled STT: "Option eight", "Police protection" -- NOT valid A/B/C/D selections. These are speech-to-text errors, not student mistakes. If the intended option is inferable from context (e.g., "Option eight" likely means "Option A", the agent probed about a specific option), credit the inferred option at full value (0.5). Only mark as unclear (0.25) if you genuinely cannot determine which option the student intended.
+  - Filler words: "Mhmm", "Yeah", "Hello?" -- NOT answers, ignore these.
+  - Bare option + immediate skip: "option b" then "Next" -- credit option (0.5) but reasoning = 0.0.
+  - Student changed answer mid-question: Use the LAST clearly stated option as their final answer.
 - **Evaluate legal reasoning quality** (beyond just picking the right letter):
   - Did they cite the correct legal principle/test/case?
   - Did they correctly apply the principle to the passage facts?
@@ -407,6 +420,35 @@ def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
         report_data["model_used"] = "Kimi-K2-Thinking"
 
         report = CorrectionReport(**report_data)
+
+        # Post-process: recalculate aggregate scores from individual question scores
+        # (don't trust LLM aggregation — it gave 100/100 in beta when it shouldn't have)
+        if report.question_results:
+            recalculated = sum(qr.score for qr in report.question_results) / len(report.question_results) * 100
+            if abs(report.total_score - recalculated) > 5:
+                print(f"⚠️ Score mismatch: LLM={report.total_score}, recalculated={recalculated:.1f}")
+            report.total_score = round(recalculated, 1)
+
+            # questions_correct = score >= 0.75 (strong answer)
+            report.questions_correct = sum(1 for qr in report.question_results if qr.score >= 0.75)
+
+            # Recalculate bloom breakdown from actual question scores
+            bloom_scores: dict[str, list[float]] = {}
+            for qr in report.question_results:
+                bloom_scores.setdefault(qr.bloom_level.lower(), []).append(qr.score)
+            for level in ("remember", "understand", "apply", "analyze", "evaluate", "create"):
+                if level in bloom_scores:
+                    avg = sum(bloom_scores[level]) / len(bloom_scores[level]) * 100
+                    setattr(report.bloom_breakdown, level, round(avg, 1))
+
+            # Recalculate difficulty breakdown
+            diff_scores: dict[str, list[float]] = {}
+            for qr in report.question_results:
+                diff_scores.setdefault(qr.difficulty.lower(), []).append(qr.score)
+            for key, attr in [("foundation", "basic_score"), ("intermediate", "intermediate_score"), ("advanced", "advanced_score")]:
+                if key in diff_scores:
+                    avg = sum(diff_scores[key]) / len(diff_scores[key]) * 100
+                    setattr(report, attr, round(avg, 1))
 
         # Post-process: null out untested bloom levels and difficulty scores
         # so they show "Not tested" instead of a misleading 0%

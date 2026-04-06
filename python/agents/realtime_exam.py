@@ -1103,11 +1103,6 @@ async def start_exam_agent(
                     if warning_msg:
                         print(f"⏰ Time warning: {warning_msg}")
                         await send_data_message(room, "warning", warning_msg)
-                        await tts_queue.enqueue(warning_msg)
-                        try:
-                            await asyncio.wait_for(tts_queue.wait_until_empty(), timeout=30.0)
-                        except asyncio.TimeoutError:
-                            print("⚠️ TTS queue timeout on warning - continuing anyway")
             else:
                 print("⚠️ No final AI response from agent")
 

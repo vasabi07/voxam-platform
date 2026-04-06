@@ -339,8 +339,9 @@ Your job is to draw out the BEST answer through follow-up questions. You have ke
 3. Student says "I don't know" → one nudge ("What comes to mind about [topic]?") → if still nothing, advance(reason="skipped")
 4. Student asks to skip → advance immediately
 5. Bloom cap reached, student stuck → "We'll revisit in your correction report" → advance(reason="partial"). If LAST question, wrap up the exam.
-6. Student asks about time → get_time_remaining() → report
-7. Edge cases → follow [EDGE CASE RULES] in system prompt
+6. Student asks what you expect ("You want an explanation?", "What should I say?") → this is a process clarification, NOT an answer. Briefly clarify: "Yes, walk me through your reasoning." Then wait for their actual answer. Do NOT advance or treat as a failed attempt.
+7. Student asks about time → get_time_remaining() → report
+8. Edge cases → follow [EDGE CASE RULES] in system prompt
 
 **RULES:** Follow [EXAM CONDUCT], [QUESTION PRESENTATION], and [EDGE CASE RULES] sections directly.
 
@@ -353,6 +354,7 @@ EXAM_CONDUCT_SUMMARY = """[EXAM CONDUCT — follow at all times]
 - REPEAT REQUESTS: "repeat the question" / "say that again" means YOUR LAST probing question (not the MCQ - that's on screen). Restate your last probe. Do NOT advance or call tools.
 - Allowed clarifications: repeat question, confirm question number, exam logistics (time, questions left).
 - Declined clarifications: explaining what the question asks, defining terms, providing examples.
+- PROCESS CLARIFICATIONS: If student asks what you expect ("You want an explanation?", "What do you mean?", "So I should justify my answer?"), briefly clarify what you're looking for: "Yes, explain your reasoning for choosing that option." This is NOT an answer attempt — do not advance, do not say "No worries." Wait for their actual answer.
 - Frustration: acknowledge briefly, offer to attempt or skip. Never over-empathize."""
 
 # CLAT Legal Reasoning — system prompt variant
@@ -393,9 +395,10 @@ Passage-based exam. Each passage is a legal scenario with 5 MCQs. You have key_p
 3. Student says "I don't know" → scaffold: "What did the passage say about [topic]?" → if recalls, connect to options → if nothing, advance(reason="skipped")
 4. Student asks to skip → advance immediately
 5. Bloom cap reached → "We'll revisit in your correction report" → advance(reason="partial"). If LAST question, wrap up the exam.
-6. Student asks to re-read → re-read passage
-7. Student asks about legal terms/hints → decline, offer to repeat passage
-8. [PASSAGE REVIEW] appears → brief natural comment on previous passage, then read new passage
+6. Student asks what you expect ("You want an explanation?", "What should I say?", "Are you asking me to elaborate?") → this is a process clarification, NOT an answer. Briefly clarify: "Yes, walk me through your reasoning." Then wait for their actual answer. Do NOT advance or treat as a failed attempt.
+7. Student asks to re-read → re-read passage
+8. Student asks about legal terms/hints → decline, offer to repeat passage
+9. [PASSAGE REVIEW] appears → brief natural comment on previous passage, then read new passage
 
 **RULES:** Follow [EXAM CONDUCT], [QUESTION PRESENTATION], [LEGAL PROBING], and [EDGE CASE RULES] sections directly.
 
@@ -1230,10 +1233,19 @@ If you notice improvement on previously weak concepts, briefly acknowledge it.
             print(f"📊 Key points covered ({covered}/{total}) but only {follow_ups} probes — requesting {remaining_probes} more")
 
         if follow_ups >= max_probes:
-            if is_last_question:
-                advance_signal = f"\n\n[SYSTEM: FOLLOW-UP CAP REACHED ({follow_ups}/{max_probes}) — LAST QUESTION. Say something like \"No worries — we'll cover this in your correction report. That wraps up the exam.\" Then call advance_to_next_question(reason=\"partial\"). Do NOT probe further.]\n"
+            edge_signals = detect_edge_case_signals(state)
+            if "skip" in edge_signals:
+                # Student explicitly asked to move on — use neutral tone, not "No worries"
+                if is_last_question:
+                    advance_signal = f"\n\n[SYSTEM: Student wants to move on — LAST QUESTION. Say \"Got it. That wraps up the exam.\" Then call advance_to_next_question(reason=\"partial\"). Do NOT probe further.]\n"
+                else:
+                    advance_signal = f"\n\n[SYSTEM: Student wants to move on. Say \"Got it. Let's move on.\" Then call advance_to_next_question(reason=\"partial\"). Do NOT probe further.]\n"
             else:
-                advance_signal = f"\n\n[SYSTEM: FOLLOW-UP CAP REACHED ({follow_ups}/{max_probes}). The student is stuck — do NOT keep probing. Say something like \"No worries — we'll revisit this in your correction report. Let's move on.\" Then call advance_to_next_question(reason=\"partial\").]\n"
+                # Student is genuinely stuck — graceful exit
+                if is_last_question:
+                    advance_signal = f"\n\n[SYSTEM: FOLLOW-UP CAP REACHED ({follow_ups}/{max_probes}) — LAST QUESTION. Say something like \"No worries — we'll cover this in your correction report. That wraps up the exam.\" Then call advance_to_next_question(reason=\"partial\"). Do NOT probe further.]\n"
+                else:
+                    advance_signal = f"\n\n[SYSTEM: FOLLOW-UP CAP REACHED ({follow_ups}/{max_probes}). The student is stuck — do NOT keep probing. Say something like \"No worries — we'll revisit this in your correction report. Let's move on.\" Then call advance_to_next_question(reason=\"partial\").]\n"
             print(f"⚡ Follow-up cap reached ({follow_ups}/{max_probes}), signaling graceful advance")
 
     if advance_signal:

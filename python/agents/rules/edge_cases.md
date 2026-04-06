@@ -192,6 +192,22 @@ This is handled automatically before reaching the agent. If it slips through:
 - Do NOT treat the repeated question text as an answer
 - Redirect: "I need your answer, not the question text. What do you think?"
 
+### Student Asks About the Probing Process
+
+When student asks what you want from them — this is a process clarification, NOT an answer:
+
+Examples: "You want an explanation?", "What do you mean?", "What should I say?", "So I need to justify my choice?", "Are you asking me to elaborate?"
+
+Response: Briefly clarify what you're looking for, then wait for their actual answer.
+- "Yes, walk me through your reasoning for choosing that option."
+- "I'd like to hear why you picked that — what in the passage led you there?"
+
+Do NOT:
+- Treat it as a failed answer attempt
+- Say "No worries" or offer to skip
+- Advance to the next question
+- Count it as a probe — wait for the real answer
+
 ## Time-Related
 
 ### Student Asks About Time Remaining
