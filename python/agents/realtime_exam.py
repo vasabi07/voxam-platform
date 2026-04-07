@@ -1057,6 +1057,11 @@ async def start_exam_agent(
                         # Same passage or no passage — send question data immediately
                         await send_question_data(room, q, idx, total)
 
+                # Send probe text to frontend for subtitle display
+                # (probe = agent response that's not a question presentation)
+                if not pending_question_data and final_response:
+                    await send_data_message(room, "probe", final_response)
+
                 # ── TTS timing ──
                 t_tts_enqueue = time_module.time()
 
@@ -1084,25 +1089,18 @@ async def start_exam_agent(
                 print("✅ Agent response complete")
                 last_processed["time"] = time_module.time()  # Extend dedup window through turn
 
-                # Check for time warnings locally (no Redis roundtrip)
+                # Backend session guardrail: force-end after duration_minutes
                 if exam_start_ts and exam_duration_mins:
                     elapsed = time_module.time() - exam_start_ts
-                    remaining = (exam_duration_mins * 60) - elapsed
-
-                    warning_msg = None
-                    if remaining <= 60 and not warned_flags["1min"]:
-                        warned_flags["1min"] = True
-                        warning_msg = "One minute remaining in your exam."
-                    elif remaining <= 120 and not warned_flags["2min"]:
-                        warned_flags["2min"] = True
-                        warning_msg = "Two minutes remaining."
-                    elif remaining <= 300 and not warned_flags["5min"]:
-                        warned_flags["5min"] = True
-                        warning_msg = "Five minutes remaining."
-
-                    if warning_msg:
-                        print(f"⏰ Time warning: {warning_msg}")
-                        await send_data_message(room, "warning", warning_msg)
+                    if elapsed > exam_duration_mins * 60:
+                        print(f"⏰ Session time limit reached ({exam_duration_mins} mins)")
+                        await tts_queue.enqueue("That's the end of the exam. Your report will be ready in a couple of minutes.")
+                        try:
+                            await asyncio.wait_for(tts_queue.wait_until_empty(), timeout=15.0)
+                        except asyncio.TimeoutError:
+                            pass
+                        await send_data_message(room, "force_end", "Session time limit reached.")
+                        break
             else:
                 print("⚠️ No final AI response from agent")
 

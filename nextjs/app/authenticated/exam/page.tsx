@@ -117,7 +117,7 @@ const ExamPage = () => {
 
   // Countdown timer effect - only starts when first question is presented
   useEffect(() => {
-    if (!examStarted || !timerStarted || timeRemaining === null || examMode === "learn") return
+    if (!examStarted || !timerStarted || timeRemaining === null || examMode === "learn" || isClatRef.current) return
 
     const interval = setInterval(() => {
       setTimeRemaining(prev => {
@@ -134,7 +134,7 @@ const ExamPage = () => {
 
   // Time-up notifications and auto-submit
   useEffect(() => {
-    if (!examStarted || timeRemaining === null || examMode === "learn") return
+    if (!examStarted || timeRemaining === null || examMode === "learn" || isClatRef.current) return
 
     // 5 minute warning
     if (timeRemaining === 300 && !warningsShown.has("5min")) {
@@ -391,6 +391,7 @@ const ExamPage = () => {
                 isEnding={isEnding}
                 isDisconnected={isDisconnected}
                 onReconnected={() => setIsDisconnected(false)}
+                isClat={isClatRef.current}
               />
               <RoomAudioRenderer />
             </LiveKitRoom>
@@ -409,6 +410,7 @@ function ExamRoomContent({
   isEnding,
   isDisconnected,
   onReconnected,
+  isClat,
 }: {
   examMode: "exam" | "learn"
   onEndExam: () => void
@@ -418,7 +420,20 @@ function ExamRoomContent({
   isEnding: boolean
   isDisconnected: boolean
   onReconnected: () => void
+  isClat?: boolean
 }) {
+  // Track elapsed time for CLAT count-up timer
+  const [elapsedSeconds, setElapsedSeconds] = useState(0)
+  const [timerActive, setTimerActive] = useState(false)
+
+  useEffect(() => {
+    if (!timerActive || !isClat) return
+    const interval = setInterval(() => {
+      setElapsedSeconds(prev => prev + 1)
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [timerActive, isClat])
+
   // Format time as MM:SS
   const formatTime = (seconds: number | null): string => {
     if (seconds === null) return `${examDuration}:00`
@@ -462,6 +477,7 @@ function ExamRoomContent({
     current: number
     total: number
   }>({ current: 0, total: 10 })
+  const [currentProbe, setCurrentProbe] = useState<string | null>(null)
   // Listen to data channel messages from agent
   useDataChannel((msg) => {
     try {
@@ -486,9 +502,15 @@ function ExamRoomContent({
           }
           break
 
+        case "probe":
+          setCurrentProbe(payload.text)
+          break
+
         case "question":
           setInstructionMessage(null) // Clear greeting text
+          setCurrentProbe(null) // Clear probe when new question arrives
           onTimerStart() // Start exam timer on first question
+          if (isClat) setTimerActive(true) // Start elapsed timer for CLAT
           setPassageExpanded(false) // Collapse passage on mobile when question arrives
           setCurrentPassage(null) // Clear passage-only state
           setCurrentQuestion({
@@ -618,17 +640,25 @@ function ExamRoomContent({
             Q{questionProgress.current}<span className="text-zinc-700 mx-0.5">/</span>{questionProgress.total}
           </span>
 
-          {/* Timer */}
-          {examMode === "exam" && timeRemaining !== null && (
-            <span className={cn(
-              "text-xs font-mono font-medium tabular-nums px-2 py-0.5 rounded-md",
-              timeRemaining < 60 ? "text-red-400 bg-red-500/8" :
-              timeRemaining < 300 ? "text-amber-400 bg-amber-500/8" :
-              "text-zinc-400"
-            )}>
-              {formatTime(timeRemaining)}
-            </span>
-          )}
+          {/* Timer - CLAT: count-up elapsed, others: countdown */}
+          {examMode === "exam" && (isClat ? (
+            timerActive && (
+              <span className="text-xs font-mono font-medium tabular-nums px-2 py-0.5 rounded-md text-zinc-500">
+                {formatTime(elapsedSeconds)}
+              </span>
+            )
+          ) : (
+            timeRemaining !== null && (
+              <span className={cn(
+                "text-xs font-mono font-medium tabular-nums px-2 py-0.5 rounded-md",
+                timeRemaining < 60 ? "text-red-400 bg-red-500/8" :
+                timeRemaining < 300 ? "text-amber-400 bg-amber-500/8" :
+                "text-zinc-400"
+              )}>
+                {formatTime(timeRemaining)}
+              </span>
+            )
+          ))}
 
           {/* Connection */}
           <div className={cn(
@@ -826,9 +856,21 @@ function ExamRoomContent({
         </>
       )}
 
-      {/* Voice UI: Waveform + Caption + Controls */}
+      {/* Voice UI: Agent text + Controls */}
       <div className="fixed bottom-0 left-0 right-0 z-50" style={{ paddingBottom: "var(--safe-bottom)" }}>
-        <div className="flex items-center gap-3 px-5 py-3 bg-zinc-950/90 backdrop-blur-sm border-t border-zinc-800/40">
+        {/* Agent speech text - probes and captions shown here */}
+        {(currentProbe || (state === "speaking" && agentCaption)) && (
+          <div className="px-5 py-2.5 bg-zinc-900/95 backdrop-blur-sm border-t border-zinc-800/40">
+            <p className={cn(
+              "text-sm leading-relaxed text-center",
+              currentProbe ? "text-zinc-300 italic" : "text-zinc-400"
+            )}>
+              {currentProbe || agentCaption}
+            </p>
+          </div>
+        )}
+
+        <div className="flex items-center gap-3 px-5 py-2.5 bg-zinc-950/90 backdrop-blur-sm border-t border-zinc-800/40">
           {/* Mic toggle */}
           <button
             className={cn(
@@ -856,13 +898,7 @@ function ExamRoomContent({
             ))}
           </div>
 
-          {/* Agent caption */}
-          <p className={cn(
-            "text-[13px] leading-snug max-w-md truncate transition-all duration-500 flex-1",
-            state === "speaking" && agentCaption ? "text-zinc-300" : "text-zinc-700"
-          )}>
-            {agentCaption}
-          </p>
+          <div className="flex-1" />
 
           {/* End exam */}
           <button

@@ -271,18 +271,38 @@ export default function ExamPreviewPage() {
   const question = ALL_QUESTIONS[currentIndex];
   const passage = PASSAGES[question.passageIndex];
 
-  // Mock captions that cycle
+  // Mock captions and probes that cycle
   const speakingCaptions = [
     "Which of the following best describes the two-fold test established in Anwar Ali Sarkar?",
     "Take a look at the options on your screen.",
     "Why did you choose that option?",
     "Can you explain how the intelligible differentia requirement connects to the facts here?",
-    "No worries - we'll revisit this in your correction report. Let's move on.",
+    "Got it. Let's move on.",
+  ];
+  const mockProbes = [
+    null,
+    null,
+    "Why did you choose that option?",
+    "Can you explain how the intelligible differentia requirement connects to the facts here?",
+    null,
   ];
   const [captionIdx, setCaptionIdx] = useState(0);
   const mockCaption = voiceState === "speaking"
     ? speakingCaptions[captionIdx % speakingCaptions.length]
-    : "Listening...";
+    : "";
+  const currentProbe = mockProbes[captionIdx % mockProbes.length] || null;
+
+  // Elapsed timer (count-up)
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  useEffect(() => {
+    const interval = setInterval(() => setElapsedSeconds((s) => s + 1), 1000);
+    return () => clearInterval(interval);
+  }, []);
+  const formatElapsed = (s: number) => {
+    const mins = Math.floor(s / 60);
+    const secs = s % 60;
+    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+  };
 
   // Auto-toggle voice state and captions for demo
   useEffect(() => {
@@ -326,8 +346,8 @@ export default function ExamPreviewPage() {
             <span className="text-zinc-700 mx-0.5">/</span>
             {ALL_QUESTIONS.length}
           </span>
-          <span className="text-xs font-mono font-medium tabular-nums text-zinc-400">
-            29:45
+          <span className="text-xs font-mono font-medium tabular-nums text-zinc-500">
+            {formatElapsed(elapsedSeconds)}
           </span>
           <div className="flex items-center gap-1.5">
             <div className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -401,10 +421,28 @@ export default function ExamPreviewPage() {
         </div>
       </div>
 
-      {/* Voice UI: Waveform + Caption + End Exam */}
-      <div className="fixed bottom-0 left-0 right-0 z-50">
-        <div className="flex items-center justify-center gap-3 px-5 py-3 bg-zinc-950/90 backdrop-blur-sm border-t border-zinc-800/40">
-          {/* Waveform - animated when speaking, flat when listening */}
+      {/* Voice UI: Agent text + Controls */}
+      <div className="fixed bottom-0 left-0 right-0 z-50" style={{ paddingBottom: "var(--safe-bottom)" }}>
+        {/* Agent speech text - all agent speech shown here */}
+        {(currentProbe || mockCaption) && (
+          <div className="px-5 py-2.5 bg-zinc-900/95 backdrop-blur-sm border-t border-zinc-800/40">
+            <p className={cn(
+              "text-sm leading-relaxed text-center",
+              currentProbe ? "text-zinc-300 italic" : "text-zinc-400"
+            )}>
+              {currentProbe || mockCaption}
+            </p>
+          </div>
+        )}
+
+        {/* Controls bar */}
+        <div className="flex items-center gap-3 px-5 py-2.5 bg-zinc-950/90 backdrop-blur-sm border-t border-zinc-800/40">
+          {/* Mic toggle */}
+          <button className="h-9 w-9 rounded-lg flex items-center justify-center bg-zinc-800 text-zinc-300 shrink-0">
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-14 0m7 7v4m-4 0h8M12 1a3 3 0 00-3 3v7a3 3 0 006 0V4a3 3 0 00-3-3z" /></svg>
+          </button>
+
+          {/* Waveform */}
           <div className="flex items-center gap-[3px] h-5 shrink-0">
             {[4, 7, 5, 8, 4, 6, 3, 7, 5].map((h, i) => (
               <div
@@ -423,17 +461,6 @@ export default function ExamPreviewPage() {
             ))}
           </div>
 
-          {/* Caption text */}
-          <p className={cn(
-            "text-[13px] leading-snug transition-all duration-500 max-w-md truncate",
-            voiceState === "speaking"
-              ? "text-zinc-300"
-              : "text-zinc-600 italic"
-          )}>
-            {voiceState === "speaking" ? mockCaption : ""}
-          </p>
-
-          {/* Spacer */}
           <div className="flex-1" />
 
           {/* End exam */}

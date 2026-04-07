@@ -1501,7 +1501,7 @@ def advance_question(state: State) -> Command:
     current_q = state.get("current_question") or {}
     if question_start:
         actual_time = time.time() - question_start
-        expected_time = (current_q.get("expected_time", 5)) * 60
+        expected_time = current_q.get("expected_time", 90)  # already in seconds
         ratio = actual_time / expected_time if expected_time > 0 else 1
         status = "rushed" if ratio < 0.3 else "struggled" if ratio > 2.0 else "normal"
         time_per_q[prev_index] = {
@@ -1735,7 +1735,7 @@ if __name__ == "__main__":
         current_question=first_question,  # Pre-loaded!
         total_questions=total_questions,
         exam_started=False,
-        duration_minutes=15,
+        duration_minutes=30,
     )
 
     # Configuration with thread_id for checkpointer
