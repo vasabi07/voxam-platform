@@ -429,8 +429,8 @@ def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
                 print(f"⚠️ Score mismatch: LLM={report.total_score}, recalculated={recalculated:.1f}")
             report.total_score = round(recalculated, 1)
 
-            # questions_correct = score >= 0.75 (strong answer)
-            report.questions_correct = sum(1 for qr in report.question_results if qr.score >= 0.75)
+            # questions_correct = correct option selected (score >= 0.5 means at least the right letter)
+            report.questions_correct = sum(1 for qr in report.question_results if qr.score >= 0.5)
 
             # Recalculate bloom breakdown from actual question scores
             bloom_scores: dict[str, list[float]] = {}
