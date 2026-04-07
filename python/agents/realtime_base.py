@@ -587,7 +587,6 @@ async def create_stt_handler(
             sample_rate="48000",
             eot_threshold="0.85",
             eot_timeout_ms="5000",
-            keyterm=["Option A", "Option B", "Option C", "Option D"],
         ) as connection:
 
             def on_message(message) -> None:
@@ -597,6 +596,11 @@ async def create_stt_handler(
 
                 if msg_type == "Connected":
                     print(f"✅ Connected to Deepgram Flux v2")
+                    # Send keyterms via Configure message (SDK doesn't support list in connect params)
+                    asyncio.get_event_loop().create_task(connection._send({
+                        "type": "Configure",
+                        "keyterms": ["Option A", "Option B", "Option C", "Option D"],
+                    }))
                     return
 
                 if msg_type == "TurnInfo":
@@ -755,7 +759,6 @@ async def create_stt_handler_with_prosody(
             sample_rate="48000",
             eot_threshold="0.85",
             eot_timeout_ms="5000",
-            keyterm=["Option A", "Option B", "Option C", "Option D"],
         ) as connection:
 
             def on_message(message) -> None:
@@ -765,6 +768,11 @@ async def create_stt_handler_with_prosody(
 
                 if msg_type == "Connected":
                     print(f"✅ Connected to Deepgram Flux v2 (with prosody tracking)")
+                    # Send keyterms via Configure message (SDK doesn't support list in connect params)
+                    asyncio.get_event_loop().create_task(connection._send({
+                        "type": "Configure",
+                        "keyterms": ["Option A", "Option B", "Option C", "Option D"],
+                    }))
                     return
 
                 if msg_type == "TurnInfo":
