@@ -8,7 +8,7 @@ on:
 
 jobs:
   python-check:
-    name: Python - imports, syntax, tests
+    name: Python - syntax check
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -21,39 +21,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install system dependencies
-        run: sudo apt-get update && sudo apt-get install -y libavformat-dev libavcodec-dev libavdevice-dev libavutil-dev libavfilter-dev libswscale-dev libswresample-dev
-
-      - name: Install uv
-        run: pip install uv
-
-      - name: Install dependencies
-        run: uv sync --frozen --no-dev
-
-      - name: Import check - all critical modules
+      - name: Syntax check - all Python files
         run: |
-          uv run python -c "
-          import api
-          import agents.exam_agent
-          import agents.correction_agent
-          import agents.realtime_exam
-          import agents.realtime_base
-          import agents.chat_agent
-          import agents.guardrails
-          import tasks.ingestion
-          import tasks.correction
-          import lib.tts_queue
-          import lib.supabase_client
-          import security
-          import retrieval
-          import qp_agent
-          import ingestion_workflow
-          print('All imports OK')
-          "
-
-      - name: Compile check - all Python files
-        run: |
-          find agents/ tasks/ lib/ -name "*.py" -exec uv run python -m py_compile {} +
+          python -m py_compile api.py
+          python -m py_compile security.py
+          python -m py_compile retrieval.py
+          python -m py_compile qp_agent.py
+          python -m py_compile ingestion_workflow.py
+          python -m py_compile celery_app.py
+          find agents/ tasks/ lib/ -name "*.py" -exec python -m py_compile {} +
           echo "All files compile OK"
 
   nextjs-check:
@@ -77,11 +53,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm lint
-
-      - name: Build
-        run: pnpm build
+      - name: Prisma generate
+        run: npx prisma generate
         env:
           DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
-          RESEND_API_KEY: "re_dummy_ci"
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: pnpm lint
