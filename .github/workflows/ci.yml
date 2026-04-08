@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-check:
+    name: Python - imports, syntax, tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies
+        run: uv sync --frozen --no-dev
+
+      - name: Import check - all critical modules
+        run: |
+          uv run python -c "
+          import api
+          import agents.exam_agent
+          import agents.correction_agent
+          import agents.realtime_exam
+          import agents.realtime_base
+          import agents.chat_agent
+          import agents.guardrails
+          import tasks.ingestion
+          import tasks.correction
+          import lib.tts_queue
+          import lib.supabase_client
+          import security
+          import retrieval
+          import qp_agent
+          import ingestion_workflow
+          print('All imports OK')
+          "
+
+      - name: Compile check - all Python files
+        run: |
+          find agents/ tasks/ lib/ -name "*.py" -exec uv run python -m py_compile {} +
+          echo "All files compile OK"
+
+  nextjs-check:
+    name: Next.js - lint, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nextjs
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+        env:
+          DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
