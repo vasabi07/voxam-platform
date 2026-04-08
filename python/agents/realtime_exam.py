@@ -1100,7 +1100,7 @@ async def start_exam_agent(
                         except asyncio.TimeoutError:
                             pass
                         await send_data_message(room, "force_end", "Session time limit reached.")
-                        break
+                        return
             else:
                 print("⚠️ No final AI response from agent")
 
