@@ -21,6 +21,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y libavformat-dev libavcodec-dev libavdevice-dev libavutil-dev libavfilter-dev libswscale-dev libswresample-dev
+
       - name: Install uv
         run: pip install uv
 
@@ -81,3 +84,4 @@ jobs:
         run: pnpm build
         env:
           DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
+          RESEND_API_KEY: "re_dummy_ci"
