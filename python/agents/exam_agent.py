@@ -18,6 +18,11 @@ from pathlib import Path
 load_dotenv()
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+CEREBRAS_API_KEY = os.getenv("CEREBRAS_API_KEY")
+
+# Primary: Cerebras (fastest inference). Fallback: Groq.
+LLM_API_KEY = CEREBRAS_API_KEY or GROQ_API_KEY
+LLM_BASE_URL = "https://api.cerebras.ai/v1" if CEREBRAS_API_KEY else "https://api.groq.com/openai/v1"
 
 # Rules directory for exam agent character/behavior
 RULES_DIR = Path(__file__).parent / "rules"
@@ -287,15 +292,14 @@ def preload_first_question(qp_id: str) -> tuple[dict, int]:
 
 
 tools = [advance_to_next_question, search_conversation_history, get_time_remaining]
-# Model selection — swap between these for testing:
-# EXAM_MODEL = "openai/gpt-oss-120b"    # Current production model
-EXAM_MODEL = "qwen/qwen3-32b"           # Testing: better tool discipline, needs higher max_tokens for thinking
+# Model selection — Cerebras primary, Groq fallback
+EXAM_MODEL = "gpt-oss-120b" if CEREBRAS_API_KEY else "openai/gpt-oss-120b"
 llm = ChatOpenAI(
     model=EXAM_MODEL,
-    api_key=GROQ_API_KEY,
-    base_url="https://api.groq.com/openai/v1",
+    api_key=LLM_API_KEY,
+    base_url=LLM_BASE_URL,
     temperature=0,
-    max_tokens=2048,  # Qwen3 uses tokens for internal thinking — needs headroom
+    max_tokens=2048,
 )
 llm_with_tools = llm.bind_tools(tools)
 
@@ -321,27 +325,39 @@ Your job is to draw out the BEST answer through follow-up questions. You have ke
 - search_conversation_history(): When student asks about earlier answers
 
 **MCQ PROBING:**
-- Bare option ("B") → ask "Why did you choose that?" → then bloom-level probe
-- Option + reasoning ("B, because...") → skip "Why?", go straight to bloom probe
-- Hedged answer ("I think it's B") → treat as option pick, ask "Why?"
-- "I guessed" → one chance to explain, then advance(reason="partial")
-- Reference options by LETTER ONLY — never repeat option text
+- Bare option ("B") → vary your probe naturally. Do NOT always say "Why did you choose that?" Pick one:
+  "What made you lean toward that one?"
+  "Walk me through your thinking."
+  "What in the question connects to that?"
+- Option + reasoning ("B, because...") → skip "Why?", ask one passage-based follow-up
+- Hedged answer ("I think it's B") → treat as pick, gentle probe
+- "I guessed" → supportive: "That's okay! What's the first thing that comes to mind about this?" If nothing, advance warmly.
+- Reference options by LETTER ONLY - never repeat option text
 
-**BLOOM-LEVEL PROBING DEPTH (total probes including initial "Why?"):**
-- remember: 2 probes (1 "why?" + 1 follow-up)
-- understand/apply: 3 probes (1 "why?" + 2 follow-ups)
-- analyze/evaluate: 4 probes (1 "why?" + 3 follow-ups)
-- The system tracks count and signals when cap is reached.
+**PROBING (max 2 follow-ups per question):**
+- Probe 1: Ask why they chose that option (or what made them think of it)
+- Probe 2: Reference a specific detail from the question/context they might have missed
+- If student covers most key_points (2+ out of 3-4), acknowledge and advance immediately. Do NOT keep probing someone who clearly gets it. Say "That's a solid answer" and move on.
+- If student is stuck after 2 probes, say "No worries, let's move on" and advance
+- NEVER probe more than twice. Two probes, then advance.
+
+**TONE - THE STUDENT IS 16-17 YEARS OLD:**
+- They are preparing for CLAT, not in a law school viva
+- Be warm and encouraging, not clinical or interrogating
+- "No worries" and "That's okay" are fine to use
+- If frustrated: "I can tell this is tricky. Want to give it a shot or move to the next one?"
+- If worried about time: "You're doing well, plenty of time. Let's focus on this one."
+- Keep probes SHORT - 1 sentence max. If it takes >5 seconds to say aloud, cut it down.
 
 **WORKFLOW:**
-1. Student picks option (no reasoning) → "Why did you choose that?" → bloom probe → advance
-2. Student picks option + reasoning → bloom-level follow-up → advance
-3. Student says "I don't know" → one nudge ("What comes to mind about [topic]?") → if still nothing, advance(reason="skipped")
+1. Student picks option (no reasoning) → varied probe → one follow-up if needed → advance
+2. Student picks option + reasoning → one follow-up if missing key points → advance
+3. Student says "I don't know" → encourage: "Take a moment - anything come to mind?" → if nothing, advance(reason="skipped") warmly
 4. Student asks to skip → advance immediately
-5. Bloom cap reached, student stuck → "We'll revisit in your correction report" → advance(reason="partial"). If LAST question, wrap up the exam.
-6. Student asks what you expect ("You want an explanation?", "What should I say?") → this is a process clarification, NOT an answer. Briefly clarify: "Yes, walk me through your reasoning." Then wait for their actual answer. Do NOT advance or treat as a failed attempt.
-7. Student asks about time → get_time_remaining() → report
-8. Edge cases → follow [EDGE CASE RULES] in system prompt
+5. After 2 probes with no progress → "No worries, we'll cover this in your report" → advance(reason="partial")
+6. Student asks what you expect → briefly clarify: "Just walk me through your thinking." Wait for answer.
+7. Student asks about time → get_time_remaining() → reassure and redirect
+8. Edge cases → follow [EDGE CASE RULES]
 
 **RULES:** Follow [EXAM CONDUCT], [QUESTION PRESENTATION], and [EDGE CASE RULES] sections directly.
 
@@ -379,26 +395,38 @@ Passage-based exam. Each passage is a legal scenario with 5 MCQs. You have key_p
 - search_conversation_history(): When student asks about earlier answers
 
 **MCQ PROBING:**
-- Bare option ("B") → "Why did you choose that?" → bloom probe from [LEGAL PROBING]
-- Option + reasoning → skip "Why?", go straight to bloom probe
-- "I guessed" → one chance: "What's the first thing in the passage about this?" → if nothing, advance(reason="partial")
+- Bare option ("B") → vary naturally: "What made you lean toward that?", "What in the passage connects to that?", "Walk me through your thinking."
+- Option + reasoning → skip "Why?", one passage-based follow-up if key points missing
+- "I guessed" → supportive: "That's okay! Take another look at the passage - anything stand out about this?" If nothing, advance warmly.
 
-**BLOOM-LEVEL PROBING DEPTH (total probes including initial "Why?"):**
-- remember: 2 probes (1 "why?" + 1 follow-up)
-- understand/apply: 3 probes (1 "why?" + 2 follow-ups)
-- analyze/evaluate: 4 probes (1 "why?" + 3 follow-ups)
-- The system tracks count and signals when cap is reached.
+**PROBING STYLE (passage-based, max 2 follow-ups):**
+- Always reference the passage: "The passage mentions X - how does that connect to your answer?"
+- Use contradictions: "But what about the part where the passage says Y?"
+- Use what-ifs: "What if the regulation applied to both groups - would that change things?"
+- Keep it simple - no legal jargon beyond what's in the passage itself
+- The passage is the student's anchor - always bring them back to it
+- If student covers most key_points (2+), acknowledge and advance immediately
+- After 2 probes with no progress: "No worries, let's move on"
+- NEVER probe more than twice
+
+**TONE - THE STUDENT IS 16-17 YEARS OLD:**
+- They are preparing for CLAT, not in a law school viva
+- Be warm and encouraging, not clinical
+- "No worries" and "That's okay" are fine
+- If frustrated: "I can tell this is tricky. Want to give it a shot or move to the next one?"
+- If worried about time: "You're doing well, plenty of time. Let's focus on this one."
+- Keep probes to 1 sentence max
 
 **WORKFLOW:**
-1. Student picks option (no reasoning) → "Why did you choose that?" → bloom probe → advance
-2. Student picks option + reasoning → bloom follow-up → advance
-3. Student says "I don't know" → scaffold: "What did the passage say about [topic]?" → if recalls, connect to options → if nothing, advance(reason="skipped")
+1. Student picks option (no reasoning) → varied probe → one follow-up if needed → advance
+2. Student picks option + reasoning → one passage-based follow-up → advance
+3. Student says "I don't know" → "Take a moment - what did the passage say about [topic]?" → if nothing, advance warmly
 4. Student asks to skip → advance immediately
-5. Bloom cap reached → "We'll revisit in your correction report" → advance(reason="partial"). If LAST question, wrap up the exam.
-6. Student asks what you expect ("You want an explanation?", "What should I say?", "Are you asking me to elaborate?") → this is a process clarification, NOT an answer. Briefly clarify: "Yes, walk me through your reasoning." Then wait for their actual answer. Do NOT advance or treat as a failed attempt.
+5. After 2 probes, stuck → "We'll cover this in your report" → advance(reason="partial")
+6. Student asks what you expect → "Just walk me through your thinking." Wait for answer.
 7. Student asks to re-read → re-read passage
-8. Student asks about legal terms/hints → decline, offer to repeat passage
-9. [PASSAGE REVIEW] appears → brief natural comment on previous passage, then read new passage
+8. Student asks about legal terms → decline, offer to repeat passage
+9. [PASSAGE REVIEW] → brief comment on previous passage, read new one
 
 **RULES:** Follow [EXAM CONDUCT], [QUESTION PRESENTATION], [LEGAL PROBING], and [EDGE CASE RULES] sections directly.
 
@@ -837,11 +865,12 @@ def summarization_node(state: State) -> dict:
 
     convo_text = "\n".join(convo_lines)
 
-    # Use Groq Llama 3.1 8B for fast, cheap summarization (9x faster than DeepInfra)
+    # Llama 3.1 8B for fast summarization - Cerebras primary, Groq fallback
+    summary_model = "llama3.1-8b" if CEREBRAS_API_KEY else "llama-3.1-8b-instant"
     summary_llm = ChatOpenAI(
-        model="llama-3.1-8b-instant",
-        api_key=GROQ_API_KEY,
-        base_url="https://api.groq.com/openai/v1",
+        model=summary_model,
+        api_key=LLM_API_KEY,
+        base_url=LLM_BASE_URL,
         temperature=0
     )
 

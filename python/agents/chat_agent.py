@@ -49,6 +49,11 @@ from retrieval import retrieve_context, retrieve_context_with_sources
 from agents.chat_tools import knowledge_tools, search_documents, query_structure, get_questions, get_rules
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+CEREBRAS_API_KEY = os.getenv("CEREBRAS_API_KEY")
+
+# Primary: Cerebras. Fallback: Groq.
+LLM_API_KEY = CEREBRAS_API_KEY or GROQ_API_KEY
+LLM_BASE_URL = "https://api.cerebras.ai/v1" if CEREBRAS_API_KEY else "https://api.groq.com/openai/v1"
 
 # Helper class to handle Redis serialization issues and async loop binding
 # SafeAsyncRedisSaver removed for stability revert
@@ -86,20 +91,22 @@ class ChatState(MessagesState):
 # ============================================================
 # LLM INSTANCES
 # ============================================================
-# Main agent model (streaming enabled for better UX)
+# Main agent model - Cerebras primary, Groq fallback
+_chat_model = "gpt-oss-120b" if CEREBRAS_API_KEY else "openai/gpt-oss-120b"
 _base_llm = ChatOpenAI(
-    model="openai/gpt-oss-120b",
-    api_key=GROQ_API_KEY,
-    base_url="https://api.groq.com/openai/v1",
+    model=_chat_model,
+    api_key=LLM_API_KEY,
+    base_url=LLM_BASE_URL,
     temperature=0.7,
     streaming=True
 )
 
-# Summarization LLM - Groq Llama 3.1 8B (cheapest, fast for simple task)
+# Summarization LLM - Cerebras primary, Groq fallback
+_summary_model = "llama3.1-8b" if CEREBRAS_API_KEY else "llama-3.1-8b-instant"
 summarization_llm = ChatOpenAI(
-    model="llama-3.1-8b-instant",
-    api_key=GROQ_API_KEY,
-    base_url="https://api.groq.com/openai/v1",
+    model=_summary_model,
+    api_key=LLM_API_KEY,
+    base_url=LLM_BASE_URL,
     temperature=0
 )
 
