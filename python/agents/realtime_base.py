@@ -647,13 +647,6 @@ async def create_stt_handler(
             listen_task = asyncio.create_task(connection.start_listening())
             print("✅ Deepgram Flux v2 connection started")
 
-            # Send keyterms before audio starts (must await before streaming)
-            await connection._send({
-                "type": "Configure",
-                "keyterms": ["Option A", "Option B", "Option C", "Option D"],
-            })
-            print("✅ Keyterms configured")
-
             # Create audio stream from LiveKit track
             from livekit import rtc as lk_rtc
             audio_stream = lk_rtc.AudioStream(track)
@@ -842,13 +835,6 @@ async def create_stt_handler_with_prosody(
 
             listen_task = asyncio.create_task(connection.start_listening())
             print("✅ Deepgram Flux v2 (with prosody) started")
-
-            # Send keyterms before audio starts (must await before streaming)
-            await connection._send({
-                "type": "Configure",
-                "keyterms": ["Option A", "Option B", "Option C", "Option D"],
-            })
-            print("✅ Keyterms configured (prosody)")
 
             from livekit import rtc as lk_rtc
             audio_stream = lk_rtc.AudioStream(track)
