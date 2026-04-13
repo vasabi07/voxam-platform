@@ -596,11 +596,6 @@ async def create_stt_handler(
 
                 if msg_type == "Connected":
                     print(f"✅ Connected to Deepgram Flux v2")
-                    # Send keyterms via Configure message (SDK doesn't support list in connect params)
-                    asyncio.get_event_loop().create_task(connection._send({
-                        "type": "Configure",
-                        "keyterms": ["Option A", "Option B", "Option C", "Option D"],
-                    }))
                     return
 
                 if msg_type == "TurnInfo":
@@ -651,6 +646,13 @@ async def create_stt_handler(
             # Start listening task
             listen_task = asyncio.create_task(connection.start_listening())
             print("✅ Deepgram Flux v2 connection started")
+
+            # Send keyterms before audio starts (must await before streaming)
+            await connection._send({
+                "type": "Configure",
+                "keyterms": ["Option A", "Option B", "Option C", "Option D"],
+            })
+            print("✅ Keyterms configured")
 
             # Create audio stream from LiveKit track
             from livekit import rtc as lk_rtc
@@ -768,11 +770,6 @@ async def create_stt_handler_with_prosody(
 
                 if msg_type == "Connected":
                     print(f"✅ Connected to Deepgram Flux v2 (with prosody tracking)")
-                    # Send keyterms via Configure message (SDK doesn't support list in connect params)
-                    asyncio.get_event_loop().create_task(connection._send({
-                        "type": "Configure",
-                        "keyterms": ["Option A", "Option B", "Option C", "Option D"],
-                    }))
                     return
 
                 if msg_type == "TurnInfo":
@@ -845,6 +842,13 @@ async def create_stt_handler_with_prosody(
 
             listen_task = asyncio.create_task(connection.start_listening())
             print("✅ Deepgram Flux v2 (with prosody) started")
+
+            # Send keyterms before audio starts (must await before streaming)
+            await connection._send({
+                "type": "Configure",
+                "keyterms": ["Option A", "Option B", "Option C", "Option D"],
+            })
+            print("✅ Keyterms configured (prosody)")
 
             from livekit import rtc as lk_rtc
             audio_stream = lk_rtc.AudioStream(track)
