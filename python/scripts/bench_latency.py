@@ -4,11 +4,10 @@ Usage (local):   uv run python scripts/bench_latency.py
 Usage (prod):    docker exec -it <container> python scripts/bench_latency.py
 """
 import os, time
-from openai import OpenAI
+from langchain_openai import ChatOpenAI
+from langchain_core.messages import SystemMessage, HumanMessage
 from dotenv import load_dotenv
 load_dotenv()
-
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 SYSTEM = """You are a Socratic exam proctor conducting a CLAT Legal Reasoning examination via voice.
 Passage: Article 14 guarantees equality before the law. The Supreme Court in Anwar Ali Sarkar established the reasonable classification test requiring intelligible differentia and rational nexus.
@@ -23,34 +22,23 @@ RUNS = 5
 
 for model in MODELS:
     print(f"\n{'='*50}")
-    print(f"  {model}  (streaming TTFB + total)")
+    print(f"  {model}  (non-streaming latency)")
     print(f"{'='*50}")
-    ttfbs, totals = [], []
+    latencies = []
+    llm = ChatOpenAI(model=model, api_key=os.getenv("OPENAI_API_KEY"), temperature=0, max_tokens=100)
     for i in range(RUNS):
         start = time.time()
-        stream = client.chat.completions.create(
-            model=model,
-            messages=[
-                {"role": "system", "content": SYSTEM},
-                {"role": "user", "content": STUDENT},
-            ],
-            max_tokens=100, temperature=0, stream=True,
-        )
-        ttfb = None
-        full = ""
-        for chunk in stream:
-            if ttfb is None and chunk.choices and chunk.choices[0].delta.content:
-                ttfb = time.time() - start
-            if chunk.choices and chunk.choices[0].delta.content:
-                full += chunk.choices[0].delta.content
-        total = time.time() - start
-        ttfbs.append(ttfb or total)
-        totals.append(total)
-        print(f"  [{i+1}] TTFB={ttfb:.3f}s  Total={total:.3f}s  | {full[:70]}...")
+        resp = llm.invoke([
+            SystemMessage(content=SYSTEM),
+            HumanMessage(content=STUDENT),
+        ])
+        elapsed = time.time() - start
+        latencies.append(elapsed)
+        print(f"  [{i+1}] {elapsed:.3f}s  | {resp.content[:70]}...")
 
-    avg_ttfb = sum(ttfbs) / len(ttfbs)
-    avg_total = sum(totals) / len(totals)
-    min_ttfb = min(ttfbs)
-    print(f"  --- AVG TTFB={avg_ttfb:.3f}s  MIN TTFB={min_ttfb:.3f}s  AVG Total={avg_total:.3f}s")
+    avg = sum(latencies) / len(latencies)
+    mn = min(latencies)
+    mx = max(latencies)
+    print(f"  --- AVG={avg:.3f}s  MIN={mn:.3f}s  MAX={mx:.3f}s")
 
 print()
