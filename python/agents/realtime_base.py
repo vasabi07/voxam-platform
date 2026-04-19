@@ -1067,7 +1067,8 @@ async def send_data_message(
     room: rtc.Room,
     message_type: str,
     text: str,
-    options: Optional[list[str]] = None
+    options: Optional[list[str]] = None,
+    **extra_fields,
 ) -> None:
     """Send structured data message to frontend via LiveKit data channel."""
     import json
@@ -1078,6 +1079,7 @@ async def send_data_message(
     }
     if options is not None:
         data_payload["options"] = options
+    data_payload.update(extra_fields)
 
     await room.local_participant.publish_data(
         json.dumps(data_payload).encode(),

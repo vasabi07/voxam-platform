@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CLAT Results — Redesign Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#e9e7e2;color:#fff;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;min-height:100vh;padding:40px 20px;}
+.shell{max-width:1100px;margin:0 auto;}
+.toolbar{display:flex;gap:6px;margin-bottom:18px;align-items:center;justify-content:space-between;color:#333;}
+.toolbar .group{display:inline-flex;background:#fff;border:0.5px solid #d3d1c7;border-radius:8px;padding:3px;}
+.toolbar button{background:transparent;border:none;color:#5f5e5a;font-size:13px;padding:6px 12px;border-radius:6px;cursor:pointer;font-family:inherit;}
+.toolbar button[aria-pressed="true"]{background:#f1efe8;color:#111;}
+.toolbar .note{font-size:12px;color:#888780;}
+.stage{display:flex;justify-content:center;background:#050505;border-radius:12px;padding:22px;overflow:hidden;}
+.device{background:#000;color:#fff;border-radius:10px;border:0.5px solid rgba(255,255,255,0.08);overflow:hidden;transition:width .2s ease;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;width:860px;max-width:100%;}
+.device[data-view="mobile"]{width:390px;}
+.display{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;letter-spacing:-0.02em;}
+.serif{font-family:'Source Serif 4',Georgia,'Times New Roman',serif;}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:0.5px solid rgba(255,255,255,0.08);}
+.hdr .brand{font-size:15px;font-weight:500;letter-spacing:-0.02em;}
+.hdr .badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#fbbf24;}
+.hdr .dot{width:4px;height:4px;border-radius:50%;background:#fbbf24;}
+.back{display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,0.5);font-size:13px;padding:18px 22px 10px;cursor:pointer;}
+.back svg{width:14px;height:14px;}
+.page-title{font-size:22px;font-weight:500;letter-spacing:-0.02em;padding:4px 22px 6px;}
+.page-sub{font-size:13px;color:rgba(255,255,255,0.4);padding:0 22px 22px;}
+.device[data-view="mobile"] .page-title{font-size:19px;}
+.section{padding:0 22px 20px;}
+.section h2{font-size:11px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:14px;}
+.card{background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.08);border-radius:12px;padding:22px;}
+.card.accent{border-color:rgba(245,158,11,0.22);}
+.score-row{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end;}
+.device[data-view="mobile"] .score-row{grid-template-columns:1fr;gap:18px;align-items:start;}
+.score-main{line-height:0.9;}
+.score-num{font-size:88px;font-weight:500;letter-spacing:-0.04em;line-height:1;}
+.score-num .den{color:rgba(255,255,255,0.25);font-weight:400;}
+.device[data-view="mobile"] .score-num{font-size:68px;}
+.score-label{font-size:12px;color:rgba(255,255,255,0.4);margin-top:12px;letter-spacing:0.02em;}
+.score-label .dot-sep{opacity:0.35;margin:0 8px;}
+.grade-col{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.device[data-view="mobile"] .grade-col{align-items:flex-start;flex-direction:row;gap:14px;align-items:baseline;}
+.grade-tag{font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:0.14em;text-transform:uppercase;}
+.grade-letter{font-size:42px;font-weight:500;color:#fbbf24;line-height:1;letter-spacing:-0.02em;}
+.insight{font-size:15px;line-height:1.55;color:rgba(255,255,255,0.8);margin-bottom:20px;}
+.insight .pull{color:#fbbf24;}
+.bar-row{padding:14px 0;border-top:0.5px solid rgba(255,255,255,0.05);}
+.bar-row:first-of-type{border-top:none;padding-top:4px;}
+.bar-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.bar-name{font-size:14px;font-weight:500;}
+.bar-marks{font-size:13px;color:rgba(255,255,255,0.5);}
+.bar-marks b{color:#fff;font-weight:500;}
+.bar-track{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;background:#fbbf24;border-radius:3px;}
+.bar-fill.weak{background:#f59e0b;opacity:0.55;}
+.bar-note{font-size:12px;color:rgba(255,255,255,0.4);margin-top:8px;line-height:1.5;}
+.passage{background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.08);border-radius:12px;margin-bottom:14px;overflow:hidden;}
+.passage-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:0.5px solid rgba(255,255,255,0.06);}
+.passage-head-l{display:flex;flex-direction:column;gap:2px;}
+.passage-title{font-size:14px;font-weight:500;letter-spacing:-0.01em;}
+.passage-meta{font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:0.04em;}
+.passage-score{font-size:13px;color:rgba(255,255,255,0.6);}
+.passage-score b{color:#fff;font-weight:500;}
+.passage-body{padding:16px 20px;background:rgba(0,0,0,0.25);}
+.passage-text{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.75;max-height:62px;overflow:hidden;position:relative;}
+.passage-text::after{content:"";position:absolute;inset:auto 0 0 0;height:26px;background:linear-gradient(transparent,rgba(0,0,0,0.6));}
+.passage-expand{font-size:11px;color:#fbbf24;margin-top:8px;cursor:pointer;display:inline-block;}
+.qlist{padding:6px 0;}
+.q{display:grid;grid-template-columns:22px 1fr auto;gap:12px;padding:12px 20px;border-top:0.5px solid rgba(255,255,255,0.05);align-items:start;}
+.q:first-child{border-top:none;}
+.q-icon{margin-top:2px;}
+.ok{color:#34d399;}
+.no{color:#f87171;}
+.q-mark svg{width:14px;height:14px;}
+.q-body .q-title{font-size:13.5px;font-weight:500;line-height:1.4;}
+.q-body .q-tag{font-size:10.5px;color:rgba(255,255,255,0.35);margin-top:3px;letter-spacing:0.04em;text-transform:uppercase;}
+.q-body .q-said{font-size:12.5px;color:rgba(255,255,255,0.45);margin-top:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,0.03);border-left:2px solid rgba(255,255,255,0.15);padding:6px 10px;border-radius:2px;}
+.q-body .q-said.wrong{border-left-color:#f87171;}
+.q-body .q-fb{font-size:12.5px;color:rgba(255,255,255,0.55);margin-top:8px;line-height:1.55;}
+.q-body .q-fb .hl{color:#fbbf24;}
+.q-score{font-size:12px;color:rgba(255,255,255,0.5);text-align:right;white-space:nowrap;}
+.q-score b{color:#fff;font-weight:500;}
+.pattern{padding:14px 20px;background:rgba(245,158,11,0.06);border-top:0.5px solid rgba(245,158,11,0.15);}
+.pattern-label{font-size:10.5px;color:#fbbf24;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:4px;}
+.pattern-text{font-size:13px;color:rgba(255,255,255,0.75);line-height:1.55;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.device[data-view="mobile"] .grid-2{grid-template-columns:1fr;}
+.minicard{background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.08);border-radius:12px;padding:18px;}
+.minicard h3{font-size:11px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:12px;}
+.minicard.strength h3{color:#34d399;}
+.minicard.focus h3{color:#f59e0b;}
+.minicard ul{list-style:none;padding:0;margin:0;}
+.minicard li{font-size:13px;color:rgba(255,255,255,0.7);line-height:1.55;padding:6px 0;padding-left:14px;position:relative;}
+.minicard li::before{content:"";position:absolute;left:0;top:14px;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,0.3);}
+.minicard.strength li::before{background:#34d399;}
+.minicard.focus li::before{background:#f59e0b;}
+.next-step{display:grid;grid-template-columns:24px 1fr auto;gap:12px;padding:14px 18px;background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.08);border-radius:10px;margin-bottom:8px;align-items:center;}
+.next-step .n{font-size:11px;color:rgba(255,255,255,0.35);font-family:ui-monospace,monospace;}
+.next-step .t{font-size:13px;color:rgba(255,255,255,0.8);line-height:1.5;}
+.next-step .t span{color:rgba(255,255,255,0.45);display:block;margin-top:2px;font-size:12px;}
+.next-step .go{color:#fbbf24;font-size:11px;}
+.cog{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.06);border-radius:12px;padding:16px 18px;}
+.cog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;cursor:pointer;}
+.cog-title{font-size:12.5px;color:rgba(255,255,255,0.55);}
+.cog-title b{color:rgba(255,255,255,0.75);font-weight:500;}
+.cog-sub{font-size:11px;color:rgba(255,255,255,0.35);margin-top:4px;line-height:1.5;}
+.cog-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px;}
+.device[data-view="mobile"] .cog-bars{grid-template-columns:repeat(3,1fr);}
+.cogbar{display:flex;flex-direction:column;gap:4px;}
+.cogbar .lbl{font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:0.04em;}
+.cogbar .t{height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;}
+.cogbar .f{height:100%;background:rgba(255,255,255,0.5);}
+.cogbar .v{font-size:11px;color:rgba(255,255,255,0.7);}
+.actions{display:flex;gap:10px;padding:6px 22px 26px;}
+.btn{flex:1;padding:13px 18px;border-radius:999px;font-size:13px;font-weight:500;text-align:center;cursor:pointer;border:0.5px solid transparent;}
+.btn.primary{background:#fbbf24;color:#000;}
+.btn.ghost{background:transparent;color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.12);}
+.divider{height:0.5px;background:rgba(255,255,255,0.06);margin:10px 22px 22px;}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="toolbar">
+    <div class="group" role="tablist" aria-label="Device preview">
+      <button type="button" aria-pressed="true" data-view="desktop">Desktop</button>
+      <button type="button" aria-pressed="false" data-view="mobile">Mobile</button>
+    </div>
+    <span class="note">CLAT Legal Reasoning beta &middot; redesign mockup</span>
+  </div>
+  <div class="stage">
+  <div class="device" data-view="desktop" id="dev">
+    <div class="hdr">
+      <span class="brand display">VOXAM</span>
+      <span class="badge"><span class="dot"></span>CLAT Legal Reasoning beta</span>
+    </div>
+    <div class="back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to CLAT
+    </div>
+    <div class="page-title display">Your results</div>
+    <div class="page-sub">Apr 18 &middot; 12 min 34 s &middot; 2 passages, 10 questions</div>
+
+    <div class="section">
+      <div class="card">
+        <div class="score-row">
+          <div class="score-main">
+            <div class="score-num serif">7<span class="den">/10</span></div>
+            <div class="score-label">70 per cent<span class="dot-sep">&middot;</span>Top 41 per cent of beta takers<span class="dot-sep">&middot;</span>2 min under time</div>
+          </div>
+          <div class="grade-col">
+            <div class="grade-tag">Grade</div>
+            <div class="grade-letter display">B</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Where you stand, by topic</h2>
+      <div class="card accent">
+        <p class="insight">You held up well on <span class="pull">constitutional fundamentals</span> &mdash; identifying the right, distinguishing 19(1)(a) from (b). <span class="pull">Criminal law tripped you up on edge cases</span>: reasonable restrictions, strict vs absolute liability, and transferred malice.</p>
+        <div class="bar-row">
+          <div class="bar-head">
+            <span class="bar-name">Constitutional law</span>
+            <span class="bar-marks"><b>4</b> / 5 &middot; 80%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:80%;"></div></div>
+          <div class="bar-note">Solid on identification and remedies. Lost marks only on restrictions under Art 19(2).</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head">
+            <span class="bar-name">Criminal law</span>
+            <span class="bar-marks"><b>3</b> / 5 &middot; 60%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill weak" style="width:60%;"></div></div>
+          <div class="bar-note">Comfortable with core mens rea. Edge-case liability and transferred malice need revisiting.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>By passage</h2>
+
+      <div class="passage">
+        <div class="passage-head">
+          <div class="passage-head-l">
+            <span class="passage-title">Passage 1 &middot; Article 19 and freedom of speech</span>
+            <span class="passage-meta">CONSTITUTIONAL LAW</span>
+          </div>
+          <span class="passage-score"><b>4</b> / 5 correct</span>
+        </div>
+        <div class="passage-body">
+          <div class="passage-text serif">Article 19 of the Constitution guarantees certain freedoms to all citizens, including the right to freedom of speech and expression under clause (1)(a) and the right to assemble peaceably under clause (1)(b). These rights are not absolute &mdash; clauses (2) through (6) permit the State to impose reasonable restrictions in the interests of sovereignty, public order, decency and morality...</div>
+          <span class="passage-expand">Show full passage</span>
+        </div>
+        <div class="qlist">
+          <div class="q">
+            <span class="q-icon ok q-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <div class="q-body">
+              <div class="q-title">Identify the constitutional right at stake</div>
+              <div class="q-tag">Q1 &middot; Identification</div>
+            </div>
+            <div class="q-score"><b>1</b>/1</div>
+          </div>
+          <div class="q">
+            <span class="q-icon ok q-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <div class="q-body">
+              <div class="q-title">Apply the principle to the fact scenario</div>
+              <div class="q-tag">Q2 &middot; Application</div>
+            </div>
+            <div class="q-score"><b>1</b>/1</div>
+          </div>
+          <div class="q">
+            <span class="q-icon no q-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg></span>
+            <div class="q-body">
+              <div class="q-title">Is the State's restriction valid under Art 19(2)?</div>
+              <div class="q-tag">Q3 &middot; Reasonable restrictions</div>
+              <div class="q-said wrong">You said: &ldquo;B &mdash; the restriction is unconstitutional because Article 19 protects all speech.&rdquo;</div>
+              <div class="q-fb">Answer is <span class="hl">D</span>. The passage spells out that Art 19 rights allow reasonable restrictions for public order. You identified the right correctly but defended it as absolute &mdash; the trap was in clause (2).</div>
+            </div>
+            <div class="q-score"><b>0</b>/1</div>
+          </div>
+          <div class="q">
+            <span class="q-icon ok q-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <div class="q-body">
+              <div class="q-title">Distinguish 19(1)(a) from 19(1)(b)</div>
+              <div class="q-tag">Q4 &middot; Analysis</div>
+            </div>
+            <div class="q-score"><b>1</b>/1</div>
+          </div>
+          <div class="q">
+            <span class="q-icon ok q-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <div class="q-body">
+              <div class="q-title">Identify the appropriate remedy</div>
+              <div class="q-tag">Q5 &middot; Remedies</div>
+            </div>
+            <div class="q-score"><b>1</b>/1</div>
+          </div>
+        </div>
+        <div class="pattern">
+          <div class="pattern-label">Pattern</div>
+          <div class="pattern-text">You identify rights cleanly but treat them as absolute. Re-read Art 19(2)&ndash;19(6) on when restrictions are permitted.</div>
+        </div>
+      </div>
+
+      <div class="passage">
+        <div class="passage-head">
+          <div class="passage-head-l">
+            <span class="passage-title">Passage 2 &middot; Mens rea and criminal liability</span>
+            <span class="passage-meta">CRIMINAL LAW</span>
+          </div>
+          <span class="passage-score"><b>3</b> / 5 correct</span>
+        </div>
+        <div class="passage-body">
+          <div class="passage-text serif">Mens rea, the guilty mind, is a fundamental element of criminal liability. The passage distinguishes between strict liability offences &mdash; where fault is presumed but limited defences remain &mdash; and absolute liability offences, where no defence is available. It also introduces transferred malice, the doctrine that intent directed at one victim...</div>
+          <span class="passage-expand">Show full passage</span>
+        </div>
+        <div class="qlist">
+          <div class="q">
+            <span class="q-icon ok q-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <div class="q-body">
+              <div class="q-title">Define mens rea in your own terms</div>
+              <div class="q-tag">Q6 &middot; Concept</div>
+            </div>
+            <div class="q-score"><b>1</b>/1</div>
+          </div>
+          <div class="q">
+            <span class="q-icon ok q-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <div class="q-body">
+              <div class="q-title">Apply to a fact pattern with no intent</div>
+              <div class="q-tag">Q7 &middot; Application</div>
+            </div>
+            <div class="q-score"><b>1</b>/1</div>
+          </div>
+          <div class="q">
+            <span class="q-icon no q-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg></span>
+            <div class="q-body">
+              <div class="q-title">Strict liability or absolute liability?</div>
+              <div class="q-tag">Q8 &middot; Distinction</div>
+              <div class="q-said wrong">You said: &ldquo;A &mdash; they're the same thing, both impose liability without fault.&rdquo;</div>
+              <div class="q-fb">Answer is <span class="hl">C</span>. The passage lays out the distinction: strict admits exceptions (act of god, third-party act); absolute admits none, per M C Mehta v UOI. You conflated the two.</div>
+            </div>
+            <div class="q-score"><b>0</b>/1</div>
+          </div>
+          <div class="q">
+            <span class="q-icon no q-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg></span>
+            <div class="q-body">
+              <div class="q-title">Apply transferred malice to the fact pattern</div>
+              <div class="q-tag">Q9 &middot; Doctrine</div>
+              <div class="q-said wrong">You said: &ldquo;B &mdash; A is not liable for the harm to C because A did not intend it.&rdquo;</div>
+              <div class="q-fb">Answer is <span class="hl">A</span>. The whole point of transferred malice &mdash; spelt out in the passage &mdash; is that mens rea transfers from the intended victim to the actual one. A is liable.</div>
+            </div>
+            <div class="q-score"><b>0</b>/1</div>
+          </div>
+          <div class="q">
+            <span class="q-icon ok q-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></span>
+            <div class="q-body">
+              <div class="q-title">Statutory interpretation of the provision</div>
+              <div class="q-tag">Q10 &middot; Interpretation</div>
+            </div>
+            <div class="q-score"><b>1</b>/1</div>
+          </div>
+        </div>
+        <div class="pattern">
+          <div class="pattern-label">Pattern</div>
+          <div class="pattern-text">Concept and application are fine. Doctrine-level distinctions broke down. Both wrong answers flattened a nuance the passage actually spelt out.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>What to work on next</h2>
+      <div class="next-step">
+        <span class="n">01</span>
+        <div class="t">Re-read Art 19(2)&ndash;19(6) on reasonable restrictions<span>Three standard CLAT traps live here: public order, decency, sovereignty.</span></div>
+        <span class="go">Study &rarr;</span>
+      </div>
+      <div class="next-step">
+        <span class="n">02</span>
+        <div class="t">M C Mehta v UOI &mdash; strict vs absolute liability<span>The one case that settles Q8. Read the holding, not just the facts.</span></div>
+        <span class="go">Study &rarr;</span>
+      </div>
+      <div class="next-step">
+        <span class="n">03</span>
+        <div class="t">Transferred malice doctrine, with IPC illustrations<span>This shows up in CLAT almost every other year.</span></div>
+        <span class="go">Study &rarr;</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="grid-2">
+        <div class="minicard strength">
+          <h3>Strengths</h3>
+          <ul>
+            <li>Identifying the constitutional right at issue and the remedy route</li>
+            <li>Defining core criminal concepts and applying them to clean facts</li>
+            <li>Reading speed &mdash; you finished two minutes under time</li>
+          </ul>
+        </div>
+        <div class="minicard focus">
+          <h3>Focus areas</h3>
+          <ul>
+            <li>Treating constitutional rights as absolute instead of qualified</li>
+            <li>Edge-case doctrines: strict vs absolute, transferred malice</li>
+            <li>Reading restriction clauses in full before answering</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="cog">
+        <div class="cog-head">
+          <span class="cog-title"><b>Cognitive breakdown</b> &middot; how you're thinking, by Bloom level</span>
+          <span class="cog-title">Expand &darr;</span>
+        </div>
+        <div class="cog-sub">Useful if you want to know whether the issue is recall, application, or analysis &mdash; rather than a specific topic.</div>
+        <div class="cog-bars">
+          <div class="cogbar"><span class="lbl">Remember</span><div class="t"><div class="f" style="width:92%;"></div></div><span class="v">92</span></div>
+          <div class="cogbar"><span class="lbl">Understand</span><div class="t"><div class="f" style="width:80%;"></div></div><span class="v">80</span></div>
+          <div class="cogbar"><span class="lbl">Apply</span><div class="t"><div class="f" style="width:70%;"></div></div><span class="v">70</span></div>
+          <div class="cogbar"><span class="lbl">Analyse</span><div class="t"><div class="f" style="width:55%;"></div></div><span class="v">55</span></div>
+          <div class="cogbar"><span class="lbl">Evaluate</span><div class="t"><div class="f" style="width:60%;"></div></div><span class="v">60</span></div>
+          <div class="cogbar"><span class="lbl">Create</span><div class="t"><div class="f" style="width:0%;"></div></div><span class="v">&mdash;</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="actions">
+      <div class="btn ghost">Back to CLAT</div>
+      <div class="btn primary">Take another exam</div>
+    </div>
+  </div>
+  </div>
+</div>
+<script>
+(function(){
+  const buttons=document.querySelectorAll('.toolbar button[data-view]');
+  const dev=document.getElementById('dev');
+  buttons.forEach(b=>b.addEventListener('click',()=>{
+    buttons.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    dev.setAttribute('data-view',b.dataset.view);
+  }));
+})();
+</script>
+</body>
+</html>

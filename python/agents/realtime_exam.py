@@ -98,8 +98,12 @@ def is_reading_question(transcript: str, current_question: dict | None) -> bool:
     return False
 
 
-async def send_question_data(room, question: dict, index: int, total: int):
+async def send_question_data(room, question: dict, index: int, total: int,
+                            passage_number: int = None, total_passages: int = None):
     """Send structured question data via data channel."""
+    # Auto-read passage position from question dict if not explicitly passed
+    p_num = passage_number or question.get("_passage_number")
+    p_total = total_passages or question.get("_total_passages")
     payload = {
         "type": "question",
         "question_number": index + 1,
@@ -115,14 +119,20 @@ async def send_question_data(room, question: dict, index: int, total: int):
         "passage_chapter": question.get("passage_chapter") or None,
         "passage_section": question.get("passage_section") or None,
     }
+    if p_num is not None:
+        payload["passage_number"] = p_num
+        payload["total_passages"] = p_total
     await room.local_participant.publish_data(
         _json.dumps(payload).encode(), reliable=True
     )
     print(f"📤 Sent question {index + 1}/{total} data to frontend")
 
 
-async def send_passage_data(room, question: dict, index: int, total: int):
+async def send_passage_data(room, question: dict, index: int, total: int,
+                            passage_number: int = None, total_passages: int = None):
     """Send passage-only data via data channel (no question/options yet)."""
+    p_num = passage_number or question.get("_passage_number")
+    p_total = total_passages or question.get("_total_passages")
     payload = {
         "type": "passage",
         "question_number": index + 1,
@@ -132,6 +142,9 @@ async def send_passage_data(room, question: dict, index: int, total: int):
         "passage_chapter": question.get("passage_chapter") or None,
         "passage_section": question.get("passage_section") or None,
     }
+    if p_num is not None:
+        payload["passage_number"] = p_num
+        payload["total_passages"] = p_total
     await room.local_participant.publish_data(
         _json.dumps(payload).encode(), reliable=True
     )
@@ -378,6 +391,11 @@ async def start_exam_agent(
     # Initialize async exam agent graph (lazy, first call compiles)
     exam_agent_graph = await get_exam_agent_graph()
 
+    # Select fastest LLM provider for this session (OpenAI vs Gemini, Cerebras backup)
+    from agents.exam_agent import select_exam_llm, _provider_order
+    import agents.exam_agent as _ea
+    _ea._provider_order = select_exam_llm()
+
     # Connect to LiveKit room
     room = await connect_to_room(room_name, token)
     print(f"📝 QP ID: {qp_id}, Thread ID: {thread_id}")
@@ -463,6 +481,8 @@ async def start_exam_agent(
 
     def on_partial_speech(transcript: str):
         """Sync callback: stop TTS when real words detected (>10 chars, filtered by STT handler)."""
+        nonlocal speech_active
+        speech_active = True  # Mark that student is currently speaking
         if not greeting_sent:
             return  # Ignore STT during greeting — let it finish uninterrupted
         if tts_queue.is_speaking:
@@ -654,6 +674,40 @@ async def start_exam_agent(
     exam_duration_mins = None  # Set from QP metadata
     warned_flags = {"5min": False, "2min": False, "1min": False}
 
+    # Clickable option state: frontend sends option_selected via data channel
+    pending_option = {"option": None, "question_number": None}
+    speech_active = False  # True while STT is receiving partial transcripts
+
+    @room.on("data_received")
+    def on_data_received(data):
+        """Handle data channel messages from frontend (e.g. option clicks)."""
+        try:
+            payload = _json.loads(data.data.decode())
+            if payload.get("type") == "option_selected":
+                pending_option["option"] = payload.get("option")
+                pending_option["question_number"] = payload.get("question_number")
+                print(f"🖱️ Student clicked option {pending_option['option']} for Q{pending_option['question_number']}")
+                # Echo highlight back to frontend immediately
+                asyncio.create_task(send_data_message(
+                    room, "answer_registered", "",
+                    selected_option=pending_option["option"],
+                    question_number=pending_option["question_number"] or 0,
+                ))
+                # If student is NOT currently speaking, process click immediately
+                if not speech_active:
+                    opt = pending_option["option"]
+                    pending_option["option"] = None
+                    pending_option["question_number"] = None
+                    default_metadata = TurnMetadata(is_final=True, speech_final=True)
+                    asyncio.create_task(
+                        process_complete_transcript_with_prosody(
+                            f"[Student selected option {opt}]", default_metadata
+                        )
+                    )
+                # If speaking: do nothing — transcript will merge pending_option at end-of-turn
+        except Exception as e:
+            print(f"⚠️ Error handling data channel message: {e}")
+
     async def trigger_greeting():
         """Trigger the greeting when student connects (before they speak)."""
         nonlocal first_invocation, cached_question, cached_total, greeting_sent, exam_start_ts, exam_duration_mins, dg_ws, dg_ws_cleanup
@@ -681,9 +735,9 @@ async def start_exam_agent(
                     from redis import Redis
                     _redis = Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379"), decode_responses=True)
                     cached_dur = _redis.get(f"qp:{qp_id}:duration")
-                    exam_duration_mins = int(cached_dur) if cached_dur else 15
+                    exam_duration_mins = int(cached_dur) if cached_dur else 40
                 except Exception:
-                    exam_duration_mins = 15
+                    exam_duration_mins = 40
                 print(f"⏱️ Exam duration: {exam_duration_mins} minutes")
 
                 # Load student persona from mastery graph (non-blocking)
@@ -720,6 +774,7 @@ async def start_exam_agent(
                     question_start_time=now,  # First question starts now
                     student_persona=student_persona,  # Mastery context
                     exam_type=exam_type,  # "general" or "clat_legal_reasoning"
+                    duration_minutes=40,  # Session guardrail + greeting prompt
                 )
 
                 # Configuration for checkpointer
@@ -790,12 +845,22 @@ async def start_exam_agent(
         """
         Process complete user utterance with the exam agent using streaming.
         """
-        nonlocal first_invocation, cached_question, cached_total, greeting_sent, last_processed
+        nonlocal first_invocation, cached_question, cached_total, greeting_sent, last_processed, speech_active
+
+        speech_active = False  # End-of-turn: speech is done
 
         try:
             if not full_transcript.strip():
                 print("⚠️ Empty transcript, skipping")
                 return
+
+            # Merge pending option click with transcript
+            if pending_option["option"]:
+                opt = pending_option["option"]
+                pending_option["option"] = None
+                pending_option["question_number"] = None
+                full_transcript = f"[Student selected option {opt}] {full_transcript}"
+                print(f"🖱️ Merged option click '{opt}' with transcript")
 
             # Dedup: skip if same transcript within 2 seconds (interruption race)
             now = time_module.time()
@@ -1056,6 +1121,19 @@ async def start_exam_agent(
                     else:
                         # Same passage or no passage — send question data immediately
                         await send_question_data(room, q, idx, total)
+
+                # Speech-only fallback: if LLM detected the option from voice,
+                # strip the [DETECTED: X] prefix and send answer_registered to frontend
+                import re as _re
+                if final_response:
+                    _det_match = _re.match(r'\[DETECTED:\s*([A-D])\]\s*', final_response)
+                    if _det_match:
+                        _detected_opt = _det_match.group(1)
+                        final_response = _re.sub(r'\[DETECTED:\s*[A-D]\]\s*', '', final_response)
+                        _q_num = prev_state.values.get("current_index", 0) + 1 if prev_state and prev_state.values else 0
+                        await send_data_message(room, "answer_registered", "",
+                            selected_option=_detected_opt, question_number=_q_num)
+                        print(f"🖱️ LLM detected option {_detected_opt} from voice — sent to frontend")
 
                 # Send probe text to frontend for subtitle display
                 # (probe = agent response that's not a question presentation)

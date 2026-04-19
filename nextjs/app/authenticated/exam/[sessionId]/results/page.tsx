@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, useMemo, Suspense } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
+import { Source_Serif_4 } from "next/font/google"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -22,7 +23,9 @@ import {
     Lightbulb,
     ChevronDown,
     ChevronUp,
-    Scale
+    Scale,
+    Check,
+    X
 } from "lucide-react"
 import { getExamReport } from "../../actions"
 import {
@@ -34,6 +37,12 @@ import {
     ResponsiveContainer,
     Tooltip
 } from "recharts"
+
+const serifFont = Source_Serif_4({
+    subsets: ["latin"],
+    weight: ["400", "500", "600"],
+    variable: "--font-serif-results",
+})
 
 type BloomBreakdown = {
     remember?: number
@@ -56,6 +65,18 @@ type QuestionResult = {
     key_points_covered?: string[]
     key_points_missed?: string[]
     improvement_tips?: string
+    // TODO: populate from Python correction agent
+    passage_id?: string
+    passage_title?: string
+    passage_text?: string
+    section?: string   // "Constitutional Law" | "Criminal Law" | etc.
+}
+
+type SectionBreakdown = {
+    section: string
+    correct: number
+    total: number
+    note?: string
 }
 
 type Report = {
@@ -74,6 +95,10 @@ type Report = {
         question_results?: QuestionResult[]
         questions_attempted?: number
         questions_correct?: number
+        // TODO: populate from Python correction agent
+        section_breakdown?: SectionBreakdown[]
+        top_line_insight?: string
+        passage_patterns?: Record<string, string>
     } | null
     examSession: {
         document: { title: string }
@@ -241,6 +266,391 @@ function QuestionCard({ question, index, isClat }: { question: QuestionResult; i
     )
 }
 
+// ─── Passage grouping helper ───
+type PassageGroup = {
+    id: string
+    title: string
+    section?: string
+    text?: string
+    questions: QuestionResult[]
+    correct: number
+    total: number
+}
+
+function groupByPassage(questions: QuestionResult[]): PassageGroup[] {
+    const map = new Map<string, PassageGroup>()
+    let ungroupedIdx = 0
+
+    for (const q of questions) {
+        const pid = q.passage_id ?? `__ungrouped_${ungroupedIdx++}`
+        if (!map.has(pid)) {
+            map.set(pid, {
+                id: pid,
+                title: q.passage_title ?? `Passage ${map.size + 1}`,
+                section: q.section,
+                text: q.passage_text,
+                questions: [],
+                correct: 0,
+                total: 0,
+            })
+        }
+        const g = map.get(pid)!
+        g.questions.push(q)
+        g.total++
+        if (q.is_correct) g.correct++
+    }
+
+    return Array.from(map.values())
+}
+
+function deriveSections(questions: QuestionResult[], provided?: SectionBreakdown[]): SectionBreakdown[] {
+    if (provided && provided.length > 0) return provided
+    const map = new Map<string, { correct: number; total: number }>()
+    for (const q of questions) {
+        const sec = q.section ?? "General"
+        if (!map.has(sec)) map.set(sec, { correct: 0, total: 0 })
+        const s = map.get(sec)!
+        s.total++
+        if (q.is_correct) s.correct++
+    }
+    return Array.from(map.entries()).map(([section, v]) => ({ section, ...v }))
+}
+
+// ─── CLAT Passage Card ───
+function ClatPassageCard({ group, passagePattern }: { group: PassageGroup; passagePattern?: string }) {
+    const [showFull, setShowFull] = useState(false)
+
+    return (
+        <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] overflow-hidden">
+            {/* Passage header */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
+                <div className="flex flex-col gap-0.5">
+                    <span className="text-sm font-medium tracking-tight">{group.title}</span>
+                    {group.section && (
+                        <span className="text-[11px] text-white/40 tracking-wider uppercase">{group.section}</span>
+                    )}
+                </div>
+                <span className="text-[13px] text-white/60">
+                    <b className="text-white font-medium">{group.correct}</b> / {group.total} correct
+                </span>
+            </div>
+
+            {/* Passage body */}
+            {group.text && (
+                <div className="px-5 py-4 bg-black/25">
+                    <div className={`${serifFont.className} text-[13px] text-white/55 leading-[1.75] relative ${!showFull ? "max-h-[62px] overflow-hidden" : ""}`}>
+                        {group.text}
+                        {!showFull && (
+                            <div className="absolute inset-x-0 bottom-0 h-[26px] bg-gradient-to-t from-black/60 to-transparent" />
+                        )}
+                    </div>
+                    <button
+                        onClick={() => setShowFull(!showFull)}
+                        className="text-[11px] text-amber-400 mt-2 hover:underline"
+                    >
+                        {showFull ? "Hide passage" : "Show full passage"}
+                    </button>
+                </div>
+            )}
+
+            {/* Question rows */}
+            <div className="py-1.5">
+                {group.questions.map((q, i) => (
+                    <div key={i} className={`grid grid-cols-[22px_1fr_auto] gap-3 px-5 py-3 items-start ${i > 0 ? "border-t border-white/[0.05]" : ""}`}>
+                        {/* Icon */}
+                        <span className="mt-0.5">
+                            {q.is_correct ? (
+                                <Check className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.5} />
+                            ) : (
+                                <X className="h-3.5 w-3.5 text-red-400" strokeWidth={2.5} />
+                            )}
+                        </span>
+
+                        {/* Body */}
+                        <div>
+                            <div className="text-[13.5px] font-medium leading-snug">{q.question_text}</div>
+                            <div className="text-[10.5px] text-white/35 mt-0.5 tracking-wider uppercase">
+                                Q{q.question_index + 1}{q.bloom_level ? ` · ${q.bloom_level}` : ""}
+                            </div>
+
+                            {/* User answer - only on wrong */}
+                            {!q.is_correct && q.user_answer_summary && (
+                                <div className="text-[12.5px] text-white/45 mt-2 font-mono bg-white/[0.03] border-l-2 border-red-400 px-2.5 py-1.5 rounded-sm">
+                                    You said: &ldquo;{q.user_answer_summary}&rdquo;
+                                </div>
+                            )}
+
+                            {/* Feedback - only on wrong */}
+                            {!q.is_correct && q.feedback && (
+                                <div className="text-[12.5px] text-white/55 mt-2 leading-relaxed">
+                                    {q.feedback}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Score */}
+                        <div className="text-xs text-white/50 text-right whitespace-nowrap">
+                            <b className="text-white font-medium">{q.is_correct ? 1 : 0}</b>/1
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Pattern strip */}
+            {passagePattern && (
+                <div className="px-5 py-3.5 bg-amber-500/[0.06] border-t border-amber-500/15">
+                    <div className="text-[10.5px] text-amber-400 tracking-wider uppercase mb-1">Pattern</div>
+                    <div className="text-[13px] text-white/75 leading-relaxed">{passagePattern}</div>
+                </div>
+            )}
+        </div>
+    )
+}
+
+// ─── CLAT Results (new design) ───
+function ClatResults({ report }: { report: Report }) {
+    const router = useRouter()
+    const [bloomExpanded, setBloomExpanded] = useState(false)
+
+    const questions = report.reportJson?.question_results ?? []
+    const correct = report.reportJson?.questions_correct ?? questions.filter(q => q.is_correct).length
+    const total = report.reportJson?.questions_attempted ?? questions.length
+    const pct = total > 0 ? Math.round((correct / total) * 100) : 0
+    const duration = report.examSession.questionPaper.duration
+    const durationStr = duration >= 60 ? `${Math.floor(duration / 60)} min ${duration % 60 > 0 ? `${duration % 60} s` : ""}`.trim() : `${duration} s`
+
+    const sections = useMemo(() => deriveSections(questions, report.reportJson?.section_breakdown), [questions, report.reportJson?.section_breakdown])
+    const passages = useMemo(() => groupByPassage(questions), [questions])
+    const hasPassages = passages.some(p => p.id && !p.id.startsWith("__ungrouped"))
+
+    const bloomBreakdown = report.reportJson?.bloom_breakdown
+    const hasBloomData = bloomBreakdown && Object.values(bloomBreakdown).some(v => v != null && v > 0)
+
+    const passagePatterns = report.reportJson?.passage_patterns
+
+    return (
+        <div className={`min-h-screen bg-black text-white pt-20 ${serifFont.variable}`}>
+            {/* Header */}
+            <header className="fixed top-0 left-0 right-0 z-50">
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-xl border-b border-white/[0.08]" />
+                <div className="relative max-w-[860px] mx-auto flex h-14 items-center justify-between px-5">
+                    <Link href="/clat" className="text-[15px] font-medium tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                        VOXAM
+                    </Link>
+                    <span className="flex items-center gap-1.5 text-[11px] text-amber-400">
+                        <span className="w-1 h-1 rounded-full bg-amber-400" />
+                        CLAT Legal Reasoning beta
+                    </span>
+                </div>
+            </header>
+
+            <div className="max-w-[860px] mx-auto px-5 pb-8">
+                {/* Back */}
+                <button
+                    onClick={() => router.push("/clat")}
+                    className="flex items-center gap-2 text-[13px] text-white/50 hover:text-white/70 transition-colors pt-4 pb-2"
+                >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    Back to CLAT
+                </button>
+
+                {/* Title */}
+                <h1 className="text-[22px] font-medium tracking-tight pt-1 pb-1.5" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                    Your results
+                </h1>
+                <p className="text-[13px] text-white/40 pb-5">
+                    {new Date().toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
+                    {" · "}{durationStr}
+                    {hasPassages && <>{" · "}{passages.length} passages, {total} questions</>}
+                    {!hasPassages && <>{" · "}{total} questions</>}
+                </p>
+
+                {/* ── Score card ── */}
+                <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-5 mb-5">
+                    <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-5 md:gap-8 items-end">
+                        <div>
+                            <div className={`${serifFont.className} text-[68px] md:text-[88px] font-medium tracking-tighter leading-none`}>
+                                {correct}<span className="text-white/25 font-normal">/{total}</span>
+                            </div>
+                            <div className="text-xs text-white/40 mt-3 tracking-wide">
+                                {pct} per cent
+                                {/* TODO: percentile from backend */}
+                            </div>
+                        </div>
+                        <div className="flex flex-row md:flex-col items-baseline md:items-end gap-3.5">
+                            <span className="text-[11px] text-white/40 tracking-wider uppercase">Grade</span>
+                            <span className="text-[42px] font-medium text-amber-400 leading-none tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                                {report.grade}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* ── Section performance ── */}
+                {sections.length > 0 && (
+                    <div className="mb-5">
+                        <h2 className="text-[11px] font-medium tracking-[0.14em] uppercase text-white/40 mb-3.5">Where you stand, by topic</h2>
+                        <div className="rounded-xl border border-amber-500/20 bg-white/[0.03] p-5">
+                            {/* Top-line insight */}
+                            {(report.reportJson?.top_line_insight || report.summary) && (
+                                <p className="text-[15px] leading-relaxed text-white/80 mb-5">
+                                    {report.reportJson?.top_line_insight || report.summary}
+                                </p>
+                            )}
+
+                            {sections.map((sec, i) => {
+                                const secPct = sec.total > 0 ? Math.round((sec.correct / sec.total) * 100) : 0
+                                return (
+                                    <div key={i} className={`py-3.5 ${i > 0 ? "border-t border-white/[0.05]" : ""}`}>
+                                        <div className="flex justify-between items-baseline mb-2">
+                                            <span className="text-sm font-medium">{sec.section}</span>
+                                            <span className="text-[13px] text-white/50">
+                                                <b className="text-white font-medium">{sec.correct}</b> / {sec.total} · {secPct}%
+                                            </span>
+                                        </div>
+                                        <div className="h-[5px] bg-white/[0.06] rounded-full overflow-hidden">
+                                            <div
+                                                className={`h-full rounded-full ${secPct >= 70 ? "bg-amber-400" : "bg-amber-500/55"}`}
+                                                style={{ width: `${secPct}%` }}
+                                            />
+                                        </div>
+                                        {sec.note && (
+                                            <p className="text-xs text-white/40 mt-2 leading-relaxed">{sec.note}</p>
+                                        )}
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </div>
+                )}
+
+                {/* ── By passage ── */}
+                {questions.length > 0 && (
+                    <div className="mb-5">
+                        <h2 className="text-[11px] font-medium tracking-[0.14em] uppercase text-white/40 mb-3.5">
+                            {hasPassages ? "By passage" : "Question breakdown"}
+                        </h2>
+                        <div className="space-y-3.5">
+                            {passages.map((g) => (
+                                <ClatPassageCard
+                                    key={g.id}
+                                    group={g}
+                                    passagePattern={passagePatterns?.[g.id]}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {/* ── What to work on next ── */}
+                {report.recommendations.length > 0 && (
+                    <div className="mb-5">
+                        <h2 className="text-[11px] font-medium tracking-[0.14em] uppercase text-white/40 mb-3.5">What to work on next</h2>
+                        <div className="space-y-2">
+                            {report.recommendations.slice(0, 3).map((rec, i) => (
+                                <div key={i} className="grid grid-cols-[24px_1fr_auto] gap-3 px-4 py-3.5 bg-white/[0.03] border border-white/[0.08] rounded-[10px] items-center">
+                                    <span className="text-[11px] text-white/35 font-mono">{String(i + 1).padStart(2, "0")}</span>
+                                    <div className="text-[13px] text-white/80 leading-snug">{rec}</div>
+                                    <span className="text-[11px] text-amber-400">Study →</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {/* ── Strengths / Focus areas ── */}
+                {(report.strengths.length > 0 || report.weaknesses.length > 0) && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-5">
+                        {report.strengths.length > 0 && (
+                            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
+                                <h3 className="text-[11px] font-medium tracking-[0.14em] uppercase text-emerald-400 mb-3">Strengths</h3>
+                                <ul className="space-y-1.5">
+                                    {report.strengths.map((s, i) => (
+                                        <li key={i} className="text-[13px] text-white/70 leading-relaxed pl-3.5 relative">
+                                            <span className="absolute left-0 top-[10px] w-1 h-1 rounded-full bg-emerald-400" />
+                                            {s}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                        {report.weaknesses.length > 0 && (
+                            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
+                                <h3 className="text-[11px] font-medium tracking-[0.14em] uppercase text-amber-500 mb-3">Focus areas</h3>
+                                <ul className="space-y-1.5">
+                                    {report.weaknesses.map((w, i) => (
+                                        <li key={i} className="text-[13px] text-white/70 leading-relaxed pl-3.5 relative">
+                                            <span className="absolute left-0 top-[10px] w-1 h-1 rounded-full bg-amber-500" />
+                                            {w}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {/* ── Cognitive breakdown (Bloom) — collapsed ── */}
+                {hasBloomData && (
+                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-4 mb-5">
+                        <button
+                            onClick={() => setBloomExpanded(!bloomExpanded)}
+                            className="w-full flex items-center justify-between"
+                        >
+                            <span className="text-[12.5px] text-white/55">
+                                <b className="text-white/75 font-medium">Cognitive breakdown</b> · how you&apos;re thinking, by Bloom level
+                            </span>
+                            <span className="text-[12.5px] text-white/55">
+                                {bloomExpanded ? "Collapse ↑" : "Expand ↓"}
+                            </span>
+                        </button>
+
+                        {bloomExpanded && (
+                            <>
+                                <p className="text-[11px] text-white/35 mt-1 leading-relaxed">
+                                    Useful if you want to know whether the issue is recall, application, or analysis - rather than a specific topic.
+                                </p>
+                                <div className="grid grid-cols-3 md:grid-cols-6 gap-2 mt-3.5">
+                                    {BLOOM_LEVELS.map(level => {
+                                        const val = bloomBreakdown?.[level.key as keyof BloomBreakdown]
+                                        if (val == null) return null
+                                        return (
+                                            <div key={level.key} className="flex flex-col gap-1">
+                                                <span className="text-[10px] text-white/40 tracking-wide">{level.label}</span>
+                                                <div className="h-[3px] bg-white/[0.06] rounded-full overflow-hidden">
+                                                    <div className="h-full bg-white/50 rounded-full" style={{ width: `${val}%` }} />
+                                                </div>
+                                                <span className="text-[11px] text-white/70">{Math.round(val)}</span>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                )}
+
+                {/* ── Divider + Actions ── */}
+                <div className="h-px bg-white/[0.06] my-2.5" />
+                <div className="flex gap-2.5 pt-1.5 pb-6">
+                    <button
+                        onClick={() => router.push("/clat")}
+                        className="flex-1 py-3 rounded-full text-[13px] font-medium text-white/70 border border-white/[0.12] hover:bg-white/[0.05] transition-colors"
+                    >
+                        Back to CLAT
+                    </button>
+                    <button
+                        onClick={() => router.push("/clat/pre-exam")}
+                        className="flex-1 py-3 rounded-full text-[13px] font-medium bg-amber-400 text-black hover:bg-amber-300 transition-colors"
+                    >
+                        Take another exam
+                    </button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
 function ResultsContent() {
     const params = useParams()
     const router = useRouter()
@@ -259,7 +669,6 @@ function ResultsContent() {
         let attempts = 0
         const MAX_ATTEMPTS = 48 // 4 min at 5s intervals
 
-        // Progress messages shown while waiting for correction report
         const messages = [
             "Analyzing your responses...",
             "Evaluating key concepts...",
@@ -337,6 +746,12 @@ function ResultsContent() {
         )
     }
 
+    // ─── CLAT branch: new design ───
+    if (isClat) {
+        return <ClatResults report={report} />
+    }
+
+    // ─── Generic VOXAM branch (unchanged) ───
     const getGradeColor = (grade: string) => {
         if (grade.startsWith("A")) return "text-green-500"
         if (grade.startsWith("B")) return "text-blue-500"
@@ -354,64 +769,38 @@ function ResultsContent() {
 
     const bloomBreakdown = report.reportJson?.bloom_breakdown
     const hasBloomData = bloomBreakdown && Object.values(bloomBreakdown).some(v => v > 0)
-
-    // CLAT card classes
-    const cardCls = isClat ? "rounded-2xl border border-white/10 bg-white/5" : ""
-    const mutedText = isClat ? "text-white/50" : "text-muted-foreground"
+    const cardCls = ""
+    const mutedText = "text-muted-foreground"
 
     return (
-        <div className={`min-h-screen p-4 md:p-8 ${isClat ? "bg-black text-white pt-20" : "bg-background"}`}>
-            {/* CLAT Header */}
-            {isClat && (
-                <header className="fixed top-0 left-0 right-0 z-50">
-                    <div className="absolute inset-0 bg-black/60 backdrop-blur-xl border-b border-white/10" />
-                    <div className="relative container mx-auto flex h-16 items-center justify-between px-6">
-                        <Link href="/clat" className="flex items-center gap-2">
-                            <span className="text-xl font-bold tracking-tight text-white" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
-                        </Link>
-                        <div className="flex items-center gap-2">
-                            <Scale className="h-4 w-4 text-amber-400" />
-                            <span className="text-sm text-amber-400 font-medium">CLAT Legal Reasoning Beta</span>
-                        </div>
-                    </div>
-                </header>
-            )}
-
+        <div className="min-h-screen p-4 md:p-8 bg-background">
             <div className="max-w-4xl mx-auto space-y-6">
                 {/* Header */}
                 <div className="flex items-center gap-4">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => router.push(backPath)}
-                        className={isClat ? "text-white hover:bg-white/10" : ""}
-                    >
+                    <Button variant="ghost" size="icon" onClick={() => router.push("/authenticated/examlist")}>
                         <ArrowLeft className="h-5 w-5" />
                     </Button>
                     <div>
-                        <h1 className={`text-2xl font-bold ${isClat ? "text-white" : ""}`}>Exam Results</h1>
+                        <h1 className="text-2xl font-bold">Exam Results</h1>
                         <p className={mutedText}>{report.examSession.document.title}</p>
                     </div>
                 </div>
 
                 {/* Score Card */}
-                <Card className={isClat ? cardCls : "border-2"}>
+                <Card className="border-2">
                     <CardContent className="pt-6">
                         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                             <div className="flex items-center gap-6">
-                                <div className="relative">
-                                    <Trophy className={`h-16 w-16 ${getGradeColor(report.grade)}`} />
-                                </div>
+                                <Trophy className={`h-16 w-16 ${getGradeColor(report.grade)}`} />
                                 <div>
                                     <p className={`text-sm ${mutedText}`}>Your Grade</p>
                                     <p className={`text-5xl font-bold ${getGradeColor(report.grade)}`}>{report.grade}</p>
                                 </div>
                             </div>
-
                             <div className="flex-1 max-w-md w-full space-y-2">
                                 <div className="flex justify-between">
                                     <span className={mutedText}>Score</span>
-                                    <span className={`font-bold ${isClat ? "text-white" : ""}`}>{report.score}%</span>
+                                    <span className="font-bold">{report.score}%</span>
                                 </div>
                                 <Progress value={report.score} className={`h-3 ${getScoreColor(report.score)}`} />
                                 {report.reportJson?.questions_attempted !== undefined && (
@@ -428,25 +817,21 @@ function ResultsContent() {
                 {hasBloomData && (
                     <Card className={cardCls}>
                         <CardHeader>
-                            <CardTitle className={`flex items-center gap-2 ${isClat ? "text-white" : ""}`}>
-                                <Brain className={`h-5 w-5 ${isClat ? "text-amber-400" : "text-primary"}`} />
+                            <CardTitle className="flex items-center gap-2">
+                                <Brain className="h-5 w-5 text-primary" />
                                 Bloom&apos;s Taxonomy Analysis
                             </CardTitle>
-                            <CardDescription className={isClat ? "text-white/40" : ""}>
-                                Your performance across different cognitive levels
-                            </CardDescription>
+                            <CardDescription>Your performance across different cognitive levels</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <BloomTaxonomyChart breakdown={bloomBreakdown!} isClat={isClat} />
-
-                            {/* Legend with descriptions — only tested levels */}
+                            <BloomTaxonomyChart breakdown={bloomBreakdown!} isClat={false} />
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
                                 {BLOOM_LEVELS.filter(level => bloomBreakdown?.[level.key as keyof BloomBreakdown] != null).map(level => {
                                     const score = bloomBreakdown?.[level.key as keyof BloomBreakdown] || 0
                                     return (
                                         <div key={level.key} className="text-sm">
                                             <div className="flex items-center justify-between">
-                                                <span className={`font-medium ${isClat ? "text-white" : ""}`}>{level.label}</span>
+                                                <span className="font-medium">{level.label}</span>
                                                 <span className={`font-bold ${score >= 70 ? 'text-green-500' : score >= 40 ? 'text-yellow-500' : 'text-red-500'}`}>
                                                     {Math.round(score)}%
                                                 </span>
@@ -463,7 +848,7 @@ function ResultsContent() {
                 {/* Summary */}
                 <Card className={cardCls}>
                     <CardHeader>
-                        <CardTitle className={`flex items-center gap-2 ${isClat ? "text-white" : ""}`}>
+                        <CardTitle className="flex items-center gap-2">
                             <Target className="h-5 w-5" />
                             Overall Feedback
                         </CardTitle>
@@ -487,13 +872,12 @@ function ResultsContent() {
                                 {report.strengths.map((strength, idx) => (
                                     <li key={idx} className="flex items-start gap-2">
                                         <CheckCircle2 className="h-4 w-4 text-green-500 mt-1 shrink-0" />
-                                        <span className={`text-sm ${isClat ? "text-white/70" : ""}`}>{strength}</span>
+                                        <span className="text-sm">{strength}</span>
                                     </li>
                                 ))}
                             </ul>
                         </CardContent>
                     </Card>
-
                     <Card className={cardCls}>
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-amber-500">
@@ -506,7 +890,7 @@ function ResultsContent() {
                                 {report.weaknesses.map((weakness, idx) => (
                                     <li key={idx} className="flex items-start gap-2">
                                         <XCircle className="h-4 w-4 text-amber-500 mt-1 shrink-0" />
-                                        <span className={`text-sm ${isClat ? "text-white/70" : ""}`}>{weakness}</span>
+                                        <span className="text-sm">{weakness}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -517,7 +901,7 @@ function ResultsContent() {
                 {/* Recommendations */}
                 <Card className={cardCls}>
                     <CardHeader>
-                        <CardTitle className={`flex items-center gap-2 ${isClat ? "text-white" : ""}`}>
+                        <CardTitle className="flex items-center gap-2">
                             <BookOpen className="h-5 w-5" />
                             Study Recommendations
                         </CardTitle>
@@ -525,27 +909,25 @@ function ResultsContent() {
                     <CardContent>
                         <ul className="space-y-3">
                             {report.recommendations.map((rec, idx) => (
-                                <li key={idx} className={`flex items-start gap-3 p-3 rounded-lg ${isClat ? "bg-white/5" : "bg-muted/50"}`}>
-                                    <Badge variant="outline" className={`shrink-0 ${isClat ? "border-white/20 text-white/70" : ""}`}>{idx + 1}</Badge>
-                                    <span className={`text-sm ${isClat ? "text-white/70" : ""}`}>{rec}</span>
+                                <li key={idx} className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+                                    <Badge variant="outline" className="shrink-0">{idx + 1}</Badge>
+                                    <span className="text-sm">{rec}</span>
                                 </li>
                             ))}
                         </ul>
                     </CardContent>
                 </Card>
 
-                {/* Question Breakdown (Enhanced) */}
+                {/* Question Breakdown */}
                 {report.reportJson?.question_results && report.reportJson.question_results.length > 0 && (
                     <Card className={cardCls}>
                         <CardHeader>
-                            <CardTitle className={isClat ? "text-white" : ""}>Question-by-Question Analysis</CardTitle>
-                            <CardDescription className={isClat ? "text-white/40" : ""}>
-                                Click on each question to see detailed feedback, key points, and improvement tips
-                            </CardDescription>
+                            <CardTitle>Question-by-Question Analysis</CardTitle>
+                            <CardDescription>Click on each question to see detailed feedback, key points, and improvement tips</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             {report.reportJson.question_results.map((q, idx) => (
-                                <QuestionCard key={idx} question={q} index={idx} isClat={isClat} />
+                                <QuestionCard key={idx} question={q} index={idx} isClat={false} />
                             ))}
                         </CardContent>
                     </Card>
@@ -553,32 +935,12 @@ function ResultsContent() {
 
                 {/* Actions */}
                 <div className="flex justify-center gap-4 py-6">
-                    {isClat ? (
-                        <>
-                            <Button
-                                variant="outline"
-                                onClick={() => router.push("/clat")}
-                                className="border-white/20 text-white hover:bg-white/10"
-                            >
-                                Back to CLAT
-                            </Button>
-                            <Button
-                                onClick={() => router.push("/clat/pre-exam")}
-                                className="bg-amber-500 hover:bg-amber-600 text-black font-semibold"
-                            >
-                                Take Another Exam
-                            </Button>
-                        </>
-                    ) : (
-                        <>
-                            <Button variant="outline" onClick={() => router.push("/authenticated/examlist")}>
-                                Back to Exams
-                            </Button>
-                            <Button onClick={() => router.push("/authenticated/chat")}>
-                                Practice More in Chat
-                            </Button>
-                        </>
-                    )}
+                    <Button variant="outline" onClick={() => router.push("/authenticated/examlist")}>
+                        Back to Exams
+                    </Button>
+                    <Button onClick={() => router.push("/authenticated/chat")}>
+                        Practice More in Chat
+                    </Button>
                 </div>
             </div>
         </div>

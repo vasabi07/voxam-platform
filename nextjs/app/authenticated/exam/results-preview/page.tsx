@@ -1,34 +1,39 @@
 "use client"
 
-import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import {
-    Trophy,
-    Target,
-    TrendingUp,
-    TrendingDown,
-    BookOpen,
-    ArrowLeft,
-    CheckCircle2,
-    XCircle,
-    Brain,
-    Lightbulb,
-    ChevronDown,
-    ChevronUp
-} from "lucide-react"
-import {
-    RadarChart,
-    PolarGrid,
-    PolarAngleAxis,
-    PolarRadiusAxis,
-    Radar,
-    ResponsiveContainer,
-    Tooltip
-} from "recharts"
+import { useState, useMemo } from "react"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
+import { Source_Serif_4 } from "next/font/google"
+import { ArrowLeft, Check, X } from "lucide-react"
+
+const serifFont = Source_Serif_4({
+    subsets: ["latin"],
+    weight: ["400", "500", "600"],
+    variable: "--font-serif-results",
+})
+
+// ─── Types ───
+
+type QuestionResult = {
+    question_index: number
+    question_text: string
+    bloom_level?: string
+    user_answer_summary?: string
+    score: number
+    feedback: string
+    is_correct: boolean | null
+    passage_id?: string
+    passage_title?: string
+    passage_text?: string
+    section?: string
+}
+
+type SectionBreakdown = {
+    section: string
+    correct: number
+    total: number
+    note?: string
+}
 
 type BloomBreakdown = {
     remember?: number
@@ -39,539 +44,459 @@ type BloomBreakdown = {
     create?: number
 }
 
-type QuestionResult = {
-    question_index: number
-    question_text: string
-    bloom_level?: string
-    difficulty?: string
-    user_answer_summary?: string
-    score: number
-    feedback: string
-    is_correct: boolean | null
-    key_points_covered?: string[]
-    key_points_missed?: string[]
-    improvement_tips?: string
-}
+// ─── Mock data matching the HTML mockup ───
 
-// Mock data for preview
-const MOCK_REPORT = {
-    id: "preview-report",
-    score: 73,
-    grade: "B+",
+const CLAT_MOCK = {
+    score: 70,
+    grade: "B",
     strengths: [
-        "Strong understanding of core photosynthesis concepts",
-        "Excellent recall of chemical formulas and equations",
-        "Good ability to explain cellular respiration steps",
-        "Clear articulation of the relationship between light and dark reactions"
+        "Identifying the constitutional right at issue and the remedy route",
+        "Defining core criminal concepts and applying them to clean facts",
+        "Reading speed - you finished two minutes under time",
     ],
     weaknesses: [
-        "Struggled with applying concepts to novel scenarios",
-        "Incomplete explanation of electron transport chain",
-        "Missed some key details about ATP synthesis",
-        "Could improve on connecting concepts across different processes"
+        "Treating constitutional rights as absolute instead of qualified",
+        "Edge-case doctrines: strict vs absolute, transferred malice",
+        "Reading restriction clauses in full before answering",
     ],
     recommendations: [
-        "Review the electron transport chain using visual diagrams - focus on the flow of electrons and proton gradient formation",
-        "Practice applying photosynthesis concepts to real-world scenarios like agriculture and climate change",
-        "Create a comparison chart between photosynthesis and cellular respiration to strengthen connections",
-        "Use spaced repetition to reinforce ATP synthesis mechanisms",
-        "Watch video explanations of chemiosmosis to build intuition"
+        "Re-read Art 19(2)-19(6) on reasonable restrictions. Three standard CLAT traps live here: public order, decency, sovereignty.",
+        "M C Mehta v UOI - strict vs absolute liability. The one case that settles Q8. Read the holding, not just the facts.",
+        "Transferred malice doctrine, with IPC illustrations. This shows up in CLAT almost every other year.",
     ],
-    summary: "You demonstrated a solid foundational understanding of photosynthesis and cellular respiration. Your ability to recall key facts and explain basic mechanisms is strong. To improve further, focus on the higher-order thinking skills - particularly applying these concepts to new situations and analyzing the connections between different biological processes. The electron transport chain and ATP synthesis mechanisms need more attention.",
+    summary: "You held up well on constitutional fundamentals - identifying the right, distinguishing 19(1)(a) from (b). Criminal law tripped you up on edge cases: reasonable restrictions, strict vs absolute liability, and transferred malice.",
     reportJson: {
         bloom_breakdown: {
             remember: 92,
-            understand: 78,
-            apply: 65,
-            analyze: 58,
-            evaluate: 70,
-            create: 45
-        },
-        basic_score: 88,
-        intermediate_score: 72,
-        advanced_score: 55,
-        questions_attempted: 8,
-        questions_correct: 5,
+            understand: 80,
+            apply: 70,
+            analyze: 55,
+            evaluate: 60,
+        } as BloomBreakdown,
+        questions_attempted: 10,
+        questions_correct: 7,
+        top_line_insight: "You held up well on constitutional fundamentals - identifying the right, distinguishing 19(1)(a) from (b). Criminal law tripped you up on edge cases: reasonable restrictions, strict vs absolute liability, and transferred malice.",
+        section_breakdown: [
+            { section: "Constitutional law", correct: 4, total: 5, note: "Solid on identification and remedies. Lost marks only on restrictions under Art 19(2)." },
+            { section: "Criminal law", correct: 3, total: 5, note: "Comfortable with core mens rea. Edge-case liability and transferred malice need revisiting." },
+        ] as SectionBreakdown[],
+        passage_patterns: {
+            "passage-1": "You identify rights cleanly but treat them as absolute. Re-read Art 19(2)-19(6) on when restrictions are permitted.",
+            "passage-2": "Concept and application are fine. Doctrine-level distinctions broke down. Both wrong answers flattened a nuance the passage actually spelt out.",
+        } as Record<string, string>,
         question_results: [
             {
-                question_index: 0,
-                question_text: "What is the overall equation for photosynthesis?",
-                bloom_level: "remember",
-                difficulty: "basic",
-                user_answer_summary: "6CO2 + 6H2O + light energy → C6H12O6 + 6O2",
-                score: 1.0,
-                feedback: "Perfect! You correctly stated the complete balanced equation for photosynthesis.",
-                is_correct: true,
-                key_points_covered: ["Correct reactants (CO2 and H2O)", "Correct products (glucose and O2)", "Properly balanced equation", "Included light energy as input"],
-                key_points_missed: [],
-                improvement_tips: ""
+                question_index: 0, question_text: "Identify the constitutional right at stake",
+                bloom_level: "Identification", score: 1, feedback: "", is_correct: true,
+                passage_id: "passage-1", passage_title: "Passage 1 - Article 19 and freedom of speech", section: "Constitutional law",
+                passage_text: "Article 19 of the Constitution guarantees certain freedoms to all citizens, including the right to freedom of speech and expression under clause (1)(a) and the right to assemble peaceably under clause (1)(b). These rights are not absolute - clauses (2) through (6) permit the State to impose reasonable restrictions in the interests of sovereignty, public order, decency and morality...",
             },
             {
-                question_index: 1,
-                question_text: "Explain the role of chlorophyll in the light-dependent reactions.",
-                bloom_level: "understand",
-                difficulty: "intermediate",
-                user_answer_summary: "Chlorophyll absorbs light energy and uses it to excite electrons. These electrons are then passed through the electron transport chain.",
-                score: 0.8,
-                feedback: "Good explanation of chlorophyll's primary role. You could expand on the specific wavelengths absorbed and the photosystems involved.",
-                is_correct: true,
-                key_points_covered: ["Light absorption", "Electron excitation", "Connection to electron transport chain"],
-                key_points_missed: ["Specific wavelengths (red and blue)", "Photosystem I and II distinction", "Role in water splitting"],
-                improvement_tips: "Add details about how chlorophyll in Photosystem II splits water molecules, releasing oxygen as a byproduct."
+                question_index: 1, question_text: "Apply the principle to the fact scenario",
+                bloom_level: "Application", score: 1, feedback: "", is_correct: true,
+                passage_id: "passage-1", passage_title: "Passage 1 - Article 19 and freedom of speech", section: "Constitutional law",
+                passage_text: "Article 19 of the Constitution guarantees certain freedoms to all citizens...",
             },
             {
-                question_index: 2,
-                question_text: "If a plant is placed in an environment with only green light, predict what would happen to its rate of photosynthesis and explain why.",
-                bloom_level: "apply",
-                difficulty: "intermediate",
-                user_answer_summary: "The rate would decrease because chlorophyll reflects green light instead of absorbing it.",
-                score: 0.7,
-                feedback: "Correct reasoning about green light reflection. However, the answer could be more complete regarding the impact on ATP and NADPH production.",
-                is_correct: true,
-                key_points_covered: ["Green light is reflected", "Reduced light absorption", "Lower photosynthesis rate"],
-                key_points_missed: ["Quantitative impact on ATP/NADPH", "Effect on Calvin cycle", "Accessory pigments that might help"],
-                improvement_tips: "Consider mentioning that accessory pigments like carotenoids can absorb some green light, though less efficiently than chlorophyll absorbs red/blue light."
+                question_index: 2, question_text: "Is the State's restriction valid under Art 19(2)?",
+                bloom_level: "Reasonable restrictions", score: 0, is_correct: false,
+                user_answer_summary: "B - the restriction is unconstitutional because Article 19 protects all speech.",
+                feedback: "Answer is D. The passage spells out that Art 19 rights allow reasonable restrictions for public order. You identified the right correctly but defended it as absolute - the trap was in clause (2).",
+                passage_id: "passage-1", passage_title: "Passage 1 - Article 19 and freedom of speech", section: "Constitutional law",
+                passage_text: "Article 19 of the Constitution guarantees certain freedoms to all citizens...",
             },
             {
-                question_index: 3,
-                question_text: "Describe the chemiosmotic mechanism of ATP synthesis in chloroplasts.",
-                bloom_level: "understand",
-                difficulty: "advanced",
-                user_answer_summary: "Protons build up in the thylakoid space creating a gradient. ATP synthase uses this gradient to make ATP as protons flow back.",
-                score: 0.6,
-                feedback: "You understand the basic concept but missed key details about how the proton gradient is established and the specific components involved.",
-                is_correct: null,
-                key_points_covered: ["Proton gradient concept", "ATP synthase role", "Proton flow drives ATP synthesis"],
-                key_points_missed: ["Electron transport chain's role in pumping protons", "Thylakoid membrane structure", "Specific protein complexes involved", "Comparison to mitochondrial process"],
-                improvement_tips: "Study how the electron transport chain (including cytochrome b6f complex) actively pumps H+ ions from the stroma into the thylakoid lumen, creating the electrochemical gradient."
+                question_index: 3, question_text: "Distinguish 19(1)(a) from 19(1)(b)",
+                bloom_level: "Analysis", score: 1, feedback: "", is_correct: true,
+                passage_id: "passage-1", passage_title: "Passage 1 - Article 19 and freedom of speech", section: "Constitutional law",
+                passage_text: "Article 19 of the Constitution guarantees certain freedoms to all citizens...",
             },
             {
-                question_index: 4,
-                question_text: "What are the three stages of the Calvin cycle?",
-                bloom_level: "remember",
-                difficulty: "basic",
-                user_answer_summary: "Carbon fixation, reduction, and regeneration of RuBP.",
-                score: 1.0,
-                feedback: "Excellent! You correctly identified all three stages of the Calvin cycle.",
-                is_correct: true,
-                key_points_covered: ["Carbon fixation stage", "Reduction stage", "Regeneration of RuBP"],
-                key_points_missed: [],
-                improvement_tips: ""
+                question_index: 4, question_text: "Identify the appropriate remedy",
+                bloom_level: "Remedies", score: 1, feedback: "", is_correct: true,
+                passage_id: "passage-1", passage_title: "Passage 1 - Article 19 and freedom of speech", section: "Constitutional law",
+                passage_text: "Article 19 of the Constitution guarantees certain freedoms to all citizens...",
             },
             {
-                question_index: 5,
-                question_text: "Compare and contrast the light-dependent and light-independent reactions in terms of location, inputs, and outputs.",
-                bloom_level: "analyze",
-                difficulty: "intermediate",
-                user_answer_summary: "Light reactions happen in thylakoids and need light, water. They produce ATP, NADPH, and oxygen. Calvin cycle is in stroma, uses CO2, ATP, NADPH to make glucose.",
-                score: 0.75,
-                feedback: "Good comparison covering the main points. You could be more precise about the cyclical nature of the processes and their interdependence.",
-                is_correct: true,
-                key_points_covered: ["Correct locations identified", "Key inputs listed", "Main outputs identified", "Basic distinction clear"],
-                key_points_missed: ["Cyclical regeneration in Calvin cycle", "Continuous nature of light reactions", "Energy carrier cycling between stages"],
-                improvement_tips: "Emphasize how ATP and NADPH from light reactions are 'spent' in the Calvin cycle and must be regenerated, creating a continuous cycle of energy transfer."
+                question_index: 5, question_text: "Define mens rea in your own terms",
+                bloom_level: "Concept", score: 1, feedback: "", is_correct: true,
+                passage_id: "passage-2", passage_title: "Passage 2 - Mens rea and criminal liability", section: "Criminal law",
+                passage_text: "Mens rea, the guilty mind, is a fundamental element of criminal liability. The passage distinguishes between strict liability offences - where fault is presumed but limited defences remain - and absolute liability offences, where no defence is available. It also introduces transferred malice, the doctrine that intent directed at one victim...",
             },
             {
-                question_index: 6,
-                question_text: "Evaluate the statement: 'Plants only perform photosynthesis during the day and cellular respiration at night.'",
-                bloom_level: "evaluate",
-                difficulty: "advanced",
-                user_answer_summary: "This is false. Plants do photosynthesis only in light, but they do cellular respiration all the time, day and night, because they always need ATP for cellular processes.",
-                score: 0.85,
-                feedback: "Excellent critical evaluation! You correctly identified the misconception and explained the continuous nature of cellular respiration.",
-                is_correct: true,
-                key_points_covered: ["Identified statement as false", "Photosynthesis requires light", "Respiration is continuous", "ATP need is constant"],
-                key_points_missed: ["Net gas exchange differences day vs night", "Compensation point concept"],
-                improvement_tips: "You could mention that during the day, photosynthesis rate usually exceeds respiration rate, so plants show net O2 release and CO2 uptake."
+                question_index: 6, question_text: "Apply to a fact pattern with no intent",
+                bloom_level: "Application", score: 1, feedback: "", is_correct: true,
+                passage_id: "passage-2", passage_title: "Passage 2 - Mens rea and criminal liability", section: "Criminal law",
+                passage_text: "Mens rea, the guilty mind, is a fundamental element of criminal liability...",
             },
             {
-                question_index: 7,
-                question_text: "Design an experiment to test how different CO2 concentrations affect the rate of photosynthesis in aquatic plants.",
-                bloom_level: "create",
-                difficulty: "advanced",
-                user_answer_summary: "Use elodea plants in water with different amounts of baking soda for CO2. Count bubbles produced in each setup over the same time period under the same light.",
-                score: 0.5,
-                feedback: "Basic experimental design is sound, but lacks controls, replication details, and consideration of confounding variables.",
-                is_correct: null,
-                key_points_covered: ["Aquatic plant choice (elodea)", "Variable CO2 using bicarbonate", "Measurable outcome (bubble counting)"],
-                key_points_missed: ["Control group specification", "Replication/sample size", "Temperature control", "Light intensity control", "Statistical analysis plan", "Potential confounding variables"],
-                improvement_tips: "A complete experimental design should include: control group (no added CO2), at least 3 replicates per condition, controlled variables (temperature, light intensity, plant size), and a plan for statistical analysis of results."
-            }
-        ]
+                question_index: 7, question_text: "Strict liability or absolute liability?",
+                bloom_level: "Distinction", score: 0, is_correct: false,
+                user_answer_summary: "A - they're the same thing, both impose liability without fault.",
+                feedback: "Answer is C. The passage lays out the distinction: strict admits exceptions (act of god, third-party act); absolute admits none, per M C Mehta v UOI. You conflated the two.",
+                passage_id: "passage-2", passage_title: "Passage 2 - Mens rea and criminal liability", section: "Criminal law",
+                passage_text: "Mens rea, the guilty mind, is a fundamental element of criminal liability...",
+            },
+            {
+                question_index: 8, question_text: "Apply transferred malice to the fact pattern",
+                bloom_level: "Doctrine", score: 0, is_correct: false,
+                user_answer_summary: "B - A is not liable for the harm to C because A did not intend it.",
+                feedback: "Answer is A. The whole point of transferred malice - spelt out in the passage - is that mens rea transfers from the intended victim to the actual one. A is liable.",
+                passage_id: "passage-2", passage_title: "Passage 2 - Mens rea and criminal liability", section: "Criminal law",
+                passage_text: "Mens rea, the guilty mind, is a fundamental element of criminal liability...",
+            },
+            {
+                question_index: 9, question_text: "Statutory interpretation of the provision",
+                bloom_level: "Interpretation", score: 1, feedback: "", is_correct: true,
+                passage_id: "passage-2", passage_title: "Passage 2 - Mens rea and criminal liability", section: "Criminal law",
+                passage_text: "Mens rea, the guilty mind, is a fundamental element of criminal liability...",
+            },
+        ] as QuestionResult[],
     },
     examSession: {
-        document: { title: "Chapter 8: Photosynthesis and Cellular Respiration" },
-        questionPaper: { numQuestions: 8, duration: 30 }
-    }
+        document: { title: "CLAT Legal Reasoning - Practice Set 1" },
+        questionPaper: { numQuestions: 10, duration: 754 }, // 12 min 34 s
+    },
 }
 
-// Bloom's taxonomy levels with friendly labels
+// ─── Helpers ───
+
 const BLOOM_LEVELS = [
-    { key: "remember", label: "Remember", description: "Recall facts and basic concepts" },
-    { key: "understand", label: "Understand", description: "Explain ideas or concepts" },
-    { key: "apply", label: "Apply", description: "Use information in new situations" },
-    { key: "analyze", label: "Analyze", description: "Draw connections among ideas" },
-    { key: "evaluate", label: "Evaluate", description: "Justify a decision or course of action" },
-    { key: "create", label: "Create", description: "Produce new or original work" },
+    { key: "remember", label: "Remember" },
+    { key: "understand", label: "Understand" },
+    { key: "apply", label: "Apply" },
+    { key: "analyze", label: "Analyse" },
+    { key: "evaluate", label: "Evaluate" },
+    { key: "create", label: "Create" },
 ]
 
-function BloomTaxonomyChart({ breakdown }: { breakdown: BloomBreakdown }) {
-    const data = BLOOM_LEVELS
-        .filter(level => breakdown[level.key as keyof BloomBreakdown] != null)
-        .map(level => ({
-            subject: level.label,
-            score: breakdown[level.key as keyof BloomBreakdown] || 0,
-            fullMark: 100,
-        }))
-
-    return (
-        <div className="w-full h-[300px]">
-            <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius="70%" data={data}>
-                    <PolarGrid stroke="#e5e7eb" />
-                    <PolarAngleAxis
-                        dataKey="subject"
-                        tick={{ fill: '#6b7280', fontSize: 12 }}
-                    />
-                    <PolarRadiusAxis
-                        angle={30}
-                        domain={[0, 100]}
-                        tick={{ fill: '#9ca3af', fontSize: 10 }}
-                    />
-                    <Radar
-                        name="Score"
-                        dataKey="score"
-                        stroke="#0066FF"
-                        fill="#0066FF"
-                        fillOpacity={0.3}
-                        strokeWidth={2}
-                    />
-                    <Tooltip
-                        formatter={(value: number) => [`${Math.round(value)}%`, 'Score']}
-                        contentStyle={{
-                            backgroundColor: 'white',
-                            border: '1px solid #e5e7eb',
-                            borderRadius: '8px'
-                        }}
-                    />
-                </RadarChart>
-            </ResponsiveContainer>
-        </div>
-    )
+type PassageGroup = {
+    id: string
+    title: string
+    section?: string
+    text?: string
+    questions: QuestionResult[]
+    correct: number
+    total: number
 }
 
-function QuestionCard({ question }: { question: QuestionResult; index: number }) {
-    const [expanded, setExpanded] = useState(false)
-    const hasDetails = (question.key_points_covered?.length || 0) > 0 ||
-                      (question.key_points_missed?.length || 0) > 0 ||
-                      question.improvement_tips
+function groupByPassage(questions: QuestionResult[]): PassageGroup[] {
+    const map = new Map<string, PassageGroup>()
+    for (const q of questions) {
+        const pid = q.passage_id ?? `__ungrouped_${q.question_index}`
+        if (!map.has(pid)) {
+            map.set(pid, {
+                id: pid,
+                title: q.passage_title ?? `Passage ${map.size + 1}`,
+                section: q.section,
+                text: q.passage_text,
+                questions: [],
+                correct: 0,
+                total: 0,
+            })
+        }
+        const g = map.get(pid)!
+        g.questions.push(q)
+        g.total++
+        if (q.is_correct) g.correct++
+    }
+    return Array.from(map.values())
+}
+
+// ─── Passage Card ───
+
+function PassageCard({ group, pattern }: { group: PassageGroup; pattern?: string }) {
+    const [showFull, setShowFull] = useState(false)
 
     return (
-        <div className="p-4 rounded-lg border bg-card">
+        <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] overflow-hidden">
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 mb-3">
-                <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant={question.score >= 0.7 ? "default" : question.score >= 0.4 ? "secondary" : "destructive"}>
-                        Q{question.question_index + 1}
-                    </Badge>
-                    {question.bloom_level && (
-                        <Badge variant="outline" className="capitalize text-xs">
-                            {question.bloom_level}
-                        </Badge>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
+                <div className="flex flex-col gap-0.5">
+                    <span className="text-sm font-medium tracking-tight">{group.title}</span>
+                    {group.section && (
+                        <span className="text-[11px] text-white/40 tracking-wider uppercase">{group.section}</span>
                     )}
-                    {question.difficulty && (
-                        <Badge variant="outline" className="capitalize text-xs">
-                            {question.difficulty}
-                        </Badge>
-                    )}
-                    {question.is_correct === true && <CheckCircle2 className="h-4 w-4 text-green-500" />}
-                    {question.is_correct === false && <XCircle className="h-4 w-4 text-red-500" />}
                 </div>
-                <span className="text-sm font-bold">{Math.round(question.score * 100)}%</span>
+                <span className="text-[13px] text-white/60">
+                    <b className="text-white font-medium">{group.correct}</b> / {group.total} correct
+                </span>
             </div>
 
-            {/* Question Text */}
-            <p className="text-sm font-medium mb-2">{question.question_text}</p>
-
-            {/* User Answer Summary (if available) */}
-            {question.user_answer_summary && (
-                <div className="text-sm text-muted-foreground bg-muted/50 p-2 rounded mb-2">
-                    <span className="font-medium">Your answer: </span>
-                    {question.user_answer_summary}
+            {/* Passage body */}
+            {group.text && (
+                <div className="px-5 py-4 bg-black/25">
+                    <div className={`${serifFont.className} text-[13px] text-white/55 leading-[1.75] relative ${!showFull ? "max-h-[62px] overflow-hidden" : ""}`}>
+                        {group.text}
+                        {!showFull && (
+                            <div className="absolute inset-x-0 bottom-0 h-[26px] bg-gradient-to-t from-black/60 to-transparent" />
+                        )}
+                    </div>
+                    <button onClick={() => setShowFull(!showFull)} className="text-[11px] text-amber-400 mt-2 hover:underline">
+                        {showFull ? "Hide passage" : "Show full passage"}
+                    </button>
                 </div>
             )}
 
-            {/* Feedback */}
-            <p className="text-sm text-muted-foreground">{question.feedback}</p>
-
-            {/* Expandable Details */}
-            {hasDetails && (
-                <>
-                    <button
-                        onClick={() => setExpanded(!expanded)}
-                        className="flex items-center gap-1 text-sm text-primary mt-3 hover:underline"
-                    >
-                        {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                        {expanded ? "Hide details" : "Show details"}
-                    </button>
-
-                    {expanded && (
-                        <div className="mt-3 pt-3 border-t space-y-3">
-                            {/* Key Points Covered */}
-                            {question.key_points_covered && question.key_points_covered.length > 0 && (
-                                <div>
-                                    <p className="text-xs font-medium text-green-600 mb-1 flex items-center gap-1">
-                                        <CheckCircle2 className="h-3 w-3" /> Key Points Covered
-                                    </p>
-                                    <ul className="text-xs text-muted-foreground space-y-1 ml-4">
-                                        {question.key_points_covered.map((point, i) => (
-                                            <li key={i} className="list-disc">{point}</li>
-                                        ))}
-                                    </ul>
+            {/* Questions */}
+            <div className="py-1.5">
+                {group.questions.map((q, i) => (
+                    <div key={i} className={`grid grid-cols-[22px_1fr_auto] gap-3 px-5 py-3 items-start ${i > 0 ? "border-t border-white/[0.05]" : ""}`}>
+                        <span className="mt-0.5">
+                            {q.is_correct ? (
+                                <Check className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.5} />
+                            ) : (
+                                <X className="h-3.5 w-3.5 text-red-400" strokeWidth={2.5} />
+                            )}
+                        </span>
+                        <div>
+                            <div className="text-[13.5px] font-medium leading-snug">{q.question_text}</div>
+                            <div className="text-[10.5px] text-white/35 mt-0.5 tracking-wider uppercase">
+                                Q{q.question_index + 1}{q.bloom_level ? ` · ${q.bloom_level}` : ""}
+                            </div>
+                            {!q.is_correct && q.user_answer_summary && (
+                                <div className="text-[12.5px] text-white/45 mt-2 font-mono bg-white/[0.03] border-l-2 border-red-400 px-2.5 py-1.5 rounded-sm">
+                                    You said: &ldquo;{q.user_answer_summary}&rdquo;
                                 </div>
                             )}
-
-                            {/* Key Points Missed */}
-                            {question.key_points_missed && question.key_points_missed.length > 0 && (
-                                <div>
-                                    <p className="text-xs font-medium text-amber-600 mb-1 flex items-center gap-1">
-                                        <XCircle className="h-3 w-3" /> Key Points Missed
-                                    </p>
-                                    <ul className="text-xs text-muted-foreground space-y-1 ml-4">
-                                        {question.key_points_missed.map((point, i) => (
-                                            <li key={i} className="list-disc">{point}</li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            )}
-
-                            {/* Improvement Tips */}
-                            {question.improvement_tips && (
-                                <div className="bg-blue-50 p-2 rounded">
-                                    <p className="text-xs font-medium text-blue-600 mb-1 flex items-center gap-1">
-                                        <Lightbulb className="h-3 w-3" /> How to Improve
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">{question.improvement_tips}</p>
-                                </div>
+                            {!q.is_correct && q.feedback && (
+                                <div className="text-[12.5px] text-white/55 mt-2 leading-relaxed">{q.feedback}</div>
                             )}
                         </div>
-                    )}
-                </>
+                        <div className="text-xs text-white/50 text-right whitespace-nowrap">
+                            <b className="text-white font-medium">{q.is_correct ? 1 : 0}</b>/1
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Pattern strip */}
+            {pattern && (
+                <div className="px-5 py-3.5 bg-amber-500/[0.06] border-t border-amber-500/15">
+                    <div className="text-[10.5px] text-amber-400 tracking-wider uppercase mb-1">Pattern</div>
+                    <div className="text-[13px] text-white/75 leading-relaxed">{pattern}</div>
+                </div>
             )}
         </div>
     )
 }
+
+// ─── Main Preview Page ───
 
 export default function ResultsPreviewPage() {
     const router = useRouter()
-    const report = MOCK_REPORT
+    const [bloomExpanded, setBloomExpanded] = useState(false)
+    const report = CLAT_MOCK
 
-    const getGradeColor = (grade: string) => {
-        if (grade.startsWith("A")) return "text-green-500"
-        if (grade.startsWith("B")) return "text-blue-500"
-        if (grade.startsWith("C")) return "text-yellow-500"
-        if (grade.startsWith("D")) return "text-amber-500"
-        return "text-red-500"
-    }
+    const questions = report.reportJson.question_results
+    const correct = report.reportJson.questions_correct
+    const total = report.reportJson.questions_attempted
+    const pct = Math.round((correct / total) * 100)
+    const duration = report.examSession.questionPaper.duration
+    const min = Math.floor(duration / 60)
+    const sec = duration % 60
+    const durationStr = `${min} min ${sec > 0 ? `${sec} s` : ""}`.trim()
 
-    const getScoreColor = (score: number) => {
-        if (score >= 80) return "bg-green-500"
-        if (score >= 60) return "bg-blue-500"
-        if (score >= 40) return "bg-yellow-500"
-        return "bg-red-500"
-    }
-
-    const bloomBreakdown = report.reportJson?.bloom_breakdown
-    const hasBloomData = bloomBreakdown && Object.values(bloomBreakdown).some(v => v > 0)
+    const sections = report.reportJson.section_breakdown
+    const passages = useMemo(() => groupByPassage(questions), [questions])
+    const passagePatterns = report.reportJson.passage_patterns
+    const bloomBreakdown = report.reportJson.bloom_breakdown
+    const hasBloomData = Object.values(bloomBreakdown).some(v => v != null && v > 0)
 
     return (
-        <div className="min-h-screen bg-background p-4 md:p-8">
-            {/* Preview Banner */}
-            <div className="max-w-4xl mx-auto mb-4">
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center">
-                    <p className="text-sm text-blue-700 font-medium">
-                        UI Preview Mode - This is sample data for demonstration purposes
+        <div className={`min-h-screen bg-black text-white pt-20 ${serifFont.variable}`}>
+            {/* Header */}
+            <header className="fixed top-0 left-0 right-0 z-50">
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-xl border-b border-white/[0.08]" />
+                <div className="relative max-w-[860px] mx-auto flex h-14 items-center justify-between px-5">
+                    <Link href="/clat" className="text-[15px] font-medium tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                        VOXAM
+                    </Link>
+                    <span className="flex items-center gap-1.5 text-[11px] text-amber-400">
+                        <span className="w-1 h-1 rounded-full bg-amber-400" />
+                        CLAT Legal Reasoning beta
+                    </span>
+                </div>
+            </header>
+
+            <div className="max-w-[860px] mx-auto px-5 pb-8">
+                {/* Preview banner */}
+                <div className="rounded-lg border border-amber-500/20 bg-amber-500/[0.06] px-4 py-2.5 mb-4 text-center">
+                    <p className="text-[13px] text-amber-400 font-medium">
+                        UI Preview - sample data for demonstration
                     </p>
                 </div>
-            </div>
 
-            <div className="max-w-4xl mx-auto space-y-6">
-                {/* Header */}
-                <div className="flex items-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                        <ArrowLeft className="h-5 w-5" />
-                    </Button>
-                    <div>
-                        <h1 className="text-2xl font-bold">Exam Results</h1>
-                        <p className="text-muted-foreground">{report.examSession.document.title}</p>
+                {/* Back */}
+                <button
+                    onClick={() => router.back()}
+                    className="flex items-center gap-2 text-[13px] text-white/50 hover:text-white/70 transition-colors pt-2 pb-2"
+                >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    Back to CLAT
+                </button>
+
+                {/* Title */}
+                <h1 className="text-[22px] font-medium tracking-tight pt-1 pb-1.5" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                    Your results
+                </h1>
+                <p className="text-[13px] text-white/40 pb-5">
+                    Apr 18 · {durationStr} · {passages.length} passages, {total} questions
+                </p>
+
+                {/* ── Score card ── */}
+                <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-5 mb-5">
+                    <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-5 md:gap-8 items-end">
+                        <div>
+                            <div className={`${serifFont.className} text-[68px] md:text-[88px] font-medium tracking-tighter leading-none`}>
+                                {correct}<span className="text-white/25 font-normal">/{total}</span>
+                            </div>
+                            <div className="text-xs text-white/40 mt-3 tracking-wide">
+                                {pct} per cent<span className="opacity-35 mx-2">·</span>Top 41 per cent of beta takers<span className="opacity-35 mx-2">·</span>2 min under time
+                            </div>
+                        </div>
+                        <div className="flex flex-row md:flex-col items-baseline md:items-end gap-3.5">
+                            <span className="text-[11px] text-white/40 tracking-wider uppercase">Grade</span>
+                            <span className="text-[42px] font-medium text-amber-400 leading-none tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>
+                                {report.grade}
+                            </span>
+                        </div>
                     </div>
                 </div>
 
-                {/* Score Card */}
-                <Card className="border-2">
-                    <CardContent className="pt-6">
-                        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                            <div className="flex items-center gap-6">
-                                <div className="relative">
-                                    <Trophy className={`h-16 w-16 ${getGradeColor(report.grade)}`} />
+                {/* ── Section performance ── */}
+                <div className="mb-5">
+                    <h2 className="text-[11px] font-medium tracking-[0.14em] uppercase text-white/40 mb-3.5">Where you stand, by topic</h2>
+                    <div className="rounded-xl border border-amber-500/20 bg-white/[0.03] p-5">
+                        <p className="text-[15px] leading-relaxed text-white/80 mb-5">
+                            {report.reportJson.top_line_insight}
+                        </p>
+                        {sections.map((sec, i) => {
+                            const secPct = Math.round((sec.correct / sec.total) * 100)
+                            return (
+                                <div key={i} className={`py-3.5 ${i > 0 ? "border-t border-white/[0.05]" : ""}`}>
+                                    <div className="flex justify-between items-baseline mb-2">
+                                        <span className="text-sm font-medium">{sec.section}</span>
+                                        <span className="text-[13px] text-white/50">
+                                            <b className="text-white font-medium">{sec.correct}</b> / {sec.total} · {secPct}%
+                                        </span>
+                                    </div>
+                                    <div className="h-[5px] bg-white/[0.06] rounded-full overflow-hidden">
+                                        <div
+                                            className={`h-full rounded-full ${secPct >= 70 ? "bg-amber-400" : "bg-amber-500/55"}`}
+                                            style={{ width: `${secPct}%` }}
+                                        />
+                                    </div>
+                                    {sec.note && (
+                                        <p className="text-xs text-white/40 mt-2 leading-relaxed">{sec.note}</p>
+                                    )}
                                 </div>
-                                <div>
-                                    <p className="text-muted-foreground text-sm">Your Grade</p>
-                                    <p className={`text-5xl font-bold ${getGradeColor(report.grade)}`}>{report.grade}</p>
-                                </div>
-                            </div>
-
-                            <div className="flex-1 max-w-md w-full space-y-2">
-                                <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Score</span>
-                                    <span className="font-bold">{report.score}%</span>
-                                </div>
-                                <Progress value={report.score} className={`h-3 ${getScoreColor(report.score)}`} />
-                                {report.reportJson?.questions_attempted !== undefined && (
-                                    <p className="text-xs text-muted-foreground text-right">
-                                        {report.reportJson.questions_correct || 0} / {report.reportJson.questions_attempted} questions correct
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {/* Bloom's Taxonomy Chart */}
-                {hasBloomData && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Brain className="h-5 w-5 text-primary" />
-                                Bloom&apos;s Taxonomy Analysis
-                            </CardTitle>
-                            <CardDescription>
-                                Your performance across different cognitive levels
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <BloomTaxonomyChart breakdown={bloomBreakdown!} />
-
-                            {/* Legend with descriptions — only tested levels */}
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
-                                {BLOOM_LEVELS.filter(level => bloomBreakdown?.[level.key as keyof BloomBreakdown] != null).map(level => {
-                                    const score = bloomBreakdown?.[level.key as keyof BloomBreakdown] || 0
-                                    return (
-                                        <div key={level.key} className="text-sm">
-                                            <div className="flex items-center justify-between">
-                                                <span className="font-medium">{level.label}</span>
-                                                <span className={`font-bold ${score >= 70 ? 'text-green-500' : score >= 40 ? 'text-yellow-500' : 'text-red-500'}`}>
-                                                    {Math.round(score)}%
-                                                </span>
-                                            </div>
-                                            <p className="text-xs text-muted-foreground">{level.description}</p>
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        </CardContent>
-                    </Card>
-                )}
-
-                {/* Summary */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Target className="h-5 w-5" />
-                            Overall Feedback
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground leading-relaxed">{report.summary}</p>
-                    </CardContent>
-                </Card>
-
-                {/* Strengths & Weaknesses */}
-                <div className="grid md:grid-cols-2 gap-4">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-green-500">
-                                <TrendingUp className="h-5 w-5" />
-                                Strengths
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <ul className="space-y-2">
-                                {report.strengths.map((strength, idx) => (
-                                    <li key={idx} className="flex items-start gap-2">
-                                        <CheckCircle2 className="h-4 w-4 text-green-500 mt-1 shrink-0" />
-                                        <span className="text-sm">{strength}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-amber-500">
-                                <TrendingDown className="h-5 w-5" />
-                                Areas for Improvement
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <ul className="space-y-2">
-                                {report.weaknesses.map((weakness, idx) => (
-                                    <li key={idx} className="flex items-start gap-2">
-                                        <XCircle className="h-4 w-4 text-amber-500 mt-1 shrink-0" />
-                                        <span className="text-sm">{weakness}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </CardContent>
-                    </Card>
+                            )
+                        })}
+                    </div>
                 </div>
 
-                {/* Recommendations */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <BookOpen className="h-5 w-5" />
-                            Study Recommendations
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <ul className="space-y-3">
-                            {report.recommendations.map((rec, idx) => (
-                                <li key={idx} className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
-                                    <Badge variant="outline" className="shrink-0">{idx + 1}</Badge>
-                                    <span className="text-sm">{rec}</span>
+                {/* ── By passage ── */}
+                <div className="mb-5">
+                    <h2 className="text-[11px] font-medium tracking-[0.14em] uppercase text-white/40 mb-3.5">By passage</h2>
+                    <div className="space-y-3.5">
+                        {passages.map((g) => (
+                            <PassageCard key={g.id} group={g} pattern={passagePatterns[g.id]} />
+                        ))}
+                    </div>
+                </div>
+
+                {/* ── What to work on next ── */}
+                <div className="mb-5">
+                    <h2 className="text-[11px] font-medium tracking-[0.14em] uppercase text-white/40 mb-3.5">What to work on next</h2>
+                    <div className="space-y-2">
+                        {report.recommendations.slice(0, 3).map((rec, i) => (
+                            <div key={i} className="grid grid-cols-[24px_1fr_auto] gap-3 px-4 py-3.5 bg-white/[0.03] border border-white/[0.08] rounded-[10px] items-center">
+                                <span className="text-[11px] text-white/35 font-mono">{String(i + 1).padStart(2, "0")}</span>
+                                <div className="text-[13px] text-white/80 leading-snug">{rec}</div>
+                                <span className="text-[11px] text-amber-400">Study →</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* ── Strengths / Focus areas ── */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-5">
+                    <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
+                        <h3 className="text-[11px] font-medium tracking-[0.14em] uppercase text-emerald-400 mb-3">Strengths</h3>
+                        <ul className="space-y-1.5">
+                            {report.strengths.map((s, i) => (
+                                <li key={i} className="text-[13px] text-white/70 leading-relaxed pl-3.5 relative">
+                                    <span className="absolute left-0 top-[10px] w-1 h-1 rounded-full bg-emerald-400" />
+                                    {s}
                                 </li>
                             ))}
                         </ul>
-                    </CardContent>
-                </Card>
-
-                {/* Question Breakdown (Enhanced) */}
-                {report.reportJson?.question_results && report.reportJson.question_results.length > 0 && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Question-by-Question Analysis</CardTitle>
-                            <CardDescription>
-                                Click on each question to see detailed feedback, key points, and improvement tips
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            {report.reportJson.question_results.map((q, idx) => (
-                                <QuestionCard key={idx} question={q} index={idx} />
+                    </div>
+                    <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
+                        <h3 className="text-[11px] font-medium tracking-[0.14em] uppercase text-amber-500 mb-3">Focus areas</h3>
+                        <ul className="space-y-1.5">
+                            {report.weaknesses.map((w, i) => (
+                                <li key={i} className="text-[13px] text-white/70 leading-relaxed pl-3.5 relative">
+                                    <span className="absolute left-0 top-[10px] w-1 h-1 rounded-full bg-amber-500" />
+                                    {w}
+                                </li>
                             ))}
-                        </CardContent>
-                    </Card>
+                        </ul>
+                    </div>
+                </div>
+
+                {/* ── Cognitive breakdown (Bloom) ── */}
+                {hasBloomData && (
+                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-4 mb-5">
+                        <button onClick={() => setBloomExpanded(!bloomExpanded)} className="w-full flex items-center justify-between">
+                            <span className="text-[12.5px] text-white/55">
+                                <b className="text-white/75 font-medium">Cognitive breakdown</b> · how you&apos;re thinking, by Bloom level
+                            </span>
+                            <span className="text-[12.5px] text-white/55">
+                                {bloomExpanded ? "Collapse ↑" : "Expand ↓"}
+                            </span>
+                        </button>
+                        {bloomExpanded && (
+                            <>
+                                <p className="text-[11px] text-white/35 mt-1 leading-relaxed">
+                                    Useful if you want to know whether the issue is recall, application, or analysis - rather than a specific topic.
+                                </p>
+                                <div className="grid grid-cols-3 md:grid-cols-6 gap-2 mt-3.5">
+                                    {BLOOM_LEVELS.map(level => {
+                                        const val = bloomBreakdown[level.key as keyof BloomBreakdown]
+                                        if (val == null) return null
+                                        return (
+                                            <div key={level.key} className="flex flex-col gap-1">
+                                                <span className="text-[10px] text-white/40 tracking-wide">{level.label}</span>
+                                                <div className="h-[3px] bg-white/[0.06] rounded-full overflow-hidden">
+                                                    <div className="h-full bg-white/50 rounded-full" style={{ width: `${val}%` }} />
+                                                </div>
+                                                <span className="text-[11px] text-white/70">{Math.round(val)}</span>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            </>
+                        )}
+                    </div>
                 )}
 
-                {/* Actions */}
-                <div className="flex justify-center gap-4 py-6">
-                    <Button variant="outline" onClick={() => router.back()}>
-                        Go Back
-                    </Button>
-                    <Button onClick={() => router.push("/authenticated/chat")}>
-                        Practice More in Chat
-                    </Button>
+                {/* ── Divider + Actions ── */}
+                <div className="h-px bg-white/[0.06] my-2.5" />
+                <div className="flex gap-2.5 pt-1.5 pb-6">
+                    <button
+                        onClick={() => router.push("/clat")}
+                        className="flex-1 py-3 rounded-full text-[13px] font-medium text-white/70 border border-white/[0.12] hover:bg-white/[0.05] transition-colors"
+                    >
+                        Back to CLAT
+                    </button>
+                    <button
+                        onClick={() => router.push("/clat/pre-exam")}
+                        className="flex-1 py-3 rounded-full text-[13px] font-medium bg-amber-400 text-black hover:bg-amber-300 transition-colors"
+                    >
+                        Take another exam
+                    </button>
                 </div>
             </div>
         </div>

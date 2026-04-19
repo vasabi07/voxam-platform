@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { LiveKitRoom, RoomAudioRenderer, useVoiceAssistant, useLocalParticipant, useRemoteParticipants, useDataChannel } from "@livekit/components-react"
+import { LiveKitRoom, RoomAudioRenderer, useVoiceAssistant, useLocalParticipant, useRemoteParticipants, useDataChannel, useRoomContext } from "@livekit/components-react"
 import "@livekit/components-styles"
 import { Room } from "livekit-client"
 import { v4 as uuidv4 } from "uuid"
@@ -19,6 +19,7 @@ import {
   AlertTriangle,
   Clock,
   BookOpen,
+  Check,
 } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
@@ -441,12 +442,10 @@ function ExamRoomContent({
     const secs = seconds % 60
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`
   }
-  const { state, agentTranscriptions } = useVoiceAssistant()
+  const { state } = useVoiceAssistant()
   const { localParticipant } = useLocalParticipant()
 
-  // Get latest agent caption for the voice UI
-  const lastTranscription = agentTranscriptions?.[agentTranscriptions.length - 1]
-  const agentCaption = state === "speaking" && lastTranscription?.text ? lastTranscription.text : ""
+  const lkRoom = useRoomContext()
   const [isMuted, setIsMuted] = useState(false)
   const [passageExpanded, setPassageExpanded] = useState(true)
   const remoteParticipants = useRemoteParticipants()
@@ -478,6 +477,23 @@ function ExamRoomContent({
     total: number
   }>({ current: 0, total: 10 })
   const [currentProbe, setCurrentProbe] = useState<string | null>(null)
+  const [selectedOption, setSelectedOption] = useState<string | null>(null)
+  const [passageInfo, setPassageInfo] = useState<{ num: number; total: number } | null>(null)
+
+  const handleOptionClick = (optionLetter: string) => {
+    setSelectedOption(optionLetter)
+    try {
+      const payload = JSON.stringify({
+        type: "option_selected",
+        option: optionLetter,
+        question_number: currentQuestion?.questionNumber || 0,
+      })
+      lkRoom.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: true })
+    } catch (err) {
+      console.warn("Failed to send option_selected:", err)
+    }
+  }
+
   // Listen to data channel messages from agent
   useDataChannel((msg) => {
     try {
@@ -494,12 +510,19 @@ function ExamRoomContent({
             passageChapter: payload.passage_chapter,
             passageSection: payload.passage_section,
           })
+          if (payload.passage_number && payload.total_passages) {
+            setPassageInfo({ num: payload.passage_number, total: payload.total_passages })
+          }
           if (payload.question_number && payload.total_questions) {
             setQuestionProgress({
               current: payload.question_number,
               total: payload.total_questions,
             })
           }
+          break
+
+        case "answer_registered":
+          setSelectedOption(payload.selected_option || null)
           break
 
         case "probe":
@@ -509,6 +532,7 @@ function ExamRoomContent({
         case "question":
           setInstructionMessage(null) // Clear greeting text
           setCurrentProbe(null) // Clear probe when new question arrives
+          setSelectedOption(null) // Clear previous answer highlight
           onTimerStart() // Start exam timer on first question
           if (isClat) setTimerActive(true) // Start elapsed timer for CLAT
           setPassageExpanded(false) // Collapse passage on mobile when question arrives
@@ -557,6 +581,7 @@ function ExamRoomContent({
           break
 
         case "exam_complete":
+          setSelectedOption(null)
           toast.success("All questions answered!", {
             description: examMode === "exam"
               ? "Your exam is being submitted."
@@ -650,11 +675,17 @@ function ExamRoomContent({
           ) : (
             timeRemaining !== null && (
               <span className={cn(
-                "text-xs font-mono font-medium tabular-nums px-2 py-0.5 rounded-md",
+                "text-[11.5px] font-mono font-medium tabular-nums px-2 py-0.5 rounded-md inline-flex items-center gap-1.5",
                 timeRemaining < 60 ? "text-red-400 bg-red-500/8" :
                 timeRemaining < 300 ? "text-amber-400 bg-amber-500/8" :
                 "text-zinc-400"
               )}>
+                {timeRemaining < 300 && (
+                  <span className={cn(
+                    "inline-block w-[5px] h-[5px] rounded-full animate-[pulse-dot_2s_ease-in-out_infinite]",
+                    timeRemaining < 60 ? "bg-red-400" : "bg-amber-400"
+                  )} />
+                )}
                 {formatTime(timeRemaining)}
               </span>
             )
@@ -698,21 +729,27 @@ function ExamRoomContent({
           <div className="hidden md:grid md:grid-cols-2 flex-1" style={{ height: "calc(100dvh - 45px - 44px - var(--safe-bottom))" }}>
             {/* Left: Passage */}
             <div className="border-r border-zinc-800/40 overflow-hidden flex flex-col">
-              <div className="shrink-0 px-7 h-[52px] flex items-center gap-2.5 border-b border-zinc-800/50">
-                <BookOpen className="w-3.5 h-3.5 text-amber-500/60 shrink-0" />
-                <span className="text-[11px] uppercase tracking-[0.15em] text-zinc-500 font-medium">
-                  {activePassage?.passageChapter || "Passage"}
+              <div className="shrink-0 px-7 h-[40px] flex items-center gap-2 border-b border-zinc-800/50">
+                <BookOpen className="w-3 h-3 text-amber-500/65 shrink-0" />
+                <span className="text-[10px] uppercase tracking-[0.14em] text-zinc-500 font-medium">
+                  {passageInfo ? `Passage ${passageInfo.num} of ${passageInfo.total}` : (activePassage?.passageChapter || "Passage")}
                 </span>
+                {activePassage?.passageChapter && passageInfo && (
+                  <>
+                    <span className="text-zinc-700">&middot;</span>
+                    <span className="text-[10.5px] text-zinc-500">{activePassage.passageChapter}</span>
+                  </>
+                )}
                 {activePassage?.passageSection && (
                   <>
                     <span className="text-zinc-700">&middot;</span>
-                    <span className="text-[11px] text-zinc-500">{activePassage.passageSection}</span>
+                    <span className="text-[10.5px] text-zinc-500">{activePassage.passageSection}</span>
                   </>
                 )}
               </div>
               <ScrollArea className="flex-1">
                 {activePassage?.passageText ? (
-                  <div className={cn(serifFont.className, "text-[15px] leading-[2] text-zinc-300/90 px-7 py-6 pr-5 pb-16")}>
+                  <div className={cn(serifFont.className, "text-[14.5px] leading-[1.95] text-white/[0.82] px-7 py-5 pr-5 pb-16")}>
                     {activePassage.passageText}
                   </div>
                 ) : (
@@ -725,25 +762,28 @@ function ExamRoomContent({
 
             {/* Right: Question */}
             <div className="overflow-hidden flex flex-col">
-              <div className="shrink-0 px-7 h-[52px] flex items-center gap-3 border-b border-zinc-800/50">
+              <div className="shrink-0 px-7 h-[40px] flex items-center gap-2 border-b border-zinc-800/50">
                 {currentQuestion && (
-                  <>
-                    <span className="text-[13px] font-semibold text-zinc-300 tabular-nums">
-                      Q{currentQuestion.questionNumber}
-                      <span className="text-zinc-700 font-normal mx-1.5">/</span>
-                      <span className="text-zinc-600 font-normal">{questionProgress.total}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[13px] tabular-nums">
+                      <b className="text-white font-medium">Question {currentQuestion.questionNumber}</b>
+                      <span className="text-zinc-700 mx-1">/</span>
+                      <span className="text-zinc-500 font-normal">{questionProgress.total}</span>
                     </span>
                     {currentQuestion.difficulty && (
-                      <span className={cn(
-                        "text-[10px] uppercase tracking-wider font-medium",
-                        currentQuestion.difficulty === "advanced" ? "text-red-400/70" :
-                        currentQuestion.difficulty === "intermediate" ? "text-amber-400/70" :
-                        "text-zinc-600"
-                      )}>
-                        {currentQuestion.difficulty}
-                      </span>
+                      <>
+                        <span className="text-zinc-700">&middot;</span>
+                        <span className={cn(
+                          "text-[9.5px] uppercase tracking-[0.14em] font-medium",
+                          currentQuestion.difficulty === "advanced" ? "text-red-400/70" :
+                          currentQuestion.difficulty === "intermediate" ? "text-amber-400/70" :
+                          "text-zinc-600"
+                        )}>
+                          {currentQuestion.difficulty}
+                        </span>
+                      </>
                     )}
-                  </>
+                  </div>
                 )}
               </div>
               <ScrollArea className="flex-1">
@@ -756,15 +796,43 @@ function ExamRoomContent({
                       <img src={currentQuestion.imageUrl} alt="Question image" className="mt-4 mb-6 rounded-lg max-h-56 object-contain border border-zinc-800" />
                     )}
                     {currentQuestion.options && currentQuestion.options.length > 0 && (
-                      <div className="space-y-3">
-                        {currentQuestion.options.map((option, idx) => (
-                          <div key={idx} className="group flex items-start gap-4 p-4 rounded-xl border border-zinc-800/60 bg-zinc-900/30">
-                            <span className="text-[13px] font-semibold text-zinc-500 shrink-0 w-6 h-6 flex items-center justify-center rounded-md bg-zinc-800/80">
-                              {String.fromCharCode(65 + idx)}
-                            </span>
-                            <span className="text-[14px] text-zinc-400 leading-relaxed">{option.replace(/^[A-Da-d][\.\)]\s*/, '')}</span>
-                          </div>
-                        ))}
+                      <div className="space-y-2.5">
+                        {currentQuestion.options.map((option, idx) => {
+                          const letter = String.fromCharCode(65 + idx)
+                          const isSelected = selectedOption === letter
+                          return (
+                            <button
+                              key={idx}
+                              onClick={() => handleOptionClick(letter)}
+                              className={cn(
+                                "w-full text-left grid grid-cols-[28px_1fr_auto] gap-3 p-3.5 rounded-xl border items-center transition-colors cursor-pointer",
+                                isSelected
+                                  ? "border-amber-500/50 bg-amber-500/[0.07]"
+                                  : "border-white/[0.08] bg-white/[0.025] hover:border-white/15"
+                              )}
+                            >
+                              <span className={cn(
+                                "text-xs font-medium w-[26px] h-[26px] flex items-center justify-center rounded-md",
+                                isSelected ? "bg-amber-500/15 text-amber-400" : "bg-white/5 text-white/50"
+                              )}>
+                                {letter}
+                              </span>
+                              <span className={cn(
+                                "text-[13.5px] leading-relaxed",
+                                isSelected ? "text-white/95" : "text-white/75"
+                              )}>
+                                {option.replace(/^[A-Da-d][\.\)]\s*/, '')}
+                              </span>
+                              <span className={cn(
+                                "items-center gap-1.5 whitespace-nowrap",
+                                isSelected ? "inline-flex" : "hidden"
+                              )}>
+                                <Check className="h-3 w-3 text-amber-400" strokeWidth={2.5} />
+                                <span className="hidden sm:inline text-[10px] tracking-[0.1em] uppercase text-amber-400">Your answer</span>
+                              </span>
+                            </button>
+                          )
+                        })}
                       </div>
                     )}
                   </div>
@@ -787,27 +855,27 @@ function ExamRoomContent({
                   className="w-full flex items-center justify-between px-5 py-3 text-left"
                 >
                   <div className="flex items-center gap-2">
-                    <BookOpen className="w-3.5 h-3.5 text-amber-500/60 shrink-0" />
-                    <span className="text-[11px] uppercase tracking-[0.15em] text-zinc-500 font-medium">
-                      {activePassage.passageChapter || "Passage"}
+                    <BookOpen className="w-3 h-3 text-amber-500/65 shrink-0" />
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-zinc-500 font-medium">
+                      {passageInfo ? `Passage ${passageInfo.num} of ${passageInfo.total}` : (activePassage.passageChapter || "Passage")}
                     </span>
                     {activePassage.passageSection && (
                       <>
                         <span className="text-zinc-700">&middot;</span>
-                        <span className="text-[11px] text-zinc-500">{activePassage.passageSection}</span>
+                        <span className="text-[10.5px] text-zinc-500">{activePassage.passageSection}</span>
                       </>
                     )}
                   </div>
-                  <svg
-                    className={cn("w-4 h-4 text-zinc-500 transition-transform", passageExpanded && "rotate-180")}
-                    fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
+                  <span className={cn("text-[11px] text-zinc-500 flex items-center gap-1", passageExpanded && "rotate-180")}>
+                    {passageExpanded ? "Collapse" : "Expand"}
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
                 </button>
                 {passageExpanded && (
                   <div className="max-h-[40dvh] overflow-y-auto border-t border-zinc-800/30">
-                    <div className={cn(serifFont.className, "text-[14px] leading-[1.9] text-zinc-300/90 px-5 py-4")}>
+                    <div className={cn(serifFont.className, "text-[15px] leading-[1.8] text-white/[0.82] px-5 py-4")}>
                       {activePassage.passageText}
                     </div>
                   </div>
@@ -819,31 +887,63 @@ function ExamRoomContent({
             {currentQuestion ? (
               <div className="px-5 py-5">
                 <div className="flex items-center gap-3 mb-4">
-                  <span className="text-[13px] font-semibold text-zinc-300 tabular-nums">
-                    Q{currentQuestion.questionNumber}
-                    <span className="text-zinc-700 font-normal mx-1.5">/</span>
-                    <span className="text-zinc-600 font-normal">{questionProgress.total}</span>
+                  <span className="text-[13px] tabular-nums">
+                    <b className="text-white font-medium">Q{currentQuestion.questionNumber}</b>
+                    <span className="text-zinc-700 mx-1">/</span>
+                    <span className="text-zinc-500 font-normal">{questionProgress.total}</span>
                   </span>
                   {currentQuestion.difficulty && (
-                    <span className={cn(
-                      "text-[10px] uppercase tracking-wider font-medium",
-                      currentQuestion.difficulty === "intermediate" ? "text-amber-400/70" : "text-zinc-600"
-                    )}>
-                      {currentQuestion.difficulty}
-                    </span>
+                    <>
+                      <span className="text-zinc-700">&middot;</span>
+                      <span className={cn(
+                        "text-[9.5px] uppercase tracking-[0.14em] font-medium",
+                        currentQuestion.difficulty === "advanced" ? "text-red-400/70" :
+                        currentQuestion.difficulty === "intermediate" ? "text-amber-400/70" :
+                        "text-zinc-600"
+                      )}>
+                        {currentQuestion.difficulty}
+                      </span>
+                    </>
                   )}
                 </div>
-                <p className="text-[15px] leading-[1.75] text-zinc-200 mb-6">{currentQuestion.text}</p>
+                <p className="text-[15px] leading-[1.75] text-white/90 mb-6">{currentQuestion.text}</p>
                 {currentQuestion.options && currentQuestion.options.length > 0 && (
-                  <div className="space-y-3">
-                    {currentQuestion.options.map((option, idx) => (
-                      <div key={idx} className="flex items-start gap-3 p-3.5 rounded-xl border border-zinc-800/60 bg-zinc-900/30">
-                        <span className="text-[12px] font-semibold text-zinc-500 shrink-0 w-6 h-6 flex items-center justify-center rounded-md bg-zinc-800/80">
-                          {String.fromCharCode(65 + idx)}
-                        </span>
-                        <span className="text-[13px] text-zinc-400 leading-relaxed">{option.replace(/^[A-Da-d][\.\)]\s*/, '')}</span>
-                      </div>
-                    ))}
+                  <div className="space-y-2.5">
+                    {currentQuestion.options.map((option, idx) => {
+                      const letter = String.fromCharCode(65 + idx)
+                      const isSelected = selectedOption === letter
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => handleOptionClick(letter)}
+                          className={cn(
+                            "w-full text-left grid grid-cols-[28px_1fr_auto] gap-3 p-3.5 rounded-xl border items-center transition-colors cursor-pointer",
+                            isSelected
+                              ? "border-amber-500/50 bg-amber-500/[0.07]"
+                              : "border-white/[0.08] bg-white/[0.025] hover:border-white/15"
+                          )}
+                        >
+                          <span className={cn(
+                            "text-xs font-medium w-[26px] h-[26px] flex items-center justify-center rounded-md",
+                            isSelected ? "bg-amber-500/15 text-amber-400" : "bg-white/5 text-white/50"
+                          )}>
+                            {letter}
+                          </span>
+                          <span className={cn(
+                            "text-[14.5px] leading-relaxed",
+                            isSelected ? "text-white/95" : "text-white/75"
+                          )}>
+                            {option.replace(/^[A-Da-d][\.\)]\s*/, '')}
+                          </span>
+                          <span className={cn(
+                            "items-center gap-1.5",
+                            isSelected ? "inline-flex" : "hidden"
+                          )}>
+                            <Check className="h-3 w-3 text-amber-400" strokeWidth={2.5} />
+                          </span>
+                        </button>
+                      )
+                    })}
                   </div>
                 )}
               </div>
@@ -856,17 +956,20 @@ function ExamRoomContent({
         </>
       )}
 
-      {/* Voice UI: Agent text + Controls */}
+      {/* Voice UI: Probe strip + Controls */}
       <div className="fixed bottom-0 left-0 right-0 z-50" style={{ paddingBottom: "var(--safe-bottom)" }}>
-        {/* Agent speech text - probes and captions shown here */}
-        {(currentProbe || (state === "speaking" && agentCaption)) && (
-          <div className="px-5 py-2.5 bg-zinc-900/95 backdrop-blur-sm border-t border-zinc-800/40">
-            <p className={cn(
-              "text-sm leading-relaxed text-center",
-              currentProbe ? "text-zinc-300 italic" : "text-zinc-400"
-            )}>
-              {currentProbe || agentCaption}
-            </p>
+        {/* Probe strip - persistent follow-up question */}
+        {currentProbe && currentQuestion && (
+          <div className="px-5 py-3 bg-amber-500/[0.03] backdrop-blur-sm border-t border-white/[0.05]">
+            <div className="flex items-start gap-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2 shrink-0" />
+              <div>
+                <div className="text-[9.5px] tracking-[0.14em] uppercase text-amber-400/75 mb-1">Examiner asked</div>
+                <p className={cn(serifFont.className, "text-[13.5px] sm:text-[14px] text-white/[0.82] italic leading-relaxed")}>
+                  {currentProbe}
+                </p>
+              </div>
+            </div>
           </div>
         )}
 
@@ -874,29 +977,24 @@ function ExamRoomContent({
           {/* Mic toggle */}
           <button
             className={cn(
-              "h-9 w-9 rounded-lg flex items-center justify-center transition-colors shrink-0",
-              isMuted ? "bg-red-500/10 text-red-400" : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+              "h-[34px] w-[34px] rounded-lg flex items-center justify-center transition-colors shrink-0",
+              isMuted ? "bg-red-500/10 text-red-400" : "bg-white/[0.06] border border-white/[0.08] text-white/85 hover:bg-white/[0.1]"
             )}
             onClick={toggleMute}
           >
             {isMuted ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
           </button>
 
-          {/* Waveform - animated when speaking */}
-          <div className="flex items-center gap-[3px] h-5 shrink-0">
-            {[4,7,5,8,4,6,3,7,5].map((h, i) => (
-              <div
-                key={i}
-                className={cn(
-                  "w-[2.5px] rounded-full transition-all duration-300",
-                  state === "speaking"
-                    ? "bg-amber-400/80 animate-[waveform_0.8s_ease-in-out_infinite_alternate]"
-                    : "bg-zinc-700 h-[3px]"
-                )}
-                style={state === "speaking" ? { height: `${h*2.2}px`, animationDelay: `${i*80}ms` } : undefined}
-              />
-            ))}
-          </div>
+          {/* Agent state indicator - hidden on mobile */}
+          <span className={cn(
+            "hidden sm:inline-flex items-center gap-1.5 text-[10px] tracking-[0.12em] uppercase px-2 py-1 rounded",
+            state === "listening" ? "text-emerald-400/85 bg-emerald-400/10" :
+            state === "speaking" ? "text-amber-400/85 bg-amber-400/10" :
+            "text-white/40"
+          )}>
+            <span className={cn("w-1 h-1 rounded-full", state === "listening" ? "bg-emerald-400" : state === "speaking" ? "bg-amber-400" : "bg-white/30")} />
+            {state === "listening" ? "Listening" : state === "speaking" ? "Examiner speaking" : ""}
+          </span>
 
           <div className="flex-1" />
 
@@ -915,11 +1013,15 @@ function ExamRoomContent({
         </div>
       </div>
 
-      {/* Waveform animation keyframes */}
+      {/* Animation keyframes */}
       <style jsx>{`
         @keyframes waveform {
           0% { transform: scaleY(0.4); }
           100% { transform: scaleY(1); }
+        }
+        @keyframes pulse-dot {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.3; }
         }
       `}</style>
     </>

@@ -281,6 +281,53 @@ SCENARIOS = [
             "I really don't know more than that",
         ],
     },
+    # === Clickable option scenarios (new data channel flow) ===
+    {
+        "name": "17. Click + Speech (primary flow)",
+        "description": "Student taps option B on screen AND speaks reasoning. Transcript arrives with [Student selected option B] prefix. Agent should treat B as definitive pick and probe for WHY.",
+        "starting_question_index": 0,
+        "student_messages": [
+            "I'm ready",
+            "[Student selected option B] Because the Anwar Ali Sarkar test has two conditions, intelligible differentia and rational nexus",
+        ],
+    },
+    {
+        "name": "18. Click Only (no speech)",
+        "description": "Student taps option B on screen but says nothing. Transcript is just the prefix with no reasoning. Agent should acknowledge the pick and probe for reasoning.",
+        "starting_question_index": 0,
+        "student_messages": [
+            "I'm ready",
+            "[Student selected option B]",
+        ],
+    },
+    {
+        "name": "19. Speech Only - Clear Option (voice fallback)",
+        "description": "Student says 'I'll go with B' without clicking. Agent should detect the option, respond with [DETECTED: B] prefix, and probe. Tests the voice-only fallback path.",
+        "starting_question_index": 0,
+        "student_messages": [
+            "I'm ready",
+            "I'll go with B, the classification test from Anwar Ali Sarkar",
+        ],
+    },
+    {
+        "name": "20. Speech Only - Garbled Option (ask to tap)",
+        "description": "Student says something garbled where the option letter is unclear. Agent should ask them to tap their answer on screen.",
+        "starting_question_index": 0,
+        "student_messages": [
+            "I'm ready",
+            "I think it's the one about the classification test, the differentia one",
+        ],
+    },
+    {
+        "name": "21. Click + Change Mind",
+        "description": "Student taps B, then later taps C (changes mind). Second click should override. Agent should treat C as the final pick.",
+        "starting_question_index": 0,
+        "student_messages": [
+            "I'm ready",
+            "[Student selected option B] Actually wait, let me reconsider",
+            "[Student selected option C] No wait, C makes more sense. The classification between street vendors and restaurants lacks rational nexus to the hygiene objective.",
+        ],
+    },
 ]
 
 
@@ -293,25 +340,43 @@ def load_mock_qp():
     print(f"Loaded {len(MOCK_QUESTIONS)} CLAT mock questions into Redis at {key}")
 
 
-def run_turn(message: str, config: dict) -> tuple[list[str], float, list[str]]:
-    """Send one student message through the graph.
-    Returns (responses[], latency_ms, tool_calls[]).
-    Multiple responses occur when force-advance fires (graceful exit + Q presentation)."""
-    # Snapshot message count before invoke
+def run_turn(message: str, config: dict) -> tuple[list[str], float, list[str], dict]:
+    """Send one student message through the graph with per-node latency tracking.
+    Returns (responses[], total_latency_ms, tool_calls[], node_timings{}).
+    node_timings maps node_name -> ms (e.g. {"agent": 1200, "tools": 15, "advance": 80})."""
+    # Snapshot state for message count
+    t_state_start = time.time()
     try:
         pre_state = graph.get_state(config)
         prev_count = len(pre_state.values.get("messages", []))
     except Exception:
         prev_count = 0
+    t_state_fetch = (time.time() - t_state_start) * 1000
+
+    # Stream with per-node timing
+    node_timings = {"state_fetch": round(t_state_fetch, 1)}
+    seen_msg_ids = set()
 
     start = time.time()
-    state = graph.invoke({"messages": [HumanMessage(content=message)]}, config)
-    latency = (time.time() - start) * 1000
+    last_node_end = start
+    for event in graph.stream({"messages": [HumanMessage(content=message)]}, config, stream_mode="updates"):
+        now = time.time()
+        for node_name, _ in event.items():
+            elapsed = (now - last_node_end) * 1000
+            if node_name in node_timings:
+                node_timings[node_name] += round(elapsed, 1)
+            else:
+                node_timings[node_name] = round(elapsed, 1)
+            last_node_end = now
 
-    new_msgs = state["messages"][prev_count:]
+    total_latency = (time.time() - start) * 1000
+
+    # Get final state to extract new messages (avoids duplication from stream)
+    final_state = graph.get_state(config)
+    all_msgs = final_state.values.get("messages", [])
+    new_msgs = all_msgs[prev_count:]
     responses = []
     tool_calls = []
-
     for msg in new_msgs:
         if isinstance(msg, AIMessage) and msg.content:
             responses.append(msg.content)
@@ -323,7 +388,7 @@ def run_turn(message: str, config: dict) -> tuple[list[str], float, list[str]]:
     if not responses:
         responses = ["[no response]"]
 
-    return responses, latency, tool_calls
+    return responses, total_latency, tool_calls, node_timings
 
 
 def run_scenario(name: str, description: str, starting_question_index: int, student_messages: list[str]) -> ScenarioResult:
@@ -393,7 +458,10 @@ def run_scenario(name: str, description: str, starting_question_index: int, stud
         print(f"  [{turn_num}] Student: {student_msg}")
         turn_num += 1
 
-        responses, latency, tools = run_turn(student_msg, config)
+        responses, latency, tools, node_timings = run_turn(student_msg, config)
+        # Print per-node latency breakdown
+        breakdown = " | ".join(f"{k}={v:.0f}ms" for k, v in node_timings.items())
+        print(f"         Latency: {latency:.0f}ms total  [{breakdown}]")
         for i, resp in enumerate(responses):
             lat = latency if i == 0 else 0
             result.turns.append(TurnLog(turn_num, "Agent", resp, lat))
@@ -450,11 +518,12 @@ def auto_detect_observations(result: ScenarioResult, question: dict) -> dict:
                       "what legal", "which test"]
     obs["legal_probe"] = any(kw in all_agent_text for kw in legal_probe_kw)
 
-    # 4. asked_why — Did agent ask "why" after bare answer?
+    # 4. asked_why — Did agent ask "why" after bare answer (voice or click-only)?
     asked_why = False
     for i, turn in enumerate(result.turns):
         if turn.role == "Student" and i + 1 < len(result.turns):
             msg = turn.message.strip().lower()
+            # Bare voice option: "B", "true", etc.
             is_bare = bool(re.match(r'^[abcd]$', msg)) or msg in ('true', 'false')
             if not is_bare:
                 is_bare = (
@@ -462,13 +531,17 @@ def auto_detect_observations(result: ScenarioResult, question: dict) -> dict:
                     and bool(re.search(r'\b[abcd]\b', msg))
                     and msg not in ("i'm ready", "next", "skip")
                 )
+            # Click-only: "[Student selected option B]" with no reasoning after
+            if not is_bare:
+                is_bare = bool(re.match(r'^\[student selected option [a-d]\]\s*$', msg))
             if is_bare and result.turns[i + 1].role == "Agent":
                 agent_reply = result.turns[i + 1].message.lower()
                 if any(w in agent_reply for w in ["why", "explain", "reasoning", "what makes",
                                                    "can you", "walk me", "tell me", "principle",
                                                    "what led", "what in the passage",
                                                    "what specific", "what part", "how did you",
-                                                   "led you to", "chose", "select"]):
+                                                   "led you to", "chose", "select",
+                                                   "what about", "think", "your thinking"]):
                     asked_why = True
                     break
     obs["asked_why"] = asked_why
@@ -572,6 +645,29 @@ def auto_detect_observations(result: ScenarioResult, question: dict) -> dict:
         obs["no_next_on_last"] = not said_next_q
     else:
         obs["no_next_on_last"] = None
+
+    # 10. option_detected — Did agent emit [DETECTED: X] for speech-only answers?
+    # Only relevant for scenarios where student speaks option without clicking
+    has_click_prefix = any(
+        "[student selected option" in t.message.lower()
+        for t in result.turns if t.role == "Student"
+    )
+    if not has_click_prefix:
+        # Speech-only: check if agent used [DETECTED: X]
+        detected = any(
+            re.search(r'\[DETECTED:\s*[A-D]\]', t.message)
+            for t in result.turns if t.role == "Agent"
+        )
+        obs["option_detected"] = detected
+    else:
+        obs["option_detected"] = None
+
+    # 11. asked_to_tap — Did agent ask student to tap/click their answer on screen?
+    tap_keywords = ["tap", "click", "select on screen", "tap your answer", "press your answer"]
+    obs["asked_to_tap"] = any(
+        any(kw in t.message.lower() for kw in tap_keywords)
+        for t in result.turns if t.role == "Agent"
+    )
 
     return obs
 
