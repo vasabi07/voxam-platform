@@ -34,22 +34,6 @@ interface SessionData {
 }
 
 export default function CLATPreExamPage() {
-  // MAINTENANCE MODE - temporarily disabled while fixing exam agent issues
-  return (
-    <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center px-6">
-      <MeshGradientBg colors={["#000000", "#1a0f00", "#3d2200", "#f59e0b"]} speed={0.3} distortion={0.6} swirl={0.5} veilClassName="bg-black/30" />
-      <div className="relative max-w-lg text-center space-y-6">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/15 border border-amber-500/30 text-sm font-medium text-amber-400">
-          <Scale className="h-4 w-4" />
-          Beta Exam
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight" style={{ fontFamily: "'Clash Display', sans-serif" }}>We&apos;ll be back soon</h1>
-        <p className="text-white/50 text-lg leading-relaxed">We&apos;re making improvements to the CLAT Legal Reasoning exam based on beta feedback. Hang tight.</p>
-        <Link href="/clat" className="inline-flex items-center gap-2 text-sm text-amber-400 hover:text-amber-300 transition-colors">Back to CLAT overview</Link>
-      </div>
-    </div>
-  )
-
   const router = useRouter()
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
   const [micPermission, setMicPermission] = useState<"granted" | "denied" | "prompt" | "checking">("checking")
