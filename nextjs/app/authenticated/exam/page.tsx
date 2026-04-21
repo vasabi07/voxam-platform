@@ -481,6 +481,7 @@ function ExamRoomContent({
   const [passageInfo, setPassageInfo] = useState<{ num: number; total: number } | null>(null)
 
   const handleOptionClick = (optionLetter: string) => {
+    if (selectedOption) return // Already locked in (click or voice detection)
     setSelectedOption(optionLetter)
     try {
       const payload = JSON.stringify({
@@ -804,11 +805,14 @@ function ExamRoomContent({
                             <button
                               key={idx}
                               onClick={() => handleOptionClick(letter)}
+                              disabled={!!selectedOption && !isSelected}
                               className={cn(
-                                "w-full text-left grid grid-cols-[28px_1fr_auto] gap-3 p-3.5 rounded-xl border items-center transition-colors cursor-pointer",
+                                "w-full text-left grid grid-cols-[28px_1fr_auto] gap-3 p-3.5 rounded-xl border items-center transition-colors",
                                 isSelected
                                   ? "border-amber-500/50 bg-amber-500/[0.07]"
-                                  : "border-white/[0.08] bg-white/[0.025] hover:border-white/15"
+                                  : selectedOption
+                                    ? "border-white/[0.05] bg-white/[0.01] opacity-50 cursor-default"
+                                    : "border-white/[0.08] bg-white/[0.025] hover:border-white/15 cursor-pointer"
                               )}
                             >
                               <span className={cn(
@@ -916,11 +920,14 @@ function ExamRoomContent({
                         <button
                           key={idx}
                           onClick={() => handleOptionClick(letter)}
+                          disabled={!!selectedOption && !isSelected}
                           className={cn(
-                            "w-full text-left grid grid-cols-[28px_1fr_auto] gap-3 p-3.5 rounded-xl border items-center transition-colors cursor-pointer",
+                            "w-full text-left grid grid-cols-[28px_1fr_auto] gap-3 p-3.5 rounded-xl border items-center transition-colors",
                             isSelected
                               ? "border-amber-500/50 bg-amber-500/[0.07]"
-                              : "border-white/[0.08] bg-white/[0.025] hover:border-white/15"
+                              : selectedOption
+                                ? "border-white/[0.05] bg-white/[0.01] opacity-50 cursor-default"
+                                : "border-white/[0.08] bg-white/[0.025] hover:border-white/15 cursor-pointer"
                           )}
                         >
                           <span className={cn(

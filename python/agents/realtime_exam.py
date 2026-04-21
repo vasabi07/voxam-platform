@@ -693,18 +693,18 @@ async def start_exam_agent(
                     selected_option=pending_option["option"],
                     question_number=pending_option["question_number"] or 0,
                 ))
-                # If student is NOT currently speaking, process click immediately
-                if not speech_active:
+                # Process click immediately only if student is silent AND agent is not speaking
+                if not speech_active and not tts_queue.is_speaking:
                     opt = pending_option["option"]
                     pending_option["option"] = None
                     pending_option["question_number"] = None
-                    default_metadata = TurnMetadata(is_final=True, speech_final=True)
+                    click_metadata = TurnMetadata(duration_ms=0, word_count=0)
                     asyncio.create_task(
                         process_complete_transcript_with_prosody(
-                            f"[Student selected option {opt}]", default_metadata
+                            f"[Student selected option {opt}]", click_metadata
                         )
                     )
-                # If speaking: do nothing — transcript will merge pending_option at end-of-turn
+                # If speaking or TTS playing: store pending_option, merge with next turn
         except Exception as e:
             print(f"⚠️ Error handling data channel message: {e}")
 
