@@ -798,6 +798,9 @@ function ExamRoomContent({
                     )}
                     {currentQuestion.options && currentQuestion.options.length > 0 && (
                       <div className="space-y-2.5">
+                        {!selectedOption && (
+                          <p className="text-[11px] text-white/30 mb-1">Tap your answer</p>
+                        )}
                         {currentQuestion.options.map((option, idx) => {
                           const letter = String.fromCharCode(65 + idx)
                           const isSelected = selectedOption === letter
@@ -913,6 +916,9 @@ function ExamRoomContent({
                 <p className="text-[15px] leading-[1.75] text-white/90 mb-6">{currentQuestion.text}</p>
                 {currentQuestion.options && currentQuestion.options.length > 0 && (
                   <div className="space-y-2.5">
+                    {!selectedOption && (
+                      <p className="text-[11px] text-white/30 mb-1">Tap your answer</p>
+                    )}
                     {currentQuestion.options.map((option, idx) => {
                       const letter = String.fromCharCode(65 + idx)
                       const isSelected = selectedOption === letter

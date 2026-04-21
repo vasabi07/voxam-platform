@@ -1,5 +1,5 @@
 """
-Correction Agent using Kimi-K2-Thinking for deep exam analysis.
+Correction Agent using Kimi-K2.5 for deep exam analysis.
 
 This agent:
 1. Receives exam conversation + question paper
@@ -17,9 +17,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Kimi-K2-Thinking via DeepInfra
+# Kimi-K2.5 via DeepInfra
 llm = ChatOpenAI(
-    model="moonshotai/Kimi-K2-Thinking",
+    model="moonshotai/Kimi-K2.5",
     base_url="https://api.deepinfra.com/v1/openai",
     api_key=os.getenv("DEEPINFRA_API_KEY"),
     temperature=0.3,
