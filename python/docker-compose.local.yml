@@ -1,0 +1,87 @@
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./nginx.local.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: always
+
+  api:
+    build: .
+    expose:
+      - "8000"
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - ${GOOGLE_APPLICATION_CREDENTIALS:-/dev/null}:/app/gcloud-credentials.json:ro
+    restart: always
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  celery:
+    build: .
+    command: /app/.venv/bin/celery -A celery_app worker --loglevel=info --concurrency=2
+    env_file: .env
+    environment:
+      - RENDERER_URL=http://renderer:3100
+    volumes:
+      - ${GOOGLE_APPLICATION_CREDENTIALS:-/dev/null}:/app/gcloud-credentials.json:ro
+      - gk-audit:/app/tests/gk_audit
+    restart: always
+    depends_on:
+      - redis
+      - renderer
+
+  celery-beat:
+    build: .
+    command: /app/.venv/bin/celery -A celery_app beat --loglevel=info
+    env_file: .env
+    restart: always
+    depends_on:
+      - redis
+
+  renderer:
+    build:
+      context: ../marketing/remotion
+      dockerfile: Dockerfile
+    expose:
+      - "3100"
+    environment:
+      - R2_ENDPOINT=${R2_ENDPOINT}
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
+      - R2_PUBLIC_BUCKET=${R2_PUBLIC_BUCKET:-voxam-clat}
+      - R2_PUBLIC_URL=${R2_PUBLIC_URL}
+      - GK_AUDIT_DIR=/data/gk_audit
+      - GK_OUTPUT_DIR=/data/output
+    volumes:
+      - gk-audit:/data/gk_audit
+    restart: always
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3100/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: always
+
+volumes:
+  redis-data:
+  gk-audit:

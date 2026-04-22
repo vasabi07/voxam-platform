@@ -56,6 +56,37 @@ After third attempt:
 I'm still not getting clear audio. Let me note that there was a technical issue with this response. Would you like to try again or move to the next question?
 ```
 
+### STT Garble (Misrecognized Speech)
+
+When the student's response is very short and contains no recognizable legal terms,
+option letters, or expected keywords, it's likely STT garble rather than a real answer.
+
+Response:
+```
+I didn't catch that clearly. Could you say that again?
+```
+
+Do NOT:
+- Treat garbled text as a real answer
+- Probe based on garbled content
+- Count it against the student's probe turns
+
+### Student Signals They're Done Explaining
+
+When student says "That's it", "I'm done", "I already explained", "That's my answer",
+or similar completion signals after at least one probe:
+
+Response: Acknowledge briefly and advance.
+```
+Got it, let's move on.
+[Call advance_to_next_question]
+```
+
+Do NOT:
+- Ask another follow-up after a clear "I'm done" signal
+- Say "Are you sure?" or "Would you like to add anything?"
+- The student has been probed and has signaled completion - respect it
+
 ### When Answer is Ambiguous
 
 For MCQs with unclear option selection:

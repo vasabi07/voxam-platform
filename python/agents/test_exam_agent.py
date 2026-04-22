@@ -125,7 +125,7 @@ def run_interactive_session(mode: str = "exam", qp_id: Optional[str] = None):
         current_question=first_question,
         total_questions=total_questions,
         exam_started=False,
-        duration_minutes=15,
+        duration_minutes=40,
     )
     
     config = {"configurable": {"thread_id": thread_id}}
@@ -144,7 +144,7 @@ def run_interactive_session(mode: str = "exam", qp_id: Optional[str] = None):
         current_question=first_question,
         total_questions=total_questions,
         exam_started=False,
-        duration_minutes=15,
+        duration_minutes=40,
     )
     
     start_time = time.time()
@@ -190,7 +190,7 @@ def run_interactive_session(mode: str = "exam", qp_id: Optional[str] = None):
                     current_question=first_question,
                     total_questions=total_questions,
                     exam_started=False,
-                    duration_minutes=15,
+                    duration_minutes=40,
                 )
                 print("🔄 Session reset. New thread ID:", thread_id)
                 continue

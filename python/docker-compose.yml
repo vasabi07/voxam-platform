@@ -18,9 +18,48 @@ services:
     build: .
     command: /app/.venv/bin/celery -A celery_app worker --loglevel=info --concurrency=2
     env_file: .env
+    environment:
+      - RENDERER_URL=http://renderer:3100
     volumes:
       - ${GOOGLE_APPLICATION_CREDENTIALS:-/dev/null}:/app/gcloud-credentials.json:ro
+      - gk-audit:/app/tests/gk_audit
     restart: always
     depends_on:
-      api:
-        condition: service_healthy
+      - redis
+      - renderer
+
+  celery-beat:
+    build: .
+    command: /app/.venv/bin/celery -A celery_app beat --loglevel=info
+    env_file: .env
+    restart: always
+    depends_on:
+      - redis
+
+  renderer:
+    build:
+      context: ../marketing/remotion
+      dockerfile: Dockerfile
+    expose:
+      - "3100"
+    environment:
+      - R2_ENDPOINT=${R2_ENDPOINT}
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
+      - R2_PUBLIC_BUCKET=${R2_PUBLIC_BUCKET:-voxam-clat}
+      - R2_PUBLIC_URL=${R2_PUBLIC_URL}
+      - GK_AUDIT_DIR=/data/gk_audit
+      - GK_OUTPUT_DIR=/data/output
+    volumes:
+      - gk-audit:/data/gk_audit
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis-data:/data
+    restart: always
+
+volumes:
+  redis-data:
+  gk-audit:

@@ -9,6 +9,7 @@ Usage:
     Start worker: celery -A celery_app worker --loglevel=info
 """
 from celery import Celery
+from celery.schedules import crontab
 from dotenv import load_dotenv
 import os
 
@@ -21,7 +22,7 @@ celery_app = Celery(
     "voxam",
     broker=REDIS_URI,
     backend=REDIS_URI,
-    include=["tasks.ingestion", "tasks.correction"],  # Auto-discover tasks
+    include=["tasks.ingestion", "tasks.correction", "tasks.gk_scraper"],  # Auto-discover tasks
 )
 
 # Celery configuration
@@ -52,6 +53,14 @@ celery_app.conf.update(
     task_reject_on_worker_lost=True,  # Re-queue if worker crashes mid-task
     worker_max_memory_per_child=500000,  # 500MB, restart worker on memory leak
 )
+
+# Beat schedule for periodic tasks
+celery_app.conf.beat_schedule = {
+    "daily-gk-scraper": {
+        "task": "tasks.gk_scraper.run_daily_gk_scrape",
+        "schedule": crontab(hour=4, minute=0),  # 4:00 AM IST (Asia/Kolkata)
+    },
+}
 
 # NOTE: Add task routing when you need to scale different task types independently
 # celery_app.conf.task_routes = {

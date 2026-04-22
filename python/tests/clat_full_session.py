@@ -34,9 +34,24 @@ from dotenv import load_dotenv
 load_dotenv()
 from langchain_openai import ChatOpenAI as _ChatOpenAI
 import agents.exam_agent as _ea
-_nano = _ChatOpenAI(model="gpt-4.1-mini", api_key=os.getenv("OPENAI_API_KEY"), temperature=0, max_tokens=2048)
+_model = os.getenv("TEST_LLM", "gpt-4.1-mini")
+
+if _model.startswith("gemini"):
+    from langchain_google_genai import ChatGoogleGenerativeAI as _ChatGemini
+    _nano = _ChatGemini(model=_model, google_api_key=os.getenv("GEMINI_API_KEY"), temperature=0, max_output_tokens=2048)
+else:
+    _providers = {
+        "gpt-4.1-mini": {"api_key": os.getenv("OPENAI_API_KEY")},
+        "gpt-4.1-nano": {"api_key": os.getenv("OPENAI_API_KEY")},
+        "gpt-oss-120b": {"api_key": os.getenv("CEREBRAS_API_KEY"), "base_url": "https://api.cerebras.ai/v1"},
+    }
+    _cfg = _providers.get(_model, _providers["gpt-4.1-mini"])
+    _nano = _ChatOpenAI(model=_model, temperature=0, max_tokens=2048, **_cfg)
 _ea.llm = _nano
 _ea.llm_with_tools = _nano.bind_tools(_ea.tools)
+_ea.EXAM_MODEL = _model
+# Also override provider order so invoke_with_fallback uses the patched LLM
+_ea._provider_order = [{"name": _model, "llm": _nano, "tools": _nano.bind_tools(_ea.tools)}]
 from langgraph.checkpoint.memory import MemorySaver as _Mem
 _ea.graph = _ea.workflow.compile(checkpointer=_Mem())
 
