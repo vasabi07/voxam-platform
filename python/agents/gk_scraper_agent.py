@@ -113,11 +113,11 @@ RSS_FEEDS = [
 
 # Target distribution for daily digest
 TARGET_DISTRIBUTION = {
-    "Legal Affairs": (1, 2),        # Quality court reporting only (LiveLaw, Bar & Bench)
-    "National Affairs": (2, 3),     # CLAT bread and butter
+    "Legal Affairs": (0, 1),        # Only landmark SC/HC judgments, not routine court reporting
+    "National Affairs": (3, 5),     # Elections, governance, policy - CLAT bread and butter
     "Economy & Finance": (1, 2),
     "International Affairs": (1, 2),
-    "Government Schemes": (1, 1),   # PIB feed — schemes, policies, appointments
+    "Government Schemes": (1, 2),
     "Science & Technology": (0, 1),
     "Environment": (0, 1),
     "Sports": (0, 1),
@@ -440,13 +440,15 @@ def fetch_and_curate(state: GKScraperState) -> dict:
     articles_text = "\n".join(article_list)
 
     worker_prompt = f"""/no_think
-Pick the TOP 12-15 most CLAT-relevant stories from these articles. Tag each with a category.
+Pick the TOP 12-15 most important stories from these articles for CLAT GK/Current Affairs prep. Tag each with a category.
+
+PRIORITY: Pick the BIGGEST news stories of the day that a well-informed citizen should know. State elections (polling day, results, turnout), Union Budget, PM addresses, major policy announcements, international summits, economic data releases - these MUST be included if present.
 
 SKIP: celebrity news, local crime, weather, entertainment, opinion without substance.
-SKIP LEGAL JUNK: Raw case database listings (e.g. "X vs Y on [date]" from Indian Kanoon or similar databases) are NOT news. Only select legal stories from actual court REPORTING - articles that explain what the court decided and why it matters. If the only "news" is that a case exists on a legal database, REJECT it.
-SKIP HYPERLOCAL: City-level traffic rules, local utility tariff revisions, municipal ward issues, local police actions, district-level administrative orders. The test is: "Could this plausibly appear as a CLAT reading passage?" If the story only matters to residents of one city/district and doesn't involve a constitutional principle, landmark judgment, national policy, or fundamental right - REJECT it.
-CONTENT SAFETY: The audience is 16-17 year old students. NEVER select stories about sexual assault details, voyeurism, graphic violence, obscenity, or any content inappropriate for minors. Legal judgments on these topics should be skipped even if legally significant.
-INCLUDE: SC/HC judgments with editorial analysis, legislation, elections, summits, economic policy, government schemes, sports achievements, notable appointments. Every story must connect to a testable legal/constitutional principle.
+SKIP LEGAL JUNK: Raw case database listings (e.g. "X vs Y on [date]" from Indian Kanoon or similar databases) are NOT news. Only include SC/HC judgments if they are LANDMARK rulings that change law or affect fundamental rights. Skip routine court proceedings, bail hearings, adjournments, live-update summaries.
+SKIP HYPERLOCAL: City-level traffic rules, local utility tariff revisions, municipal ward issues, district-level administrative orders. If the story only matters to residents of one city/district - REJECT it.
+CONTENT SAFETY: The audience is 16-17 year old students. NEVER select stories about sexual assault details, voyeurism, graphic violence, obscenity, or any content inappropriate for minors.
+INCLUDE: Elections, governance, legislation, economic policy, international relations, government schemes, sports achievements, notable appointments, landmark judgments.
 
 Articles:
 {articles_text}
