@@ -15,6 +15,9 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN pip install uv && uv sync --frozen --no-dev
 
+# Install Playwright browsers for Crawl4AI
+RUN /app/.venv/bin/playwright install --with-deps chromium
+
 # Copy application code
 COPY . .
 
