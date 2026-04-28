@@ -53,8 +53,8 @@ import re
 _GK_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _GK_FILE_RE = re.compile(r"^post_\d{2}\.(png|jpg|jpeg)$")
 
-@app.get("/gk-cards/{date}/{filename}")
-async def serve_gk_card(date: str, filename: str):
+@app.api_route("/gk-cards/{date}/{filename}", methods=["GET", "HEAD"])
+async def serve_gk_card(date: str, filename: str, request: Request):
     """Proxy GK card images from R2. Public endpoint for Instagram."""
     if not _GK_DATE_RE.match(date) or not _GK_FILE_RE.match(filename):
         raise HTTPException(status_code=404, detail="Not found")
@@ -65,6 +65,8 @@ async def serve_gk_card(date: str, filename: str):
 
     r2_key = f"gk-cards/{date}/{filename}"
     bucket = os.getenv("R2_PUBLIC_BUCKET", "voxam-clat")
+    ext = filename.rsplit(".", 1)[-1].lower()
+    ct = "image/jpeg" if ext in ("jpg", "jpeg") else "image/png"
 
     try:
         s3 = boto3.client(
@@ -75,15 +77,26 @@ async def serve_gk_card(date: str, filename: str):
             config=Config(signature_version="s3v4"),
             region_name="auto",
         )
+
+        if request.method == "HEAD":
+            meta = s3.head_object(Bucket=bucket, Key=r2_key)
+            return Response(
+                content=b"",
+                media_type=ct,
+                headers={
+                    "Content-Length": str(meta.get("ContentLength", 0)),
+                    "Cache-Control": "public, max-age=86400",
+                },
+            )
+
         obj = s3.get_object(Bucket=bucket, Key=r2_key)
-        content_type = obj.get("ContentType", "image/png")
         body = obj["Body"].read()
     except ClientError:
         raise HTTPException(status_code=404, detail="Not found")
 
     return Response(
         content=body,
-        media_type=content_type,
+        media_type=ct,
         headers={"Cache-Control": "public, max-age=86400"},
     )
 
