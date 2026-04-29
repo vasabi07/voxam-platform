@@ -44,7 +44,7 @@ class PhoneSTT:
 
     def __init__(
         self,
-        on_end_of_turn: Callable[[str], Awaitable[None]],
+        on_end_of_turn: Callable,  # (str, TurnMetadata) -> Awaitable[None]
         on_partial: Optional[Callable[[str], None]] = None,
         on_start_of_turn: Optional[Callable[[], None]] = None,
     ):
@@ -56,6 +56,10 @@ class PhoneSTT:
         self._transcript_buffer: list[str] = []
         self._client = AsyncDeepgramClient(api_key=DEEPGRAM_API_KEY)
         self._cm = None
+        # Prosody tracking (same pattern as realtime_base.py)
+        self._turn_start_time: float | None = None
+        self._had_eager_eot: bool = False
+        self._had_turn_resumed: bool = False
 
     async def connect(self):
         """Open Deepgram Flux v2 connection for phone audio (mulaw 8kHz)."""
@@ -65,6 +69,7 @@ class PhoneSTT:
             sample_rate="8000",
             eot_threshold="0.85",
             eot_timeout_ms="5000",
+            keyterm="VOXAM",
         )
         self._connection = await self._cm.__aenter__()
 
@@ -77,6 +82,8 @@ class PhoneSTT:
         print("Phone STT: Deepgram Flux connected (mulaw 8kHz)")
 
     def _on_message(self, message) -> None:
+        from lib.tts_queue import TurnMetadata
+
         msg_type = getattr(message, "type", "Unknown")
 
         if msg_type == "TurnInfo":
@@ -90,12 +97,20 @@ class PhoneSTT:
 
             elif event == "StartOfTurn":
                 print("Phone STT: StartOfTurn")
+                self._turn_start_time = time.time()
+                self._had_eager_eot = False
+                self._had_turn_resumed = False
                 if self.on_start_of_turn:
                     self.on_start_of_turn()
 
             elif event == "EagerEndOfTurn":
+                self._had_eager_eot = True
                 if hasattr(message, "transcript") and message.transcript:
                     self._transcript_buffer.append(message.transcript.strip())
+
+            elif event == "TurnResumed":
+                self._had_turn_resumed = True
+                print("Phone STT: TurnResumed")
 
             elif event == "EndOfTurn":
                 if hasattr(message, "transcript") and message.transcript:
@@ -106,8 +121,20 @@ class PhoneSTT:
                 if self._transcript_buffer:
                     full_transcript = " ".join(self._transcript_buffer)
                     self._transcript_buffer = []
-                    print(f"Phone STT: EndOfTurn - '{full_transcript}'")
-                    asyncio.create_task(self.on_end_of_turn(full_transcript))
+
+                    duration_ms = (time.time() - self._turn_start_time) * 1000 if self._turn_start_time else 0.0
+                    metadata = TurnMetadata(
+                        duration_ms=duration_ms,
+                        had_eager_eot=self._had_eager_eot,
+                        had_turn_resumed=self._had_turn_resumed,
+                        word_count=len(full_transcript.split()),
+                    )
+                    self._turn_start_time = None
+                    self._had_eager_eot = False
+                    self._had_turn_resumed = False
+
+                    print(f"Phone STT: EndOfTurn - '{full_transcript}' (duration={duration_ms:.0f}ms)")
+                    asyncio.create_task(self.on_end_of_turn(full_transcript, metadata))
 
     async def feed_audio(self, mulaw_bytes: bytes):
         """Feed raw mulaw audio bytes from Twilio directly to Deepgram."""
@@ -116,12 +143,15 @@ class PhoneSTT:
 
     async def close(self):
         """Close the STT connection."""
+        from lib.tts_queue import TurnMetadata
+
         if self._listen_task and not self._listen_task.done():
             self._listen_task.cancel()
         if self._transcript_buffer:
             remaining = " ".join(self._transcript_buffer)
             if remaining:
-                await self.on_end_of_turn(remaining)
+                metadata = TurnMetadata(duration_ms=0, word_count=len(remaining.split()))
+                await self.on_end_of_turn(remaining, metadata)
             self._transcript_buffer = []
         if self._cm:
             try:

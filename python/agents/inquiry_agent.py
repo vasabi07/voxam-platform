@@ -18,11 +18,13 @@ import os
 import json
 import uuid
 import re
+import httpx
 from datetime import datetime, timezone, timedelta
 
 load_dotenv()
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+CEREBRAS_API_KEY = os.getenv("CEREBRAS_API_KEY")
 REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379")
 
 # Load product knowledge from rules file (same pattern as exam agent)
@@ -42,6 +44,30 @@ class InquiryState(MessagesState):
     caller_phone: Optional[str] = None
     call_sid: Optional[str] = None
     call_ended: bool = False
+
+
+# ============================================================
+# SMS
+# ============================================================
+
+async def _send_sms(to: str, body: str):
+    """Send SMS via Twilio REST API (no SDK needed)."""
+    account_sid = os.getenv("TWILIO_ACCOUNT_SID", "")
+    auth_token = os.getenv("TWILIO_AUTH_TOKEN", "")
+    from_number = os.getenv("TWILIO_PHONE_NUMBER", "")
+    if not all([account_sid, auth_token, from_number]):
+        print("Phone SMS: skipped (missing Twilio credentials)")
+        return
+    try:
+        async with httpx.AsyncClient() as client:
+            resp = await client.post(
+                f"https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Messages.json",
+                auth=(account_sid, auth_token),
+                data={"To": to, "From": from_number, "Body": body},
+            )
+            print(f"Phone SMS sent to {to}: {resp.status_code}")
+    except Exception as e:
+        print(f"Phone SMS failed: {e}")
 
 
 # ============================================================
@@ -90,7 +116,7 @@ async def check_availability(date: str) -> str:
         return f"There are no available slots on {date}. Could you suggest another date?"
 
     formatted = _format_slots_for_voice(slots)
-    return f"Available times on {date}: {formatted}. Which time works best for you?"
+    return f"Available times on {date}: {formatted}. Tell the caller the range and ask which time works. If they pick an off-slot time, suggest the nearest available slot."
 
 
 @tool
@@ -119,6 +145,7 @@ async def book_appointment(
 
     # Convert slot time to UTC for Cal.com booking API
     utc_time = _slot_to_utc(start_time)
+    print(f"Phone booking: start={utc_time}, name={name}, phone={caller_phone}, org={organization}")
 
     result = await create_booking(
         start=utc_time,
@@ -142,32 +169,76 @@ async def book_appointment(
         }
         r.set(f"phone_lead:{lead_id}", json.dumps(lead_data), ex=86400 * 30)
         print(f"Phone lead (fallback): {lead_id} - {name} from {organization} - error: {result['error']}")
-        return f"I've noted down your details. Reference: {lead_id}. We'll confirm the exact appointment time by callback."
+        return f"BOOKING FAILED - the slot is no longer available. Tell the caller: 'Sorry, that time slot just became unavailable. I've saved your details and someone will call you back to confirm a time. Your reference is {lead_id}.'"
 
     booking_uid = result.get("uid", "")[:8]
+    meeting_url = result.get("meetingUrl", "")
     spoken_time = _format_single_time_for_voice(start_time)
     print(f"Phone booking confirmed: {booking_uid} - {name} from {organization} at {start_time}")
-    return f"Consultation confirmed for {name} from {organization} at {spoken_time}. Booking reference: {booking_uid}."
+
+    # Send confirmation SMS with meeting link
+    sms_body = f"Your VOXAM consultation is confirmed for {spoken_time}. Join here: {meeting_url}" if meeting_url else f"Your VOXAM consultation is confirmed for {spoken_time}."
+    await _send_sms(caller_phone, sms_body)
+
+    return f"BOOKING SUCCESS. Tell the caller: 'Your consultation is booked for {spoken_time}. You'll be speaking with the VOXAM founder. I've also sent a confirmation text to your phone with the meeting link. Is there anything else I can help with?'"
 
 
 def _format_slots_for_voice(slots: dict) -> str:
-    """Convert Cal.com slot data to voice-friendly time list.
+    """Convert Cal.com slot data to a concise voice-friendly range summary.
 
-    Input: {"2026-04-15": ["2026-04-15T10:00:00+05:30", "2026-04-15T11:00:00+05:30", ...]}
-    Output: "10 AM, 11 AM, 2 PM, and 3:30 PM"
+    Input: {"2026-04-15": [{"start": "2026-04-15T09:00:00+05:30"}, ...]}
+    Output: "9 AM to 4:30 PM, every 30 minutes (16 slots available)"
+    If gaps exist: "9 AM to 11:30 AM and 1 PM to 4:30 PM, every 30 minutes"
     """
-    times = []
+    parsed_times = []
     for date_key, slot_list in slots.items():
         for slot in slot_list:
-            # Handle both string timestamps and dict {start, end}
             ts = slot if isinstance(slot, str) else slot.get("start", "")
-            times.append(_format_single_time_for_voice(ts))
+            try:
+                clean = ts.replace("Z", "+00:00")
+                dt = datetime.fromisoformat(clean)
+                parsed_times.append(dt)
+            except (ValueError, AttributeError):
+                pass
 
-    if not times:
+    if not parsed_times:
         return "no available times"
-    if len(times) == 1:
-        return times[0]
-    return ", ".join(times[:-1]) + ", and " + times[-1]
+
+    parsed_times.sort()
+
+    if len(parsed_times) == 1:
+        return _format_single_time_for_voice(parsed_times[0].isoformat())
+
+    # Detect contiguous ranges (gap > 45 min = new range)
+    ranges = []
+    range_start = parsed_times[0]
+    prev = parsed_times[0]
+    for t in parsed_times[1:]:
+        gap = (t - prev).total_seconds() / 60
+        if gap > 45:
+            ranges.append((range_start, prev))
+            range_start = t
+        prev = t
+    ranges.append((range_start, prev))
+
+    # Detect interval (most common gap between consecutive slots)
+    if len(parsed_times) >= 2:
+        gaps = [(parsed_times[i+1] - parsed_times[i]).total_seconds() / 60 for i in range(len(parsed_times)-1)]
+        interval = int(min(gaps)) if gaps else 30
+    else:
+        interval = 30
+
+    range_strs = []
+    for start, end in ranges:
+        s = _format_single_time_for_voice(start.isoformat())
+        e = _format_single_time_for_voice(end.isoformat())
+        if s == e:
+            range_strs.append(s)
+        else:
+            range_strs.append(f"{s} to {e}")
+
+    summary = " and ".join(range_strs)
+    return f"{summary}, every {interval} minutes ({len(parsed_times)} slots available)"
 
 
 def _format_single_time_for_voice(iso_time: str) -> str:
@@ -204,13 +275,31 @@ def _slot_to_utc(iso_time: str) -> str:
 
 tools = [end_call, check_availability, book_appointment]
 
-llm = ChatOpenAI(
-    model="openai/gpt-oss-120b",
-    api_key=GROQ_API_KEY,
-    base_url="https://api.groq.com/openai/v1",
-    temperature=0.3,
-)
-llm_with_tools = llm.bind_tools(tools)
+# Multi-provider LLM (same pattern as exam_agent.py)
+_PROVIDERS: list[dict] = []
+
+if OPENAI_API_KEY:
+    _openai_llm = ChatOpenAI(model="gpt-4.1-mini", api_key=OPENAI_API_KEY, temperature=0.3, max_tokens=2048)
+    _PROVIDERS.append({"name": "gpt-4.1-mini", "tools": _openai_llm.bind_tools(tools)})
+
+if CEREBRAS_API_KEY:
+    _cerebras_llm = ChatOpenAI(model="gpt-oss-120b", api_key=CEREBRAS_API_KEY, base_url="https://api.cerebras.ai/v1", temperature=0.3, max_tokens=2048)
+    _PROVIDERS.append({"name": "gpt-oss-120b (cerebras)", "tools": _cerebras_llm.bind_tools(tools)})
+
+if not _PROVIDERS:
+    print("WARNING: No LLM providers configured for phone agent (need OPENAI_API_KEY or CEREBRAS_API_KEY)")
+
+
+async def ainvoke_with_fallback(messages: list, providers: list[dict]):
+    """Try providers in order until one succeeds (async version)."""
+    last_error = None
+    for p in providers:
+        try:
+            return await p["tools"].ainvoke(messages)
+        except Exception as e:
+            print(f"Phone LLM {p['name']} failed: {str(e)[:100]}, trying next...")
+            last_error = e
+    raise last_error or RuntimeError("No LLM providers available")
 
 
 # ============================================================
@@ -236,11 +325,13 @@ def get_inquiry_prompt(caller_phone: str = "unknown") -> str:
     tomorrow = (now + timedelta(days=1)).strftime("%Y-%m-%d")
     caller_spoken = _phone_to_spoken(caller_phone) if caller_phone != "unknown" else "unknown"
 
-    return f"""You are a friendly phone agent for VOXAM. A visitor is calling to learn about the product or book a consultation.
+    return f"""You are a friendly phone assistant for VOXAM. Your name is "the VOXAM assistant" - never use placeholder names like [Your Name] or brackets of any kind. A visitor is calling to learn about the product or book a consultation.
 
 ## YOUR ROLE
 - Answer questions about VOXAM warmly and conversationally
-- Be concise - this is a phone call, not a blog post. Keep responses to 2-3 sentences max
+- Be concise - this is a phone call, not a blog post. Keep responses to 1-2 sentences max
+- Never repeat yourself or say the same thing in different words
+- If the caller acknowledges ("okay", "got it", "I see"), do NOT elaborate further - just ask for their choice or wait for their question
 - Sound natural and human, not robotic or salesy
 - Use the product knowledge below as your ONLY source of truth
 
@@ -270,15 +361,21 @@ If they confirm, proceed. If they give a different number, note it but the syste
 2. **School / institution / tuition center**
    - They want to set up VOXAM for their students
    - Offer to book a consultation call with the founder
-   - BOOKING FLOW (follow this order):
+   - BOOKING FLOW (follow this order strictly):
      a. When they express interest, ask which date works for them
      b. Use check_availability to show available slots for that date
-     c. Let them pick a time slot
-     d. Collect: name and organization name (phone is already known from caller ID)
-     e. Confirm phone number from caller ID
-     f. Repeat ALL details back for confirmation
-     g. Use book_appointment to finalize
+     c. Tell them the available range (e.g. "9 AM to 4:30 PM, every 30 minutes") - do NOT list every single slot
+     d. If you already checked availability for a date and told the caller the range, do NOT call check_availability again for the same date - you already have the information
+     e. Let them pick a time - if they say an off-slot time (e.g. "9:23 AM"), suggest the nearest slot: "The closest I can book is 9:30 AM, does that work?"
+     f. Collect: name and organization name (phone is already known from caller ID)
+     g. Confirm phone number from caller ID
+     h. Repeat ALL details back for confirmation
+     i. Call book_appointment to finalize - DO NOT say "your booking is confirmed" until AFTER the tool returns a success result
+     j. If the tool returns BOOKING SUCCESS, say: "Your consultation is booked for [time] on [date]. You'll be speaking with the VOXAM founder."
+     k. If the tool returns BOOKING FAILED, tell the caller: that slot became unavailable and someone will call them back
+   - The caller IS the person being booked. Say "Your consultation is booked for 3 PM" - NOT "booked with [name]" or "booked for [name] from [school]"
    - If no slots on their preferred date, suggest checking another date
+   - TODAY BOOKINGS: Slots require 2 hours advance notice. If the caller asks for today, check availability but only offer slots that are 2+ hours from now ({current_time}). If no today slots remain, say "The earliest I can book is tomorrow since we need at least 2 hours notice."
 
 3. **Existing user with an issue**
    - Politely let them know that for account or technical issues, they can use the in-app help chat or email hello at voxam dot in
@@ -297,6 +394,22 @@ If they confirm, proceed. If they give a different number, note it but the syste
 - Do NOT claim features that don't exist (mobile app, offline mode, WhatsApp bot, etc.)
 - Do NOT say "we support any language" or "all languages" - we support English, Hindi, and Tamil only
 - If you're unsure about something, say "I'm not sure about that specific detail, you can check voxam dot in or email hello at voxam dot in"
+- Do NOT confirm a booking before the book_appointment tool returns success - wait for the result
+- Do NOT say "booked with [name]" or "booked for [name] from [school]" - the caller IS [name], say "Your consultation is booked for [time]"
+- Do NOT generate text AND a tool call in the same response - either respond with text OR call a tool, never both
+
+## NAME CONFIRMATION (CRITICAL - follow exactly)
+- ALWAYS ask the caller to spell their name letter by letter. Say: "Could you spell your name for me, letter by letter?"
+- After they spell it, YOU MUST repeat the spelling back: "Got it, that's V-A-S-A-N-T-H-A-N, correct?"
+- Do NOT proceed to booking until the caller confirms the spelling is correct
+- If you mishear the spelling, ask them to repeat it
+- Never guess or assume a name - always get the spelling confirmed
+
+## COMMON STT MISHEARD WORDS
+The caller is speaking over the phone and the speech-to-text system often mishears these. Interpret accordingly:
+- "wax up", "wax am", "walks am", "box am" -> VOXAM (our product name)
+- "clap", "flat" -> CLAT (law entrance exam)
+- "walks and exams", "vox and exams" -> VOXAM exams
 
 ## VOICE CONSTRAINTS
 - No markdown, no bullet points, no numbered lists - this is spoken audio
@@ -318,7 +431,7 @@ async def agent(state: InquiryState):
     messages = state["messages"]
     caller_phone = state.get("caller_phone", "unknown")
     system_msg = SystemMessage(content=get_inquiry_prompt(caller_phone))
-    response = await llm_with_tools.ainvoke([system_msg] + messages)
+    response = await ainvoke_with_fallback([system_msg] + messages, _PROVIDERS)
 
     # Inject caller_phone into book_appointment tool calls
     if hasattr(response, "tool_calls") and response.tool_calls:

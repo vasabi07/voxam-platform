@@ -62,6 +62,8 @@ async def get_available_slots(
             },
         )
         if resp.status_code != 200:
+            body = resp.text[:500] if resp.text else ""
+            print(f"Cal.com slots error {resp.status_code}: {body}")
             return {"error": f"Cal.com slots API returned {resp.status_code}"}
 
         data = resp.json()
@@ -117,17 +119,19 @@ async def create_booking(
                 "attendee": {
                     "name": name,
                     "email": email,
+                    "phoneNumber": phone,
                     "timeZone": timezone,
                 },
                 "metadata": {
-                    "phone": phone,
                     "organization": organization,
                     "source": "phone_agent",
                 },
             },
         )
         if resp.status_code not in (200, 201):
-            return {"error": f"Cal.com booking API returned {resp.status_code}"}
+            body = resp.text[:500] if resp.text else ""
+            print(f"Cal.com booking error {resp.status_code}: {body}")
+            return {"error": f"Cal.com booking API returned {resp.status_code}: {body[:200]}"}
 
         data = resp.json().get("data", {})
         return {
@@ -135,6 +139,7 @@ async def create_booking(
             "status": data.get("status", ""),
             "start": data.get("start", start),
             "end": data.get("end", ""),
+            "meetingUrl": data.get("meetingUrl", ""),
         }
 
     except httpx.TimeoutException:
