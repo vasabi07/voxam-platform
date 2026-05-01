@@ -5,6 +5,8 @@ __pycache__
 .env.local
 .git
 tests/
+# Re-include latency harnesses we want to run inside the container
+!tests/phone_streaming_harness.py
 scripts/*.pdf
 scripts/*.json
 *.md
