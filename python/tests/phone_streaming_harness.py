@@ -109,11 +109,14 @@ def chunk_stream(tokens: list[tuple[float, str]], regex: re.Pattern | None,
 
 async def stream_and_capture(graph, config, message: str) -> dict:
     """Run one turn through the LangGraph stream, capture (rel_ms, content)
-    for every token from the agent node."""
+    for every token from the agent node, AND capture the on_tool_start
+    timestamp (which is when production's static tool-bridge phrase like
+    'Checking availability, one moment.' would be enqueued to TTS - the actual
+    first-audible moment on tool turns)."""
     state_in = {"messages": [HumanMessage(content=message)]}
     t0 = time.time()
     tokens: list[tuple[float, str]] = []
-    tool_calls: list[str] = []
+    tool_events: list[tuple[float, str]] = []  # (rel_ms, tool_name)
     full_response = ""
 
     async for event in graph.astream_events(state_in, config=config, version="v2"):
@@ -128,16 +131,16 @@ async def stream_and_capture(graph, config, message: str) -> dict:
                     rel_ms = (time.time() - t0) * 1000
                     tokens.append((rel_ms, content))
                     full_response += content
-                # capture tool_call_chunks too (they don't have content)
         elif event_type == "on_tool_start":
             tool_name = event.get("name", "")
             if tool_name in ("check_availability", "book_appointment", "end_call"):
-                tool_calls.append(tool_name)
+                rel_ms = (time.time() - t0) * 1000
+                tool_events.append((rel_ms, tool_name))
 
     total_ms = (time.time() - t0) * 1000
     return {
         "tokens": tokens,
-        "tool_calls": tool_calls,
+        "tool_events": tool_events,
         "full_response": full_response,
         "total_ms": total_ms,
     }
@@ -191,7 +194,7 @@ async def run_scenario(scenario):
         total_ms = (time.time() - t0) * 1000
         return {
             "tokens": tokens,
-            "tool_calls": [],
+            "tool_events": [],
             "full_response": full_response,
             "total_ms": total_ms,
         }
@@ -234,12 +237,21 @@ async def main():
         total_ms = result["total_ms"]
 
         print(f"  Response (full): {result['full_response']}")
-        if result["tool_calls"]:
-            print(f"  Tools called: {result['tool_calls']}")
+        if result["tool_events"]:
+            for t_ms, tool_name in result["tool_events"]:
+                print(f"  Tool fired: {tool_name} at {t_ms:.0f} ms  (production enqueues bridge phrase here -> first audible ~50ms later)")
         print(f"  Tokens streamed: {n_tokens}")
-        print(f"  TTFT (first token): {ttft_ms:.0f} ms" if ttft_ms is not None else "  TTFT: n/a")
+        print(f"  TTFT (first token of agent text): {ttft_ms:.0f} ms" if ttft_ms is not None else "  TTFT: n/a")
         print(f"  Last token: {last_tok_ms:.0f} ms" if last_tok_ms is not None else "")
         print(f"  Total turn: {total_ms:.0f} ms")
+        # First audible (production model): min of first chunk emit time and first tool-bridge time
+        first_audible = ttft_ms
+        if result["tool_events"]:
+            tool_first = result["tool_events"][0][0]
+            if first_audible is None or tool_first < first_audible:
+                first_audible = tool_first
+        if first_audible is not None:
+            print(f"  *** Production first-audible: {first_audible:.0f} ms  (tool bridge wins on tool turns)")
 
         # Re-chunk under each strategy
         print(f"\n  Chunk-emit timing per strategy:")
