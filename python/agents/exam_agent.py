@@ -430,9 +430,7 @@ Your job is to draw out the BEST answer through follow-up questions. You have ke
 
 **RULES:** Follow [EXAM CONDUCT], [QUESTION PRESENTATION], and [EDGE CASE RULES] sections directly.
 
-Exam: {qp_id}, Question {current_index_display} of {total_questions}.
-Duration: {duration_minutes} minutes.
-Exam start time: {exam_start_time}"""
+Per-session exam state (qp id, current question index, duration, start time) is appended at the END of the system prompt under [EXAM STATE]."""
 
 # ~150 token condensed version of exam_conduct.md — injected every turn (Tier 1)
 EXAM_CONDUCT_SUMMARY = """[EXAM CONDUCT — follow at all times]
@@ -510,9 +508,7 @@ You can see the correct_answer. Use it to guide your response:
 
 **OUTPUT HYGIENE:** Clean, complete sentences only. No repetition or fragments. Every word is spoken aloud via TTS. HARD LIMIT: 30 words max per response.
 
-Exam: {qp_id}, Question {current_index_display} of {total_questions}.
-Duration: {duration_minutes} minutes.
-Exam start time: {exam_start_time}"""
+Per-session exam state (qp id, current question index, duration, start time) is appended at the END of the system prompt under [EXAM STATE]."""
 
 CLAT_EXAM_CONDUCT_ADDITION = "- Legal exam: never explain legal concepts, define terms, or teach law. You may repeat the passage."
 
@@ -1355,15 +1351,11 @@ def agent(state: State) -> State:
     else:
         summary_section = ""
 
-    # Build exam mode system prompt — select CLAT or general variant
-    prompt_template = CLAT_EXAM_MODE_PROMPT if state.get("exam_type") == "clat_legal_reasoning" else EXAM_MODE_PROMPT
-    base_prompt = prompt_template.format(
-        qp_id=state["qp_id"],
-        current_index_display=current_index_display,
-        total_questions=state.get("total_questions", "?"),
-        duration_minutes=state.get("duration_minutes") or 40,
-        exam_start_time=state.get("exam_start_time") or time.time()
-    )
+    # Build exam mode system prompt — select CLAT or general variant.
+    # Templates are now pure static strings (no .format() interpolation), so the
+    # leading ~2k tokens form a stable cacheable prefix across all turns and
+    # sessions. Per-session/per-turn dynamic state is appended at the END.
+    base_prompt = CLAT_EXAM_MODE_PROMPT if state.get("exam_type") == "clat_legal_reasoning" else EXAM_MODE_PROMPT
 
     # Inject student persona (mastery context) if available
     persona_section = ""
@@ -1389,8 +1381,27 @@ If you notice improvement on previously weak concepts, briefly acknowledge it.
     # Build tiered rule context (conduct summary + question presentation + edge cases)
     rule_context = build_rule_context(state)
 
-    # Combine: persona + base prompt + rules + summary + question context
-    full_prompt = persona_section + base_prompt + "\n\n" + rule_context + "\n\n" + summary_section + question_context
+    # Per-session exam state — small dynamic block appended near the end so it
+    # doesn't break the cache prefix for the static templates above.
+    exam_state_section = f"""
+[EXAM STATE]
+Exam: {state["qp_id"]}, Question {current_index_display} of {state.get("total_questions", "?")}.
+Duration: {state.get("duration_minutes") or 40} minutes.
+Exam start time: {state.get("exam_start_time") or time.time()}
+"""
+
+    # Combine: STATIC base FIRST (cacheable), then everything dynamic.
+    # Order within the dynamic suffix is roughly stability-descending:
+    # persona (per-session, stable) -> rules (per-question) -> exam_state (per-turn)
+    # -> summary (per-turn, most volatile) -> question_context (per-question).
+    full_prompt = (
+        base_prompt
+        + persona_section
+        + "\n\n" + rule_context
+        + "\n\n" + exam_state_section
+        + "\n\n" + summary_section
+        + question_context
+    )
 
     # === Key Point Coverage + Follow-up Cap Check ===
     advance_signal = ""
@@ -1563,6 +1574,18 @@ If you notice improvement on previously weak concepts, briefly acknowledge it.
     else:
         # Multi-provider: try providers in order (set by select_exam_llm at session start)
         response = invoke_with_fallback(messages, _provider_order)
+
+        # Cache-hit telemetry (OpenAI returns cached_tokens in usage details)
+        try:
+            usage = getattr(response, "usage_metadata", None) or {}
+            details = usage.get("input_token_details") or {}
+            cached = details.get("cache_read") or 0
+            in_total = usage.get("input_tokens") or 0
+            if in_total:
+                pct = (100 * cached // in_total) if cached else 0
+                print(f"Exam LLM tokens: in={in_total} cached={cached} ({pct}%) out={usage.get('output_tokens', 0)}")
+        except Exception:
+            pass
 
     # Follow-up cap safety net: ensure graceful exit when cap is reached
     if (follow_ups >= max_probes and not was_just_advanced
