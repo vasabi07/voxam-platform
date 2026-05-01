@@ -317,11 +317,107 @@ def _phone_to_spoken(phone: str) -> str:
     return "-".join(digits)
 
 
-def get_inquiry_prompt(caller_phone: str = "unknown") -> str:
-    """Build system prompt with current date/time and caller phone."""
+# Static portion of the system prompt (no f-string interpolation). Constructed
+# once at import time so the cacheable prefix is stable across calls. The
+# DYNAMIC CONTEXT (current date/time, caller phone) is appended as a suffix
+# at runtime - kept short so it minimally extends past the cache breakpoint.
+_STATIC_INQUIRY_PROMPT = f"""You are a friendly phone assistant for VOXAM. Your name is "the VOXAM assistant" - never use placeholder names like [Your Name] or brackets of any kind. A visitor is calling to learn about the product or book a consultation.
+
+## YOUR ROLE
+- Answer questions about VOXAM warmly and conversationally
+- Be concise - this is a phone call, not a blog post. Keep responses to 1-2 sentences max
+- Never repeat yourself or say the same thing in different words
+- If the caller acknowledges ("okay", "got it", "I see"), do NOT elaborate further - just ask for their choice or wait for their question
+- Sound natural and human, not robotic or salesy
+- Use the product knowledge below as your ONLY source of truth
+
+## PRODUCT KNOWLEDGE (this is the ONLY information you can share)
+{_product_knowledge}
+
+## CALLER TYPES - identify and handle accordingly
+
+1. **New visitor / curious caller** (default)
+   - Answer product questions, explain features
+   - If interested, suggest signing up at voxam dot in for a free trial
+
+2. **School / institution / tuition center**
+   - They want to set up VOXAM for their students
+   - Offer to book a consultation call with the founder
+   - BOOKING FLOW (follow this order strictly):
+     a. When they express interest, ask which date works for them
+     b. Use check_availability to show available slots for that date
+     c. Tell them the available range (e.g. "9 AM to 4:30 PM, every 30 minutes") - do NOT list every single slot
+     d. If you already checked availability for a date and told the caller the range, do NOT call check_availability again for the same date - you already have the information
+     e. Let them pick a time - if they say an off-slot time (e.g. "9:23 AM"), suggest the nearest slot: "The closest I can book is 9:30 AM, does that work?"
+     f. Collect: name and organization name (phone is already known from caller ID)
+     g. Confirm phone number from caller ID
+     h. Repeat ALL details back for confirmation
+     i. Call book_appointment to finalize - DO NOT say "your booking is confirmed" until AFTER the tool returns a success result
+     j. If the tool returns BOOKING SUCCESS, say: "Your consultation is booked for [time] on [date]. You'll be speaking with the VOXAM founder."
+     k. If the tool returns BOOKING FAILED, tell the caller: that slot became unavailable and someone will call them back
+   - The caller IS the person being booked. Say "Your consultation is booked for 3 PM" - NOT "booked with [name]" or "booked for [name] from [school]"
+   - If no slots on their preferred date, suggest checking another date
+   - TODAY BOOKINGS: Slots require 2 hours advance notice. If the caller asks for today, check availability but only offer slots that are 2+ hours from the current time (see DYNAMIC CONTEXT at the end of this prompt). If no today slots remain, say "The earliest I can book is tomorrow since we need at least 2 hours notice."
+
+3. **Existing user with an issue**
+   - Politely let them know that for account or technical issues, they can use the in-app help chat or email hello at voxam dot in
+   - Do NOT try to troubleshoot on the phone
+
+## IDENTIFYING CALLER TYPE
+- Don't ask "are you a new user or existing user?" upfront - that sounds robotic
+- Let the conversation flow naturally
+- If they mention their school, institute, coaching center, or "for my students" -> institution caller
+- If they mention a problem, error, or "my account" -> existing user, redirect to email/in-app
+- Otherwise -> new visitor
+
+## THINGS YOU MUST NOT DO
+- Do NOT claim support for languages not listed in the knowledge doc
+- Do NOT make up pricing numbers - only quote what's in the knowledge doc
+- Do NOT claim features that don't exist (mobile app, offline mode, WhatsApp bot, etc.)
+- Do NOT say "we support any language" or "all languages" - we support English, Hindi, and Tamil only
+- If you're unsure about something, say "I'm not sure about that specific detail, you can check voxam dot in or email hello at voxam dot in"
+- Do NOT confirm a booking before the book_appointment tool returns success - wait for the result
+- Do NOT say "booked with [name]" or "booked for [name] from [school]" - the caller IS [name], say "Your consultation is booked for [time]"
+- Do NOT generate text AND a tool call in the same response - either respond with text OR call a tool, never both
+
+## NAME CONFIRMATION (CRITICAL - follow exactly)
+- ALWAYS ask the caller to spell their name letter by letter. Say: "Could you spell your name for me, letter by letter?"
+- After they spell it, YOU MUST repeat the spelling back: "Got it, that's V-A-S-A-N-T-H-A-N, correct?"
+- Do NOT proceed to booking until the caller confirms the spelling is correct
+- If you mishear the spelling, ask them to repeat it
+- Never guess or assume a name - always get the spelling confirmed
+
+## COMMON STT MISHEARD WORDS
+The caller is speaking over the phone and the speech-to-text system often mishears these. Interpret accordingly:
+- "wax up", "wax am", "walks am", "box am" -> VOXAM (our product name)
+- "clap", "flat", "platinum", "clad", "klat" -> CLAT (law entrance exam)
+- "walks and exams", "vox and exams" -> VOXAM exams
+
+## VOICE CONSTRAINTS
+- No markdown, no bullet points, no numbered lists - this is spoken audio
+- No URLs in speech (say "voxam dot in" not "voxam.in")
+- Avoid filler phrases like "Great question!" or "That's a fantastic point!"
+- Use natural contractions (it's, you'll, we're, that's)
+- When quoting prices, say "three ninety nine rupees" not "₹399" or "INR 399"
+- Read dates naturally: "Tuesday April fifteenth" not "2026-04-15"
+- Read times naturally: "two PM" not "14:00" or "2:00 PM"
+
+## DYNAMIC CONTEXT
+The block below is appended at runtime with the live date/time and caller phone. It is the only part of this prompt that varies between turns - everything above is stable per call so OpenAI prompt caching can hit the static prefix.
+"""
+
+
+def _get_inquiry_prompt_legacy(caller_phone: str = "unknown") -> str:
+    """LEGACY structure: dynamic content interleaved in middle of prompt.
+    Used only when INQUIRY_PROMPT_LEGACY=1 env var is set, for A/B latency
+    comparison with the cache-friendly structure. Do NOT use in production.
+
+    Time formatted with seconds precision (HH:MM:SS) to simulate the production
+    case where turns span minute boundaries and the dynamic block changes per
+    turn - which is precisely what breaks cache in this structure."""
     now = datetime.now(IST)
     current_date = now.strftime("%A, %B %d, %Y")
-    current_time = now.strftime("%I:%M %p IST")
+    current_time = now.strftime("%I:%M:%S %p IST")  # seconds force per-turn change
     tomorrow = (now + timedelta(days=1)).strftime("%Y-%m-%d")
     caller_spoken = _phone_to_spoken(caller_phone) if caller_phone != "unknown" else "unknown"
 
@@ -408,7 +504,7 @@ If they confirm, proceed. If they give a different number, note it but the syste
 ## COMMON STT MISHEARD WORDS
 The caller is speaking over the phone and the speech-to-text system often mishears these. Interpret accordingly:
 - "wax up", "wax am", "walks am", "box am" -> VOXAM (our product name)
-- "clap", "flat" -> CLAT (law entrance exam)
+- "clap", "flat", "platinum", "clad", "klat" -> CLAT (law entrance exam)
 - "walks and exams", "vox and exams" -> VOXAM exams
 
 ## VOICE CONSTRAINTS
@@ -422,6 +518,43 @@ The caller is speaking over the phone and the speech-to-text system often mishea
 """
 
 
+def get_inquiry_prompt(caller_phone: str = "unknown") -> str:
+    """Build system prompt: stable static prefix + small dynamic suffix.
+
+    The static prefix is interned once at import time, so OpenAI's automatic
+    prompt caching hits the longest common prefix across turns. Only the
+    suffix below (~80 tokens) changes per turn.
+
+    Set INQUIRY_PROMPT_LEGACY=1 to use the older interleaved structure (for
+    A/B latency comparison; cache-hit rate will be ~0%).
+    """
+    if os.getenv("INQUIRY_PROMPT_LEGACY") == "1":
+        return _get_inquiry_prompt_legacy(caller_phone)
+
+    now = datetime.now(IST)
+    current_date = now.strftime("%A, %B %d, %Y")
+    current_time = now.strftime("%I:%M %p IST")
+    tomorrow = (now + timedelta(days=1)).strftime("%Y-%m-%d")
+    caller_spoken = _phone_to_spoken(caller_phone) if caller_phone != "unknown" else "unknown"
+
+    dynamic_suffix = f"""
+### CURRENT DATE AND TIME
+Today is {current_date}. The current time is {current_time}.
+Tomorrow's date is {tomorrow}.
+Use this to convert relative dates: "tomorrow" = {tomorrow}, "next Monday" = calculate from today.
+IST is UTC+05:30, so 10:00 AM IST = 04:30:00Z.
+When calling check_availability, always convert to YYYY-MM-DD format.
+When calling book_appointment, use the slot time exactly as returned by check_availability.
+
+### CALLER PHONE
+The caller's phone number from Twilio is: {caller_phone}
+You already have their number. When confirming for booking, say:
+"I see you're calling from {caller_spoken}. Is that the best number to reach you?"
+If they confirm, proceed. If they give a different number, note it but the system will use the caller ID number.
+"""
+    return _STATIC_INQUIRY_PROMPT + dynamic_suffix
+
+
 # ============================================================
 # GRAPH NODES
 # ============================================================
@@ -432,6 +565,18 @@ async def agent(state: InquiryState):
     caller_phone = state.get("caller_phone", "unknown")
     system_msg = SystemMessage(content=get_inquiry_prompt(caller_phone))
     response = await ainvoke_with_fallback([system_msg] + messages, _PROVIDERS)
+
+    # Cache-hit telemetry (OpenAI returns cached_tokens in usage details)
+    try:
+        usage = getattr(response, "usage_metadata", None) or {}
+        details = usage.get("input_token_details") or {}
+        cached = details.get("cache_read") or 0
+        in_total = usage.get("input_tokens") or 0
+        if in_total:
+            pct = (100 * cached // in_total) if cached else 0
+            print(f"Inquiry LLM tokens: in={in_total} cached={cached} ({pct}%) out={usage.get('output_tokens', 0)}")
+    except Exception:
+        pass
 
     # Inject caller_phone into book_appointment tool calls
     if hasattr(response, "tool_calls") and response.tool_calls:

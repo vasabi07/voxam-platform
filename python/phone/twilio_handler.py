@@ -26,8 +26,17 @@ import httpx
 
 _phone_pipeline_metrics: list[dict] = []
 
-# Sentence boundary: period, exclamation, or question mark followed by whitespace
-_SENTENCE_END = re.compile(r'[.!?]\s')
+# Chunk boundary: sentence-end punctuation OR a comma followed by whitespace + an
+# alphabetic character. The (?=[a-zA-Z]) lookahead avoids splitting numeric values
+# like "1,000" or "9 AM, 9:30 AM" mid-list (those have spaces but the next token is
+# usually a digit). Comma-level splitting cuts time-to-first-TTS by ~250ms with a
+# small prosody cost (Aura synthesizes each chunk independently).
+_SENTENCE_END = re.compile(r'[.!?]\s|,\s(?=[a-zA-Z])')
+
+# Don't split if first chunk is shorter than this (avoids "Great!" [pause] "Which date...")
+_MIN_FIRST_SENTENCE_CHARS = 30
+# Don't split downstream chunks shorter than this (avoids tiny "and ten." fragments)
+_MIN_CHUNK_CHARS = 20
 
 
 def get_phone_pipeline_metrics() -> list[dict]:
@@ -35,16 +44,26 @@ def get_phone_pipeline_metrics() -> list[dict]:
     return _phone_pipeline_metrics
 
 
-def _extract_sentence(buffer: str) -> tuple[str | None, str]:
-    """Extract first complete sentence from a growing buffer.
+def _extract_sentence(buffer: str, min_chars: int = 0) -> tuple[str | None, str]:
+    """Extract the first chunk that's at least min_chars long, splitting on the
+    earliest acceptable sentence/comma boundary.
 
-    Returns (sentence, remaining) or (None, buffer) if no sentence boundary yet.
+    If a boundary produces a chunk shorter than min_chars (e.g. "Great!" = 6),
+    we skip past it and look for the next boundary - so "Great! Today is..."
+    yields "Great! Today is..." rather than "Great!" alone.
+
+    Returns (chunk, remaining) or (None, buffer) if no acceptable boundary yet.
     """
-    match = _SENTENCE_END.search(buffer)
-    if match:
+    pos = 0
+    while True:
+        match = _SENTENCE_END.search(buffer, pos)
+        if not match:
+            return None, buffer
         end = match.end()
-        return buffer[:end].strip(), buffer[end:]
-    return None, buffer
+        chunk = buffer[:end].strip()
+        if len(chunk) >= min_chars:
+            return chunk, buffer[end:]
+        pos = end  # too-short chunk, try next boundary
 
 
 # ============================================================
@@ -227,9 +246,12 @@ async def phone_agent_websocket(websocket: WebSocket):
                             sentence_buffer += content
                             full_response += content
 
-                            # Check for complete sentence and send to TTS immediately
+                            # Check for complete chunk and send to TTS immediately.
+                            # _extract_sentence handles the min-chars check internally
+                            # by skipping past too-short boundaries.
                             while True:
-                                sentence, sentence_buffer = _extract_sentence(sentence_buffer)
+                                min_chars = _MIN_FIRST_SENTENCE_CHARS if sentences_sent == 0 else _MIN_CHUNK_CHARS
+                                sentence, sentence_buffer = _extract_sentence(sentence_buffer, min_chars=min_chars)
                                 if sentence is None:
                                     break
                                 if t_first_sentence is None:
@@ -344,7 +366,7 @@ async def phone_agent_websocket(websocket: WebSocket):
                     print(f"Phone TTS WS failed, will use REST: {e}")
 
                 # Initialize TTS queue
-                tts_queue = TTSQueue(speak_fn, min_gap=0.3)
+                tts_queue = TTSQueue(speak_fn, min_gap=0.15)
                 await tts_queue.start()
 
                 # Initialize STT
