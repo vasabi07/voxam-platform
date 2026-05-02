@@ -278,10 +278,10 @@ function LiveDemo() {
   }, [inView])
 
   const options = [
-    { l: "A", t: "Sale of a bicycle he uses daily" },
-    { l: "B", t: "Loan for college fees, with his guardian co-signing", picked: true },
-    { l: "C", t: "Purchase of land he signed for alone" },
-    { l: "D", t: "None of the above" },
+    { l: "A", t: "200 kJ — it doubles with the speed" },
+    { l: "B", t: "400 kJ — KE scales with velocity squared", picked: true },
+    { l: "C", t: "150 kJ — increases by half" },
+    { l: "D", t: "100 kJ — kinetic energy is constant" },
   ]
 
   return (
@@ -313,7 +313,7 @@ function LiveDemo() {
             <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#3a3a3a" }} />
             <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#3a3a3a" }} />
           </div>
-          <span className="hidden sm:inline">voxam · clat · legal reasoning · q3 of 10</span>
+          <span className="hidden sm:inline">voxam · physics · mechanics · q3 of 10</span>
           <span className="sm:hidden">q3 of 10</span>
           <span className="flex items-center gap-1.5">
             <span
@@ -346,7 +346,7 @@ function LiveDemo() {
                 letterSpacing: "0.14em",
               }}
             >
-              passage · contract act s.11
+              passage · kinetic energy
             </div>
             <p
               style={{
@@ -357,9 +357,9 @@ function LiveDemo() {
                 margin: 0,
               }}
             >
-              A minor cannot contract. An agreement with a person who is not of the age of majority is{" "}
-              <span style={{ fontStyle: "italic", color: c.fgDim }}>void ab initio</span>, per the principle
-              laid down in <span style={{ fontWeight: 600 }}>Mohori Bibee v. Dharmodas Ghose</span>...
+              Kinetic energy is the energy of motion. For an object of mass m moving at velocity v,{" "}
+              <span style={{ fontStyle: "italic", color: c.fgDim }}>KE = ½mv²</span>. The relationship is
+              quadratic — <span style={{ fontWeight: 600 }}>doubling velocity quadruples kinetic energy</span>.
             </p>
           </motion.div>
 
@@ -379,7 +379,7 @@ function LiveDemo() {
                 margin: 0,
               }}
             >
-              Which of the following contracts is enforceable against Ramesh, aged 17?
+              A car traveling at 30 km/h has 100 kJ of kinetic energy. What is its kinetic energy at 60 km/h?
             </p>
           </motion.div>
 
