@@ -3,9 +3,9 @@
 // Track Q — Dark Engineering homepage for voxam.in (parent brand)
 // "The system that remembers." Calm, technical, engineering trust.
 
-import { Fragment } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { motion } from "motion/react"
+import { motion, useInView } from "motion/react"
 import { Inter, IBM_Plex_Mono, Source_Serif_4 } from "next/font/google"
 
 const inter = Inter({
@@ -249,53 +249,8 @@ function Hero() {
             </a>
           </div>
 
-          {/* Stat strip — 2x2 on mobile, 4-col on desktop */}
-          <div
-            className="grid grid-cols-2 md:grid-cols-4 border-t pt-5"
-            style={{ borderColor: c.line }}
-          >
-            {[
-              { k: "response", v: "~1s" },
-              { k: "follow-ups", v: "≤ 3 / Q" },
-              { k: "languages", v: "EN · HI · TA" },
-              { k: "concepts", v: "∞" },
-            ].map((s, i) => (
-              <div
-                key={i}
-                style={{
-                  borderRight:
-                    i < 3 ? `1px solid ${c.line}` : "none",
-                  paddingRight: 16,
-                  paddingTop: i >= 2 ? 14 : 0,
-                  paddingBottom: i < 2 ? 14 : 0,
-                  borderBottom: i < 2 ? `1px solid ${c.line}` : "none",
-                }}
-                className={`${i % 2 === 1 ? "md:border-b-0" : ""}`}
-              >
-                <div
-                  className="uppercase mb-2"
-                  style={{
-                    fontFamily: fMono,
-                    fontSize: 10,
-                    color: c.fgFaint,
-                    letterSpacing: "0.12em",
-                  }}
-                >
-                  {s.k}
-                </div>
-                <div
-                  style={{
-                    fontFamily: fMono,
-                    fontSize: 16,
-                    color: c.fg,
-                    fontWeight: 500,
-                  }}
-                >
-                  {s.v}
-                </div>
-              </div>
-            ))}
-          </div>
+          {/* Stat strip — separate mobile (2x2) and desktop (4-col) for clean alignment */}
+          <HeroStats />
         </div>
 
         {/* Right: live transcript card */}
@@ -444,6 +399,259 @@ function Hero() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// LIVE DEMO — animated sequence of an actual exam (Track Q themed)
+// ─────────────────────────────────────────────────────────────────────────────
+function LiveDemo() {
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { once: true, amount: 0.3 })
+  const [step, setStep] = useState(0)
+  // 0=idle, 1=passage, 2=question, 3=options, 4=student answers, 5=examiner probes
+
+  useEffect(() => {
+    if (!inView) return
+    const timers: ReturnType<typeof setTimeout>[] = []
+    timers.push(setTimeout(() => setStep(1), 200))
+    timers.push(setTimeout(() => setStep(2), 1100))
+    timers.push(setTimeout(() => setStep(3), 2000))
+    timers.push(setTimeout(() => setStep(4), 3400))
+    timers.push(setTimeout(() => setStep(5), 5200))
+    return () => timers.forEach(clearTimeout)
+  }, [inView])
+
+  const options = [
+    { l: "A", t: "Sale of a bicycle he uses daily" },
+    { l: "B", t: "Loan for college fees, with his guardian co-signing", picked: true },
+    { l: "C", t: "Purchase of land he signed for alone" },
+    { l: "D", t: "None of the above" },
+  ]
+
+  return (
+    <section
+      ref={ref}
+      className="border-b px-5 md:px-12 py-12 md:py-24"
+      style={{ borderColor: c.line }}
+    >
+      <SectionLabel left="// 02 — live demo" right="watch one question play out" />
+      <SectionH2>The exam happens aloud.</SectionH2>
+
+      <div
+        className="max-w-[820px] mx-auto"
+        style={{ background: c.bgPanel, border: `1px solid ${c.line}` }}
+      >
+        {/* Window chrome */}
+        <div
+          className="flex items-center justify-between"
+          style={{
+            padding: "12px 16px",
+            borderBottom: `1px solid ${c.line}`,
+            fontFamily: fMono,
+            fontSize: 11,
+            color: c.fgDim,
+          }}
+        >
+          <div className="flex gap-1.5">
+            <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#3a3a3a" }} />
+            <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#3a3a3a" }} />
+            <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#3a3a3a" }} />
+          </div>
+          <span className="hidden sm:inline">voxam · clat · legal reasoning · q3 of 10</span>
+          <span className="sm:hidden">q3 of 10</span>
+          <span className="flex items-center gap-1.5">
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                background: c.warn,
+                animation: step >= 4 ? "qPulse 1.4s infinite" : "none",
+              }}
+            />
+            12:34
+          </span>
+        </div>
+
+        {/* Body */}
+        <div className="p-5 md:p-7 space-y-5 md:space-y-6">
+          {/* Passage */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: step >= 1 ? 1 : 0, y: step >= 1 ? 0 : 8 }}
+            transition={{ duration: 0.4 }}
+          >
+            <div
+              className="uppercase mb-2"
+              style={{
+                fontFamily: fMono,
+                fontSize: 10,
+                color: c.fgFaint,
+                letterSpacing: "0.14em",
+              }}
+            >
+              passage · contract act s.11
+            </div>
+            <p
+              style={{
+                fontFamily: fSerif,
+                fontSize: 15,
+                lineHeight: 1.6,
+                color: c.fg,
+                margin: 0,
+              }}
+            >
+              A minor cannot contract. An agreement with a person who is not of the age of majority is{" "}
+              <span style={{ fontStyle: "italic", color: c.fgDim }}>void ab initio</span>, per the principle
+              laid down in <span style={{ fontWeight: 600 }}>Mohori Bibee v. Dharmodas Ghose</span>...
+            </p>
+          </motion.div>
+
+          {/* Question */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: step >= 2 ? 1 : 0, y: step >= 2 ? 0 : 8 }}
+            transition={{ duration: 0.4 }}
+            style={{ borderTop: `1px solid ${c.line}`, paddingTop: 16 }}
+          >
+            <p
+              style={{
+                fontFamily: fSans,
+                fontSize: 15,
+                lineHeight: 1.55,
+                color: c.fg,
+                margin: 0,
+              }}
+            >
+              Which of the following contracts is enforceable against Ramesh, aged 17?
+            </p>
+          </motion.div>
+
+          {/* Options */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: step >= 3 ? 1 : 0 }}
+            transition={{ duration: 0.4 }}
+            className="space-y-2"
+          >
+            {options.map((opt) => {
+              const showPicked = step >= 4 && opt.picked
+              return (
+                <div
+                  key={opt.l}
+                  className="flex items-center gap-3 transition-colors"
+                  style={{
+                    padding: "12px 14px",
+                    border: `1px solid ${showPicked ? c.accent : c.line}`,
+                    background: showPicked ? "#0a1820" : "transparent",
+                  }}
+                >
+                  <span
+                    className="flex items-center justify-center"
+                    style={{
+                      width: 28,
+                      height: 28,
+                      border: `1px solid ${showPicked ? c.accent : c.line}`,
+                      fontFamily: fMono,
+                      fontSize: 11,
+                      color: showPicked ? c.accent : c.fgDim,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {opt.l}
+                  </span>
+                  <span
+                    className="flex-1 text-sm"
+                    style={{
+                      fontFamily: fSans,
+                      color: showPicked ? c.fg : c.fgDim,
+                    }}
+                  >
+                    {opt.t}
+                  </span>
+                  {showPicked && (
+                    <motion.span
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="uppercase whitespace-nowrap"
+                      style={{
+                        fontFamily: fMono,
+                        fontSize: 10,
+                        color: c.accent,
+                        letterSpacing: "0.12em",
+                      }}
+                    >
+                      ✓ your answer
+                    </motion.span>
+                  )}
+                </div>
+              )
+            })}
+          </motion.div>
+
+          {/* Examiner probe footer */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: step >= 5 ? 1 : 0 }}
+            transition={{ duration: 0.4 }}
+            className="flex items-center gap-3 flex-wrap"
+            style={{
+              borderTop: `1px solid ${c.line}`,
+              paddingTop: 16,
+            }}
+          >
+            <span
+              className="flex items-center justify-center"
+              style={{
+                width: 32,
+                height: 32,
+                border: `1px solid ${c.line}`,
+                borderRadius: "50%",
+                background: c.bg,
+              }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={c.fgDim} strokeWidth="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="23" />
+                <line x1="8" y1="23" x2="16" y2="23" />
+              </svg>
+            </span>
+            <div className="flex items-center gap-1 flex-1 min-w-0" style={{ height: 22 }}>
+              {[6, 12, 18, 9, 14, 20, 12, 16, 7, 13, 18, 10, 14, 18, 8, 12, 16, 20, 14, 10, 7, 12, 18, 9].map(
+                (h, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      width: 1.5,
+                      height: h,
+                      background: c.accent,
+                      opacity: 0.4 + (i % 4) * 0.15,
+                    }}
+                  />
+                ),
+              )}
+            </div>
+            <span
+              className="uppercase whitespace-nowrap"
+              style={{
+                fontFamily: fMono,
+                fontSize: 10,
+                color: c.warn,
+                letterSpacing: "0.14em",
+                padding: "5px 9px",
+                border: `1px solid ${c.warn}40`,
+                background: "#1a0f08",
+              }}
+            >
+              examiner probing
+            </span>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // PROBLEM CARDS
 // ─────────────────────────────────────────────────────────────────────────────
 function Problem() {
@@ -472,7 +680,7 @@ function Problem() {
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line }}
     >
-      <SectionLabel num="02" left="// what every test misses" right="3 failures" />
+      <SectionLabel left="// 03 — what every test misses" right="3 failures" />
       <SectionH2>The exam was solved 100 years ago. Then nothing changed.</SectionH2>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
@@ -568,7 +776,7 @@ function Architecture() {
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line, background: c.bgRaised }}
     >
-      <SectionLabel num="03" left="// the loop" right="3 movements" />
+      <SectionLabel left="// 04 — the loop" right="3 movements" />
       <SectionH2>Three steps. Then it gets smarter every time.</SectionH2>
 
       <div className="grid grid-cols-1 md:grid-cols-[1fr_40px_1fr_40px_1fr] gap-3 md:gap-0 items-stretch">
@@ -693,7 +901,7 @@ function BackedBy() {
       className="border-b px-5 md:px-12 py-10 md:py-16"
       style={{ borderColor: c.line, background: c.bg }}
     >
-      <SectionLabel num="04" left="// backed by · startup programs" right="infra partners" />
+      <SectionLabel left="// 05 — backed by · startup programs" right="infra partners" />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-4">
         {partners.map((p, i) => (
@@ -767,7 +975,7 @@ function Mastery() {
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line }}
     >
-      <SectionLabel num="05" left="// the memory" right="state.persists()" />
+      <SectionLabel left="// 06 — the memory" right="state.persists()" />
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_580px] gap-8 lg:gap-14 items-start">
         <div>
@@ -986,8 +1194,6 @@ function Mastery() {
 function Subjects() {
   const subjects = [
     { id: "clat", name: "CLAT", sub: "Common Law Admission Test", stat: "1,000+ passages", live: true, tag: "flagship", href: "/clat" },
-    { id: "ncert", name: "NCERT", sub: "Boards · Class 10 & 12", stat: "PCB · PCM tracks", live: false, tag: "beta" },
-    { id: "neet", name: "NEET", sub: "Medical entrance", stat: "Q3 2026", live: false, tag: "planned" },
     { id: "custom", name: "Your own", sub: "PDFs · notes · slides", stat: "Any subject", live: true, tag: "open" },
   ]
   return (
@@ -996,10 +1202,10 @@ function Subjects() {
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line, background: c.bgRaised }}
     >
-      <SectionLabel num="06" left="// subjects" right="4 deployed · more queued" />
+      <SectionLabel left="// 07 — subjects" right="2 deployed · more queued" />
       <SectionH2>Built libraries, or your own paper.</SectionH2>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
         {subjects.map((s, i) => {
           const inner = (
             <div
@@ -1025,7 +1231,7 @@ function Subjects() {
                     {s.live ? "● live" : "○ " + s.tag}
                   </span>
                   <span style={{ fontFamily: fMono, fontSize: 10, color: c.fgFaint }}>
-                    0{i + 1}/04
+                    0{i + 1}/0{subjects.length}
                   </span>
                 </div>
                 <div
@@ -1093,7 +1299,7 @@ function Multilingual() {
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line }}
     >
-      <SectionLabel num="07" left="// i18n" right="locale.set(student.tongue)" />
+      <SectionLabel left="// 08 — i18n" right="locale.set(student.tongue)" />
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-8 lg:gap-14 items-start lg:items-center">
         <h2
@@ -1217,7 +1423,7 @@ function Pricing() {
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line, background: c.bgRaised }}
     >
-      <SectionLabel num="08" left="// pricing" right="credits, not subscriptions" />
+      <SectionLabel left="// 09 — pricing" right="credits, not subscriptions" />
       <SectionH2>Pay for minutes. Use any time.</SectionH2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
@@ -1340,7 +1546,7 @@ function CTA() {
             letterSpacing: "0.18em",
           }}
         >
-          {`// 09 — cta`}
+          {`// 10 — cta`}
         </div>
         <h2
           className="text-[44px] md:text-[64px] lg:text-[88px]"
@@ -1370,7 +1576,7 @@ function CTA() {
           Upload your notes, sit the examination, and find out exactly where your
           understanding breaks down.
         </p>
-        <div className="inline-flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-3 w-full md:w-auto">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-center gap-2 md:gap-3 max-w-md md:max-w-none mx-auto">
           <Link
             href="/clat/pre-exam"
             className="text-[14px] text-center"
@@ -1451,6 +1657,82 @@ function Footer() {
 // ─────────────────────────────────────────────────────────────────────────────
 // SHARED HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
+// Hero stat strip — separate mobile and desktop layouts for clean alignment.
+// Each value cell needs equal width on desktop; on mobile we use a 2x2 grid.
+function HeroStats() {
+  const stats = [
+    { k: "response", v: "~1s" },
+    { k: "follow-ups", v: "≤ 3 / Q" },
+    { k: "languages", v: "EN · HI · TA" },
+    { k: "concepts", v: "∞" },
+  ]
+  const Cell = ({ s }: { s: { k: string; v: string } }) => (
+    <div className="min-w-0">
+      <div
+        className="uppercase mb-2"
+        style={{
+          fontFamily: fMono,
+          fontSize: 10,
+          color: c.fgFaint,
+          letterSpacing: "0.12em",
+        }}
+      >
+        {s.k}
+      </div>
+      <div
+        className="whitespace-nowrap"
+        style={{
+          fontFamily: fMono,
+          fontSize: 14,
+          color: c.fg,
+          fontWeight: 500,
+        }}
+      >
+        {s.v}
+      </div>
+    </div>
+  )
+  return (
+    <>
+      {/* Desktop: 4 equal columns with 3 vertical dividers */}
+      <div
+        className="hidden md:grid md:grid-cols-4 pt-5"
+        style={{ borderTop: `1px solid ${c.line}` }}
+      >
+        {stats.map((s, i) => (
+          <div
+            key={`d-${i}`}
+            className="px-4 first:pl-0"
+            style={{
+              borderRight: i < stats.length - 1 ? `1px solid ${c.line}` : "none",
+            }}
+          >
+            <Cell s={s} />
+          </div>
+        ))}
+      </div>
+      {/* Mobile: 2x2 with both axis dividers */}
+      <div
+        className="md:hidden grid grid-cols-2 pt-4"
+        style={{ borderTop: `1px solid ${c.line}` }}
+      >
+        {stats.map((s, i) => (
+          <div
+            key={`m-${i}`}
+            className="px-3 py-3 first:pl-0"
+            style={{
+              borderRight: i % 2 === 0 ? `1px solid ${c.line}` : "none",
+              borderBottom: i < 2 ? `1px solid ${c.line}` : "none",
+            }}
+          >
+            <Cell s={s} />
+          </div>
+        ))}
+      </div>
+    </>
+  )
+}
+
 function SectionLabel({ left, right }: { num?: string; left: string; right: string }) {
   return (
     <div
@@ -1504,6 +1786,7 @@ export default function Home() {
       <Nav />
       <StatusBar />
       <Hero />
+      <LiveDemo />
       <Problem />
       <Architecture />
       <BackedBy />
