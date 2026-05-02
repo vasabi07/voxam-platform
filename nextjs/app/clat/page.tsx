@@ -494,7 +494,7 @@ export default function CLATPage() {
               <div className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-amber-400">questions aspirants ask</div>
               <h2 className="text-[24px] md:text-[32px] font-semibold tracking-tight mt-2.5 mb-5" style={clash}>FAQ</h2>
               {[
-                ["Does it work in Indian English accents?", "Yes. VOXAM is tuned on 1,200+ hours of Indian English across 8 regional accents. We don't grade your pronunciation - only your reasoning."],
+                ["Does it work in Indian English accents?", "Yes. The speech-to-text handles Indian English regional accents well. We don't grade your pronunciation - only your reasoning."],
                 ["What if I fumble mid-sentence?", "The AI waits. You can pause, restart, or say \"let me re-try.\" It's an examiner, not a stenographer."],
                 ["Is this CLAT-aligned or NLSAT?", "Built for CLAT 2026 and 2027 syllabi - passage-based reasoning across all 5 sections. We'll add AILET in July."],
                 ["Can my parents see progress?", "Weekly digest to any email or WhatsApp. Score, time spent, topics attempted. Nothing about specific wrong answers."],
