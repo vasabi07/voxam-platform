@@ -1,0 +1,992 @@
+{
+  "metadata": {
+    "batch": 1,
+    "created": "2026-05-07",
+    "document_id": "clat-ug-english",
+    "document_title": "CLAT UG - English Language",
+    "total_passages": 8,
+    "total_questions": 40,
+    "description": "Calibration batch — 2 literary fiction, 2 literary non-fiction, 2 editorial journalism, 2 philosophical/educational. All skill families sampled."
+  },
+  "passages": [
+    {
+      "id": "P01",
+      "chapter": "Literary Fiction",
+      "section": "Identity and Diaspora",
+      "difficulty": "foundation",
+      "genre": "literary fiction",
+      "topics": ["identity", "diaspora", "family"],
+      "concepts_taught": [
+        "Main Idea",
+        "Vocabulary in Context",
+        "Single-Step Inference",
+        "Tone or Attitude",
+        "Author's Most-Likely Agreement"
+      ],
+      "concepts_prerequisites": {
+        "Single-Step Inference": ["Inferential Comprehension", "Literal Comprehension"],
+        "Tone or Attitude": ["Author's Viewpoint"],
+        "Author's Most-Likely Agreement": ["Single-Step Inference", "Author's Viewpoint"],
+        "Main Idea": ["Global Comprehension"],
+        "Vocabulary in Context": ["Reading Comprehension Basics"]
+      },
+      "passage": "Maya had been rehearsing the sentence for a week. Standing at the kitchen counter while her mother diced onions, she finally said it: she would not be applying to medical school. The knife paused mid-stroke. Her mother resumed cutting without looking up, and the kitchen filled with the small, deliberate sounds of a woman who has decided not to speak.\n\nFor as long as Maya could remember, the family's American story had been told in the language of medicine. Her father, who had arrived in Cleveland in 1989 with two suitcases and a residency placement, told it as a tale of grateful arrival. Her mother, who had given up her own teaching career to manage three children and a kitchen and the steady drip of homesickness, told it more quietly: as something owed. The next generation would be doctors. The script was so fixed in their household that Maya had stopped noticing when relatives, on visits from Pune, asked which speciality she had chosen. She would smile and say cardiology, the way one says yes to a passing dish at a wedding.\n\nThe truth was that she wanted to write. Not journalism, not scripts, not the kind of writing that paid in any obvious way, but essays — the slow, patient kind, the kind her mother had once written in a notebook before the children came. She had been keeping her own notebook for three years, hidden inside a hollowed-out organic chemistry textbook, and the secret had grown a kind of weight that left her tired by evening.\n\nHer mother, after the longest silence, said in Marathi that the dal was burning. Maya turned the gas down. They ate in their usual seats, the news on low in the background. After her father had gone to bed, her mother came into Maya's room without knocking and stood for a moment by the window. \"Show me,\" she said in English. Maya understood that she meant the notebook. She fetched it from inside the textbook and placed it on the bed.\n\nHer mother sat down and opened it as if it were a letter from her own mother, addressed years ago and only now arriving.",
+      "questions": [
+        {
+          "id": "P01-Q1",
+          "text": "Which of the following best captures the central idea of the passage?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "main_idea",
+          "options": [
+            "A young woman's first attempt at writing is rejected by her parents because they expect her to become a doctor.",
+            "A young woman declares she will not pursue medicine, and her mother — long associated with the family's medical script — meets the news with a quiet recognition rather than the expected refusal.",
+            "An immigrant family in Cleveland argues over the financial costs of medical school versus a writing career.",
+            "A daughter of immigrants tries to disguise her interest in writing by hiding it inside a chemistry textbook."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "The whole passage builds toward the mother's silent acceptance",
+            "The medical 'script' is set up only to make the breaking of it meaningful",
+            "Wrong answers either invert the ending (A) or fixate on a detail (C, D)"
+          ],
+          "tested_concepts": ["Main Idea"]
+        },
+        {
+          "id": "P01-Q2",
+          "text": "In the line \"the steady drip of homesickness,\" the word \"drip\" most nearly suggests that the mother's homesickness is",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "vocabulary_in_context",
+          "options": [
+            "intense and dramatic, surfacing in occasional outbursts.",
+            "small and continuous, accumulating quietly over time.",
+            "pleasant and sentimental, tied to fond memories.",
+            "physical and medical, requiring treatment."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "'Drip' connotes slow, continuous, small-volume seepage",
+            "The phrase pairs with 'steady' — reinforcing accumulation, not outburst",
+            "Distractor A misreads the figurative weight"
+          ],
+          "tested_concepts": ["Vocabulary in Context", "Word Meaning in Context"]
+        },
+        {
+          "id": "P01-Q3",
+          "text": "From the passage, it can be inferred that Maya's habit of saying \"cardiology\" to relatives reflects",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "single_step_inference",
+          "options": [
+            "her genuine, if shifting, interest in different medical specialities.",
+            "a polite social performance she had stopped questioning until recently.",
+            "a strategy to mislead her parents about her academic preparation.",
+            "the influence of her father's residency stories on her career thinking."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "The simile 'the way one says yes to a passing dish at a wedding' frames it as social politeness",
+            "The phrase 'had stopped noticing' signals automatic, unreflective behaviour",
+            "Distractor C contradicts — she had not yet told her parents anything"
+          ],
+          "tested_concepts": ["Single-Step Inference"]
+        },
+        {
+          "id": "P01-Q4",
+          "text": "The tone of the passage can best be described as",
+          "bloom_level": "evaluate",
+          "difficulty": "intermediate",
+          "skill_type": "tone",
+          "options": [
+            "indignant and accusatory.",
+            "nostalgic and resigned.",
+            "restrained and quietly tender.",
+            "cynical and detached."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "The narrator never raises voice or judgment; emotion is shown via small actions (knife pause, gas turning down)",
+            "The closing image of the mother as letter-recipient is tender, not cynical or accusatory",
+            "Resignation is wrong — the ending opens, not closes"
+          ],
+          "tested_concepts": ["Tone or Attitude"]
+        },
+        {
+          "id": "P01-Q5",
+          "text": "Based on the passage, which of the following statements would the author most likely agree with?",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "skill_type": "author_most_likely_agree",
+          "options": [
+            "Immigrant parents should give up the expectations they place on their children, since these are simply transferred regrets.",
+            "Children of immigrants are obliged to honour the sacrifices of the previous generation by following the script that was prepared for them.",
+            "The script that immigrant families inherit is real and binding, but it is not always defended by the very person assumed to be guarding it.",
+            "Writing is a more meaningful profession than medicine, and the passage shows a daughter discovering this truth."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "The mother — assumed enforcer of the medical script — turns out to be the one who recognises the notebook",
+            "The author treats the script as real (it 'shaped the household') but not as monolithic",
+            "Distractor D imposes a value judgment the passage carefully avoids",
+            "Distractor B inverts the passage's actual movement"
+          ],
+          "tested_concepts": ["Author's Most-Likely Agreement", "Author's Viewpoint"]
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "chapter": "Literary Fiction",
+      "section": "Solitude and Psychology",
+      "difficulty": "intermediate",
+      "genre": "literary fiction",
+      "topics": ["solitude", "memory", "ageing"],
+      "concepts_taught": [
+        "Direct Factual Lookup",
+        "Vocabulary in Context",
+        "Single-Step Inference",
+        "Author's Viewpoint",
+        "Multi-Step Inference"
+      ],
+      "concepts_prerequisites": {
+        "Multi-Step Inference": ["Single-Step Inference"],
+        "Author's Viewpoint": ["Author's Stance and Rhetoric"],
+        "Single-Step Inference": ["Inferential Comprehension", "Literal Comprehension"]
+      },
+      "passage": "On the morning Professor Iyer turned seventy-three, he walked, as he had every morning for nine years, to the small bench at the bend of the deodar path. He carried a flask of coffee and the same red notebook in which he had once intended to write a memoir. The bench faced east, toward a valley that was usually full of mist at this hour, and he had grown used to the way the mist withdrew while he watched, as if the hill were undressing for the day's work.\n\nHe had retired to Almora three weeks after his wife's funeral, on the assumption that grief, like dust, would settle if one stopped stirring it. The first year had taught him that this was wrong. Grief did not settle; it learned the contours of a place. By the second year it had memorised the steepness of the path to the post office, the bend at which he always paused to catch his breath, the clearing where he had once seen a leopard and now thought of, automatically, as the leopard clearing — although the leopard had never returned, and might in fact have died.\n\nHe opened the notebook. The pages were not blank. Across nine years he had written perhaps thirty thousand words, but always in fragments, never in the steady architecture of a chapter. Today's entry, when he wrote it, would be three lines about the way the mist moved. He had read enough literary memoirs to know that they were not made of such things. They were made of decisions, of crises, of named friends and dated arguments. His own life, he had begun to suspect, had been quieter than he had realised while he was busy living it.\n\nThe gardener's child, eleven years old and unafraid of him, came up the path with a tiffin and sat at the other end of the bench without asking. She was used to him. She unwrapped two parathas and offered him one. He took it. They ate in silence for a while. Then she asked, in Hindi, what he was writing. He looked down at the page and said, truthfully, that he was writing about how the mist moved. She nodded as if this were a perfectly serious occupation, and asked whether the mist had a name.",
+      "questions": [
+        {
+          "id": "P02-Q1",
+          "text": "According to the passage, Professor Iyer moved to Almora",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "direct_factual",
+          "options": [
+            "nine years before the morning described in the passage, three weeks after his wife's funeral.",
+            "in the year he turned seventy-three, having retired from a university position.",
+            "after seeing a leopard near the bend on the deodar path during a visit.",
+            "to begin work on the memoir his wife had encouraged him to write."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "Walked the bench path 'every morning for nine years'",
+            "'Retired to Almora three weeks after his wife's funeral'",
+            "Distractor B confuses 'turned seventy-three today' with arrival year"
+          ],
+          "tested_concepts": ["Direct Factual Lookup"]
+        },
+        {
+          "id": "P02-Q2",
+          "text": "In the line \"as if the hill were undressing for the day's work,\" the figurative comparison most nearly suggests that the mist's withdrawal is",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "vocabulary_in_context",
+          "options": [
+            "abrupt and surprising, like a sudden movement.",
+            "embarrassing and intrusive for the observer.",
+            "gradual, intimate, and routine — observed by someone familiar with the scene.",
+            "ceremonial and elaborate, like a public performance."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "'Undressing' implies private, gradual exposure",
+            "Iyer is a daily observer — context establishes intimacy and routine",
+            "Distractor D ('ceremonial') inverts the private register"
+          ],
+          "tested_concepts": ["Vocabulary in Context", "Phrase Meaning in Context"]
+        },
+        {
+          "id": "P02-Q3",
+          "text": "From the description of the notebook, it can be inferred that Iyer's relationship to his planned memoir is",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "single_step_inference",
+          "options": [
+            "a stalled project that he has quietly redefined into something different from a memoir.",
+            "a recent abandonment, prompted by today's milestone birthday.",
+            "a successful project nearing completion, drawing on detailed daily notes.",
+            "a discipline he maintains with strict regularity, in the form of one chapter per year."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "He 'had once intended to write a memoir' — past intention, not current plan",
+            "Thirty thousand words across nine years, but in fragments — not chapters",
+            "He has 'begun to suspect' his life was quieter than memoirs require"
+          ],
+          "tested_concepts": ["Single-Step Inference"]
+        },
+        {
+          "id": "P02-Q4",
+          "text": "Which of the following best describes the author's stance toward Iyer's life?",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "skill_type": "author_viewpoint",
+          "options": [
+            "Critical — the author treats Iyer's quietness as evidence of a wasted life.",
+            "Neutral and clinical — the author offers facts without taking a position.",
+            "Sympathetic without being sentimental — the author treats Iyer's quietness as worth attention rather than as failure.",
+            "Romantic — the author idealises retirement to the hills as the proper end for a thinking man."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Author lingers on small dignified details (mist, paratha, the child's question)",
+            "Author lets Iyer's self-doubt stand but does not endorse it",
+            "Distractor D ignores the grief that opens the passage; distractor A inverts the tone"
+          ],
+          "tested_concepts": ["Author's Viewpoint"]
+        },
+        {
+          "id": "P02-Q5",
+          "text": "When the gardener's child asks whether the mist has a name, what does this exchange most likely signify in the passage's broader argument about Iyer's writing?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "multi_step_inference",
+          "options": [
+            "It mocks his pretension to be a writer of any serious kind, implying that even a child sees through him.",
+            "It re-frames his subject — the small, the unnamed — as legitimate material, undoing the standard he had imposed on himself from reading other people's memoirs.",
+            "It suggests that Iyer should adopt the child's voice and write children's stories instead of a memoir.",
+            "It reveals that the child does not understand what writing is, contrasting youthful naivety with Iyer's sophistication."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Earlier paragraph establishes his benchmark — memoirs are 'made of decisions, of crises, of named friends'",
+            "The child's question treats the unnamed mist as a serious subject — granting it the status he had denied his own material",
+            "Multi-step: must connect the memoir benchmark + the child's question + the closing 'truthfully' admission",
+            "Distractor A reverses the warmth of the scene"
+          ],
+          "tested_concepts": ["Multi-Step Inference", "Role of Example"]
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "chapter": "Literary Non-Fiction & Essay",
+      "section": "Self and Introspection",
+      "difficulty": "foundation",
+      "genre": "literary non-fiction",
+      "topics": ["self", "solitude", "domestic life"],
+      "concepts_taught": [
+        "Main Idea",
+        "Direct Factual Lookup",
+        "Single-Step Inference",
+        "Author's Viewpoint",
+        "Function of Paragraph"
+      ],
+      "concepts_prerequisites": {
+        "Function of Paragraph": ["Structural Meta-Textual", "Global Comprehension"],
+        "Author's Viewpoint": ["Author's Stance and Rhetoric"]
+      },
+      "passage": "When my last child left for university, I expected that the house would feel emptier than it did. The phrase 'empty nest' is so well-worn that I had assumed it described an experience already mapped — a grief one moved through on a known schedule. What I found instead was a room I no longer knew how to enter.\n\nFor twenty-three years, I had been a person who was always within earshot. The shape of my attention had been adjusted — without my consent and without my noticing — to the rhythm of three other lives. I knew which footstep on the stairs meant a request for help with homework, and which meant a snack would be the next item of business. I had become, in the literal sense, a listener. Now there was nothing to listen for, and yet my attention did not change. It went on listening. It listened to the heating click on. It listened to the fridge cycle. It listened, ridiculously, for the door.\n\nThe popular advice, in books and in well-meaning conversation, was to fill the time. Take up a hobby. Travel. Volunteer. The advice was not wrong, but it was premature. It assumed I had a self ready and waiting, who had merely been postponed by motherhood and could now be released into the world. I did not have such a self. The self that had been there before children was twenty-five years old. She did not exist any more. She had been replaced — slowly, kindly, without my noticing — by a woman whose ordinary furniture of thought was always partly addressed to other people.\n\nWhat I needed was not to fill the time. What I needed was to learn, again, how to be the only person in a room. This is a smaller skill than it sounds. It is also harder. It involves accepting that one is permitted to be uninteresting to oneself for stretches of an afternoon. It involves not reaching for the phone. It involves treating one's own attention as a guest, deserving of small rituals, and not as a tap that must be kept running.\n\nI am still learning. The learning, like the listening, does not announce itself.",
+      "questions": [
+        {
+          "id": "P03-Q1",
+          "text": "Which of the following best states the main idea of the passage?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "main_idea",
+          "options": [
+            "Empty nest grief is best resolved by following the conventional advice to take up new hobbies and travel.",
+            "Recovering oneself after long parenting is less about filling free time and more about relearning how to be alone with one's own attention.",
+            "The grief of children leaving is permanent, and parents should be honest that it cannot be lessened.",
+            "Mothers are uniquely affected by their children's departure because their lives have been organised around listening."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Author rejects the 'fill the time' prescription as premature",
+            "Argues that the real task is relearning solitude — 'how to be the only person in a room'",
+            "Distractor D narrows to mothers; passage's claim is broader"
+          ],
+          "tested_concepts": ["Main Idea"]
+        },
+        {
+          "id": "P03-Q2",
+          "text": "According to the passage, the author's experience of attention after her last child left was that",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "direct_factual",
+          "options": [
+            "her attention quickly adjusted to the new silence.",
+            "her attention had been retrained to listen, and continued listening even when there was nothing to listen for.",
+            "she had to deliberately train herself to stop listening to the household.",
+            "she immediately took up new hobbies in order to redirect her attention."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "'It went on listening. It listened to the heating click on. It listened to the fridge cycle.'",
+            "Direct factual lookup",
+            "Distractor C inverts — she had not yet learnt to redirect"
+          ],
+          "tested_concepts": ["Direct Factual Lookup"]
+        },
+        {
+          "id": "P03-Q3",
+          "text": "The author's reference to a self who 'was twenty-five years old' and who 'did not exist any more' most nearly suggests that",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "single_step_inference",
+          "options": [
+            "the author regrets having become a parent and wishes to return to her younger self.",
+            "the conventional advice to 'release' a postponed self is built on a false premise — there is no preserved earlier self to be released.",
+            "the author is suffering from a clinical condition in which past identity feels lost.",
+            "twenty-five was the age at which the author was happiest in her life."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Sentence sits inside the rebuttal of 'take up a hobby' advice",
+            "Inference target: the popular model assumes a self who can be released; the author denies that such a self still exists",
+            "Distractor A misreads regret into a passage that is not regretful"
+          ],
+          "tested_concepts": ["Single-Step Inference"]
+        },
+        {
+          "id": "P03-Q4",
+          "text": "Which of the following statements would the author most likely agree with?",
+          "bloom_level": "evaluate",
+          "difficulty": "intermediate",
+          "skill_type": "author_viewpoint",
+          "options": [
+            "Solitude is a default condition that returns automatically when others leave the room.",
+            "Solitude is a learned skill that requires small, deliberate practices and a tolerance for being uninteresting to oneself.",
+            "Solitude is a sign that one's social life has failed and should be remedied by greater engagement.",
+            "Solitude is most easily achieved by avoiding all forms of digital distraction."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Final paragraph: 'a smaller skill than it sounds. It is also harder.'",
+            "'small rituals... not a tap that must be kept running'",
+            "Distractor D narrows the argument to digital habits — only one of several practices"
+          ],
+          "tested_concepts": ["Author's Viewpoint"]
+        },
+        {
+          "id": "P03-Q5",
+          "text": "What is the function of the second paragraph (the one beginning 'For twenty-three years') in the structure of the passage?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "function_of_paragraph",
+          "options": [
+            "It supplies a list of complaints about parenting that the rest of the essay then refutes.",
+            "It establishes — through concrete examples of trained listening — the specific transformation of attention that the rest of the essay must address.",
+            "It introduces a counterargument from imagined critics that the essay later dismisses.",
+            "It provides background information about the author's family that has no direct connection to the central claim."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "The paragraph isn't a complaint or counterargument — it's a setup",
+            "Concrete details (footsteps, snacks) make 'attention' specific so later abstract claims have weight",
+            "Distractor D underestimates its load-bearing role"
+          ],
+          "tested_concepts": ["Function of Paragraph"]
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "chapter": "Literary Non-Fiction & Essay",
+      "section": "Communication and Language",
+      "difficulty": "intermediate",
+      "genre": "literary non-fiction",
+      "topics": ["communication", "language", "rhetoric"],
+      "concepts_taught": [
+        "Vocabulary in Context",
+        "Specific Detail",
+        "Multi-Step Inference",
+        "Primary Purpose",
+        "Author's Most-Likely Agreement"
+      ],
+      "concepts_prerequisites": {
+        "Multi-Step Inference": ["Single-Step Inference"],
+        "Primary Purpose": ["Main Idea"],
+        "Author's Most-Likely Agreement": ["Single-Step Inference", "Author's Viewpoint"]
+      },
+      "passage": "There is a small, well-attested experiment in which the same paragraph of prose is presented to two groups of readers. One group is asked to read the paragraph silently. The other is asked to read it aloud, even quietly, even mumbling. Days later, both groups are tested on what they remember. The aloud group remembers more. They remember it more vividly, more accurately, and for longer. The effect, called the production effect in the psychology literature, is robust enough to be uninteresting to specialists. They have already moved on to its margins. For the rest of us — those who write, who teach, who try to keep ideas alive in our own heads — it remains worth dwelling on.\n\nThe naive explanation is that reading aloud uses more channels. The eye sees the word, the mouth shapes it, the ear hears it returning. Memory, the argument goes, has more places to file the same item. This is true and incomplete. The deeper claim is harder to phrase. When we read silently, we tend to coast. The eye, well practised, can run along sentences without quite stopping. Reading aloud forces the body into the timing of the prose. We slow down at the commas because we must breathe at them. We notice the awkward phrase because the tongue stumbles where the eye would have skated. The aloud reader, in other words, becomes a temporary collaborator with the author. The silent reader, too often, is a tourist.\n\nThis is one reason the long decline of oral practice — recitation in schools, the reading of poetry at home, the family habit of being read to — is not merely sentimental loss. It removes from ordinary life a technology of attention. It quietly raises the cost of remembering anything well. The teenager who scrolls through five articles in twenty minutes is not failing at reading; she is doing exactly what silent reading at speed permits, which is consuming text without leaving a mark on her own memory.\n\nThe corrective is small and old. Read the paragraph that matters out loud. Read it twice. Read it slowly enough that you can hear when a sentence is wrong. The page will not object. The room will not laugh. And the next morning, when you reach for what the paragraph said, more of it will be there.",
+      "questions": [
+        {
+          "id": "P04-Q1",
+          "text": "In the passage, the phrase \"the eye would have skated\" most nearly suggests that silent reading",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "vocabulary_in_context",
+          "options": [
+            "is faster but more deeply engaged than reading aloud.",
+            "moves smoothly past difficulties without registering them.",
+            "is more efficient for technical material than oral reading.",
+            "involves a deliberate skipping over of important words."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Skating connotes smooth, low-friction passage over a surface",
+            "Pairs with 'tongue stumbles' — eye does not stumble, even when it should",
+            "Distractor D imputes deliberate skipping; the passage describes unawareness"
+          ],
+          "tested_concepts": ["Vocabulary in Context", "Phrase Meaning in Context"]
+        },
+        {
+          "id": "P04-Q2",
+          "text": "According to the passage, the production effect is",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "specific_detail",
+          "options": [
+            "a recently controversial finding still under active debate among specialists.",
+            "an established finding that has become uninteresting to specialists, who have moved on.",
+            "a finding limited to children and not yet shown to apply to adult readers.",
+            "a finding restricted to laboratory conditions and unlikely to hold in real life."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "'Robust enough to be uninteresting to specialists. They have already moved on'",
+            "Direct factual lookup",
+            "Distractor D contradicts; passage gives real-life advice based on the effect"
+          ],
+          "tested_concepts": ["Specific Detail", "Direct Factual Lookup"]
+        },
+        {
+          "id": "P04-Q3",
+          "text": "The author's argument that \"the silent reader, too often, is a tourist\" most nearly implies that",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "skill_type": "multi_step_inference",
+          "options": [
+            "silent reading is a form of unethical consumption that exploits the writer's labour.",
+            "silent reading is appropriate for travel writing but not for serious prose.",
+            "silent reading allows one to pass over the surface of a text without inhabiting it, in the way a tourist visits a place without living in it.",
+            "silent readers are foreigners to the language they are reading and lack the cultural background to understand it."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Tourist metaphor pairs with the prior 'collaborator' metaphor — both about depth of involvement",
+            "Multi-step: tourist = passes through; aloud reader = collaborator = inhabits",
+            "Distractor A misreads metaphor as moral charge"
+          ],
+          "tested_concepts": ["Multi-Step Inference"]
+        },
+        {
+          "id": "P04-Q4",
+          "text": "The primary purpose of the passage is to",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "skill_type": "primary_purpose",
+          "options": [
+            "review the experimental literature on the production effect for a specialist audience.",
+            "argue for the revival of recitation in schools and the abandonment of silent reading.",
+            "use a robust psychological finding to recommend a small, practical change in how careful readers should treat important prose.",
+            "lament the technological decline of attention and propose institutional reforms in education."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Final paragraph: 'The corrective is small and old. Read the paragraph... out loud.'",
+            "Distractor B overshoots — author does not call for abandoning silent reading",
+            "Distractor D overshoots — no institutional reform is proposed"
+          ],
+          "tested_concepts": ["Primary Purpose", "Main Idea"]
+        },
+        {
+          "id": "P04-Q5",
+          "text": "Which of the following claims would the author most likely agree with?",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "skill_type": "author_most_likely_agree",
+          "options": [
+            "A short text read aloud once will be remembered better than the same text read silently three times.",
+            "Reading aloud is valuable mainly because it allows others to hear what is being read.",
+            "The body's involvement in reading — breath, tongue, ear — is part of what makes a text leave a mark on memory.",
+            "Silent reading is a recent invention and should be replaced wherever possible."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Author repeatedly grounds the effect in body — breathing at commas, tongue stumbling, ear hearing return",
+            "Distractor A overshoots — passage does not compare 'once aloud' to 'three times silent'",
+            "Distractor B misses the point: aloud is for the reader's own memory, not for others",
+            "Distractor D distorts; author calls silent reading common and useful, not bad"
+          ],
+          "tested_concepts": ["Author's Most-Likely Agreement", "Author's Viewpoint"]
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "chapter": "Editorial & Opinion Journalism",
+      "section": "Justice and Rights",
+      "difficulty": "foundation",
+      "genre": "editorial journalism",
+      "topics": ["justice", "judiciary", "indian society"],
+      "concepts_taught": [
+        "Direct Factual Lookup",
+        "Vocabulary in Context",
+        "Single-Step Inference",
+        "Author's Viewpoint",
+        "NOT or Cannot-Be-Inferred"
+      ],
+      "concepts_prerequisites": {
+        "NOT or Cannot-Be-Inferred": ["Single-Step Inference"],
+        "Author's Viewpoint": ["Author's Stance and Rhetoric"]
+      },
+      "passage": "The proposal to live-stream all proceedings of constitutional benches has been received in two registers. The first, dominant in legal Twitter and in the editorial pages of most national dailies, treats it as an obvious good. Sunlight, the argument goes, is the best disinfectant. A court whose hearings are visible to the citizen will be a court more answerable to the citizen. The second register, quieter and confined to those who have practised before such benches for any length of time, is more cautious. It does not oppose the proposal. It worries about how it will be implemented.\n\nThe quiet register is worth listening to, because the institutional risks are not the obvious ones. The risk is not that judges will preen for the camera, or that lawyers will deliver speeches rather than arguments — although both will happen, and pass. The risk is subtler. A constitutional hearing has, at its best, the texture of a serious conversation. Counsel are tested on premises they had not foreseen. Judges, thinking aloud, advance positions that are not their final views, partly to find out what they themselves think. This kind of reasoning thrives in a room where it is understood that the words being said are not yet decisions. It does not thrive when every clause spoken from the bench is, in the next half hour, a headline.\n\nNone of this is an argument against transparency. Transparency, in a constitutional democracy, is not optional. The argument is that there is more than one way to be transparent. Verbatim transcripts published the next day, with judicial annotation, would offer the citizen the substance of the hearing without converting the hearing into a performance. So would partial streaming, with the bench retaining the discretion to ask for the camera off during sensitive sub-arguments. So would, in time, a culture in which legal journalism is taken seriously enough that summaries are accurate without needing to be raw.\n\nThe danger of treating live-streaming as the obviously correct answer is not that the proposal is wrong. It is that calling it obvious closes a conversation that has not yet happened. The court has spent decades earning the right to think aloud. We should not casually take that right away in the name of a transparency that has other forms.",
+      "questions": [
+        {
+          "id": "P05-Q1",
+          "text": "According to the passage, those who have practised before constitutional benches",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "direct_factual",
+          "options": [
+            "are uniformly opposed to the live-streaming proposal.",
+            "treat the live-streaming proposal as a settled good in line with editorial-page opinion.",
+            "do not oppose the proposal but worry about how it will be implemented.",
+            "argue that transparency in the judiciary is not a value in a constitutional democracy."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "'It does not oppose the proposal. It worries about how it will be implemented.'",
+            "Distractor A overstates; distractor D contradicts the explicit 'transparency is not optional'"
+          ],
+          "tested_concepts": ["Direct Factual Lookup"]
+        },
+        {
+          "id": "P05-Q2",
+          "text": "The phrase \"thinking aloud\" as used in the second paragraph most nearly refers to",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "vocabulary_in_context",
+          "options": [
+            "delivering pre-prepared remarks loudly enough to be recorded.",
+            "advancing tentative positions during a hearing in order to test or develop a view, not yet as a decision.",
+            "publicly disagreeing with one's fellow judges to signal independence.",
+            "explaining one's eventual judgment in clear and accessible language."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Passage explicitly defines: 'positions that are not their final views, partly to find out what they themselves think'",
+            "Distractor D conflates final reasoning with provisional reasoning"
+          ],
+          "tested_concepts": ["Vocabulary in Context", "Phrase Meaning in Context"]
+        },
+        {
+          "id": "P05-Q3",
+          "text": "From the passage, it can be inferred that the author treats verbatim transcripts as",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "single_step_inference",
+          "options": [
+            "a less transparent alternative to live-streaming, acceptable only as a fallback.",
+            "a substantively transparent alternative that does not impose the costs of live performance on the hearing.",
+            "an outdated practice that should be replaced by full live-streaming as soon as possible.",
+            "an option only useful for hearings whose subject matter is not politically sensitive."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Passage offers transcripts as one of 'more than one way to be transparent' — not as a fallback",
+            "Inference target: the author treats them as substantively, not procedurally, weaker than live-streaming"
+          ],
+          "tested_concepts": ["Single-Step Inference"]
+        },
+        {
+          "id": "P05-Q4",
+          "text": "Which of the following best captures the author's viewpoint in the passage?",
+          "bloom_level": "evaluate",
+          "difficulty": "intermediate",
+          "skill_type": "author_viewpoint",
+          "options": [
+            "Live-streaming is a clearly mistaken proposal that should be rejected outright in favour of transcripts.",
+            "Live-streaming is the only acceptable form of transparency, and concerns about its implementation are exaggerated.",
+            "Transparency is essential, but treating live-streaming as the obviously correct answer is itself a danger because it forecloses options that may serve transparency better.",
+            "The judiciary should remain insulated from public scrutiny because the work of judging is too sensitive to be observed."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Final paragraph makes the calling-it-obvious argument explicit",
+            "Author endorses transparency as 'not optional' — rules out D",
+            "A overshoots into rejection; B inverts the author's caution"
+          ],
+          "tested_concepts": ["Author's Viewpoint"]
+        },
+        {
+          "id": "P05-Q5",
+          "text": "Which of the following can NOT be inferred from the passage?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "not_or_cannot_be_inferred",
+          "options": [
+            "There exist alternative forms of transparency for judicial proceedings besides live-streaming.",
+            "Some predictable behaviours under live-streaming, such as judges preening for the camera, will fade with time.",
+            "Live-streaming will, in practice, lead to fewer constitutional hearings being held, as judges decline to take such cases.",
+            "Editorial pages of most national dailies have largely supported the live-streaming proposal."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "A is supported (transcripts, partial streaming)",
+            "B is supported ('both will happen, and pass')",
+            "D is supported ('editorial pages of most national dailies treat it as an obvious good')",
+            "C makes a prediction about caseload decline that the passage nowhere makes"
+          ],
+          "tested_concepts": ["NOT or Cannot-Be-Inferred"]
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "chapter": "Editorial & Opinion Journalism",
+      "section": "Technology and Digital Culture",
+      "difficulty": "advanced",
+      "genre": "editorial journalism",
+      "topics": ["technology", "loneliness", "ai"],
+      "concepts_taught": [
+        "Specific Detail",
+        "Vocabulary in Context",
+        "Single-Step Inference",
+        "Author's Viewpoint",
+        "Apply Argument to New Scenario"
+      ],
+      "concepts_prerequisites": {
+        "Apply Argument to New Scenario": ["Single-Step Inference", "Author's Viewpoint"],
+        "Author's Viewpoint": ["Author's Stance and Rhetoric"]
+      },
+      "passage": "The market for what the industry has begun calling AI companions is now large enough that one can speak of a market at all. Several products advertise the friendly, the romantic, the therapeutic, and one or two the spiritual. The pitch is the same in each case: a presence that is always available, never irritable, never busy, and tuned, over time, to the user. The investor decks call this personalisation. A more careful word is flattery. Personalisation responds to who you are. Flattery responds to what you would like to hear about who you are.\n\nIt is tempting to attack these products on the obvious grounds: that the relationships are not real, that the warmth is simulated, that the user is alone with a mirror that has been trained to nod. Most of this critique is correct, and most of it has been said. It is also, taken alone, insufficient. The deeper question is what the existence of a large companion market reveals about the conditions in which it has grown. The answer is not flattering to anyone.\n\nLoneliness, treated for a long time as a private failure, has become a public infrastructure problem. Cities are designed for cars and not for chance encounter. Work has migrated into rooms in which the body is alone for eight hours of the working day. Marriage, friendship, and even casual neighbourhood acquaintance have all become more deliberate, more scheduled, and therefore rarer. Into this thinning of the social environment, the companion product arrives as a technology that fits the gap. It does not fit it well — it does not pretend to — but it fits it cheaply, and this is the point.\n\nTo treat the companion market as an invention of bad actors who lured otherwise contented citizens into ersatz relationships is to misread the situation. Bad actors exist. So does indifferent design. But neither would have produced a market this size if the conditions had not produced an audience. The right response is not only to regulate the products. It is to ask what kind of public life would make them less attractive. A society that took chance encounter, casual friendship, and unscheduled time seriously would not need to forbid the companion app. The app would simply lose its market, the way the home telephone lost its market when the conditions for it ended.",
+      "questions": [
+        {
+          "id": "P06-Q1",
+          "text": "According to the passage, the author distinguishes \"personalisation\" from \"flattery\" as follows:",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "specific_detail",
+          "options": [
+            "Personalisation is unethical, while flattery is harmless.",
+            "Personalisation responds to who the user is; flattery responds to what the user would like to hear about who they are.",
+            "Personalisation is unique to AI products, while flattery has existed in human relationships for centuries.",
+            "Personalisation is the technical term used in research labs, while flattery is the consumer-facing word used in advertising."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Direct two-clause definition in paragraph one",
+            "Distractor A imputes a moral ordering not present"
+          ],
+          "tested_concepts": ["Specific Detail", "Direct Factual Lookup"]
+        },
+        {
+          "id": "P06-Q2",
+          "text": "The phrase \"a mirror that has been trained to nod\" is most nearly meant to convey that AI companions",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "vocabulary_in_context",
+          "options": [
+            "reflect the user's own preferences back as agreement, rather than offering an independent perspective.",
+            "are surveillance products that train themselves on user behaviour without consent.",
+            "use mirrored screens to give the user a sense of being watched.",
+            "are based on a reflective model of cognitive therapy."
+          ],
+          "correct_answer": "A",
+          "key_points": [
+            "'Mirror' = reflects back; 'trained to nod' = manufactured agreement",
+            "Distractor B reads in surveillance, which the passage doesn't make central"
+          ],
+          "tested_concepts": ["Vocabulary in Context", "Phrase Meaning in Context"]
+        },
+        {
+          "id": "P06-Q3",
+          "text": "From the passage, it can be inferred that the author treats existing critiques of AI companion products as",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "single_step_inference",
+          "options": [
+            "fundamentally mistaken and based on a misunderstanding of the technology.",
+            "correct as far as they go, but incomplete because they miss the conditions that have produced a market this large.",
+            "outdated, because the technology has improved beyond the point at which they apply.",
+            "the only critiques worth making, since deeper inquiry is unlikely to be productive."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "'Most of this critique is correct... It is also, taken alone, insufficient.'",
+            "Distractor A and D both overshoot in opposite directions"
+          ],
+          "tested_concepts": ["Single-Step Inference"]
+        },
+        {
+          "id": "P06-Q4",
+          "text": "The author's central argument is best captured by which of the following?",
+          "bloom_level": "evaluate",
+          "difficulty": "intermediate",
+          "skill_type": "author_viewpoint",
+          "options": [
+            "AI companion products should be banned to protect users from manufactured warmth.",
+            "AI companion products are a symptom of a thinned-out public life, and the deepest response is to repair the conditions that created the audience for them.",
+            "AI companion products are largely harmless, since they meet a real demand more efficiently than human relationships.",
+            "Loneliness is a private failure that has been incorrectly redescribed as a public problem by progressive commentators."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Final paragraph: 'A society that took chance encounter... seriously would not need to forbid the companion app.'",
+            "Distractor A is the position the author explicitly does not take",
+            "Distractor D inverts the passage's framing"
+          ],
+          "tested_concepts": ["Author's Viewpoint"]
+        },
+        {
+          "id": "P06-Q5",
+          "text": "Suppose a city, faced with rising use of AI companion apps among working adults, considers two policy responses: (i) imposing strict warning labels and age restrictions on the apps, and (ii) redesigning a downtown district to expand parks, walkable streets, and unprogrammed civic space. Based on the author's reasoning, which of the following best describes how the author would view these responses?",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "skill_type": "apply_to_new_scenario",
+          "options": [
+            "The author would prefer (i) over (ii), because regulating a product is a clearer policy lever than redesigning a city.",
+            "The author would prefer (ii) over (i), but would treat (i) as unnecessary if (ii) were taken seriously.",
+            "The author would treat both (i) and (ii) as equally valuable, since both reduce app use.",
+            "The author would oppose both (i) and (ii) and recommend that individuals be left to make their own choices."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Author's stated logic: address the conditions, and the market for the app shrinks",
+            "Author does not say regulation is wrong, only that it is insufficient on its own",
+            "B captures the priority ordering without overshooting into 'oppose all regulation'"
+          ],
+          "tested_concepts": ["Apply Argument to New Scenario"]
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "chapter": "Philosophical & Educational Thought",
+      "section": "Education and Pedagogy",
+      "difficulty": "intermediate",
+      "genre": "philosophical and educational",
+      "topics": ["education", "pedagogy", "uncertainty"],
+      "concepts_taught": [
+        "Main Idea",
+        "Single-Step Inference",
+        "Multi-Step Inference",
+        "Tone or Attitude",
+        "NOT or Cannot-Be-Inferred"
+      ],
+      "concepts_prerequisites": {
+        "Multi-Step Inference": ["Single-Step Inference"],
+        "NOT or Cannot-Be-Inferred": ["Single-Step Inference"],
+        "Tone or Attitude": ["Author's Viewpoint"]
+      },
+      "passage": "An education that prepares a child for a known world is, of all kinds of education, the easiest to design. The curriculum aims at competence, the assessment aims at competence, the teacher's reward arrives when the child reproduces what the curriculum aimed at. The trouble is that no child now alive will be released into a known world. The world the child will work in, raise children in, and grow old in does not yet exist, and a great many of its institutions and tools are not yet conceived. To design an education for that world by reproducing the curriculum of our own — by, in effect, training the child to be a young version of ourselves — is to perform a strange act of unintentional cruelty.\n\nThe alternative is harder to specify. It is not, as some have suggested, simply to teach more technology. The technologies the child will rely on at thirty are largely not the ones we would teach today. It is also not, as others have suggested, to abandon content in favour of skills. A skill, considered carefully, has content built into it; the skill of reading a difficult passage is hollow if there are no difficult passages worth reading. The harder claim is that an education for an unknown world must teach the child to live well with not knowing.\n\nThis is not the same as teaching the child to guess. It is teaching the child to recognise when one is in the presence of a question one cannot yet answer, and to remain in that presence rather than fleeing it. The fleeing — into a half-formed opinion, into the comfort of a teacher's earlier answer, into the pretence of having already understood — is what most schooling, in practice, rewards. We grade the child for confident production. We rarely grade for the patience to sit with confusion long enough to find a footing in it.\n\nA teacher who could grade for that patience would, of course, be a strange figure in any school. She would have to give the child a problem and watch the child not answer it for an afternoon, and judge the not-answering — its quality, its honesty, its refusal to give in. Such teaching is not impossible. It is merely rare, and almost never institutional. The question is whether it can ever become routine, or whether the institutional gravity of schooling will always pull education back to the easier task of preparing a child for a world that does not exist.",
+      "questions": [
+        {
+          "id": "P07-Q1",
+          "text": "Which of the following best states the central claim of the passage?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "main_idea",
+          "options": [
+            "Modern schools should replace traditional curricula with technology training to prepare children for an unknown future.",
+            "Education for an unknown future should cultivate the capacity to remain in the presence of unanswered questions, a capacity that current schooling rarely rewards.",
+            "Children today are incapable of confident production because they have been over-exposed to confusing material.",
+            "Skills-based education has succeeded in replacing content-based education and should now be extended further."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Third paragraph defines the author's positive proposal — patience with unanswered questions",
+            "Distractor A is the position the author explicitly rejects",
+            "Distractor D inverts the second paragraph"
+          ],
+          "tested_concepts": ["Main Idea"]
+        },
+        {
+          "id": "P07-Q2",
+          "text": "From the passage, it can be inferred that the author treats the proposal to \"abandon content in favour of skills\" as",
+          "bloom_level": "apply",
+          "difficulty": "foundation",
+          "skill_type": "single_step_inference",
+          "options": [
+            "the correct response to the unknown-world problem.",
+            "an inadequate response, because skills considered carefully turn out to have content built into them.",
+            "a politically motivated reform that has no pedagogical merit.",
+            "a strategy that succeeded in earlier decades but is no longer relevant."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "'A skill, considered carefully, has content built into it'",
+            "Direct rebuttal in second paragraph",
+            "Distractor C imputes politics not present"
+          ],
+          "tested_concepts": ["Single-Step Inference"]
+        },
+        {
+          "id": "P07-Q3",
+          "text": "The author's distinction between \"teaching the child to guess\" and \"teaching the child to recognise when one is in the presence of a question one cannot yet answer\" most nearly implies that",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "skill_type": "multi_step_inference",
+          "options": [
+            "guessing is a useful preliminary stage in inquiry that the author endorses as a starting point.",
+            "the author's proposal is about epistemic posture — knowing when one does not know — and not about producing answers more efficiently.",
+            "the author considers all confident answers to be guesses in disguise.",
+            "schools should test children on their ability to recognise trick questions."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Multi-step: must connect 'not the same as guessing' + 'recognise when in presence of a question' + 'remain in that presence'",
+            "Distractor A inverts: passage frames fleeing into half-formed opinion as the failure mode",
+            "Distractor C overshoots into a universal scepticism not in the text"
+          ],
+          "tested_concepts": ["Multi-Step Inference"]
+        },
+        {
+          "id": "P07-Q4",
+          "text": "The tone of the passage is best described as",
+          "bloom_level": "evaluate",
+          "difficulty": "intermediate",
+          "skill_type": "tone",
+          "options": [
+            "polemical and angry.",
+            "reflective and quietly insistent.",
+            "celebratory of recent reforms in schooling.",
+            "bureaucratic and detached."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Author makes a strong claim ('strange act of unintentional cruelty') without rhetorical heat",
+            "Tone is patient, recurring to qualifications ('the harder claim', 'considered carefully')",
+            "No celebration of reforms anywhere in the passage"
+          ],
+          "tested_concepts": ["Tone or Attitude"]
+        },
+        {
+          "id": "P07-Q5",
+          "text": "Which of the following is NOT supported by the passage?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "not_or_cannot_be_inferred",
+          "options": [
+            "An education designed for a known world is comparatively easy to plan and assess.",
+            "Schools, in practice, tend to reward confident production over the patience to sit with confusion.",
+            "The institutional structure of schooling makes the kind of teaching the author describes difficult to sustain.",
+            "Teachers who attempt to grade students on patience with confusion have been shown to produce better long-term outcomes than those who do not."
+          ],
+          "correct_answer": "D",
+          "key_points": [
+            "A is the opening paragraph's argument",
+            "B is the third paragraph's claim",
+            "C is the closing line about 'institutional gravity'",
+            "D introduces an empirical outcome claim that the passage nowhere makes"
+          ],
+          "tested_concepts": ["NOT or Cannot-Be-Inferred"]
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "chapter": "Philosophical & Educational Thought",
+      "section": "Truth, Memory, and Knowledge",
+      "difficulty": "advanced",
+      "genre": "philosophical and educational",
+      "topics": ["truth", "memory", "history"],
+      "concepts_taught": [
+        "Vocabulary in Context",
+        "Single-Step Inference",
+        "Multi-Step Inference",
+        "Author's Viewpoint",
+        "Compare and Contrast Viewpoints"
+      ],
+      "concepts_prerequisites": {
+        "Compare and Contrast Viewpoints": ["Author's Viewpoint", "Multi-Step Inference"],
+        "Multi-Step Inference": ["Single-Step Inference"]
+      },
+      "passage": "There are two long-running answers to the question of whether a society's collective memory of its own past can be faithful. The first, which we may call the archival view, holds that the past is recoverable in principle. Documents survive. Witnesses can be interviewed. Where evidence is incomplete, the gaps can be marked, and historians can return to them. On this view, distortions in collective memory — the convenient forgettings, the heroic exaggerations — are accidents of carelessness or politics. They are corrigible. A society that takes its archives seriously can, with effort, see itself as it was.\n\nThe second answer, which we may call the constitutive view, treats the question itself as misleading. There is no neutral past sitting behind collective memory, waiting for the archive to catch up. Collective memory is what does the work of constituting a society's sense of itself; without it, there is no 'society' to remember anything. On this view, asking whether the memory is faithful is like asking whether a story is faithful to the silence it replaced. The story is not optional. It is the medium in which the society exists.\n\nNeither view, in its strong form, survives close examination. The archival view underestimates how much of an archive is itself an artefact of selection — what was kept, what was indexed, what was funded for preservation. To work in archives for any length of time is to learn that the documents one finds are answers to questions someone, decades or centuries earlier, decided to be the right ones. The constitutive view, in turn, underestimates the obstinate factual residue that archives contain — names, dates, contracts, photographs — which can refuse the stories that would prefer to absorb them.\n\nThe more useful position is somewhere uneasily between. Collective memory is constitutive in the way the second view describes, but it is not therefore unanswerable. It can be checked, slowly and partially, against the residue the first view points to. The check does not produce a final, neutral past. It produces what one might call accountability — a memory that has had to face evidence it would rather not have, and has been adjusted, however reluctantly, in response. Accountability is not the same as truth. It is what a society can have when truth, in the strong archival sense, is not on offer.",
+      "questions": [
+        {
+          "id": "P08-Q1",
+          "text": "In the passage, the word \"corrigible\" most nearly means",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "vocabulary_in_context",
+          "options": [
+            "permanently fixed and unable to be altered.",
+            "capable of being corrected or set right.",
+            "morally objectionable and worthy of punishment.",
+            "controversial and politically charged."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Word fits the archival view's claim that distortions are 'accidents of carelessness or politics' — i.e. fixable",
+            "Distractor A inverts; distractor C confuses with 'corrupt'"
+          ],
+          "tested_concepts": ["Vocabulary in Context", "Word Meaning in Context"]
+        },
+        {
+          "id": "P08-Q2",
+          "text": "From the passage, it can be inferred that on the constitutive view, the question \"is the collective memory of this society faithful to its past?\"",
+          "bloom_level": "apply",
+          "difficulty": "foundation",
+          "skill_type": "single_step_inference",
+          "options": [
+            "is the central question of historical research, and is best answered by careful archival work.",
+            "is misframed, because there is no neutral past existing apart from collective memory against which faithfulness could be tested.",
+            "is unanswerable in principle, and society should therefore stop asking it.",
+            "can be answered only after technological tools improve."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "'Asking whether the memory is faithful is like asking whether a story is faithful to the silence it replaced' — the question is misframed, not unanswerable",
+            "Distractor C overshoots — passage does not say the question should be abandoned"
+          ],
+          "tested_concepts": ["Single-Step Inference"]
+        },
+        {
+          "id": "P08-Q3",
+          "text": "Which of the following most accurately captures the author's own position?",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "skill_type": "multi_step_inference",
+          "options": [
+            "The archival view is essentially correct, and the constitutive view is a fashionable confusion.",
+            "The constitutive view is essentially correct, and the archival view rests on a naive realism.",
+            "Collective memory is constitutive, but the factual residue contained in archives can still hold it to account, producing not truth but accountability.",
+            "Collective memory is unknowable in principle, and societies must therefore choose between competing fictions."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Final paragraph: 'somewhere uneasily between'",
+            "'Accountability... not the same as truth' — the precise distinction",
+            "Distractors A and B each pick one side; D collapses into relativism the author rejects"
+          ],
+          "tested_concepts": ["Multi-Step Inference", "Author's Viewpoint"]
+        },
+        {
+          "id": "P08-Q4",
+          "text": "The author's stance on archives is best described as",
+          "bloom_level": "evaluate",
+          "difficulty": "intermediate",
+          "skill_type": "author_viewpoint",
+          "options": [
+            "Archives are neutral repositories that record the past as it was.",
+            "Archives are useless for historical inquiry because they only preserve what powerful actors wanted preserved.",
+            "Archives are themselves shaped by selection, but they nevertheless contain factual residue that resists the stories a society would tell about itself.",
+            "Archives are most valuable when supplemented by oral testimony, which the passage treats as the primary source."
+          ],
+          "correct_answer": "C",
+          "key_points": [
+            "Third paragraph makes both claims: archives are artefacts of selection, AND contain obstinate residue",
+            "Distractor A is the strong archival view the author rejects",
+            "Distractor B over-corrects in the other direction"
+          ],
+          "tested_concepts": ["Author's Viewpoint"]
+        },
+        {
+          "id": "P08-Q5",
+          "text": "Which of the following best characterises the relationship between the archival view and the constitutive view as the author presents them?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "compare_and_contrast",
+          "options": [
+            "The two views are equivalent in their conclusions but use different terminology.",
+            "Each view, in its strong form, identifies something real that the other neglects, and the author's position is to combine these without endorsing either in full.",
+            "The constitutive view follows logically from the archival view once the latter is fully developed.",
+            "The archival view applies to written history, while the constitutive view applies to oral traditions; they are therefore not in genuine disagreement."
+          ],
+          "correct_answer": "B",
+          "key_points": [
+            "Third paragraph treats each strong form as flawed",
+            "Final paragraph 'somewhere uneasily between' — partial endorsement of each",
+            "Distractor A erases their disagreement; distractor D imposes a domain split absent from the passage"
+          ],
+          "tested_concepts": ["Compare and Contrast Viewpoints", "Author's Viewpoint"]
+        }
+      ]
+    }
+  ]
+}
