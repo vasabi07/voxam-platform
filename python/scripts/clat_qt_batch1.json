@@ -1,0 +1,665 @@
+{
+  "metadata": {
+    "batch": 1,
+    "created": "2026-05-07",
+    "document_id": "clat-ug-quantitative-techniques",
+    "document_title": "CLAT UG - Quantitative Techniques",
+    "total_passages": 6,
+    "total_questions": 36,
+    "description": "Calibration batch — 4 percentage-heavy + 2 ratio-heavy caselets, mostly foundation+intermediate. All Tier-1 DI operations sampled."
+  },
+  "passages": [
+    {
+      "id": "P01",
+      "chapter": "Percentage",
+      "section": "Public Health Survey",
+      "difficulty": "foundation",
+      "format": "caselet",
+      "topics": ["public health", "health survey"],
+      "concepts_taught": [
+        "Direct Lookup",
+        "Percentage of a Total",
+        "Percentage Comparison",
+        "Ratio Decomposition",
+        "Aggregation",
+        "Hypothetical Computation"
+      ],
+      "concepts_prerequisites": {
+        "Percentage Comparison": ["Percentage of a Total"],
+        "Ratio Decomposition": ["Ratio and Proportion"],
+        "Hypothetical Computation": ["Cross-Category Comparison"]
+      },
+      "passage": "A public-health monitoring report from a state health department has, in its 2024 annual review, documented seasonal disease cases across four districts. The report covers a total of 6,000 patients distributed as follows. District A accounts for 25% of all patients, with cases divided in the ratio 5:4:1 across recovered, active, and critical categories. District B accounts for 25% of all patients, with cases divided in the ratio 6:3:1. District C accounts for 30% of all patients, with cases divided in the ratio 7:2:1. District D accounts for 20% of all patients, with cases divided in the ratio 4:5:1. The categories are disjoint and together exhaust the patient count in each district.",
+      "questions": [
+        {
+          "id": "P01-Q1",
+          "text": "How many recovered patients are there in District C?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "direct_lookup",
+          "options": ["1,150", "1,260", "1,350", "1,400"],
+          "correct_answer": "B",
+          "key_points": [
+            "District C has 30% of 6,000 = 1,800 patients",
+            "Ratio 7:2:1 means each ratio part = 1,800 / 10 = 180",
+            "Recovered = 7 × 180 = 1,260"
+          ],
+          "tested_concepts": ["Direct Lookup", "Ratio Decomposition"]
+        },
+        {
+          "id": "P01-Q2",
+          "text": "Critical patients in District B form what percentage of the total patient count of District B?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "percentage_of_total",
+          "options": ["8%", "10%", "12%", "15%"],
+          "correct_answer": "B",
+          "key_points": [
+            "District B ratio 6:3:1 sums to 10",
+            "Critical = 1 / 10 of District B total",
+            "1/10 = 10%"
+          ],
+          "tested_concepts": ["Percentage of a Total", "Ratio Decomposition"]
+        },
+        {
+          "id": "P01-Q3",
+          "text": "The number of active patients in District D is what percentage more than the number of active patients in District C?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "percentage_comparison",
+          "options": ["50%", "60%", "66.67%", "75%"],
+          "correct_answer": "C",
+          "key_points": [
+            "District D = 20% of 6,000 = 1,200; ratio 4:5:1 → active = 5×120 = 600",
+            "District C = 1,800; ratio 7:2:1 → active = 2×180 = 360",
+            "(600 − 360) / 360 = 240/360 = 2/3 = 66.67%"
+          ],
+          "tested_concepts": ["Percentage Comparison", "Ratio Decomposition"]
+        },
+        {
+          "id": "P01-Q4",
+          "text": "What is the ratio of critical patients in District A to critical patients in District D?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "ratio_comparison",
+          "options": ["5:4", "3:2", "5:3", "1:1"],
+          "correct_answer": "A",
+          "key_points": [
+            "District A = 25% of 6,000 = 1,500; ratio 5:4:1 → critical = 1×150 = 150",
+            "District D = 20% of 6,000 = 1,200; ratio 4:5:1 → critical = 1×120 = 120",
+            "150 : 120 = 5 : 4"
+          ],
+          "tested_concepts": ["Ratio Comparison", "Ratio Decomposition"]
+        },
+        {
+          "id": "P01-Q5",
+          "text": "What is the total number of recovered patients across all four districts?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "aggregation",
+          "options": ["3,180", "3,300", "3,390", "3,540"],
+          "correct_answer": "C",
+          "key_points": [
+            "A: 5×150 = 750; B: 6×150 = 900; C: 7×180 = 1,260; D: 4×120 = 480",
+            "Total = 750 + 900 + 1,260 + 480 = 3,390"
+          ],
+          "tested_concepts": ["Aggregation", "Ratio Decomposition"]
+        },
+        {
+          "id": "P01-Q6",
+          "text": "If 10% of the recovered patients across all four districts are reclassified as active in next month's review, what will be the new total number of active patients?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "hypothetical",
+          "options": ["2,100", "2,250", "2,349", "2,470"],
+          "correct_answer": "C",
+          "key_points": [
+            "Total recovered = 3,390 (from Q5); 10% reclassified = 339",
+            "Current total active: A 600 + B 450 + C 360 + D 600 = 2,010",
+            "New total active = 2,010 + 339 = 2,349"
+          ],
+          "tested_concepts": ["Hypothetical Computation", "Aggregation", "Percentage of a Total"]
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "chapter": "Percentage",
+      "section": "Education Enrolment",
+      "difficulty": "foundation",
+      "format": "caselet",
+      "topics": ["education", "school enrolment"],
+      "concepts_taught": [
+        "Direct Lookup",
+        "Percentage of a Total",
+        "Percentage Comparison",
+        "Ratio Comparison",
+        "Aggregation",
+        "Hypothetical Computation"
+      ],
+      "concepts_prerequisites": {
+        "Percentage Comparison": ["Percentage of a Total"],
+        "Ratio Comparison": ["Ratio and Proportion"]
+      },
+      "passage": "A district education survey covers five government schools with a combined enrolment of 4,000 students for the academic year 2024-25. The enrolment distribution and gender ratio per school are as follows. School A has 20% of the total enrolment with a boys-to-girls ratio of 3:2. School B has 25% of the total enrolment with a boys-to-girls ratio of 2:3. School C has 15% of the total enrolment with a boys-to-girls ratio of 1:1. School D has 20% of the total enrolment with a boys-to-girls ratio of 5:3. School E has 20% of the total enrolment with a boys-to-girls ratio of 4:1. The figures are stable through the academic year unless otherwise indicated.",
+      "questions": [
+        {
+          "id": "P02-Q1",
+          "text": "How many girls are enrolled in School B?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "direct_lookup",
+          "options": ["480", "550", "600", "640"],
+          "correct_answer": "C",
+          "key_points": [
+            "School B = 25% of 4,000 = 1,000",
+            "Ratio 2:3 (boys:girls) sums to 5; girls = 3/5 × 1,000 = 600"
+          ],
+          "tested_concepts": ["Direct Lookup", "Ratio Decomposition"]
+        },
+        {
+          "id": "P02-Q2",
+          "text": "Boys in School E form what percentage of School E's total enrolment?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "percentage_of_total",
+          "options": ["60%", "70%", "75%", "80%"],
+          "correct_answer": "D",
+          "key_points": [
+            "School E ratio 4:1 (boys:girls) sums to 5",
+            "Boys = 4/5 = 80%"
+          ],
+          "tested_concepts": ["Percentage of a Total", "Ratio-to-Percentage Conversion"]
+        },
+        {
+          "id": "P02-Q3",
+          "text": "The number of boys in School D is what percentage more than the number of boys in School C?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "percentage_comparison",
+          "options": ["33.33%", "50%", "66.67%", "100%"],
+          "correct_answer": "C",
+          "key_points": [
+            "School D: 20% of 4,000 = 800; ratio 5:3 → boys = 5/8 × 800 = 500",
+            "School C: 15% of 4,000 = 600; ratio 1:1 → boys = 300",
+            "(500 − 300) / 300 = 200/300 = 66.67%"
+          ],
+          "tested_concepts": ["Percentage Comparison", "Ratio Decomposition"]
+        },
+        {
+          "id": "P02-Q4",
+          "text": "What is the ratio of total boys to total girls across all five schools?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "ratio_comparison",
+          "options": ["7:5", "29:21", "5:3", "11:9"],
+          "correct_answer": "B",
+          "key_points": [
+            "Boys: A 480, B 400, C 300, D 500, E 640 = 2,320",
+            "Girls: A 320, B 600, C 300, D 300, E 160 = 1,680",
+            "2,320 : 1,680 = 29 : 21 (divide by 80)"
+          ],
+          "tested_concepts": ["Ratio Comparison", "Aggregation"]
+        },
+        {
+          "id": "P02-Q5",
+          "text": "What is the total number of girls across all five schools?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "aggregation",
+          "options": ["1,580", "1,680", "1,800", "1,920"],
+          "correct_answer": "B",
+          "key_points": [
+            "Girls: A 320 + B 600 + C 300 + D 300 + E 160 = 1,680"
+          ],
+          "tested_concepts": ["Aggregation", "Ratio Decomposition"]
+        },
+        {
+          "id": "P02-Q6",
+          "text": "If 15% of the girls in School A and 10% of the girls in School B transfer to other districts, how many girls in total remain in Schools A and B combined?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "hypothetical",
+          "options": ["780", "812", "836", "860"],
+          "correct_answer": "B",
+          "key_points": [
+            "School A girls = 320; 15% leave = 48; remain = 272",
+            "School B girls = 600; 10% leave = 60; remain = 540",
+            "Combined = 272 + 540 = 812"
+          ],
+          "tested_concepts": ["Hypothetical Computation", "Percentage of a Total", "Aggregation"]
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "chapter": "Percentage",
+      "section": "Voter Turnout",
+      "difficulty": "intermediate",
+      "format": "caselet",
+      "topics": ["governance", "elections"],
+      "concepts_taught": [
+        "Direct Lookup",
+        "Percentage of a Total",
+        "Percentage Change",
+        "Ratio Comparison",
+        "Aggregation",
+        "Multi-Step Synthesis"
+      ],
+      "concepts_prerequisites": {
+        "Percentage Change": ["Percentage of a Total"],
+        "Multi-Step Synthesis": ["Aggregation", "Percentage Change"]
+      },
+      "passage": "An election commission's voter-turnout report covers four assembly constituencies in a state. The total number of registered voters across the four constituencies is 50,000, and the report records the share of registered voters and the recorded voter turnout in each constituency. Constituency A has 25% of the total registered voters, with a recorded voter turnout of 60% on polling day. Constituency B has 30% of the total registered voters, with a recorded voter turnout of 70%. Constituency C has 20% of the total registered voters, with a recorded voter turnout of 75%. Constituency D has 25% of the total registered voters, with a recorded voter turnout of 64%. Voter turnout figures are based on votes cast at the polling booth and do not include postal ballots.",
+      "questions": [
+        {
+          "id": "P03-Q1",
+          "text": "How many people voted in Constituency B?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "direct_lookup",
+          "options": ["9,000", "10,500", "11,250", "12,000"],
+          "correct_answer": "B",
+          "key_points": [
+            "Registered voters in B = 30% of 50,000 = 15,000",
+            "Voted = 70% of 15,000 = 10,500"
+          ],
+          "tested_concepts": ["Direct Lookup", "Percentage of a Total"]
+        },
+        {
+          "id": "P03-Q2",
+          "text": "The voter turnout rate in Constituency C is what percentage more than the turnout rate in Constituency A?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "percentage_comparison",
+          "options": ["15%", "20%", "25%", "33.33%"],
+          "correct_answer": "C",
+          "key_points": [
+            "Turnout C = 75%; turnout A = 60%",
+            "(75 − 60) / 60 = 15/60 = 25%"
+          ],
+          "tested_concepts": ["Percentage Comparison"]
+        },
+        {
+          "id": "P03-Q3",
+          "text": "What is the overall voter turnout rate across all four constituencies?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "aggregation",
+          "options": ["65%", "67%", "70%", "72%"],
+          "correct_answer": "B",
+          "key_points": [
+            "Voted: A 7,500 + B 10,500 + C 7,500 + D 8,000 = 33,500",
+            "Overall turnout = 33,500 / 50,000 = 67%"
+          ],
+          "tested_concepts": ["Aggregation", "Weighted Average", "Percentage of a Total"]
+        },
+        {
+          "id": "P03-Q4",
+          "text": "What is the ratio of voters who voted in Constituency B to voters who voted in Constituency C?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "ratio_comparison",
+          "options": ["3:2", "5:3", "7:5", "11:7"],
+          "correct_answer": "C",
+          "key_points": [
+            "B voted = 10,500; C voted = 7,500",
+            "10,500 : 7,500 = 7 : 5 (divide by 1,500)"
+          ],
+          "tested_concepts": ["Ratio Comparison", "Aggregation"]
+        },
+        {
+          "id": "P03-Q5",
+          "text": "If turnout in Constituency A rises to 72% in the next election while all other constituencies remain unchanged, by how many votes does the overall voter count increase?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "hypothetical",
+          "options": ["1,200", "1,500", "1,800", "2,400"],
+          "correct_answer": "B",
+          "key_points": [
+            "Registered voters in A = 12,500",
+            "Old turnout = 60% × 12,500 = 7,500; new turnout = 72% × 12,500 = 9,000",
+            "Increase = 9,000 − 7,500 = 1,500"
+          ],
+          "tested_concepts": ["Hypothetical Computation", "Percentage Change"]
+        },
+        {
+          "id": "P03-Q6",
+          "text": "If, in the next election, the voter turnout rate in each constituency increases by 5 percentage points, what will be the new overall voter turnout rate?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "multi_step_synthesis",
+          "options": ["68%", "70%", "72%", "75%"],
+          "correct_answer": "C",
+          "key_points": [
+            "New rates: A 65%, B 75%, C 80%, D 69%",
+            "New voted: 12,500 × 0.65 + 15,000 × 0.75 + 10,000 × 0.80 + 12,500 × 0.69 = 8,125 + 11,250 + 8,000 + 8,625 = 36,000",
+            "Overall = 36,000 / 50,000 = 72%"
+          ],
+          "tested_concepts": ["Multi-Step Synthesis", "Aggregation", "Percentage Change"]
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "chapter": "Percentage",
+      "section": "Household Income",
+      "difficulty": "intermediate",
+      "format": "caselet",
+      "topics": ["economy", "household income"],
+      "concepts_taught": [
+        "Direct Lookup",
+        "Percentage Change",
+        "Percentage Comparison",
+        "Ratio Comparison",
+        "Arithmetic Mean",
+        "Successive Percentage Change"
+      ],
+      "concepts_prerequisites": {
+        "Successive Percentage Change": ["Percentage Change"],
+        "Percentage Comparison": ["Percentage Change"]
+      },
+      "passage": "A household-income survey conducted by an economic research institute reports average monthly household income across four major Indian metropolitan areas, comparing the 2022 and 2024 figures. The survey uses a representative sample of households in each metro and reports nominal monthly figures rather than purchasing-power-adjusted figures. In Mumbai, the average household income rose from ₹45,000 in 2022 to ₹54,000 in 2024. In Delhi, the average rose from ₹40,000 to ₹46,000 over the same two-year period. In Bangalore, the average rose from ₹50,000 to ₹62,500. In Chennai, the average rose from ₹35,000 to ₹40,250. The figures are nominal monthly averages and are not adjusted for cost-of-living differences across cities or for inflation between 2022 and 2024.",
+      "questions": [
+        {
+          "id": "P04-Q1",
+          "text": "What was the average monthly household income in Bangalore in 2024?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "direct_lookup",
+          "options": ["₹50,000", "₹55,000", "₹62,500", "₹65,000"],
+          "correct_answer": "C",
+          "key_points": [
+            "Direct lookup from the data — Bangalore 2024 = ₹62,500"
+          ],
+          "tested_concepts": ["Direct Lookup"]
+        },
+        {
+          "id": "P04-Q2",
+          "text": "What is the percentage increase in average household income in Mumbai from 2022 to 2024?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "percentage_change",
+          "options": ["15%", "18%", "20%", "25%"],
+          "correct_answer": "C",
+          "key_points": [
+            "Increase = 54,000 − 45,000 = 9,000",
+            "Percentage = 9,000 / 45,000 = 20%"
+          ],
+          "tested_concepts": ["Percentage Change"]
+        },
+        {
+          "id": "P04-Q3",
+          "text": "Which metro recorded the highest percentage increase in average household income from 2022 to 2024?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "percentage_comparison",
+          "options": ["Mumbai", "Delhi", "Bangalore", "Chennai"],
+          "correct_answer": "C",
+          "key_points": [
+            "Mumbai: 9,000/45,000 = 20%; Delhi: 6,000/40,000 = 15%",
+            "Bangalore: 12,500/50,000 = 25%; Chennai: 5,250/35,000 = 15%",
+            "Bangalore has the highest at 25%"
+          ],
+          "tested_concepts": ["Percentage Comparison", "Percentage Change"]
+        },
+        {
+          "id": "P04-Q4",
+          "text": "What is the ratio of average household income in Mumbai to average household income in Delhi in 2024?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "ratio_comparison",
+          "options": ["27:23", "5:4", "9:7", "13:11"],
+          "correct_answer": "A",
+          "key_points": [
+            "Mumbai 2024 = 54,000; Delhi 2024 = 46,000",
+            "54,000 : 46,000 = 27 : 23 (divide by 2,000)"
+          ],
+          "tested_concepts": ["Ratio Comparison"]
+        },
+        {
+          "id": "P04-Q5",
+          "text": "What is the average of the four metros' 2024 household incomes?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "arithmetic_mean",
+          "options": ["₹48,500", "₹50,687.50", "₹52,250", "₹54,000"],
+          "correct_answer": "B",
+          "key_points": [
+            "Sum: 54,000 + 46,000 + 62,500 + 40,250 = 2,02,750",
+            "Average = 2,02,750 / 4 = 50,687.50"
+          ],
+          "tested_concepts": ["Arithmetic Mean", "Aggregation"]
+        },
+        {
+          "id": "P04-Q6",
+          "text": "If Chennai's average household income grows at the same percentage rate over the next two years (2024 to 2026) as it did from 2022 to 2024, what will Chennai's average household income be in 2026?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "successive_percentage",
+          "options": ["₹44,275", "₹45,500", "₹46,287.50", "₹48,000"],
+          "correct_answer": "C",
+          "key_points": [
+            "Chennai 2022→2024 rate: 5,250/35,000 = 15%",
+            "Chennai 2026 = 40,250 × 1.15 = 46,287.50"
+          ],
+          "tested_concepts": ["Successive Percentage Change", "Percentage Change"]
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "chapter": "Ratio and Proportion",
+      "section": "Vehicle Registrations",
+      "difficulty": "intermediate",
+      "format": "caselet",
+      "topics": ["transport", "electric vehicles"],
+      "concepts_taught": [
+        "Direct Lookup",
+        "Ratio Decomposition",
+        "Ratio Comparison",
+        "Percentage Comparison",
+        "Aggregation",
+        "Hypothetical Computation"
+      ],
+      "concepts_prerequisites": {
+        "Ratio Decomposition": ["Ratio and Proportion"],
+        "Ratio Comparison": ["Ratio Decomposition"],
+        "Hypothetical Computation": ["Cross-Category Comparison"]
+      },
+      "passage": "A motor-vehicle department's 2024 registration report lists 10,000 new vehicles registered across five Tier-2 cities, with the following distribution and fuel-type breakdown. Pune accounts for 20% of total registrations, with the fuel mix being 60% petrol, 25% diesel, and 15% electric. Hyderabad accounts for 25% of registrations, with the fuel mix being 50% petrol, 30% diesel, and 20% electric. Kolkata accounts for 10% of registrations, with the fuel mix being 70% petrol, 25% diesel, and 5% electric. Ahmedabad accounts for 30% of registrations, with the fuel mix being 40% petrol, 35% diesel, and 25% electric. Jaipur accounts for 15% of registrations, with the fuel mix being 60% petrol, 30% diesel, and 10% electric.",
+      "questions": [
+        {
+          "id": "P05-Q1",
+          "text": "How many electric vehicles were registered in Ahmedabad?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "direct_lookup",
+          "options": ["600", "650", "750", "900"],
+          "correct_answer": "C",
+          "key_points": [
+            "Ahmedabad = 30% of 10,000 = 3,000",
+            "Electric = 25% of 3,000 = 750"
+          ],
+          "tested_concepts": ["Direct Lookup", "Percentage of a Total"]
+        },
+        {
+          "id": "P05-Q2",
+          "text": "Diesel vehicles registered in Pune form what percentage of Pune's total registrations?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "percentage_of_total",
+          "options": ["20%", "25%", "30%", "35%"],
+          "correct_answer": "B",
+          "key_points": [
+            "Direct from the data: diesel share in Pune is 25%"
+          ],
+          "tested_concepts": ["Percentage of a Total"]
+        },
+        {
+          "id": "P05-Q3",
+          "text": "What is the ratio of electric vehicles in Hyderabad to electric vehicles in Ahmedabad?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "ratio_comparison",
+          "options": ["2:3", "3:5", "4:5", "5:7"],
+          "correct_answer": "A",
+          "key_points": [
+            "Hyderabad = 25% of 10,000 = 2,500; electric = 20% × 2,500 = 500",
+            "Ahmedabad = 3,000; electric = 25% × 3,000 = 750",
+            "500 : 750 → divide by 250 → 2 : 3"
+          ],
+          "tested_concepts": ["Ratio Comparison", "Ratio Decomposition"]
+        },
+        {
+          "id": "P05-Q4",
+          "text": "Diesel vehicles registered in Hyderabad are what percentage more than diesel vehicles registered in Pune?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "percentage_comparison",
+          "options": ["40%", "50%", "60%", "75%"],
+          "correct_answer": "B",
+          "key_points": [
+            "Hyderabad diesel = 30% × 2,500 = 750",
+            "Pune diesel = 25% × 2,000 = 500",
+            "(750 − 500) / 500 = 250/500 = 50%"
+          ],
+          "tested_concepts": ["Percentage Comparison"]
+        },
+        {
+          "id": "P05-Q5",
+          "text": "What is the total number of electric vehicles registered across all five cities?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "aggregation",
+          "options": ["1,650", "1,750", "1,820", "1,900"],
+          "correct_answer": "B",
+          "key_points": [
+            "Pune: 15% × 2,000 = 300; Hyderabad: 20% × 2,500 = 500",
+            "Kolkata: 5% × 1,000 = 50; Ahmedabad: 25% × 3,000 = 750; Jaipur: 10% × 1,500 = 150",
+            "Total = 300 + 500 + 50 + 750 + 150 = 1,750"
+          ],
+          "tested_concepts": ["Aggregation", "Percentage of a Total"]
+        },
+        {
+          "id": "P05-Q6",
+          "text": "If 20% of the petrol vehicles in Ahmedabad are converted to electric vehicles in the following year, what will be the new total electric vehicle count across all five cities (assuming no other changes)?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "hypothetical",
+          "options": ["1,840", "1,990", "2,040", "2,140"],
+          "correct_answer": "B",
+          "key_points": [
+            "Ahmedabad petrol = 40% × 3,000 = 1,200; 20% conversion = 240",
+            "New total electric = 1,750 + 240 = 1,990"
+          ],
+          "tested_concepts": ["Hypothetical Computation", "Aggregation"]
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "chapter": "Ratio and Proportion",
+      "section": "Government Budget Allocation",
+      "difficulty": "intermediate",
+      "format": "rendered chart",
+      "topics": ["government finance", "budget"],
+      "concepts_taught": [
+        "Direct Lookup",
+        "Percentage of a Total",
+        "Ratio Decomposition",
+        "Arithmetic Mean",
+        "Hypothetical Computation",
+        "Multi-Step Synthesis"
+      ],
+      "concepts_prerequisites": {
+        "Multi-Step Synthesis": ["Hypothetical Computation"],
+        "Hypothetical Computation": ["Percentage of a Total"]
+      },
+      "passage": "A state government's annual budget allocation for the financial year 2024-25 totals ₹2,000 crore, distributed across five major departments as follows. Education receives 30% of the total budget, reflecting the state's stated priority on school and higher-education spending. Health receives 25% of the total. Infrastructure — covering roads, bridges, and public buildings — receives 20%. Defence and internal security receive 15%. Agriculture, including irrigation and farm support, receives 10%. The percentages add to 100% and the figures represent the announced allocation at the start of the financial year. Allocations are subject to revision in the supplementary budget that the state typically announces in the second half of the financial year.",
+      "questions": [
+        {
+          "id": "P06-Q1",
+          "text": "What is the budget allocation, in crores, for the Education department in 2024-25?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "direct_lookup",
+          "options": ["₹500 cr", "₹600 cr", "₹700 cr", "₹800 cr"],
+          "correct_answer": "B",
+          "key_points": [
+            "Education = 30% of ₹2,000 cr = ₹600 cr"
+          ],
+          "tested_concepts": ["Direct Lookup", "Percentage of a Total"]
+        },
+        {
+          "id": "P06-Q2",
+          "text": "What percentage of the total budget is allocated to Health and Infrastructure combined?",
+          "bloom_level": "understand",
+          "difficulty": "foundation",
+          "skill_type": "percentage_of_total",
+          "options": ["35%", "40%", "45%", "50%"],
+          "correct_answer": "C",
+          "key_points": [
+            "Health 25% + Infrastructure 20% = 45%"
+          ],
+          "tested_concepts": ["Percentage of a Total", "Aggregation"]
+        },
+        {
+          "id": "P06-Q3",
+          "text": "What is the ratio of the Education allocation to the Agriculture allocation?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "ratio_comparison",
+          "options": ["2:1", "5:2", "3:1", "4:1"],
+          "correct_answer": "C",
+          "key_points": [
+            "Education ₹600 cr : Agriculture ₹200 cr = 3 : 1"
+          ],
+          "tested_concepts": ["Ratio Comparison", "Ratio Decomposition"]
+        },
+        {
+          "id": "P06-Q4",
+          "text": "What is the average allocation per department across the five departments?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "arithmetic_mean",
+          "options": ["₹350 cr", "₹400 cr", "₹450 cr", "₹500 cr"],
+          "correct_answer": "B",
+          "key_points": [
+            "Total ₹2,000 cr / 5 departments = ₹400 cr per department on average"
+          ],
+          "tested_concepts": ["Arithmetic Mean"]
+        },
+        {
+          "id": "P06-Q5",
+          "text": "If the Health allocation is increased by 30% in the supplementary budget while all other allocations remain the same, what will be the new total budget?",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "hypothetical",
+          "options": ["₹2,100 cr", "₹2,150 cr", "₹2,200 cr", "₹2,250 cr"],
+          "correct_answer": "B",
+          "key_points": [
+            "Health was ₹500 cr; 30% increase = ₹150 cr added",
+            "New total = ₹2,000 cr + ₹150 cr = ₹2,150 cr"
+          ],
+          "tested_concepts": ["Hypothetical Computation", "Percentage Change"]
+        },
+        {
+          "id": "P06-Q6",
+          "text": "If the Defence allocation is reduced by 50% in the supplementary budget and the freed amount is added entirely to the Education allocation, what will be the new ratio of Education to Defence allocations?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "multi_step_synthesis",
+          "options": ["3:1", "4:1", "5:1", "6:1"],
+          "correct_answer": "C",
+          "key_points": [
+            "Defence was ₹300 cr; 50% reduction = ₹150 cr; freed amount = ₹150 cr",
+            "New Defence = ₹150 cr; New Education = ₹600 + ₹150 = ₹750 cr",
+            "Ratio = 750 : 150 = 5 : 1"
+          ],
+          "tested_concepts": ["Multi-Step Synthesis", "Hypothetical Computation", "Ratio Comparison"]
+        }
+      ]
+    }
+  ]
+}
