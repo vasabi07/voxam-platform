@@ -20,6 +20,8 @@ import {
   Clock,
   BookOpen,
   Check,
+  Maximize2,
+  X,
 } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
@@ -42,6 +44,113 @@ interface ExamSessionResponse {
   image_urls?: string[]
   message?: string
   error?: string
+}
+
+/**
+ * Question image renderer used in both desktop and mobile question panes.
+ *
+ * The image renders ABOVE the question text on purpose: questions for
+ * image-bearing content begin with an orienting sentence ("The diagram
+ * shows...") and we want the student looking at the figure while that
+ * clause is being TTS'd, not after.
+ *
+ * Click/tap to open a fullscreen modal for detail viewing — important for
+ * dense diagrams where the inline render is too small to read labels.
+ *
+ * No on-screen caption: image_description is the LLM's multimodal scratch
+ * pad, not student-facing text. The orienting clause inside question.text
+ * already describes the figure for the student.
+ */
+function QuestionImage({ url, variant }: {
+  url: string
+  variant: "desktop" | "mobile"
+}) {
+  const [expanded, setExpanded] = useState(false)
+  const [errored, setErrored] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+
+  // Close modal on Escape
+  useEffect(() => {
+    if (!expanded) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setExpanded(false) }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [expanded])
+
+  if (errored) {
+    return (
+      <div className="my-4 p-4 rounded-lg border border-zinc-800 bg-zinc-900/40 text-[12.5px] text-zinc-400">
+        Image unavailable
+      </div>
+    )
+  }
+
+  const heightClass = variant === "desktop"
+    ? "max-h-[min(50vh,440px)]"
+    : "max-h-[min(40vh,320px)]"
+
+  return (
+    <>
+      <div className={cn("my-5", variant === "mobile" ? "-mx-1" : "")}>
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          aria-label="Expand image"
+          className={cn(
+            "group relative block w-full overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/40",
+            "hover:border-zinc-700 transition-colors cursor-zoom-in"
+          )}
+        >
+          {!loaded && (
+            <div className={cn("w-full animate-pulse bg-zinc-900",
+              variant === "desktop" ? "h-64" : "h-44")} />
+          )}
+          <img
+            src={url}
+            alt="Question image"
+            onLoad={() => setLoaded(true)}
+            onError={() => setErrored(true)}
+            className={cn(
+              "w-full object-contain bg-black/20",
+              heightClass,
+              loaded ? "block" : "hidden"
+            )}
+          />
+          {loaded && (
+            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/60 backdrop-blur px-1.5 py-1 text-[10px] text-white/80 opacity-0 group-hover:opacity-100 transition-opacity">
+              <Maximize2 className="h-3 w-3" />
+              <span className="hidden sm:inline">Tap to expand</span>
+            </span>
+          )}
+        </button>
+      </div>
+
+      {expanded && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Question image fullscreen"
+          onClick={() => setExpanded(false)}
+          className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setExpanded(false) }}
+            aria-label="Close fullscreen image"
+            className="absolute top-4 right-4 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={url}
+            alt="Question image"
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-[95vw] max-h-[85vh] object-contain"
+          />
+        </div>
+      )}
+    </>
+  )
 }
 
 const ExamPage = () => {
@@ -790,12 +899,15 @@ function ExamRoomContent({
               <ScrollArea className="flex-1">
                 {currentQuestion ? (
                   <div className="px-7 py-6 pb-16">
+                    {currentQuestion.imageUrl && (
+                      <QuestionImage
+                        url={currentQuestion.imageUrl}
+                        variant="desktop"
+                      />
+                    )}
                     <p className="text-[15px] leading-[1.8] text-zinc-200 mb-8">
                       {currentQuestion.text}
                     </p>
-                    {currentQuestion.imageUrl && (
-                      <img src={currentQuestion.imageUrl} alt="Question image" className="mt-4 mb-6 rounded-lg max-h-56 object-contain border border-zinc-800" />
-                    )}
                     {currentQuestion.options && currentQuestion.options.length > 0 && (
                       <div className="space-y-2.5">
                         {!selectedOption && (
@@ -913,6 +1025,12 @@ function ExamRoomContent({
                     </>
                   )}
                 </div>
+                {currentQuestion.imageUrl && (
+                  <QuestionImage
+                    url={currentQuestion.imageUrl}
+                    variant="mobile"
+                  />
+                )}
                 <p className="text-[15px] leading-[1.75] text-white/90 mb-6">{currentQuestion.text}</p>
                 {currentQuestion.options && currentQuestion.options.length > 0 && (
                   <div className="space-y-2.5">
