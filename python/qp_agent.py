@@ -167,6 +167,9 @@ def get_selected_questions_with_content(input_state: QPInputState):
             q.bloom_level as bloom_level,
             q.difficulty as difficulty,
             q.question_type as question_type,
+            q.image_key as image_key,
+            q.image_description as image_description,
+            q.figure_ref as figure_ref,
             coalesce(cb.combined_context, '') as context_content,
             coalesce(cb.chunk_index, 0) as chunk_index,
             cb.block_id as chunk_id
@@ -196,8 +199,11 @@ def get_selected_questions_with_content(input_state: QPInputState):
                     "context_content": record.get("context_content", ""),
                     "chunk_index": record.get("chunk_index", 0),
                     "chunk_id": record.get("chunk_id", ""),
-                    "image_url": None,
-                    "image_description": None,
+                    # image_key is the durable R2 file_key; image_url is minted
+                    # per-session at /start-exam-session as a signed URL.
+                    "image_key": record.get("image_key"),
+                    "image_description": record.get("image_description"),
+                    "figure_ref": record.get("figure_ref"),
                 })
             except Exception as e:
                 print(f"⚠️ Error processing record: {e}")
@@ -377,9 +383,12 @@ def group_questions_by_context(state: QPInputState) -> QPInputState:
             'options': question.get('options', []),
             'correct_answer': question.get('correct_answer', ''),
             'explanation': question.get('explanation', ''),
-            # Image fields
-            'image_url': question.get('image_url'),
+            # Image fields. image_url stays None here; /start-exam-session signs
+            # it from image_key just before publishing the QP to Redis.
+            'image_key': question.get('image_key'),
+            'image_url': None,
             'image_description': question.get('image_description'),
+            'figure_ref': question.get('figure_ref'),
         }
 
         context_groups[chunk_id]['questions'].append(question_data)
@@ -403,8 +412,10 @@ def group_questions_by_context(state: QPInputState) -> QPInputState:
                 'explanation': question['explanation'],
                 'context': group['context'],  # Use the group's context for all questions
                 # Image fields
-                'image_url': question.get('image_url'),
+                'image_key': question.get('image_key'),
+                'image_url': question.get('image_url'),  # None here; signed at session start
                 'image_description': question.get('image_description'),
+                'figure_ref': question.get('figure_ref'),
             })
     
     # Store as grouped questions

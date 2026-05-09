@@ -798,6 +798,21 @@ def upload_images_to_r2(
     return image_index
 
 
+def _r2_key_from_url(url: Optional[str]) -> Optional[str]:
+    """Strip the R2 public-URL prefix to recover the durable file_key.
+
+    The image_url stored on ContentBlocks is `f"{R2_PUBLIC_URL}/{file_key}"`.
+    Question nodes only need the `file_key` so we can sign per-session URLs at
+    /start-exam-session time instead of leaking the public dev domain.
+    """
+    if not url:
+        return None
+    prefix = R2_PUBLIC_URL.rstrip("/") + "/"
+    if url.startswith(prefix):
+        return url[len(prefix):]
+    return None
+
+
 def describe_image(image_bytes: bytes, vision_llm=None, max_retries: int = 2) -> str:
     """
     Generate a factual description of an image using Gemini Flash.
@@ -1288,33 +1303,6 @@ def build_combined_context_with_figures(block: 'ContentBlock') -> str:
     return "\n\n".join(parts)
 
 
-def add_image_context_to_questions(
-    block: 'ContentBlock'
-) -> List['Question']:
-    """
-    Add image URLs and descriptions to questions generated for a block.
-    Questions that reference images will have the image_url field populated.
-    """
-    if not block.questions or not block.image_urls:
-        return block.questions
-
-    # For simplicity, attach first image to all questions from this block
-    # More sophisticated matching could parse question text for image references
-    primary_image_url = block.image_urls[0] if block.image_urls else None
-    primary_image_desc = block.image_descriptions[0] if block.image_descriptions else None
-
-    for question in block.questions:
-        # Check if question likely references an image
-        q_text_lower = question.text.lower()
-        image_keywords = ["diagram", "figure", "image", "graph", "chart", "shown", "illustrated", "picture"]
-
-        if any(keyword in q_text_lower for keyword in image_keywords):
-            question.image_url = primary_image_url
-            question.image_description = primary_image_desc
-
-    return block.questions
-
-
 class BloomLevel(str, Enum):
     REMEMBER = "remember"
     UNDERSTAND = "understand" 
@@ -1365,7 +1353,8 @@ class Question(BaseModel):
 
     # Image/figure fields for multimodal questions
     figure_ref: Optional[int] = Field(default=None, description="Figure number referenced (1, 2, etc.) - links to figure_map")
-    image_url: Optional[str] = Field(default=None, description="R2 URL for question image (populated from figure_ref)")
+    image_key: Optional[str] = Field(default=None, description="R2 file_key for question image — signed at session start, persisted on Question node")
+    image_url: Optional[str] = Field(default=None, description="Transient runtime field — signed URL populated at /start-exam-session. NOT persisted on Question node.")
     image_description: Optional[str] = Field(default=None, description="Factual description of image for LLM context")
 
 class QuestionSet(BaseModel):
@@ -1682,10 +1671,26 @@ class IngestionPipeline:
             caption_start = time.time()
             caption_results = self._batch_caption_images([img for _, img in all_images])
 
-            # Assign captions and image types back to their blocks
-            for (block_idx, _), (caption, image_type) in zip(all_images, caption_results):
+            # Assign captions and image types back to their blocks. Drop
+            # non-educational images (logos, watermarks, page furniture) so
+            # they never become candidates for question generation.
+            kept = 0
+            dropped = 0
+            for (block_idx, _), result in zip(all_images, caption_results):
+                if len(result) == 3:
+                    caption, image_type, is_educational = result
+                else:
+                    # Defensive: a stale 2-tuple slipped through
+                    caption, image_type = result
+                    is_educational = True
+                if not is_educational:
+                    dropped += 1
+                    continue
                 content_blocks[block_idx].image_captions.append(caption)
                 content_blocks[block_idx].image_types.append(image_type)
+                kept += 1
+            if dropped:
+                print(f"   🧹 Dropped {dropped}/{len(all_images)} non-educational images (kept {kept})")
 
             print(f"   ✅ Captions done in {time.time() - caption_start:.2f}s")
 
@@ -2430,11 +2435,33 @@ concepts the question directly assesses, not tangentially related ones.
         max_figure = max(block.figure_map.keys()) if has_figures else 0
         figure_instruction = ""
         if has_figures:
+            # List the figures with their descriptions so the LLM can write
+            # accurate orienting sentences that match what the student sees.
+            figure_lines = []
+            for fig_num in sorted(block.figure_map.keys()):
+                fd = block.figure_map[fig_num]
+                desc = (fd.get("description") or "").strip()
+                figure_lines.append(f"  Figure {fig_num}: {desc[:300] if desc else '(no description)'}")
+            figures_listing = "\n".join(figure_lines)
             figure_instruction = f"""
 IMPORTANT - This content includes {len(block.figure_map)} figure(s):
-- When creating questions about figures, reference them as "Figure 1", "Figure 2", etc.
-- Include "figure_ref": N in the question JSON to link it to the correct figure
-- Valid figure numbers are 1 to {max_figure}
+{figures_listing}
+
+When creating questions about a figure:
+- Set "figure_ref": N in the JSON (1 to {max_figure}) to link it.
+- Begin the question text with ONE orienting sentence describing what the
+  figure shows, then ask the actual question. The orientation gives the
+  student a moment to look at the image (which renders synchronously when
+  the question lands) before processing the prompt — and reads naturally
+  through TTS in the voice exam.
+- Use the figure description above as your factual basis. Do NOT just say
+  "Look at the figure" or "In the diagram below" — describe what is shown.
+- GOOD: "The diagram shows a heart with four chambers labeled A through D.
+  Which chamber receives oxygenated blood from the lungs?"
+- BAD: "Which chamber receives oxygenated blood from the lungs?" (no
+  orientation)
+- BAD: "Look at Figure 1. Which chamber receives oxygenated blood from
+  the lungs?" (vague — describe the figure instead)
 - At least 1-2 questions should test understanding of the figures if they contain educational content
 """
 
@@ -2547,7 +2574,14 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
                 return Difficulty.INTERMEDIATE  # Safe default
 
         def resolve_figure_ref(figure_ref, block, has_figures, max_figure) -> tuple:
-            """Resolve figure_ref to URL and description, with validation."""
+            """Resolve figure_ref to (figure_ref, image_key, description) with validation.
+
+            image_key is the durable R2 file_key (used at session start to mint a
+            signed URL). The figure_map carries the public-URL form for
+            ContentBlock display/embedding; we derive the key from it here so
+            Question persistence stores a key that does not leak the public
+            r2.dev domain.
+            """
             if not figure_ref or not has_figures:
                 return None, None, None
 
@@ -2565,7 +2599,10 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
 
             if figure_ref in block.figure_map:
                 fig_data = block.figure_map[figure_ref]
-                return figure_ref, fig_data.get("url"), fig_data.get("description")
+                # Prefer explicit "key" field if present (Mistral path may set
+                # it directly); otherwise derive from the public URL.
+                image_key = fig_data.get("key") or _r2_key_from_url(fig_data.get("url"))
+                return figure_ref, image_key, fig_data.get("description")
 
             return None, None, None
 
@@ -2655,7 +2692,7 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
                     all_questions = data.get("long_answer_questions", []) + data.get("multiple_choice_questions", [])
 
                 for q in all_questions:
-                    figure_ref, image_url, image_desc = resolve_figure_ref(
+                    figure_ref, image_key, image_desc = resolve_figure_ref(
                         q.get("figure_ref"), block, has_figures, max_figure
                     )
 
@@ -2706,7 +2743,7 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
                             spoken_text=optimize_for_tts(question_text),
                             spoken_options=spoken_opts,
                             figure_ref=figure_ref,
-                            image_url=image_url,
+                            image_key=image_key,
                             image_description=image_desc
                         ))
                     except Exception as e:
@@ -2751,29 +2788,40 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
                             continue
         return images
     
-    def _batch_caption_images(self, images: List[str], max_workers: int = 5) -> List[Tuple[str, str]]:
+    def _batch_caption_images(self, images: List[str], max_workers: int = 5) -> List[Tuple[str, str, bool]]:
         """
-        Caption multiple images in parallel and classify their types.
-        GPT-4o-mini handles ~5 concurrent requests well within rate limits.
+        Caption multiple images in parallel, classify their type, and tag
+        whether they are educationally relevant.
+
+        Non-educational images (logos, watermarks, page furniture) are kept
+        in image_urls/captions for context but excluded from figure_map
+        upstream so QP gen never generates questions for them.
 
         Returns:
-            List of tuples: (caption, image_type)
-            Image types: circuit, anatomy, flowchart, graph, diagram, equation, map, table, photo, other
+            List of tuples: (caption, image_type, is_educational)
+            image_type ∈ {circuit, anatomy, flowchart, graph, diagram,
+                          equation, map, table, photo, decorative, other}
+            is_educational: True if the image teaches a concept or shows
+                            data; False for logos/headers/watermarks/etc.
         """
-        def caption_and_classify(img_b64: str) -> Tuple[str, str]:
+        def caption_and_classify(img_b64: str) -> Tuple[str, str, bool]:
             messages = [
                 {
                     "role": "user",
                     "content": [
                         {
                             "type": "text",
-                            "text": """Analyze this educational image and provide:
-1. A detailed description focusing on scientific concepts, diagrams, data, or educational content.
-2. Classify the image type as ONE of: circuit, anatomy, flowchart, graph, diagram, equation, map, table, photo, other
+                            "text": """Analyze this image from a document and provide:
+1. A description (1-2 sentences) of what is shown.
+2. The image type: circuit, anatomy, flowchart, graph, diagram, equation, map, table, photo, decorative, other
+3. Whether it is educationally relevant.
+   - YES if it shows a concept, diagram, chart, labelled figure, scientific image, data visualisation, or anything a student would need to study.
+   - NO if it is a logo, brand mark, watermark, page header/footer, decorative icon, border, background pattern, author photo, publisher mark, or clipart.
 
-Format your response as:
+Format your response EXACTLY as:
 TYPE: [one of the types above]
-DESCRIPTION: [your detailed description]"""
+EDUCATIONAL: [yes/no]
+DESCRIPTION: [your description]"""
                         },
                         {
                             "type": "image_url",
@@ -2786,31 +2834,40 @@ DESCRIPTION: [your detailed description]"""
                 response = self.vision_llm.invoke(messages)
                 content = response.content
 
-                # Parse response to extract type and description
+                # Parse response to extract type, educational flag, and description
                 image_type = "other"
                 description = content
+                # Default to True so a malformed/missing EDUCATIONAL line
+                # doesn't accidentally drop a legitimate educational image.
+                is_educational = True
 
                 if "TYPE:" in content:
                     lines = content.split("\n")
-                    for line in lines:
+                    for i, line in enumerate(lines):
                         if line.strip().startswith("TYPE:"):
                             type_value = line.split(":", 1)[1].strip().lower()
-                            # Validate type
-                            valid_types = ["circuit", "anatomy", "flowchart", "graph", "diagram", "equation", "map", "table", "photo", "other"]
+                            valid_types = ["circuit", "anatomy", "flowchart", "graph", "diagram", "equation", "map", "table", "photo", "decorative", "other"]
                             if type_value in valid_types:
                                 image_type = type_value
+                        elif line.strip().startswith("EDUCATIONAL:"):
+                            ed_value = line.split(":", 1)[1].strip().lower()
+                            is_educational = ed_value.startswith("y")
                         elif line.strip().startswith("DESCRIPTION:"):
                             description = line.split(":", 1)[1].strip()
-                            # Get remaining lines as part of description
-                            idx = lines.index(line)
-                            if idx < len(lines) - 1:
-                                description += " " + " ".join(lines[idx+1:])
+                            if i < len(lines) - 1:
+                                description += " " + " ".join(lines[i+1:])
                             break
 
-                return (description, image_type)
+                # If the model picked the explicit "decorative" type, treat
+                # it as non-educational regardless of what EDUCATIONAL: said
+                # — keeps the two signals consistent.
+                if image_type == "decorative":
+                    is_educational = False
+
+                return (description, image_type, is_educational)
             except Exception as e:
                 print(f"Failed to caption image: {e}")
-                return ("Image description unavailable", "other")
+                return ("Image description unavailable", "other", True)
 
         # Parallel execution
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
@@ -3023,6 +3080,9 @@ DESCRIPTION: [your detailed description]"""
             tested_concepts = q.tested_concepts if hasattr(q, 'tested_concepts') else []
 
             # Create the question node
+            # image_key is the durable R2 file_key. URLs are minted per-session
+            # by /start-exam-session via signed URL — never persisted here so
+            # we don't pin a leaky public r2.dev URL onto the question record.
             tx.run(
                 """
                 MERGE (q:Question {question_id: $question_id})
@@ -3036,7 +3096,10 @@ DESCRIPTION: [your detailed description]"""
                               q.correct_answer = $correct_answer,
                               q.tested_concepts = $tested_concepts,
                               q.doc_id = $doc_id,
-                              q.block_id = $block_id
+                              q.block_id = $block_id,
+                              q.image_key = $image_key,
+                              q.image_description = $image_description,
+                              q.figure_ref = $figure_ref
                 """,
                 question_id=question_id,
                 text=q.text,
@@ -3049,7 +3112,10 @@ DESCRIPTION: [your detailed description]"""
                 correct_answer=q.correct_answer or "",
                 tested_concepts=tested_concepts,
                 doc_id=doc_id,
-                block_id=block_id
+                block_id=block_id,
+                image_key=getattr(q, "image_key", None),
+                image_description=getattr(q, "image_description", None),
+                figure_ref=getattr(q, "figure_ref", None),
             )
 
             # Link to specific concepts via tested_concepts, or fall back to block-level
@@ -3311,11 +3377,6 @@ DESCRIPTION: [your detailed description]"""
         if generate_questions:
             print("⏳ Phase 5: Enrichment (embeddings + questions)...")
             content_blocks = self.enrich_content_blocks(content_blocks)
-
-            # Link images to questions
-            for block in content_blocks:
-                if block.image_urls:
-                    add_image_context_to_questions(block)
 
             print(f"✅ Phase 5 complete\n")
         else:

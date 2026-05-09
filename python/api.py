@@ -948,6 +948,47 @@ async def ingest_local(request_data: IngestLocalRequest):
         return {"error": f"Ingestion failed: {str(e)}"}
 
 
+def _sign_image_keys(image_keys: list, expires_in: int = 4 * 60 * 60) -> dict:
+    """Mint presigned R2 GET URLs for question images.
+
+    Question nodes persist `image_key` (durable file_key); the user-facing URL
+    is signed per-session so we don't pin the public r2.dev domain into the
+    DB. Default TTL = 4h, matching the qp:{qp_id}:questions Redis TTL.
+
+    Returns dict mapping image_key -> signed URL. Failures log + drop quietly.
+    """
+    if not image_keys:
+        return {}
+    import boto3
+    from botocore.client import Config
+    try:
+        r2 = boto3.client(
+            "s3",
+            region_name="auto",
+            endpoint_url=os.environ["R2_ENDPOINT"],
+            aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+            aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+            config=Config(signature_version="s3v4"),
+        )
+        bucket = os.environ["R2_BUCKET"]
+    except KeyError as e:
+        print(f"⚠️ R2 env var missing: {e}; skipping image URL signing")
+        return {}
+    out = {}
+    for key in image_keys:
+        if not key:
+            continue
+        try:
+            out[key] = r2.generate_presigned_url(
+                "get_object",
+                Params={"Bucket": bucket, "Key": key},
+                ExpiresIn=expires_in,
+            )
+        except Exception as e:
+            print(f"⚠️ Failed to sign image_key {key}: {e}")
+    return out
+
+
 def create_livekit_token(identity: str, room_name: str) -> str:
     """
     Create a LiveKit access token for a participant.
@@ -1043,8 +1084,10 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
         # We need QP duration for EXAM mode credit check
         qp_duration = None
 
+        questions = None  # Populated by either branch below; needed for image-URL signing.
         if cached_qp:
             print(f"✅ QP found in Redis cache")
+            questions = cached_qp
             # Read duration from Redis cache (avoids Postgres query)
             cached_duration = redis_client.get(f"qp:{qp_id}:duration")
             if cached_duration:
@@ -1090,19 +1133,31 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
                 if not questions:
                     return {"error": "Question paper has no questions"}
 
-                # Step 3: Cache to Redis with 4 hour TTL
-                redis_client.json().set(f"qp:{qp_id}:questions", '$', questions)
-                redis_client.expire(f"qp:{qp_id}:questions", 4 * 60 * 60)  # 4 hours
                 redis_client.set(f"qp:{qp_id}:duration", str(qp_duration or 15))
                 redis_client.expire(f"qp:{qp_id}:duration", 4 * 60 * 60)
-
-                print(f"✅ Cached {len(questions)} questions + duration ({qp_duration}m) to Redis (TTL: 4 hours)")
 
             except ImportError:
                 return {"error": "supabase-py not installed on server"}
             except Exception as e:
                 print(f"❌ Failed to fetch QP from Postgres: {e}")
                 return {"error": f"Failed to fetch question paper: {str(e)}"}
+
+        # Step 2b: Sign R2 URLs for any image-bearing questions and refresh
+        # the Redis cache. We always re-sign on session start (even on cache
+        # hit) because signed URLs expire at 4h — a session that loads from a
+        # 3.5h-old cache would otherwise hand the agent URLs that die mid-exam.
+        if questions:
+            unique_keys = list({q.get("image_key") for q in questions if q.get("image_key")})
+            if unique_keys:
+                signed_map = _sign_image_keys(unique_keys, expires_in=4 * 60 * 60)
+                for q in questions:
+                    k = q.get("image_key")
+                    if k and k in signed_map:
+                        q["image_url"] = signed_map[k]
+                print(f"🔐 Signed {len(signed_map)}/{len(unique_keys)} image URLs (4h TTL)")
+            redis_client.json().set(f"qp:{qp_id}:questions", '$', questions)
+            redis_client.expire(f"qp:{qp_id}:questions", 4 * 60 * 60)
+            print(f"✅ Cached {len(questions)} questions to Redis (TTL: 4 hours)")
 
         # Step 3b: For EXAM mode, check if user has enough minutes for the QP duration
         if mode == "exam" and qp_duration:
@@ -1142,13 +1197,15 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
 
         print(f"✅ Agent spawned for room: {room_name}")
 
-        # Extract image URLs for frontend pre-fetching
+        # Extract signed image URLs for frontend pre-fetching. The browser
+        # warms its cache for each via `new Image()` so render is instant when
+        # the data channel `question` event lands. (The previous version
+        # iterated as if questions were nested groups — they're flat.)
         image_urls = []
-        for group in questions:
-            for q in group.get("questions", []):
-                url = q.get("image_url")
-                if url and url not in image_urls:
-                    image_urls.append(url)
+        for q in questions:
+            url = q.get("image_url")
+            if url and url not in image_urls:
+                image_urls.append(url)
 
         # Return connection info to student
         return {

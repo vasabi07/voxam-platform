@@ -113,6 +113,9 @@ async def send_question_data(room, question: dict, index: int, total: int,
         "options": question.get("options") or None,
         "difficulty": question.get("difficulty"),
         "image_url": question.get("image_url") or None,
+        # image_description is intentionally NOT sent to the frontend —
+        # it's the LLM's multimodal context (used during ingestion to seed
+        # the orienting clause that's already baked into question.text).
         # CLAT passage fields (None for non-CLAT questions)
         "passage_id": question.get("passage_id") or None,
         "passage_text": question.get("passage_text") or None,
