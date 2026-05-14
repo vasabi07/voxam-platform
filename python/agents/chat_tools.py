@@ -32,30 +32,13 @@ from ingestion_workflow import get_neo4j_driver
 # ============================================================
 def get_user_context_from_config(config: RunnableConfig) -> tuple[Optional[str], Optional[str]]:
     """
-    Extracts user_id and doc_id from config's thread_id.
-    ThreadId format: "chat-{user_id}" or "chat-{user_id}-{doc_id}"
-    UUIDs are 36 chars (8-4-4-4-12 format with dashes).
-    Returns (user_id, doc_id) tuple.
+    Read user_id and doc_id from config["configurable"]. The /chat/stream
+    handler in api.py puts them there explicitly when invoking the graph
+    (looked up from the ChatThread row). thread_id is now just
+    `chat-{thread_uuid}` and carries no scope information.
     """
     configurable = config.get("configurable", {}) if config else {}
-    thread_id = configurable.get("thread_id", "")
-
-    user_id = None
-    doc_id = None
-
-    if thread_id and thread_id.startswith("chat-"):
-        # Remove "chat-" prefix
-        remainder = thread_id[5:]  # Skip "chat-"
-
-        # UUID is 36 characters (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)
-        if len(remainder) >= 36:
-            user_id = remainder[:36]
-
-            # Check if there's a doc_id after another dash
-            if len(remainder) > 37 and remainder[36] == "-":
-                doc_id = remainder[37:]  # Everything after "user_id-"
-
-    return user_id, doc_id
+    return configurable.get("user_id"), configurable.get("doc_id")
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
@@ -103,47 +86,31 @@ CRITICAL RULES:
 """
 
 # ============================================================
-# TOOL: SEARCH DOCUMENTS (Hybrid RAG)
+# RETRIEVAL CORE — shared between the two search tools below
 # ============================================================
-@tool
-def search_documents(query: str, config: RunnableConfig) -> str:
-    """
-    Search document content using semantic + keyword hybrid search.
-
-    Use for:
-    - Explanations and definitions
-    - Understanding concepts
-    - Finding specific content in documents
-
-    Args:
-        query: What to search for (natural language)
-
-    Returns:
-        Relevant text passages with page numbers and sources.
-    """
-    # Extract user_id and doc_id from config
+def _do_retrieve(query: str, config: RunnableConfig, *, expand_via_concepts: bool) -> str:
+    """Shared retrieval body. Caller picks expand_via_concepts via tool choice."""
     user_id, doc_id = get_user_context_from_config(config)
-
     if not user_id:
         return "Error: Unable to identify user. Please ensure you're logged in."
 
-    print(f"🔍 search_documents: query='{query[:50]}...', user={user_id}, doc={doc_id}")
+    mode = "concept-aware" if expand_via_concepts else "vanilla"
+    print(f"🔍 search ({mode}): query='{query[:60]}...', user={user_id}, doc={doc_id}")
 
     context, sources = retrieve_context_with_sources(
         query_text=query,
         user_id=user_id,
         doc_id=doc_id,
-        k=5,  # Fewer chunks for tool response
-        max_chars=6000
+        k=5,
+        # 16000 fits ~2 full section-expanded blocks plus provenance headers.
+        max_chars=16000,
+        expand_via_concepts=expand_via_concepts,
     )
 
     if not context:
         return f"No relevant content found for '{query}' in your documents."
 
-    # Format response with sources
     result = f"Found {len(sources)} relevant passages:\n\n{context}"
-
-    # Add source summary for show_sources tool
     if sources:
         source_info = "\n\nSOURCES_FOR_CITATION: " + json.dumps([
             {
@@ -156,8 +123,93 @@ def search_documents(query: str, config: RunnableConfig) -> str:
             for s in sources[:5]
         ])
         result += source_info
-
     return result
+
+
+# ============================================================
+# TOOL: SEARCH DOCUMENTS (factoid / single-concept hybrid RAG)
+# ============================================================
+@tool
+def search_documents(query: str, config: RunnableConfig) -> str:
+    """
+    Hybrid semantic + keyword search for FACTOID queries — single-concept lookups,
+    definitions, "what is X" questions, specific facts.
+
+    USE THIS TOOL FOR:
+    - Definitions: "what is goitre?", "define synapse"
+    - Single-concept lookups: "when did India become a republic?", "who appointed Durai Kumar?"
+    - Specific facts: "what causes phototropism?", "where is the medulla located?"
+
+    DO NOT USE THIS TOOL FOR:
+    - Comparison or relationship queries (use `search_documents_concept` instead)
+    - Summarization / overview queries (use `list_chapter_contents` instead)
+
+    The retrieval system has NO memory of prior turns. Always pass a SELF-CONTAINED,
+    SPECIFIC query:
+    - Resolve pronouns/anaphora first. "Tell me more about it" → "tell me more about
+      <the actual concept from prior turns>".
+    - Re-state the key noun(s) explicitly even if the user used a pronoun.
+    - Prefer noun phrases over vague questions.
+
+    Examples (BAD → GOOD):
+    - "tell me more"            → "detailed mechanism of synaptic transmission"
+    - "what about it?"          → "characteristics of the human nervous system"
+    - "how does that work?"     → "how nerve impulses travel across a synapse"
+
+    Args:
+        query: A self-contained noun-phrase or focused question (5-20 words ideal).
+               Must NOT contain unresolved pronouns ("it", "that", "they", "this").
+
+    Returns:
+        Relevant text passages with page numbers and sources.
+    """
+    return _do_retrieve(query, config, expand_via_concepts=False)
+
+
+# ============================================================
+# TOOL: SEARCH DOCUMENTS (concept-aware multi-hop RAG)
+# ============================================================
+@tool
+def search_documents_concept(query: str, config: RunnableConfig) -> str:
+    """
+    Concept-aware multi-hop search. **MUST be used whenever the user query
+    contains comparison or relationship language**, including but not limited to:
+
+      "compare X and Y"            "difference between X and Y"
+      "X vs Y"                     "how is X different from Y"
+      "how does X relate to Y"     "connection between X and Y"
+      "X versus Y"                 "X compared with Y"
+      "everything about X"         "all aspects of X in this document"
+      any query naming 2+ distinct concepts/entities
+
+    Mechanism: traverses the document's concept graph (`TEACHES` edges) to
+    surface sibling chunks teaching the same concepts. Vanilla vector search
+    often retrieves blocks centered on ONE side of a comparison; this tool
+    pulls in blocks centered on BOTH sides plus their related concepts.
+
+    Routing rule of thumb: if the user query contains "compare", "vs",
+    "versus", "difference", "different", "relate", "relationship",
+    "connection", or names two specific concepts joined by "and"/"or" —
+    use THIS tool. Don't fall back to `search_documents` for comparisons.
+
+    DO NOT USE THIS TOOL FOR:
+    - Single-concept factoid lookups (use `search_documents` — faster, no
+      graph hop). E.g., "what is goitre?", "define synapse".
+    - Document summarization (use `list_chapter_contents`).
+
+    Same anti-anaphora rules as `search_documents`: pass self-contained queries,
+    resolve pronouns first.
+
+    Args:
+        query: A multi-concept query naming the entities/concepts to relate
+               (e.g., "voluntary actions vs involuntary actions in the nervous
+               system", "compare medulla and reflex arc").
+
+    Returns:
+        Direct vector-match passages PLUS sibling passages teaching the same
+        concepts (within the same document only — never cross-document).
+    """
+    return _do_retrieve(query, config, expand_via_concepts=True)
 
 
 # ============================================================
@@ -250,6 +302,24 @@ Return ONLY the Cypher query, no explanation or markdown."""
             cypher = cypher.strip()
 
         print(f"🔍 Text2Cypher generated:\n{cypher}")
+
+        # SECURITY: validate the generated Cypher before executing.
+        # The LLM is *told* to scope by `MATCH (u:User {id: $user_id})-[:UPLOADED]->(d:Document)`,
+        # but a hostile user message could prompt-inject a query without that scope or with
+        # a write clause. We enforce both invariants here as code, not prompt:
+        # (1) must contain the user-scoped MATCH, and
+        # (2) must not contain mutating clauses.
+        cypher_lower = cypher.lower()
+        is_user_scoped = (
+            "match (u:user {id: $user_id})-[:uploaded]->(d:document)" in cypher_lower.replace("\n", " ").replace("  ", " ")
+            or '$user_id' in cypher_lower and ":user" in cypher_lower and ":uploaded" in cypher_lower
+        )
+        forbidden = ("create ", "merge ", "delete ", "set ", "remove ", "drop ", "call db.", "load csv")
+        has_forbidden = any(tok in cypher_lower for tok in forbidden)
+
+        if has_forbidden or not is_user_scoped:
+            print(f"⛔ rejected unsafe cypher (scoped={is_user_scoped}, forbidden={has_forbidden})")
+            return fallback_structure_query(user_id, doc_id, error_context="cypher rejected by safety gate")
 
         # Execute query
         with driver.session() as session:
@@ -549,6 +619,88 @@ def get_rules(topics: List[str], config: RunnableConfig) -> str:
 
 
 # ============================================================
+# TOOL: LIST CHAPTER CONTENTS (structural enumeration)
+# ============================================================
+@tool
+def list_chapter_contents(config: RunnableConfig, chapter: Optional[str] = None) -> str:
+    """
+    Enumerate the document's structure (chapters → sections) for SUMMARIZATION /
+    OVERVIEW queries. No vector search — pure Cypher traversal of the hierarchy.
+
+    USE THIS TOOL FOR:
+    - "Summarize this chapter" / "give me an overview of the document"
+    - "What's covered in this document?"
+    - "List all sections" / "what topics are in this PDF?"
+    - "Walk me through what we'll learn"
+
+    DO NOT USE THIS TOOL FOR:
+    - Specific factual questions (use `search_documents`)
+    - Comparing concepts (use `search_documents_concept`)
+
+    Returns a structured outline. The agent should then summarize from the outline
+    or call `search_documents` per section if deeper detail is needed.
+
+    Args:
+        chapter: Optional — filter to one chapter's sections. If omitted, returns
+                 all chapters and sections in the document.
+
+    Returns:
+        Markdown outline of the document's hierarchy.
+    """
+    user_id, doc_id = get_user_context_from_config(config)
+    if not user_id:
+        return "Error: Unable to identify user. Please ensure you're logged in."
+
+    print(f"📋 list_chapter_contents: chapter={chapter!r}, user={user_id}, doc={doc_id}")
+
+    driver = get_neo4j_driver()
+    try:
+        with driver.session() as session:
+            if chapter:
+                cypher = """
+                    MATCH (u:User {id: $uid})-[:UPLOADED]->(d:Document)-[:HAS_CHAPTER]->(c:Chapter)
+                    WHERE ($doc = '' OR d.documentId = $doc) AND c.title CONTAINS $chap
+                    OPTIONAL MATCH (c)-[:HAS_SECTION]->(s:Section)
+                    RETURN c.title AS chapter, collect(DISTINCT s.title) AS sections,
+                           d.title AS doc_title, d.documentId AS doc_id
+                    ORDER BY c.title
+                """
+                result = session.run(cypher, uid=user_id, doc=doc_id or "", chap=chapter)
+            else:
+                cypher = """
+                    MATCH (u:User {id: $uid})-[:UPLOADED]->(d:Document)-[:HAS_CHAPTER]->(c:Chapter)
+                    WHERE $doc = '' OR d.documentId = $doc
+                    OPTIONAL MATCH (c)-[:HAS_SECTION]->(s:Section)
+                    RETURN c.title AS chapter, collect(DISTINCT s.title) AS sections,
+                           d.title AS doc_title, d.documentId AS doc_id
+                    ORDER BY c.title
+                """
+                result = session.run(cypher, uid=user_id, doc=doc_id or "")
+            rows = [dict(r) for r in result]
+    except Exception as e:
+        return f"Error listing chapter contents: {e}"
+
+    if not rows:
+        return "No chapters found in this document."
+
+    lines = [f"**Document outline:** {rows[0].get('doc_title', 'Document')}", ""]
+    for row in rows:
+        lines.append(f"### {row['chapter']}")
+        for sec in (row.get("sections") or []):
+            if sec:
+                lines.append(f"- {sec}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+# ============================================================
 # EXPORT ALL TOOLS
 # ============================================================
-knowledge_tools = [search_documents, query_structure, get_questions, get_rules]
+knowledge_tools = [
+    search_documents,            # factoid / single-concept lookups
+    search_documents_concept,    # comparison / multi-hop / relationship queries
+    list_chapter_contents,       # structural enumeration for summarization
+    query_structure,             # text2cypher for arbitrary structure queries
+    get_questions,
+    get_rules,
+]

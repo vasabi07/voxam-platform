@@ -17,6 +17,33 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Backwards-compat redirects after /authenticated/* → /workspace/* (+ exam
+  // hoisted to top-level /exam/*). Keep for ~60 days to catch bookmarks and
+  // emailed links. See docs/clat_workspace_architecture.md.
+  async redirects() {
+    return [
+      {
+        source: "/authenticated/exam/:path*",
+        destination: "/exam/:path*",
+        permanent: false,
+      },
+      {
+        source: "/authenticated/exam",
+        destination: "/exam",
+        permanent: false,
+      },
+      {
+        source: "/authenticated/:path*",
+        destination: "/workspace/:path*",
+        permanent: false,
+      },
+      {
+        source: "/authenticated",
+        destination: "/workspace",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

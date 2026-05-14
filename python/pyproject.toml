@@ -48,6 +48,7 @@ dependencies = [
     # GK scraper agent dependencies
     "crawl4ai>=0.8.0",
     "fastfeedparser>=0.2.0",
+    "cohere>=6.1.0",
 ]
 
 [project.optional-dependencies]

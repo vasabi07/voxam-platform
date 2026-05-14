@@ -59,19 +59,25 @@ class QuestionPlanResponse(BaseModel):
 class QPInputState(BaseModel):
     qp_id: str  # Generated from Next.js (meeting.id)
     document_id: str
-    duration: int 
+    duration: int
     num_questions: Optional[int] = 10
     difficulty_levels: Optional[List[str]] = ["basic", "intermediate", "advanced"]
     question_types: Optional[List[str]] = ["long_answer", "multiple_choice"]
     bloom_levels: Optional[List[str]] = ["remember", "understand", "apply", "analyze", "evaluate"]
     type_of_qp: Optional[str] = "regular"
-    
+
+    # When set, plan_qp_generation queries this user's mastery graph and biases
+    # selection toward concepts they were weak on in prior exams. None = anonymous
+    # / non-adaptive (cold path — first-ever exam, scripts, /start-clat-beta-exam
+    # which uses a pre-generated QP and doesn't run this workflow).
+    user_id: Optional[str] = None
+
     # Workflow state
     all_questions_metadata: Optional[List[dict]] = []
     selected_question_ids: Optional[List[str]] = []
     selected_questions_with_content: Optional[List[dict]] = []
     grouped_questions: Optional[List[dict]] = []  # This will be our final output
-    
+
     class Config:
         arbitrary_types_allowed = True
 
@@ -95,6 +101,7 @@ def get_all_questions_metadata(input_state: QPInputState):
             q.bloom_level as bloom_level,
             q.difficulty as difficulty,
             q.question_type as question_type,
+            coalesce(q.tested_concepts, []) as tested_concepts,
             cb.block_id as chunk_id,
             coalesce(cb.chunk_index, 0) as chunk_index,
             cb.chapter_title as chapter_title,
@@ -124,6 +131,7 @@ def get_all_questions_metadata(input_state: QPInputState):
                     "bloom_level": record.get("bloom_level", "remember"),
                     "difficulty": record.get("difficulty", "basic"),
                     "question_type": record.get("question_type", "multiple_choice"),
+                    "tested_concepts": record.get("tested_concepts") or [],
                     "chunk_id": record.get("chunk_id", ""),
                     "chunk_index": record.get("chunk_index", 0),
                     "chapter_title": record.get("chapter_title", ""),
@@ -216,6 +224,77 @@ def get_selected_questions_with_content(input_state: QPInputState):
         return input_state
 
 
+# ──────────────────────────────────────────────────────────────────────
+# Mastery-aware bias (Track 3)
+# ──────────────────────────────────────────────────────────────────────
+# After every exam, the correction pipeline updates a per-user mastery
+# graph in Neo4j: (:User)-[:HAS_MASTERY]->(:Concept) with rolling avg
+# scores, trends, and a forgetting-curve decay. When a user generates a
+# new QP, we read that graph and bias selection toward concepts they
+# were weak on. Cold path (user_id=None or no prior history) skips this
+# entirely and uses the LLM's default content-coverage strategy.
+#
+# Strategy: 40% **quota** (not just preference). We split the candidate
+# pool into a "priority" bucket (questions whose tested_concepts overlap
+# the user's weak concepts) and a "rest" bucket, then enforce that
+# >=ceil(0.4 * num_questions) selections come from the priority bucket.
+# Quota was picked over pure preference because preference is too soft
+# to verify or demo — see TECH_DEBT / track-3 notes.
+MASTERY_QUOTA_FRACTION = 0.4
+
+
+def _split_pool_by_weakness(metadata: list, weak_concept_names: list) -> tuple:
+    """Split the candidate question pool into (priority, rest) based on
+    whether each question's tested_concepts intersects the user's weak set.
+    Case-insensitive match. A question with no tested_concepts always goes
+    to `rest` (we can't tell what it covers)."""
+    weak_set = {c.lower() for c in weak_concept_names if c}
+    if not weak_set:
+        return [], metadata
+    priority, rest = [], []
+    for q in metadata:
+        tested = {(c or "").lower() for c in (q.get("tested_concepts") or [])}
+        if tested & weak_set:
+            priority.append(q)
+        else:
+            rest.append(q)
+    return priority, rest
+
+
+def _enforce_quota(selected_ids: list, metadata_by_id: dict,
+                   priority_ids: set, quota: int) -> list:
+    """Post-hoc quota enforcement. If the LLM under-selected from the
+    priority bucket, swap out lowest-priority picks for unused priority
+    questions. Returns the adjusted id list (same length as input)."""
+    if quota <= 0 or not priority_ids:
+        return selected_ids
+
+    selected_priority = [qid for qid in selected_ids if qid in priority_ids]
+    if len(selected_priority) >= quota:
+        return selected_ids
+
+    needed = quota - len(selected_priority)
+    selected_set = set(selected_ids)
+    available_priority = [qid for qid in priority_ids if qid not in selected_set]
+
+    if not available_priority:
+        # Priority pool is exhausted — can't meet quota. Caller logs warning.
+        return selected_ids
+
+    take = available_priority[:needed]
+    # Swap out non-priority selections from the tail (LLM ordering ≈ priority
+    # within its own logic, so removing from the end is the least disruptive).
+    out = list(selected_ids)
+    swapped = 0
+    for i in range(len(out) - 1, -1, -1):
+        if swapped >= len(take):
+            break
+        if out[i] not in priority_ids:
+            out[i] = take[swapped]
+            swapped += 1
+    return out
+
+
 def _format_questions_by_chunk(questions_metadata):
     """Helper function to format questions grouped by chunk for the prompt"""
     chunks = {}
@@ -252,78 +331,158 @@ def plan_qp_generation(state: QPInputState) -> QPInputState:
     """
     Plan the question paper generation using AI with structured output:
     - Calculate time per question based on duration
-    - Balance question types 
+    - Balance question types
     - Ensure content coverage across chunks
     - Apply difficulty distribution
     - Consider Bloom's taxonomy levels
+    - Bias toward the user's weak concepts when mastery data is available
+      (40% quota — see MASTERY_QUOTA_FRACTION).
     """
+    import math
+
     print(f"📋 Planning question paper with {state.num_questions} questions for {state.duration} minutes")
-    
+
     if not state.all_questions_metadata:
         print("⚠️ No questions metadata available for planning")
         state.selected_question_ids = []
         return state
-    
-    # Create structured LLM chain with function calling method
+
+    # ── Mastery-aware bias setup ────────────────────────────────────
+    # Look up the user's weak concepts (if any) and pre-split the pool.
+    # The LLM still does the actual selection — we just (a) tell it which
+    # questions are priority, and (b) enforce a quota after the fact.
+    persona = None
+    priority_ids: set = set()
+    quota = 0
+    weak_concept_names: list = []
+    if state.user_id:
+        try:
+            from services.mastery_service import get_student_persona_for_qp
+            all_qids = [q["question_id"] for q in state.all_questions_metadata]
+            persona = get_student_persona_for_qp(state.user_id, all_qids)
+        except Exception as e:
+            # Non-blocking — fall back to non-adaptive selection.
+            print(f"⚠️ Persona lookup failed (non-blocking): {e}")
+            persona = None
+
+    if persona and persona.get("weak_concepts"):
+        weak_concept_names = [c["name"] for c in persona["weak_concepts"]]
+        priority_pool, _rest_pool = _split_pool_by_weakness(
+            state.all_questions_metadata, weak_concept_names
+        )
+        priority_ids = {q["question_id"] for q in priority_pool}
+        quota = max(1, math.ceil(MASTERY_QUOTA_FRACTION * state.num_questions))
+        # Quota can't exceed what's actually available in the priority pool.
+        quota = min(quota, len(priority_ids))
+        print(
+            f"🎯 Mastery bias active: {len(weak_concept_names)} weak concept(s), "
+            f"{len(priority_ids)} priority question(s) available, quota={quota}"
+        )
+    else:
+        if state.user_id:
+            print("ℹ️  No prior mastery / weak concepts for this user — non-adaptive selection")
+
+    # ── Build prompt ────────────────────────────────────────────────
     structured_llm = llm.with_structured_output(QuestionPlanResponse, method="function_calling")
-    
+
+    mastery_section = ""
+    if quota > 0:
+        # Show the LLM the priority question IDs explicitly. Limit to 30 to
+        # keep prompt size sane on large pools (the post-hoc enforcer covers
+        # any gaps anyway).
+        sample_priority = list(priority_ids)[:30]
+        mastery_section = f"""
+    PERSONALIZATION — PRIOR MASTERY BIAS (HIGH PRIORITY):
+    This student has prior weak performance on the following concepts:
+      {', '.join(weak_concept_names[:10])}
+
+    You MUST include AT LEAST {quota} questions whose tested_concepts overlap
+    these weak concepts. Treat this as a hard quota — fill it before applying
+    other balancing criteria. The remaining {state.num_questions - quota} questions
+    should follow normal content-coverage / Bloom / difficulty balancing.
+
+    PRIORITY QUESTION IDs (test the student's weak concepts — sample of up to 30):
+      {sample_priority}
+    """
+
     system_prompt = f"""
     You are an expert educational content planner.
     Given a pool of questions with metadata, select exactly {state.num_questions} questions for a question paper.
-    
+
     CONSTRAINTS:
     - Total number of questions: {state.num_questions}
     - Total duration: {state.duration} minutes
     - Available questions: {len(state.all_questions_metadata)}
-    
+    {mastery_section}
     CRITICAL REQUIREMENT - CONTENT COVERAGE:
     You MUST ensure questions are distributed across DIFFERENT chunks/topics to provide comprehensive coverage.
     Avoid selecting all questions from just 1-2 chunks. Aim to include questions from at least {min(state.num_questions // 2, len(set(q['chunk_id'] for q in state.all_questions_metadata)))} different chunks.
-    
+
     BALANCING GUIDELINES (in order of priority):
-    1. **Content Distribution**: Select from diverse chunks/topics (highest priority)
-    2. **Time Management**: Ensure total estimated time ≤ {state.duration} minutes  
-    3. **Cognitive Skills**: Mix Bloom's taxonomy levels (remember, understand, apply, etc.)
-    4. **Question Types**: Balance multiple choice vs long answer questions
-    5. **Difficulty**: Include varied difficulty levels
-    
+    1. **Mastery Bias** (if a quota is set above — HIGHEST priority)
+    2. **Content Distribution**: Select from diverse chunks/topics
+    3. **Time Management**: Ensure total estimated time ≤ {state.duration} minutes
+    4. **Cognitive Skills**: Mix Bloom's taxonomy levels (remember, understand, apply, etc.)
+    5. **Question Types**: Balance multiple choice vs long answer questions
+    6. **Difficulty**: Include varied difficulty levels
+
     AVAILABLE QUESTIONS BY CHUNK:
     {_format_questions_by_chunk(state.all_questions_metadata)}
-    
+
     STRATEGY:
-    1. First, identify all unique chunks available
-    2. Select 1-2 questions from each major chunk/topic
-    3. Ensure the selection covers the breadth of the document
-    4. Then apply other balancing criteria within those constraints
-    
+    1. If a mastery quota is set, FIRST pick that many questions from the priority IDs.
+    2. Then identify all unique chunks and select from each to ensure coverage.
+    3. Ensure the selection covers the breadth of the document.
+    4. Then apply other balancing criteria within those constraints.
+
     REQUIRED OUTPUT:
     - selected_question_ids: Array of exactly {state.num_questions} question IDs (ensure chunk diversity!)
     - total_estimated_time: Sum of expected_time for selected questions
     - reasoning: Explain your selection strategy focusing on content coverage
-    - question_type_distribution: Count by type 
+    - question_type_distribution: Count by type
     - bloom_level_distribution: Count by bloom level
     - difficulty_distribution: Count by difficulty
-    
+
     Remember: A good question paper tests the student's knowledge across the entire document, not just a few sections!
     """
-    
+
     try:
         # Get structured response from LLM
         planning_response = structured_llm.invoke(system_prompt)
-        
+
         # Validate that selected question IDs exist in our metadata
-        available_ids = set(q["question_id"] for q in state.all_questions_metadata)
+        metadata_by_id = {q["question_id"]: q for q in state.all_questions_metadata}
+        available_ids = set(metadata_by_id.keys())
         selected_ids = planning_response.selected_question_ids
         valid_ids = [qid for qid in selected_ids if qid in available_ids]
         invalid_ids = [qid for qid in selected_ids if qid not in available_ids]
-        
+
         if invalid_ids:
             print(f"⚠️ Found {len(invalid_ids)} invalid question IDs, removing them")
             print(f"Invalid IDs: {invalid_ids[:3]}...")  # Show first 3
-        
+
+        # Post-hoc quota enforcement — if the LLM under-selected from the
+        # priority bucket, swap in priority questions for non-priority picks.
+        if quota > 0:
+            priority_hits_pre = sum(1 for qid in valid_ids if qid in priority_ids)
+            valid_ids = _enforce_quota(valid_ids, metadata_by_id, priority_ids, quota)
+            priority_hits_post = sum(1 for qid in valid_ids if qid in priority_ids)
+            if priority_hits_post < quota:
+                print(
+                    f"⚠️ Could not meet mastery quota ({priority_hits_post}/{quota}) — "
+                    f"priority pool exhausted at {len(priority_ids)} questions"
+                )
+            elif priority_hits_post > priority_hits_pre:
+                print(
+                    f"🔁 Quota top-up: priority hits {priority_hits_pre} → {priority_hits_post} "
+                    f"(quota={quota})"
+                )
+            else:
+                print(f"🎯 Quota satisfied by LLM directly: {priority_hits_post}/{quota}")
+
         # Update state with only valid question IDs
         state.selected_question_ids = valid_ids
-        
+
         # Print planning summary
         print(f"✅ Selected {len(state.selected_question_ids)} valid questions (out of {len(selected_ids)} requested)")
         print(f"📊 Estimated time: {planning_response.total_estimated_time} minutes")
@@ -331,15 +490,20 @@ def plan_qp_generation(state: QPInputState) -> QPInputState:
         print(f"🧠 Bloom levels: {planning_response.bloom_level_distribution}")
         print(f"📈 Difficulty: {planning_response.difficulty_distribution}")
         print(f"💡 Reasoning: {planning_response.reasoning}")
-        
+
     except Exception as e:
         print(f"⚠️ AI planning failed, falling back to simple selection: {e}")
-        # Fallback to simple selection
+        # Fallback to simple selection — still honor the quota if we can.
         selected_count = min(state.num_questions, len(state.all_questions_metadata))
-        selected_questions = state.all_questions_metadata[:selected_count]
-        state.selected_question_ids = [q["question_id"] for q in selected_questions]
+        if quota > 0 and priority_ids:
+            priority_picks = [q for q in state.all_questions_metadata if q["question_id"] in priority_ids][:quota]
+            remaining = [q for q in state.all_questions_metadata if q["question_id"] not in priority_ids]
+            picks = priority_picks + remaining[: selected_count - len(priority_picks)]
+        else:
+            picks = state.all_questions_metadata[:selected_count]
+        state.selected_question_ids = [q["question_id"] for q in picks]
         print(f"✅ Fallback: Selected {len(state.selected_question_ids)} questions")
-    
+
     return state
 
 

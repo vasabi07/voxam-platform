@@ -118,5 +118,5 @@ export function OnboardingTour() {
 // Export function to restart tour (can be called from settings)
 export function restartTour(userId: string) {
   localStorage.removeItem(`tour_completed_${userId}`)
-  window.location.href = "/authenticated/documents"
+  window.location.href = "/workspace/documents"
 }

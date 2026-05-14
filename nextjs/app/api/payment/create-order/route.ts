@@ -3,38 +3,38 @@ import { razorpay } from '@/lib/razorpay';
 import { db } from '@/lib/prisma';
 import { getClaims } from '@/lib/session';
 import { getPlan } from '@/lib/plans';
+import { Product } from '@/app/generated/prisma';
 
 /**
  * POST /api/payment/create-order
- * Creates a Razorpay order for one-time payment
- * 
- * Body: { planName: 'starter' | 'standard' | 'achiever' | 'topup' }
- * Region is determined by cookie or request header
+ * Creates a Razorpay order for a one-time plan purchase.
+ *
+ * Body: { product: "CLAT" | "WORKSPACE", planCode: string }
+ *
+ * Region is determined from the User row (set at signup) or the
+ * `region` cookie for first-time purchases.
  */
 export async function POST(request: NextRequest) {
     try {
-        // Get authenticated user
         const claims = await getClaims();
         if (!claims?.sub) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
         const userId = claims.sub;
-        const { planName } = await request.json();
+        const body = await request.json();
+        const { product, planCode } = body;
 
-        if (!planName) {
-            return NextResponse.json(
-                { error: 'planName is required' },
-                { status: 400 }
-            );
+        if (!planCode) {
+            return NextResponse.json({ error: 'planCode is required' }, { status: 400 });
         }
+        if (!product || (product !== 'CLAT' && product !== 'WORKSPACE')) {
+            return NextResponse.json({ error: 'product must be CLAT or WORKSPACE' }, { status: 400 });
+        }
+        const productEnum = product as Product;
 
-        // Determine region:
-        // 1. For new users: Use cookie (set by middleware geo-detection)
-        // 2. For existing users: Use stored User.region from DB
         const cookieRegion = request.cookies.get('region')?.value || 'india';
 
-        // Upsert user, saving region on first create
         const user = await db.user.upsert({
             where: { id: userId },
             update: {},
@@ -42,33 +42,29 @@ export async function POST(request: NextRequest) {
                 id: userId,
                 email: claims.email || '',
                 name: claims.email?.split('@')[0] || 'User',
-                region: cookieRegion,  // Save detected region on signup
+                region: cookieRegion,
             },
         });
 
-        // Use stored region for pricing (not current location)
         const region = user.region || cookieRegion;
-
-        const plan = getPlan(region, planName);
+        const plan = await getPlan(productEnum, planCode, region);
         if (!plan) {
-            return NextResponse.json(
-                { error: 'Invalid plan name' },
-                { status: 400 }
-            );
+            return NextResponse.json({ error: 'Invalid plan' }, { status: 400 });
+        }
+        if (plan.priceMinor <= 0) {
+            return NextResponse.json({ error: 'Free plans do not require payment' }, { status: 400 });
         }
 
-        // Create Razorpay order
         const order = await razorpay.orders.create({
-            amount: plan.amount,
+            amount: plan.priceMinor,
             currency: plan.currency,
-            receipt: `ord_${Date.now()}`,  // Max 40 chars
+            receipt: `ord_${Date.now()}`,
             notes: {
-                userId: userId,
-                planName: planName,
-                region: region,
-                minutes: plan.minutes.toString(),
-                pages: plan.pages.toString(),
-                chatMessages: plan.chatMessages.toString(),
+                userId,
+                product: plan.product,
+                planId: plan.id,
+                planCode: plan.code,
+                region: plan.region || region,
             },
         });
 
@@ -77,17 +73,14 @@ export async function POST(request: NextRequest) {
             orderId: order.id,
             amount: order.amount,
             currency: order.currency,
-            planName: plan.name,
-            minutes: plan.minutes,
+            planId: plan.id,
+            planName: plan.displayName,
             keyId: process.env.RAZORPAY_KEY_ID,
         });
 
     } catch (error: unknown) {
         console.error('Error creating order:', error);
         const errorMessage = error instanceof Error ? error.message : 'Failed to create order';
-        return NextResponse.json(
-            { error: errorMessage },
-            { status: 500 }
-        );
+        return NextResponse.json({ error: errorMessage }, { status: 500 });
     }
 }

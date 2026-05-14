@@ -1,11 +1,14 @@
 -- ============================================================
--- Voxam RLS Setup (Enable RLS + Policies)
--- Run this in: Supabase Dashboard -> SQL Editor
+-- Voxam RLS Setup (Enable RLS + Policies) — original tables
+-- Run this in: Supabase Dashboard → SQL Editor
 --
--- IMPORTANT: This script uses CREATE POLICY which will error
--- if a policy already exists. If re-running, drop existing
--- policies first or skip the CREATE lines that already exist.
--- The ALTER TABLE lines are idempotent (safe to re-run).
+-- This file covers RLS for the tables that existed at project inception.
+-- Newer tables get their own migration files under supabase/migrations/:
+--   - 20260507_chat_threads_grants_rls.sql  (ChatThread, ChatMessage)
+--   - 20260512_plan_entitlement_grants_rls.sql  (Plan, Entitlement)
+--
+-- IMPORTANT: The CREATE POLICY statements error if a policy already exists.
+-- If re-running, drop the policy first. ALTER TABLE statements are idempotent.
 -- ============================================================
 
 -- ============================================================
@@ -19,7 +22,6 @@ ALTER TABLE "CorrectionReport" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "QuestionPaper" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Transaction" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "LearnSession" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "SubscriptionPlan" ENABLE ROW LEVEL SECURITY;
 
 -- ============================================================
 -- Step 2: Policies (users can only access their own data)
@@ -86,7 +88,3 @@ CREATE POLICY "learn_insert_own" ON "LearnSession"
 -- TRANSACTION policies
 CREATE POLICY "transaction_select_own" ON "Transaction"
   FOR SELECT USING ((select auth.uid())::text = "userId");
-
--- SUBSCRIPTION PLAN policies (public read - everyone can see plans)
-CREATE POLICY "plan_select_public" ON "SubscriptionPlan"
-  FOR SELECT USING (true);

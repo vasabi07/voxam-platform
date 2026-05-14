@@ -62,6 +62,7 @@ vi.mock('next/cache', () => ({
 import {
   getDocuments,
   createDocumentRecord,
+  updateDocumentStatus,
   deleteDocument,
   getDocumentDetails,
   retryDocument,
@@ -180,26 +181,43 @@ describe('Document Server Actions', () => {
   // createDocumentRecord Tests
   // ============================================
   describe('createDocumentRecord()', () => {
-    it('creates document with PENDING status', async () => {
+    it('returns error when not authenticated', async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: null,
+      })
+
+      const result = await createDocumentRecord({
+        title: 'Attacker doc',
+        fileKey: 'documents/victim/doc.pdf',
+        fileName: 'doc.pdf',
+        fileSize: 100,
+        mimeType: 'application/pdf',
+      })
+
+      expect(result.success).toBe(false)
+      expect(result.error).toBe('Not authenticated')
+      expect(mockPrismaDocument.create).not.toHaveBeenCalled()
+    })
+
+    it('creates document with PENDING status using session user id', async () => {
       mockPrismaDocument.create.mockResolvedValue({
         id: 'new-doc-123',
         status: 'PENDING',
       })
 
-      const params = {
+      const result = await createDocumentRecord({
         title: 'New Document',
         fileKey: 'documents/test-user-id/new-doc.pdf',
         fileName: 'new-doc.pdf',
         fileSize: 1024000,
         mimeType: 'application/pdf',
-        userId: 'test-user-id',
-      }
-
-      const result = await createDocumentRecord(params)
+      })
 
       expect(result.success).toBe(true)
       expect(result.docId).toBe('new-doc-123')
 
+      // userId is sourced from the session, not from params
       expect(mockPrismaDocument.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
           status: 'PENDING',
@@ -218,11 +236,65 @@ describe('Document Server Actions', () => {
         fileName: 'test.pdf',
         fileSize: 100,
         mimeType: 'application/pdf',
-        userId: 'test-user-id',
       })
 
       expect(result.success).toBe(false)
       expect(result.error).toBe('Failed to start ingestion.')
+    })
+  })
+
+  // ============================================
+  // updateDocumentStatus Tests
+  // ============================================
+  describe('updateDocumentStatus()', () => {
+    it('returns error when not authenticated', async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: null,
+      })
+
+      const result = await updateDocumentStatus('doc-123', 'FAILED')
+
+      expect(result.success).toBe(false)
+      expect(result.error).toBe('Not authenticated')
+      expect(mockPrismaDocument.update).not.toHaveBeenCalled()
+    })
+
+    it('returns error when document not found', async () => {
+      mockPrismaDocument.findUnique.mockResolvedValue(null)
+
+      const result = await updateDocumentStatus('non-existent', 'FAILED')
+
+      expect(result.success).toBe(false)
+      expect(result.error).toBe('Document not found')
+      expect(mockPrismaDocument.update).not.toHaveBeenCalled()
+    })
+
+    it('returns error when user does not own document (IDOR test)', async () => {
+      mockPrismaDocument.findUnique.mockResolvedValue({
+        userId: 'other-user-id',
+      })
+
+      const result = await updateDocumentStatus('doc-123', 'FAILED')
+
+      expect(result.success).toBe(false)
+      expect(result.error).toBe('Unauthorized')
+      expect(mockPrismaDocument.update).not.toHaveBeenCalled()
+    })
+
+    it('updates status when user owns document', async () => {
+      mockPrismaDocument.findUnique.mockResolvedValue({
+        userId: 'test-user-id',
+      })
+      mockPrismaDocument.update.mockResolvedValue({})
+
+      const result = await updateDocumentStatus('doc-123', 'FAILED')
+
+      expect(result.success).toBe(true)
+      expect(mockPrismaDocument.update).toHaveBeenCalledWith({
+        where: { id: 'doc-123' },
+        data: { status: 'FAILED' },
+      })
     })
   })
 

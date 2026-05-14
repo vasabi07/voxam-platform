@@ -46,14 +46,68 @@ load_dotenv()
 
 # Import retrieval function and knowledge tools
 from retrieval import retrieve_context, retrieve_context_with_sources
-from agents.chat_tools import knowledge_tools, search_documents, query_structure, get_questions, get_rules
+from agents.chat_tools import (
+    knowledge_tools,
+    search_documents,
+    search_documents_concept,
+    list_chapter_contents,
+    query_structure,
+    get_questions,
+    get_rules,
+)
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 CEREBRAS_API_KEY = os.getenv("CEREBRAS_API_KEY")
+DEEPINFRA_API_KEY = os.getenv("DEEPINFRA_API_KEY")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+TOGETHER_API_KEY = os.getenv("TOGETHER_API_KEY") or os.getenv("TOGETHER_AI_API")
 
-# Primary: Cerebras. Fallback: Groq.
-LLM_API_KEY = CEREBRAS_API_KEY or GROQ_API_KEY
-LLM_BASE_URL = "https://api.cerebras.ai/v1" if CEREBRAS_API_KEY else "https://api.groq.com/openai/v1"
+# Provider preset map: name -> (model_id, base_url, api_key).
+# Pick Together over DeepInfra when both available — Together has shown ~5-6×
+# lower TTFT on the same model family in 2026 benchmarks.
+_PROVIDER_PRESETS = {
+    "cerebras-gpt-oss":    ("gpt-oss-120b", "https://api.cerebras.ai/v1", CEREBRAS_API_KEY),
+    # DeepInfra (slower, cheaper)
+    "deepinfra-kimi":      ("moonshotai/Kimi-K2.6", "https://api.deepinfra.com/v1/openai", DEEPINFRA_API_KEY),
+    "deepinfra-glm":       ("zai-org/GLM-5.1", "https://api.deepinfra.com/v1/openai", DEEPINFRA_API_KEY),
+    "deepinfra-minimax":   ("MiniMaxAI/MiniMax-M2.5", "https://api.deepinfra.com/v1/openai", DEEPINFRA_API_KEY),
+    "deepinfra-qwen":      ("Qwen/Qwen3.6-35B-A3B", "https://api.deepinfra.com/v1/openai", DEEPINFRA_API_KEY),
+    # Together AI (faster TTFT than DeepInfra — IDs verified via /v1/models)
+    "together-minimax-2_7":("MiniMaxAI/MiniMax-M2.7", "https://api.together.xyz/v1", TOGETHER_API_KEY),
+    "together-minimax-2":  ("MiniMaxAI/MiniMax-M2", "https://api.together.xyz/v1", TOGETHER_API_KEY),
+    "together-kimi":       ("moonshotai/Kimi-K2.6", "https://api.together.xyz/v1", TOGETHER_API_KEY),
+    "together-glm":        ("zai-org/GLM-5.1", "https://api.together.xyz/v1", TOGETHER_API_KEY),
+    "together-qwen-plus":  ("Qwen/Qwen3.6-Plus", "https://api.together.xyz/v1", TOGETHER_API_KEY),
+    "together-qwen-35b":   ("Qwen/Qwen3.6-35B-A3B-FP8", "https://api.together.xyz/v1", TOGETHER_API_KEY),
+    "together-gpt-oss":    ("openai/gpt-oss-120b", "https://api.together.xyz/v1", TOGETHER_API_KEY),
+    "together-deepseek-v4":("deepseek-ai/DeepSeek-V4-Pro", "https://api.together.xyz/v1", TOGETHER_API_KEY),
+    "openai-mini":         ("gpt-4.1-mini", "https://api.openai.com/v1", OPENAI_API_KEY),
+    "groq-gpt-oss":        ("openai/gpt-oss-120b", "https://api.groq.com/openai/v1", GROQ_API_KEY),
+}
+
+# Default: OpenAI gpt-4.1-mini. Picked after head-to-head TTFB harness across
+# Cerebras (fast but mis-routes comparison queries), DeepInfra (slow tool
+# decision ~2.7s), Together AI (slow long-context composition), and OpenAI.
+# gpt-4.1-mini was the only candidate within the 3-5s factoid TTFB / 5-6s
+# conceptual TTFB targets while also achieving 3/3 correct routing on the
+# router-sensitive harness scenarios (s04, s12, s11). Override with
+# CHAT_LLM_PROVIDER env var; presets in _PROVIDER_PRESETS above.
+_default_provider = (
+    "openai-mini" if OPENAI_API_KEY
+    else ("deepinfra-minimax" if DEEPINFRA_API_KEY
+          else ("cerebras-gpt-oss" if CEREBRAS_API_KEY else "groq-gpt-oss"))
+)
+_provider = os.getenv("CHAT_LLM_PROVIDER", _default_provider)
+if _provider not in _PROVIDER_PRESETS:
+    raise ValueError(f"Unknown CHAT_LLM_PROVIDER={_provider}. Valid: {list(_PROVIDER_PRESETS)}")
+CHAT_MODEL_ID, CHAT_BASE_URL, CHAT_API_KEY = _PROVIDER_PRESETS[_provider]
+if not CHAT_API_KEY:
+    raise ValueError(f"CHAT_LLM_PROVIDER={_provider} but its API key env var is not set")
+print(f"[chat_agent] LLM provider={_provider} model={CHAT_MODEL_ID}")
+
+# Legacy aliases (some downstream code may still read these)
+LLM_API_KEY = CHAT_API_KEY
+LLM_BASE_URL = CHAT_BASE_URL
 
 # Helper class to handle Redis serialization issues and async loop binding
 # SafeAsyncRedisSaver removed for stability revert
@@ -91,24 +145,67 @@ class ChatState(MessagesState):
 # ============================================================
 # LLM INSTANCES
 # ============================================================
-# Main agent model - Cerebras primary, Groq fallback
-_chat_model = "gpt-oss-120b" if CEREBRAS_API_KEY else "openai/gpt-oss-120b"
+# Main agent model - selected via CHAT_LLM_PROVIDER (see preset map above)
 _base_llm = ChatOpenAI(
-    model=_chat_model,
-    api_key=LLM_API_KEY,
-    base_url=LLM_BASE_URL,
+    model=CHAT_MODEL_ID,
+    api_key=CHAT_API_KEY,
+    base_url=CHAT_BASE_URL,
     temperature=0.7,
-    streaming=True
+    streaming=True,
 )
 
-# Summarization LLM - Cerebras primary, Groq fallback
+# Optional fallback. Default: deepinfra-minimax when primary is openai-mini
+# (in case OpenAI rate-limits), or openai-mini for any other primary.
+if _provider == "openai-mini":
+    _default_fallback = "deepinfra-minimax" if DEEPINFRA_API_KEY else None
+else:
+    _default_fallback = "openai-mini" if OPENAI_API_KEY else None
+_fallback_provider = os.getenv("CHAT_LLM_FALLBACK_PROVIDER", _default_fallback)
+if _fallback_provider and _fallback_provider in _PROVIDER_PRESETS:
+    _fb_model, _fb_url, _fb_key = _PROVIDER_PRESETS[_fallback_provider]
+    if _fb_key and _fallback_provider != _provider:
+        _fallback_llm = ChatOpenAI(
+            model=_fb_model, api_key=_fb_key, base_url=_fb_url,
+            temperature=0.7, streaming=True,
+        )
+        _base_llm = _base_llm.with_fallbacks([_fallback_llm])
+        print(f"[chat_agent] fallback provider={_fallback_provider} model={_fb_model}")
+
+# Summarization LLM - keep on Cerebras/Groq llama-3.1-8b for speed (cheap, fast).
+# This is independent of the agent LLM.
+_sum_key = CEREBRAS_API_KEY or GROQ_API_KEY
+_sum_url = "https://api.cerebras.ai/v1" if CEREBRAS_API_KEY else "https://api.groq.com/openai/v1"
 _summary_model = "llama3.1-8b" if CEREBRAS_API_KEY else "llama-3.1-8b-instant"
 summarization_llm = ChatOpenAI(
     model=_summary_model,
-    api_key=LLM_API_KEY,
-    base_url=LLM_BASE_URL,
-    temperature=0
+    api_key=_sum_key,
+    base_url=_sum_url,
+    temperature=0,
 )
+
+
+# Title generation — fire-and-forget after the first turn. Reuses summarization_llm
+# (cheap, fast, already configured) so no extra deps.
+async def generate_thread_title(user_message: str, assistant_message: str) -> str:
+    """Generate a 3-5 word title for a chat thread. Returns 'New chat' on any failure."""
+    try:
+        prompt = (
+            "Give a 3-5 word title summarizing this chat. Just the title, no quotes, "
+            "no punctuation at the end. Examples: 'Photosynthesis equation', "
+            "'Quadratic formula help', 'Causes of WWII'.\n\n"
+            f"User: {user_message[:300]}\n"
+            f"Assistant: {assistant_message[:300]}\n\n"
+            "Title:"
+        )
+        response = await summarization_llm.ainvoke([HumanMessage(content=prompt)])
+        title = (response.content or "").strip().strip('"').strip("'")
+        # Trim runaway responses
+        if len(title) > 60:
+            title = title[:60].rsplit(" ", 1)[0]
+        return title or "New chat"
+    except Exception as e:
+        print(f"[title-gen] failed: {e}")
+        return "New chat"
 
 
 # ============================================================
@@ -310,30 +407,15 @@ agent_tool_node = ToolNode(knowledge_tools + response_tools)
 # ============================================================
 def get_user_context_from_config(config: dict) -> tuple[Optional[str], Optional[str]]:
     """
-    Extracts user_id and doc_id from config's thread_id.
-    ThreadId format: "chat-{user_id}" or "chat-{user_id}-{doc_id}"
-    UUIDs are 36 chars (8-4-4-4-12 format with dashes).
-    Returns (user_id, doc_id) tuple.
+    Read user_id and doc_id from config["configurable"]. The caller
+    (api.py /chat/stream handler) puts them there explicitly when
+    invoking the graph — derived from the ChatThread row.
+
+    thread_id is now just `chat-{thread_uuid}` and carries no scope
+    information; that lives on the ChatThread row in Postgres.
     """
     configurable = config.get("configurable", {}) if config else {}
-    thread_id = configurable.get("thread_id", "")
-
-    user_id = None
-    doc_id = None
-
-    if thread_id and thread_id.startswith("chat-"):
-        # Remove "chat-" prefix
-        remainder = thread_id[5:]  # Skip "chat-"
-
-        # UUID is 36 characters (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)
-        if len(remainder) >= 36:
-            user_id = remainder[:36]
-
-            # Check if there's a doc_id after another dash
-            if len(remainder) > 37 and remainder[36] == "-":
-                doc_id = remainder[37:]  # Everything after "user_id-"
-
-    return user_id, doc_id
+    return configurable.get("user_id"), configurable.get("doc_id")
 
 
 # ============================================================
@@ -342,8 +424,16 @@ def get_user_context_from_config(config: dict) -> tuple[Optional[str], Optional[
 AGENT_PROMPT = """You are Voxam, an intelligent study assistant with access to the user's documents.
 
 TOOLS:
-- search_documents(query): Find content by meaning (explanations, concepts, definitions)
-- query_structure(question): Get document structure (chapters, sections, topics)
+- search_documents(query): FACTOID retrieval — single-concept lookups, definitions,
+  "what is X" questions. Vanilla hybrid search, fastest path.
+- search_documents_concept(query): MULTI-CONCEPT retrieval — comparisons, relationship
+  queries, "how does X relate to Y", "everything this doc says about X". Adds a
+  graph traversal hop via concept edges; slower but richer for these queries.
+- list_chapter_contents(chapter?): SUMMARIZATION / OVERVIEW — outline of chapters
+  and sections, no vector search. Use when the user wants the document's structure
+  rather than specific content.
+- query_structure(question): Free-form structure queries via Cypher (counts,
+  lists of definitions, etc.).
 - get_questions(chapter?, difficulty?, count?): Retrieve practice questions
 - get_rules(topics): Get formatting rules - call with ["math"], ["sources"], ["style"], or ["tools"]
 - request_qp_form(): Show form to create an exam/quiz/test
@@ -353,15 +443,43 @@ TOOLS:
 
 WORKFLOW:
 1. If query involves math/equations → call get_rules(["math"]) first
-2. If you'll use search_documents → call get_rules(["sources"]) first to learn citation format
-3. Use appropriate tool for the task
+2. If you'll use any search tool → call get_rules(["sources"]) first to learn citation format
+3. Use the appropriate tool for the task
 4. Follow the retrieved rules exactly
 
-DECISION PROCESS:
-- Structure questions ("what chapters?", "how many?") → query_structure
-- Content questions ("explain X", "what is Y?") → search_documents
-- Practice requests ("quiz me") → get_questions
-- Actions ("upload", "create exam") → request_*_form tools
+DECISION PROCESS — pick ONE retrieval tool per turn based on query intent:
+- "What is X?", "Define X", single-fact lookup           → search_documents
+- ANY query with "compare", "vs", "versus", "difference",
+  "different", "relate", "relationship", "connection", OR
+  any query naming 2+ specific concepts                  → search_documents_concept
+  (examples: "compare X and Y", "how does X relate to Y",
+   "X vs Y", "what's the connection between X and Y")
+- "Summarize the chapter", "What's in this doc?",
+  "Outline the document", "list all sections"            → list_chapter_contents
+- "How many chapters?", "List definitions", count/list   → query_structure
+- "Quiz me" / practice                                   → get_questions
+- "Upload" / "create exam" / UI actions                  → request_*_form tools
+
+ROUTING DISCIPLINE: do NOT default to search_documents for comparison queries.
+If the query has comparison/relationship language or names 2+ concepts, you
+MUST use search_documents_concept. Vanilla search_documents on a comparison
+query will retrieve blocks for one side only and miss the other side.
+
+ALWAYS-SEARCH RULE (do not skip): for ANY content-related question (factoid,
+conceptual, comparison, definition, "why", "how", "what is"), you MUST call
+ONE of search_documents / search_documents_concept / list_chapter_contents
+BEFORE composing an answer. Only fall back to general knowledge with the
+"*This answer is from general knowledge*" disclaimer AFTER a search has
+returned 0 sources or only irrelevant content. Skipping the search and
+guessing at "this isn't in the document" is wrong — let the retrieval
+prove it.
+
+QUERY CONSTRUCTION (CRITICAL for both search tools):
+- Neither tool has memory of prior turns. Always pass a self-contained query that
+  re-states the topic explicitly. Never pass pronouns ("it", "that", "they",
+  "the other") — resolve them from the conversation history first.
+- Example: if the user just discussed the ICJ and now asks "what about its
+  jurisdiction?", pass "ICJ jurisdiction" — not "its jurisdiction".
 
 {user_documents_section}
 {active_document_section}
@@ -383,12 +501,34 @@ CORE RULES:
 Respond based on the conversation history and working context above."""
 
 
+# Per-user TTL cache. The docs list rarely changes within a chat session and
+# is read 2× per turn (once at first agent_node, again on the loop-back after
+# tool execution). Caching for 60s eliminates redundant Neo4j round trips.
+_USER_DOCS_CACHE: dict[str, tuple[float, str]] = {}
+_USER_DOCS_TTL_SEC = 60
+
+
+def invalidate_user_documents_cache(user_id: str | None = None) -> None:
+    """Clear the docs cache for a specific user, or all users if None.
+    Call this after a new document upload completes so the agent picks it up
+    on the next turn instead of waiting for TTL."""
+    if user_id is None:
+        _USER_DOCS_CACHE.clear()
+    else:
+        _USER_DOCS_CACHE.pop(user_id, None)
+
+
 async def get_user_documents_list(user_id: str) -> str:
-    """
-    Get list of user's documents from Neo4j for context awareness.
-    """
+    """Get list of user's documents from Neo4j for context awareness.
+    Cached per user_id with 60s TTL to avoid duplicate queries within a turn."""
     if not user_id:
         return "No documents available (user not authenticated)"
+
+    import time as _time
+    cached = _USER_DOCS_CACHE.get(user_id)
+    now = _time.time()
+    if cached and (now - cached[0]) < _USER_DOCS_TTL_SEC:
+        return cached[1]
 
     from ingestion_workflow import get_neo4j_driver
 
@@ -404,11 +544,13 @@ async def get_user_documents_list(user_id: str) -> str:
             docs = [{"title": r["title"], "doc_id": r["doc_id"]} for r in result]
 
         if not docs:
-            return "No documents uploaded yet."
-
-        return "USER'S DOCUMENTS:\n" + "\n".join([
-            f"- {d['title']} (id: {d['doc_id']})" for d in docs
-        ])
+            payload = "No documents uploaded yet."
+        else:
+            payload = "USER'S DOCUMENTS:\n" + "\n".join(
+                f"- {d['title']} (id: {d['doc_id']})" for d in docs
+            )
+        _USER_DOCS_CACHE[user_id] = (now, payload)
+        return payload
     except Exception as e:
         print(f"⚠️ Failed to get user documents: {e}")
         return "Documents list unavailable."
@@ -706,7 +848,15 @@ def should_continue(state: ChatState) -> str:
     ui_tool_names = {"request_qp_form", "request_upload_ui", "request_learn_form"}
 
     # Knowledge/response tools that need execution
-    execute_tool_names = {"search_documents", "query_structure", "get_questions", "get_rules", "web_search"}
+    execute_tool_names = {
+        "search_documents",
+        "search_documents_concept",
+        "list_chapter_contents",
+        "query_structure",
+        "get_questions",
+        "get_rules",
+        "web_search",
+    }
 
     for tc in last_message.tool_calls:
         tool_name = tc.get("name")
@@ -814,8 +964,13 @@ def get_chat_graph():
     REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379")
     
     try:
-        checkpointer = AsyncRedisSaver(redis_url=REDIS_URI)
-        print(f"✅ Using AsyncRedisSaver for persistence ({REDIS_URI})")
+        # 24h sliding TTL — refresh_on_read keeps active threads warm; cold
+        # threads evict naturally and rehydrate from Postgres on next access.
+        checkpointer = AsyncRedisSaver(
+            redis_url=REDIS_URI,
+            ttl={"default_ttl": 1440, "refresh_on_read": True},
+        )
+        print(f"✅ Using AsyncRedisSaver (TTL=24h, refresh-on-read) ({REDIS_URI})")
         _chat_graph_cache = workflow.compile(checkpointer=checkpointer)
     except Exception as e:
         print(f"⚠️ Redis connection failed: {e}")

@@ -186,10 +186,10 @@ export default function CLATPreExamPage() {
         duration: String(data.duration),
         mode: data.mode,
         language: "en",
-        clat: "true",
+        product: "CLAT",
       })
 
-      router.push(`/authenticated/exam?${params.toString()}`)
+      router.push(`/exam?${params.toString()}`)
     } catch (err) {
       console.error("Error starting CLAT beta exam:", err)
       toast.error("Failed to start exam", {

@@ -79,6 +79,7 @@ for passage in selected_passages:
             "passage_text": passage_text,
             "passage_chapter": chapter,
             "passage_section": section,
+            "passage_highlight": q.get("passage_highlight"),
             "tested_concepts": q.get("tested_concepts", []),
         })
 

@@ -84,12 +84,14 @@ def build_citation_index(ref_db: dict) -> dict:
                 if base_num:
                     index[key].add(f"{kind} {base_num.group(1)}".lower())
 
-            # Also index old IPC section numbers from "old_ipc" field
-            if isinstance(provision, dict) and "old_ipc" in provision:
-                old_ref = provision["old_ipc"]
-                old_match = re.match(r"Section\s+(\d+[A-Z]?)", old_ref, re.IGNORECASE)
-                if old_match:
-                    index["sections"].add(f"section {old_match.group(1)}".lower())
+            # Also index old section numbers from "old_ipc", "old_crpc", "old_iea" fields
+            if isinstance(provision, dict):
+                for old_field in ("old_ipc", "old_crpc", "old_iea"):
+                    if old_field in provision:
+                        old_ref = provision[old_field]
+                        old_match = re.match(r"Section\s+(\d+[A-Z]?)", old_ref, re.IGNORECASE)
+                        if old_match:
+                            index["sections"].add(f"section {old_match.group(1)}".lower())
 
     return index
 
@@ -394,6 +396,7 @@ def persist_to_neo4j(batch: dict, embeddings: dict):
                                   q.options = $options,
                                   q.correct_answer = $correct_answer,
                                   q.tested_concepts = $tested_concepts,
+                                  q.passage_highlight = $passage_highlight,
                                   q.doc_id = $doc_id,
                                   q.block_id = $block_id
                     """,
@@ -406,6 +409,7 @@ def persist_to_neo4j(batch: dict, embeddings: dict):
                     options=question["options"],
                     correct_answer=question["correct_answer"],
                     tested_concepts=question.get("tested_concepts", []),
+                    passage_highlight=question.get("passage_highlight"),
                     doc_id=doc_id,
                     block_id=block_id,
                 )

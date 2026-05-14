@@ -47,8 +47,201 @@ DEEPINFRA_URL = "https://api.deepinfra.com/v1/openai/chat/completions"
 CEREBRAS_API_KEY = os.getenv("CEREBRAS_API_KEY")
 CEREBRAS_URL = "https://api.cerebras.ai/v1/chat/completions"
 
-# Google API for Gemini (handwriting OCR)
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+# Google API for Gemini (vision: OCR, image classification, image captioning).
+# Accept either GOOGLE_API_KEY or GEMINI_API_KEY env var name — different .env
+# entries have used both.
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
+
+# Vision model used for OCR + image classification + image captioning. The
+# raw httpx ?key=... auth path stopped working on :generateContent in 2026
+# ("Method doesn't allow unregistered callers"); switched to the official
+# google.generativeai SDK which handles auth correctly.
+GEMINI_VISION_MODEL = os.getenv("GEMINI_VISION_MODEL", "gemini-2.5-flash")
+
+_GEMINI_SDK_CONFIGURED = False
+
+
+def _get_gemini_model(model_name: str = None):
+    """Return a configured google.generativeai GenerativeModel instance.
+    Caches the SDK configuration step. Raises ImportError if the SDK is not
+    installed; raises ValueError if GOOGLE_API_KEY is missing."""
+    global _GEMINI_SDK_CONFIGURED
+    if not GOOGLE_API_KEY:
+        raise ValueError("GOOGLE_API_KEY not set")
+    import google.generativeai as genai
+    if not _GEMINI_SDK_CONFIGURED:
+        genai.configure(api_key=GOOGLE_API_KEY)
+        _GEMINI_SDK_CONFIGURED = True
+    return genai.GenerativeModel(model_name or GEMINI_VISION_MODEL)
+
+
+# ============================================================
+# Mistral OCR — vision-first PDF parsing
+# ============================================================
+# Replaces (PyMuPDF text + LLM hierarchy + image classify + image caption).
+# Mistral OCR returns per-page markdown with proper heading levels detected
+# from visual layout, plus images with bboxes + base64 + matching ![img-N.jpeg]
+# refs in the markdown. We walk the markdown to group content under headings
+# into ContentBlocks; images get attached to their containing section by
+# the same walk. Replaces 4 buggy/slow steps with one API call.
+
+MISTRAL_API_KEY = os.getenv("MISTRAL_API_KEY")
+MISTRAL_OCR_MODEL = os.getenv("MISTRAL_OCR_MODEL", "mistral-ocr-latest")
+
+
+def mistral_ocr_extract_pdf(pdf_path: str, include_image_base64: bool = True) -> dict:
+    """Run Mistral OCR on a PDF. Returns the raw response dict with `pages`
+    (each having `index`, `markdown`, `images` with bbox+base64, `dimensions`).
+
+    Raises ValueError if MISTRAL_API_KEY isn't set; raises whatever Mistral's
+    SDK raises on API failures (caller should catch and fall back).
+    """
+    if not MISTRAL_API_KEY:
+        raise ValueError("MISTRAL_API_KEY not set — cannot use Mistral OCR")
+    from mistralai import Mistral
+
+    client = Mistral(api_key=MISTRAL_API_KEY)
+    print(f"🧬 Mistral OCR: uploading {os.path.basename(pdf_path)}...")
+    t_up = time.time()
+    with open(pdf_path, "rb") as f:
+        uploaded = client.files.upload(
+            file={"file_name": os.path.basename(pdf_path), "content": f.read()},
+            purpose="ocr",
+        )
+    signed = client.files.get_signed_url(file_id=uploaded.id, expiry=1)
+    print(f"   ✅ uploaded ({int((time.time()-t_up)*1000)}ms)")
+
+    print(f"🧬 Mistral OCR: extracting (model={MISTRAL_OCR_MODEL})...")
+    t_ocr = time.time()
+    resp = client.ocr.process(
+        document={"type": "document_url", "document_url": signed.url},
+        model=MISTRAL_OCR_MODEL,
+        include_image_base64=include_image_base64,
+    )
+    print(f"   ✅ ocr complete ({int((time.time()-t_ocr)*1000)}ms, {len(resp.pages)} pages)")
+    import json as _json
+    return _json.loads(resp.model_dump_json())
+
+
+def _classify_heading(heading_text: str) -> Dict[str, Any]:
+    """Map a markdown heading's TEXT to its semantic role in the document.
+
+    Mistral OCR emits all detected headings at `# ` (single hash) since it
+    can't infer relative depth from visual layout alone. We need to derive
+    the real hierarchy from the heading text itself.
+
+    Returns:
+      {"role": "chapter" | "section" | "subsection" | "subsubsection" |
+                "callout" | "structural",
+       "depth": int,
+       "is_real_heading": bool}
+
+    "callout" = Activity/Do-You-Know/Exercises/Questions/What-you-have-learnt
+                These are sidebar boxes, NOT section structure. Fold into
+                the parent section as bold-paragraph content.
+    "structural" = unrecognized but treat as section (conservative fallback).
+    """
+    import re
+    text = heading_text.strip()
+    text_norm = text.lower()
+
+    # Callout / sidebar boxes — never a real section heading
+    callout_starts = (
+        "activity ",  # "Activity 6.1", "Activity 6.2"
+        "do you know",
+        "exercises",
+        "questions",
+        "what you have learnt",
+        "note:",
+        "summary",
+        "key terms",
+        "review",
+        "let us recall",
+    )
+    if any(text_norm.startswith(s) for s in callout_starts):
+        return {"role": "callout", "depth": 0, "is_real_heading": False}
+
+    # Explicit chapter markers — "Chapter 6", "CHAPTER 6", "Unit 3", "Module 2"
+    if re.match(r"^(chapter|unit|module|part|lesson)\s+\w+", text_norm):
+        return {"role": "chapter", "depth": 0, "is_real_heading": True}
+
+    # Numbered headings: "6.1 Title", "6.1.1 Title", "6.1.1.1 Title"
+    # Depth = number of dot-separated parts. depth 1 = section,
+    # depth 2 = subsection, depth 3 = sub-subsection.
+    m = re.match(r"^(\d+(?:\.\d+)*)\s+(.+)$", text)
+    if m:
+        depth = len(m.group(1).split("."))
+        if depth == 1:
+            # Top-level numbered like "6 Control and Coordination" — chapter
+            return {"role": "chapter", "depth": 1, "is_real_heading": True}
+        elif depth == 2:
+            return {"role": "section", "depth": 2, "is_real_heading": True}
+        elif depth == 3:
+            return {"role": "subsection", "depth": 3, "is_real_heading": True}
+        else:
+            return {"role": "subsubsection", "depth": depth, "is_real_heading": True}
+
+    # All-caps short title (likely a major section, e.g. "COORDINATION IN PLANTS")
+    if text == text.upper() and len(text) < 60 and len(text.split()) <= 8:
+        return {"role": "section", "depth": 2, "is_real_heading": True}
+
+    # Default: treat as a section but flag it so caller can be conservative
+    return {"role": "structural", "depth": 2, "is_real_heading": True}
+
+
+def _split_markdown_by_headings(markdown: str) -> List[Dict[str, Any]]:
+    """Walk a markdown string and return a list of segments, each tagged with
+    the heading hierarchy it belongs to. A new segment starts at every `# /
+    ## / ### / ####` heading line UNLESS the heading is a callout-box label
+    (Activity, Do You Know, Exercises, etc.) in which case the heading is
+    folded back into the buffer as a bold-paragraph line.
+
+    Returns segments shaped like:
+      {"heading_level": 1|2|3|0, "heading_text": "...",
+       "role": "chapter|section|subsection|subsubsection|structural",
+       "lines": ["..."], "image_refs": ["img-3.jpeg", ...]}
+    """
+    import re
+    HEADING_RE = re.compile(r"^(#{1,4})\s+(.+?)\s*$")
+    IMG_REF_RE = re.compile(r"!\[([^\]]+)\]\(([^)]+)\)")
+
+    segments: List[Dict[str, Any]] = []
+    current = {
+        "heading_level": 0, "heading_text": None, "role": None,
+        "lines": [], "image_refs": [],
+    }
+
+    def _emit_image_refs(line: str, sink: dict):
+        for m in IMG_REF_RE.finditer(line):
+            sink["image_refs"].append(m.group(2))
+
+    for line in markdown.split("\n"):
+        m = HEADING_RE.match(line.strip())
+        if m:
+            heading_text = m.group(2).strip()
+            cls = _classify_heading(heading_text)
+            if not cls["is_real_heading"]:
+                # Callout / sidebar — keep its label as a bold paragraph in
+                # the current segment, do NOT start a new section.
+                current["lines"].append(f"**{heading_text}**")
+                continue
+            # Flush prior segment if it has any content
+            if current["lines"] or current["image_refs"] or current["heading_text"]:
+                segments.append(current)
+            current = {
+                "heading_level": cls["depth"],
+                "heading_text": heading_text,
+                "role": cls["role"],
+                "lines": [],
+                "image_refs": [],
+            }
+            continue
+        _emit_image_refs(line, current)
+        current["lines"].append(line)
+
+    if current["lines"] or current["image_refs"] or current["heading_text"]:
+        segments.append(current)
+    return segments
 
 
 # ============================================================
@@ -77,61 +270,38 @@ def detect_pdf_type(file_path: str, threshold: int = 200) -> str:
 
 def ocr_with_gemini(file_path: str) -> str:
     """
-    Use Gemini 2.5 Flash for OCR - excellent for handwriting.
+    Use Gemini Flash for OCR — excellent for handwriting and printed scans.
     Falls back to olmOCR if Gemini fails.
     """
-    import httpx
     from pdf2image import convert_from_path
     from io import BytesIO
-    import base64
-    
-    print("🖊️  Using Gemini 2.5 Flash for OCR (handwriting mode)...")
-    
+
+    print(f"🖊️  Using Gemini ({GEMINI_VISION_MODEL}) for OCR...")
+
     if not GOOGLE_API_KEY:
         print("   ⚠️ No GOOGLE_API_KEY, falling back to olmOCR")
         return ocr_with_olmocr(file_path)
-    
+
     try:
-        # Convert PDF to images
+        model = _get_gemini_model()
         images = convert_from_path(file_path, dpi=150)
-        
         all_text = []
         for page_num, img in enumerate(images, 1):
-            # Convert to base64
-            buffer = BytesIO()
-            img.save(buffer, format="PNG")
-            b64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
-            
-            # Call Gemini API
-            response = httpx.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GOOGLE_API_KEY}",
-                headers={"Content-Type": "application/json"},
-                json={
-                    "contents": [{
-                        "parts": [
-                            {"text": "Extract ALL text from this image. Preserve formatting, line breaks, and structure. Just output the text, nothing else."},
-                            {"inline_data": {"mime_type": "image/png", "data": b64}}
-                        ]
-                    }]
-                },
-                timeout=60.0
-            )
-            
-            if response.status_code == 200:
-                result = response.json()
-                text = result["candidates"][0]["content"]["parts"][0]["text"]
+            try:
+                resp = model.generate_content([
+                    "Extract ALL text from this image. Preserve formatting, line breaks, and structure. Just output the text, nothing else.",
+                    img,  # SDK accepts PIL Image directly
+                ])
+                text = (resp.text or "").strip()
                 all_text.append(f"=== PAGE {page_num} ===\n{text}")
                 print(f"   ✅ Page {page_num}: {len(text)} chars")
-            else:
-                print(f"   ⚠️ Page {page_num} failed: {response.status_code}")
-                # Try olmOCR for this page
+            except Exception as e:
+                print(f"   ⚠️ Page {page_num} Gemini failed: {type(e).__name__}: {str(e)[:120]}")
                 page_text = _ocr_single_page_olmocr(img)
                 all_text.append(f"=== PAGE {page_num} ===\n{page_text}")
-        
         return "\n\n".join(all_text)
-        
     except Exception as e:
-        print(f"   ⚠️ Gemini failed: {e}, falling back to olmOCR")
+        print(f"   ⚠️ Gemini OCR setup failed: {type(e).__name__}: {e}, falling back to olmOCR")
         return ocr_with_olmocr(file_path)
 
 
@@ -218,17 +388,26 @@ def embed_text(text: str, model: str = EMBED_MODEL_SMALL) -> List[float]:
         print(f"❌ Failed to generate embedding: {e}")
         return []
 
+_NEO4J_DRIVER = None  # Module-level singleton — Neo4j drivers are
+# thread-safe and manage their own connection pool. Recreating on every call
+# costs ~500-1000ms (TLS + health check) per retrieval, multiplied across
+# every chat turn. Initialize once per process.
+
+
 def get_neo4j_driver():
-    """Get Neo4j database driver"""
+    """Get Neo4j database driver (cached singleton)."""
+    global _NEO4J_DRIVER
+    if _NEO4J_DRIVER is not None:
+        return _NEO4J_DRIVER
     if not all([NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD]):
         raise ValueError("Missing Neo4j credentials in .env: NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD")
-    
     try:
         driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
-        # Test connection
+        # One-time connection sanity check on the very first call.
         with driver.session() as session:
             session.run("RETURN 1")
-        print("✅ Connected to Neo4j")
+        print("✅ Connected to Neo4j (singleton)")
+        _NEO4J_DRIVER = driver
         return driver
     except Exception as e:
         print(f"❌ Cannot connect to Neo4j: {e}")
@@ -555,22 +734,11 @@ def classify_and_describe_image(
     Returns:
         Dict with {"is_educational": bool, "description": str} or None on error
     """
-    import base64
-    import httpx
     import json
+    from PIL import Image
+    from io import BytesIO
 
-    # Encode image to base64
-    b64_image = base64.b64encode(image_bytes).decode("utf-8")
-
-    # Detect image type from bytes
-    if image_bytes[:8] == b'\x89PNG\r\n\x1a\n':
-        media_type = "image/png"
-    elif image_bytes[:2] == b'\xff\xd8':
-        media_type = "image/jpeg"
-    else:
-        media_type = "image/png"  # Default fallback
-
-    prompt = """Analyze this image from an educational document (page """ + str(page_num) + """).
+    prompt = f"""Analyze this image from an educational document (page {page_num}).
 
 TASK: Determine if this is an EDUCATIONAL image or DECORATIVE/JUNK.
 
@@ -593,46 +761,29 @@ DECORATIVE/JUNK images include:
 - Author photos, publisher logos
 
 Respond in JSON format ONLY:
-{
+{{
     "is_educational": true or false,
     "description": "Factual description of the image content (2-3 sentences). What does it show? What concepts does it illustrate?" OR null if decorative
-}"""
+}}"""
 
     try:
-        # Use Gemini Flash for higher rate limits
-        response = httpx.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GOOGLE_API_KEY}",
-            headers={"Content-Type": "application/json"},
-            json={
-                "contents": [{
-                    "parts": [
-                        {"text": prompt},
-                        {"inline_data": {"mime_type": media_type, "data": b64_image}}
-                    ]
-                }]
-            },
-            timeout=30.0
-        )
+        model = _get_gemini_model()
+        pil_img = Image.open(BytesIO(image_bytes))
+        resp = model.generate_content([prompt, pil_img])
+        content = (resp.text or "").strip()
 
-        if response.status_code != 200:
-            print(f"   ⚠️ Vision API error: {response.status_code}")
-            return None
-
-        result = response.json()
-        content = result["candidates"][0]["content"]["parts"][0]["text"]
-
-        # Parse JSON from response
-        # Handle potential markdown code blocks
+        # Strip markdown code fences if present
         if "```json" in content:
-            content = content.split("```json")[1].split("```")[0]
+            content = content.split("```json", 1)[1].split("```", 1)[0]
         elif "```" in content:
-            content = content.split("```")[1].split("```")[0]
+            content = content.split("```", 1)[1].split("```", 1)[0]
 
-        parsed = json.loads(content.strip())
-        return parsed
-
+        return json.loads(content.strip())
     except Exception as e:
-        print(f"   ⚠️ Vision classification error: {e}")
+        # Return None so filter_and_describe_images() takes its
+        # fallback_on_failure path and keeps the image with a placeholder
+        # caption (instead of silently dropping it as decorative).
+        print(f"   ⚠️ Vision classification failed (page {page_num}): {type(e).__name__}: {str(e)[:160]}")
         return None
 
 
@@ -819,17 +970,10 @@ def describe_image(image_bytes: bytes, vision_llm=None, max_retries: int = 2) ->
     Focuses on WHAT is shown, not interpretation.
 
     Note: vision_llm parameter is kept for backward compatibility but ignored.
-    We use Gemini Flash directly for higher rate limits.
-
-    Args:
-        image_bytes: Raw image bytes
-        vision_llm: Ignored (backward compat)
-        max_retries: Number of retries after first attempt (3 total attempts by default)
+    We use Gemini directly via the SDK for proper auth.
     """
-    import base64
-    import httpx
-
-    b64 = base64.b64encode(image_bytes).decode("utf-8")
+    from PIL import Image
+    from io import BytesIO
 
     prompt = """Describe what this image shows factually. Include:
 - Type of visual (diagram, graph, flowchart, table, photo, illustration)
@@ -842,67 +986,33 @@ Be specific and factual. Do NOT explain concepts or summarize - just describe wh
 Example: "Diagram of a neuron showing: cell body labeled 'soma' in center, dendrites branching left, single axon extending right with myelin sheath segments (labeled), terminal buttons at end. Arrow indicates signal direction from dendrites to axon terminal."
 """
 
+    try:
+        model = _get_gemini_model()
+    except Exception as e:
+        print(f"   ⚠️ Gemini SDK setup failed: {type(e).__name__}: {e}")
+        return "Image description unavailable"
+
+    try:
+        pil_img = Image.open(BytesIO(image_bytes))
+    except Exception as e:
+        print(f"   ⚠️ Could not open image bytes: {type(e).__name__}: {e}")
+        return "Image description unavailable"
+
     last_error = None
     for attempt in range(max_retries + 1):
         try:
-            response = httpx.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GOOGLE_API_KEY}",
-                headers={"Content-Type": "application/json"},
-                json={
-                    "contents": [{
-                        "parts": [
-                            {"text": prompt},
-                            {"inline_data": {"mime_type": "image/png", "data": b64}}
-                        ]
-                    }]
-                },
-                timeout=30.0
-            )
-
-            if response.status_code == 429:
-                last_error = "Rate limited (429)"
-                if attempt < max_retries:
-                    time.sleep(2 ** attempt)
-                    continue
-                print(f"   ⚠️ Image description rate limited after {max_retries + 1} attempts")
-                return "Image description unavailable"
-
-            if response.status_code != 200:
-                last_error = f"API error: {response.status_code}"
-                if attempt < max_retries:
-                    time.sleep(1)
-                    continue
-                print(f"   ⚠️ Gemini error after {max_retries + 1} attempts: {response.status_code}")
-                return "Image description unavailable"
-
-            result = response.json()
-            candidates = result.get("candidates", [])
-            if not candidates:
-                last_error = "No candidates in response"
-                if attempt < max_retries:
-                    time.sleep(1)
-                    continue
-                print(f"   ⚠️ Image description failed: no candidates after {max_retries + 1} attempts")
-                return "Image description unavailable"
-
-            parts = candidates[0].get("content", {}).get("parts", [])
-            if not parts or "text" not in parts[0]:
-                last_error = "Missing text in response parts"
-                if attempt < max_retries:
-                    time.sleep(1)
-                    continue
-                print(f"   ⚠️ Image description failed: malformed response after {max_retries + 1} attempts")
-                return "Image description unavailable"
-
-            return parts[0]["text"]
-
+            resp = model.generate_content([prompt, pil_img])
+            text = (resp.text or "").strip()
+            if text:
+                return text
+            last_error = "Empty response"
         except Exception as e:
-            last_error = str(e)
-            if attempt < max_retries:
-                time.sleep(1)
-                continue
-            print(f"   ⚠️ Image description failed after {max_retries + 1} attempts: {last_error}")
-            return "Image description unavailable"
+            last_error = f"{type(e).__name__}: {e}"
+        if attempt < max_retries:
+            time.sleep(2 ** attempt)
+            continue
+    print(f"   ⚠️ Image description failed after {max_retries + 1} attempts: {last_error}")
+    return "Image description unavailable"
 
     # Should not reach here, but just in case
     print(f"   ⚠️ Image description failed: {last_error}")
@@ -949,52 +1059,131 @@ def create_hierarchy_with_llm(
 
         chunk_summaries.append(f"Chunk {i} [Page {page}]: {preview}")
 
-    prompt = f"""You are analyzing an educational document to create a chapter/section hierarchy.
+    prompt = f"""You are analyzing a document (textbook chapter, research paper, lecture notes, manual, article, etc.) to extract its FINE-GRAINED structure for retrieval.
 
 DOCUMENT CHUNKS:
 {chr(10).join(chunk_summaries)}
 
-YOUR TASK: Create a logical hierarchy that organizes these chunks into chapters and sections.
+YOUR GOAL: Identify EVERY distinct subtopic the document discusses and emit each one as a separate "section" in the JSON output. Downstream we embed one block per section — the finer and more topic-pure each section is, the better retrieval works.
 
-ANALYSIS GUIDELINES:
-1. **Detect existing structure**: Look for chapter/unit markers like "Chapter 1", "Unit 1", "Module 1", "Part I", etc.
-2. **Identify topic boundaries**: When chunks shift to a new major topic, that's likely a new chapter
-3. **Group related content**: Chunks discussing the same concept should be in the same section
-4. **Preserve reading order**: Chunk indices must be in ascending order within sections
-5. **Create meaningful titles**: Use actual headings from text, or create descriptive titles based on content
+DETECT WHATEVER HEADING CONVENTION IS PRESENT:
+Different docs use different markers. Use whichever the document actually uses; don't impose a convention that isn't there.
 
-RULES:
-- Every chunk index (0 to {len(chunks)-1}) must appear exactly ONCE
-- Chunk indices within a section must be consecutive (e.g., [0,1,2] not [0,2,4])
-- Aim for 2-6 chapters with 1-4 sections each
-- Section titles should be specific and descriptive
+  • Decimal-numbered (textbooks, NCERT, IEEE): `6.1`, `6.1.1`, `6.1.2`, `6.2.1`...
+  • Roman / alphabetic: `I.`, `II.A.`, `II.A.1.`, `(a)`, `(b)`
+  • Named markers: `Chapter X`, `Section X`, `Part X`, `Unit X`, `Module X`, `Topic X`, `Lesson X`
+  • Standard paper structure: `Abstract` / `1. Introduction` / `2. Methods` / `2.1 Dataset` / `3. Results` / `4. Discussion` / `References`
+  • Bold / ALL-CAPS / isolated-line headings: a short line on its own, often followed by paragraphs (common in lecture notes, slides exported to PDF, web articles)
+  • No headings at all: only when none of the above are visible — fall back to topic-shift detection (when chunk content clearly moves to a different concept/vocabulary, split there)
 
-OUTPUT FORMAT - Return ONLY valid JSON:
+CRITICAL RULES:
+1. **Emit one section per LEAF heading**, never the parent. If the doc has `6.1`, `6.1.1`, `6.1.2`, output `6.1.1` and `6.1.2` as separate sections (the intro paragraph under `6.1` itself becomes `"6.1 (Introduction)"` if it has any standalone content).
+2. **Copy heading text verbatim** when it's visible in the chunks — preserve numbering, capitalization, spelling. Do NOT paraphrase or merge headings.
+3. **Don't fabricate structure that isn't there**: if the doc is one chapter, output ONE chapter with many sections. Don't invent "Chapter 2" because the topic shifts.
+4. **Use the document's actual top-level title** as the chapter title when present (e.g., "Chapter 6: Control and Coordination", or the paper's title). If the doc has no obvious top-level title, use `"Document"`.
+5. **Preserve reading order**: chunk indices must be ascending within sections, and sections in document order.
+6. **Aim for 5-15 sections per chapter** for any multi-page document. Fewer than 5 sections almost always means you under-detected — go back and look harder for subheadings.
+7. Each chunk index (0 to {len(chunks)-1}) must appear exactly ONCE; section chunk_indices must be consecutive.
+
+OUTPUT FORMAT — return ONLY valid JSON:
+
 {{
   "chapters": [
     {{
-      "title": "Chapter 1: [Descriptive Title]",
+      "title": "<top-level title from the doc, or 'Document' if none>",
       "sections": [
-        {{"title": "[Section Title]", "chunk_indices": [0, 1]}},
-        {{"title": "[Section Title]", "chunk_indices": [2]}}
-      ]
-    }},
-    {{
-      "title": "Chapter 2: [Descriptive Title]",
-      "sections": [
-        {{"title": "[Section Title]", "chunk_indices": [3, 4, 5]}}
+        {{"title": "<heading verbatim>", "chunk_indices": [0, 1]}},
+        {{"title": "<heading verbatim>", "chunk_indices": [2]}}
       ]
     }}
   ]
 }}
 
+EXAMPLES OF CORRECT GRANULARITY:
+
+Numbered textbook (NCERT, IEEE-style):
+{{
+  "chapters": [{{
+    "title": "Chapter 6: Control and Coordination",
+    "sections": [
+      {{"title": "6.1 Animals — Nervous System (Introduction)", "chunk_indices": [0]}},
+      {{"title": "6.1.1 What happens in Reflex Actions?", "chunk_indices": [1, 2]}},
+      {{"title": "6.1.2 Human Brain", "chunk_indices": [3]}},
+      {{"title": "6.2.1 Immediate response to stimulus", "chunk_indices": [4]}},
+      {{"title": "6.3 Hormones in Animals", "chunk_indices": [5, 6]}}
+    ]
+  }}]
+}}
+
+Research paper:
+{{
+  "chapters": [{{
+    "title": "Attention Is All You Need",
+    "sections": [
+      {{"title": "Abstract", "chunk_indices": [0]}},
+      {{"title": "1. Introduction", "chunk_indices": [1]}},
+      {{"title": "2. Background", "chunk_indices": [2]}},
+      {{"title": "3.1 Encoder and Decoder Stacks", "chunk_indices": [3]}},
+      {{"title": "3.2 Attention", "chunk_indices": [4, 5]}},
+      {{"title": "4. Why Self-Attention", "chunk_indices": [6]}},
+      {{"title": "5. Training", "chunk_indices": [7]}}
+    ]
+  }}]
+}}
+
+Unnumbered lecture notes (topic-shift detection — only when no headings exist):
+{{
+  "chapters": [{{
+    "title": "Photosynthesis",
+    "sections": [
+      {{"title": "What is Photosynthesis", "chunk_indices": [0]}},
+      {{"title": "Light-Dependent Reactions", "chunk_indices": [1, 2]}},
+      {{"title": "Calvin Cycle", "chunk_indices": [3, 4]}},
+      {{"title": "Factors Affecting Rate", "chunk_indices": [5]}}
+    ]
+  }}]
+}}
+
 IMPORTANT: Output ONLY the JSON, no explanation or markdown formatting."""
 
     try:
-        # Use Groq Llama 3.1 8B for hierarchy (fast, cheap, valid JSON output)
-        api_url = GROQ_URL if GROQ_API_KEY else (CEREBRAS_URL if CEREBRAS_API_KEY else DEEPINFRA_URL)
-        api_key = GROQ_API_KEY if GROQ_API_KEY else (CEREBRAS_API_KEY if CEREBRAS_API_KEY else DEEPINFRA_API_KEY)
-        model = "llama-3.1-8b-instant" if GROQ_API_KEY else ("llama-3.3-70b" if CEREBRAS_API_KEY else "meta-llama/Llama-3.3-70B-Instruct")
+        # Hierarchy detection drives ALL downstream chunk grouping, embeddings,
+        # retrieval and chat agent behavior — if it goofs, every query on this
+        # doc is wrong. So we use OpenAI gpt-4.1-mini (paid, reliable, JSON-mode
+        # support) as the primary, with cloud fallbacks if OPENAI_API_KEY isn't
+        # set. Don't downgrade this back to llama-3.1-8b — it produces
+        # hallucinated chapters and merged sections on textbook content.
+        OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+        if OPENAI_API_KEY:
+            api_url = "https://api.openai.com/v1/chat/completions"
+            api_key = OPENAI_API_KEY
+            model = "gpt-4.1-mini"
+        elif CEREBRAS_API_KEY:
+            api_url = CEREBRAS_URL
+            api_key = CEREBRAS_API_KEY
+            model = "qwen-3-235b-a22b-instruct-2507"
+        elif GROQ_API_KEY:
+            api_url = GROQ_URL
+            api_key = GROQ_API_KEY
+            model = "llama-3.3-70b-versatile"
+        else:
+            api_url = DEEPINFRA_URL
+            api_key = DEEPINFRA_API_KEY
+            model = "meta-llama/Llama-3.3-70B-Instruct"
+
+        body = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": "You are a document structure analyzer. Output valid JSON only."},
+                {"role": "user", "content": prompt}
+            ],
+            "max_tokens": 2000,
+            "temperature": 0,
+        }
+        # OpenAI supports JSON mode reliably; other providers vary so we only
+        # ask for it when we know it's safe.
+        if "openai.com" in api_url:
+            body["response_format"] = {"type": "json_object"}
 
         response = httpx.post(
             api_url,
@@ -1002,16 +1191,8 @@ IMPORTANT: Output ONLY the JSON, no explanation or markdown formatting."""
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json"
             },
-            json={
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": "You are a document structure analyzer. Output valid JSON only."},
-                    {"role": "user", "content": prompt}
-                ],
-                "max_tokens": 2000,
-                "temperature": 0
-            },
-            timeout=30.0  # Groq is very fast
+            json=body,
+            timeout=60.0  # OpenAI can be slower than Groq; budget accordingly
         )
 
         if response.status_code != 200:
@@ -1276,13 +1457,23 @@ def build_combined_context_with_figures(block: 'ContentBlock') -> str:
     Build combined_context including text and numbered figure descriptions.
     This context is used for embeddings and QP generation.
 
+    If block.context_prefix is populated (Contextual Retrieval per Anthropic),
+    it's prepended so the embedding captures the chunk's situating context.
+
     Args:
         block: ContentBlock with text_content and figure_map
 
     Returns:
-        Combined context string with [FIGURES] section
+        Combined context string with optional [CONTEXT] prefix and [FIGURES] section
     """
-    parts = [block.text_content]
+    parts: List[str] = []
+
+    # Prepend contextual situating prefix (if generated during ingestion).
+    # This is what makes the embedding match paraphrased / cross-section queries.
+    if getattr(block, 'context_prefix', None):
+        parts.append(f"[CONTEXT] {block.context_prefix.strip()}")
+
+    parts.append(block.text_content)
 
     # Add figure descriptions if any
     if hasattr(block, 'figure_map') and block.figure_map:
@@ -1301,6 +1492,8 @@ def build_combined_context_with_figures(block: 'ContentBlock') -> str:
         parts.append("\n[TABLES]\n" + "\n".join(block.table_descriptions))
 
     return "\n\n".join(parts)
+
+
 
 
 class BloomLevel(str, Enum):
@@ -1420,6 +1613,12 @@ class ContentBlock:
 
         # Concepts extracted for student memory graph
         self.concepts: List[dict] = []  # [{"name": ..., "type": ..., "description": ..., "difficulty_level": ..., "prerequisites": [...]}]
+
+        # Contextual Retrieval (Anthropic): a 2-3 sentence LLM-generated hint
+        # that situates this chunk inside the larger document. Prepended to
+        # combined_context before embedding so retrieval can match paraphrased
+        # or cross-section queries.
+        self.context_prefix: str = ""
 
 class IngestionPipeline:
     def __init__(self, config):
@@ -2109,6 +2308,261 @@ class IngestionPipeline:
 
         return None
 
+    def _build_blocks_from_mistral_pages(
+        self,
+        pages: List[Dict[str, Any]],
+        doc_id: str,
+        doc_title: Optional[str] = None,
+    ) -> tuple[List[ContentBlock], Dict[str, str]]:
+        """Build ContentBlock list from Mistral OCR pages.
+
+        Walks per-page markdown, groups content under `# / ## / ###` headings
+        into ContentBlocks, threads chapter/section context across pages, and
+        resolves inline `![img-N.jpeg]` references to images that come back in
+        each page's `images` array. Each image is uploaded to R2 inside this
+        method, so the resulting blocks already have `image_urls` populated.
+
+        Returns (blocks, image_index) where image_index maps Mistral image_id
+        → R2 URL (kept for parity with the legacy pipeline's summary metrics).
+        """
+        import re
+        from io import BytesIO
+        from PIL import Image as PILImage
+
+        blocks: List[ContentBlock] = []
+        image_index: Dict[str, str] = {}  # image_id → R2 URL
+        image_meta: Dict[str, Dict[str, Any]] = {}  # image_id → {bbox, page, base64}
+
+        # Collect images globally first so we can upload them all in one pass
+        for p in pages:
+            page_num = p["index"] + 1
+            for img in p.get("images", []) or []:
+                img_id = img["id"]
+                image_meta[img_id] = {
+                    "page": page_num,
+                    "bbox": [img.get("top_left_x", 0), img.get("top_left_y", 0),
+                             img.get("bottom_right_x", 0), img.get("bottom_right_y", 0)],
+                    "base64": img.get("image_base64"),
+                }
+
+        # Upload images to R2 (uses the existing upload_to_r2 helper)
+        if image_meta:
+            print(f"📤 Uploading {len(image_meta)} Mistral-extracted images to R2...")
+            import base64 as _b64
+            for img_id, meta in image_meta.items():
+                b64 = meta.get("base64") or ""
+                if not b64:
+                    continue
+                # Mistral returns "data:image/jpeg;base64,..." prefixed string
+                if b64.startswith("data:"):
+                    b64 = b64.split(",", 1)[1] if "," in b64 else b64
+                try:
+                    raw = _b64.b64decode(b64)
+                except Exception as e:
+                    print(f"   ⚠️ Could not decode {img_id}: {e}")
+                    continue
+                ext = img_id.rsplit(".", 1)[-1].lower() if "." in img_id else "jpeg"
+                content_type = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
+                file_key = f"documents/{doc_id}/images/{img_id}"
+                url = upload_to_r2(raw, file_key, content_type)
+                if url:
+                    image_index[img_id] = url
+                # Stash bytes for captioning later
+                image_meta[img_id]["bytes"] = raw
+            print(f"   ✅ {len(image_index)}/{len(image_meta)} images uploaded")
+
+        # Caption images via _batch_caption_images. The captioner now also
+        # returns is_educational; non-educational images stay uploaded to R2
+        # (so the original PDF view still renders) but are excluded from
+        # figure_map below so QP gen never sees logos/headers/watermarks.
+        caption_results: Dict[str, tuple] = {}
+        non_educational_ids: set = set()
+        if image_meta:
+            print(f"🤖 Captioning {len(image_meta)} images via gpt-4o-mini (parallel)...")
+            import base64 as _b64
+            ids_with_bytes = [(iid, meta["bytes"]) for iid, meta in image_meta.items() if "bytes" in meta]
+            b64_inputs = [_b64.b64encode(b).decode("utf-8") for _, b in ids_with_bytes]
+            try:
+                results = self._batch_caption_images(b64_inputs)
+                for (iid, _), result in zip(ids_with_bytes, results):
+                    if len(result) == 3:
+                        desc, itype, is_educational = result
+                    else:
+                        desc, itype = result
+                        is_educational = True
+                    caption_results[iid] = (desc, itype, is_educational)
+                    if not is_educational:
+                        non_educational_ids.add(iid)
+                if non_educational_ids:
+                    print(f"   🧹 {len(non_educational_ids)}/{len(ids_with_bytes)} images flagged non-educational; excluded from figure_map")
+            except Exception as e:
+                print(f"   ⚠️ Batch caption failed: {e}; using placeholder captions")
+                for iid, _ in ids_with_bytes:
+                    caption_results[iid] = (f"Image from page {image_meta[iid]['page']}", "other", True)
+
+        # Walk markdown across all pages, threading chapter/section context.
+        active_chapter: Optional[str] = None
+        active_section: Optional[str] = None
+        active_subsection: Optional[str] = None
+
+        chunk_idx = 0
+
+        # Buffer for content under a single (chapter/section/subsection)
+        # heading combo. We flush the buffer into a ContentBlock when the
+        # heading combo changes OR when the doc ends.
+        buffer = {
+            "chapter": None, "section": None, "subsection": None,
+            "lines": [], "image_refs": [], "page_start": None, "page_end": None,
+            "heading_level": 0,
+        }
+
+        def flush_buffer():
+            """Emit the current buffer as a ContentBlock and clear lines.
+            Caller is responsible for updating buffer's chapter/section/sub
+            fields AFTER calling this if the heading context is changing."""
+            nonlocal chunk_idx
+            text = "\n".join(buffer["lines"]).strip()
+            if not text and not buffer["image_refs"]:
+                # Still clear the lines so we don't accumulate cross-section noise
+                buffer["lines"] = []
+                buffer["image_refs"] = []
+                buffer["page_start"] = None
+                buffer["page_end"] = None
+                return
+            block = ContentBlock()
+            block.chunk_index = chunk_idx
+            block.text_content = text
+            block.page_start = buffer["page_start"] or 1
+            block.page_end = buffer["page_end"] or block.page_start
+            block.page_number = block.page_start
+            block.chapter_title = buffer["chapter"]
+            # Use the most specific heading available as section_title
+            block.section_title = buffer["subsection"] or buffer["section"]
+            block.heading_level = buffer["heading_level"] or 0
+            for img_id in buffer["image_refs"]:
+                url = image_index.get(img_id)
+                if url:
+                    block.image_urls.append(url)
+                cap = caption_results.get(img_id, (None, "other", True))
+                # Backward compat: tolerate old 2-tuple shape if a caller hasn't migrated.
+                if len(cap) == 3:
+                    desc, itype, is_educational = cap
+                else:
+                    desc, itype = cap
+                    is_educational = True
+                if desc:
+                    block.image_descriptions.append(desc)
+                    block.image_types.append(itype)
+                # Skip non-educational images for figure_map. They remain in
+                # image_urls/captions for chat retrieval context but are not
+                # candidates for question generation.
+                if img_id in image_meta and is_educational:
+                    fig_num = len(block.figure_map) + 1
+                    block.figure_map[fig_num] = {
+                        "url": url,
+                        "description": desc,
+                        "page": image_meta[img_id]["page"],
+                        "image_id": img_id,
+                        "bbox": image_meta[img_id]["bbox"],
+                    }
+            blocks.append(block)
+            chunk_idx += 1
+            # Clear the content portion only; caller will set heading context
+            buffer["lines"] = []
+            buffer["image_refs"] = []
+            buffer["page_start"] = None
+            buffer["page_end"] = None
+
+        # Process each page in order
+        for p in pages:
+            page_num = p["index"] + 1
+            md = p.get("markdown", "")
+            if not md.strip():
+                continue
+            segments = _split_markdown_by_headings(md)
+            for seg in segments:
+                role = seg.get("role")  # chapter | section | subsection | subsubsection | structural | None
+                heading = seg.get("heading_text")
+                # Update active heading context based on semantic role
+                # (the role classifier already filtered out callouts upstream).
+                if role == "chapter":
+                    flush_buffer()
+                    active_chapter = heading
+                    active_section = None
+                    active_subsection = None
+                    buffer["chapter"] = active_chapter
+                    buffer["section"] = None
+                    buffer["subsection"] = None
+                    buffer["heading_level"] = 1
+                elif role == "section":
+                    flush_buffer()
+                    active_section = heading
+                    active_subsection = None
+                    buffer["chapter"] = active_chapter
+                    buffer["section"] = active_section
+                    buffer["subsection"] = None
+                    buffer["heading_level"] = 2
+                elif role in ("subsection", "subsubsection"):
+                    flush_buffer()
+                    active_subsection = heading
+                    buffer["chapter"] = active_chapter
+                    buffer["section"] = active_section
+                    buffer["subsection"] = active_subsection
+                    buffer["heading_level"] = 3 if role == "subsection" else 4
+                elif role == "structural":
+                    # Unrecognized real heading — start a new section conservatively
+                    flush_buffer()
+                    active_section = heading
+                    active_subsection = None
+                    buffer["chapter"] = active_chapter
+                    buffer["section"] = active_section
+                    buffer["subsection"] = None
+                    buffer["heading_level"] = 2
+                # role None / lead-in or continuation under current heading
+                buffer["lines"].extend(seg["lines"])
+                buffer["image_refs"].extend(seg["image_refs"])
+                if buffer["page_start"] is None:
+                    buffer["page_start"] = page_num
+                buffer["page_end"] = page_num
+
+        # Flush whatever's left
+        flush_buffer()
+
+        # Chapter title normalization. Three cases:
+        # 1. No chapter heading detected → use doc_title (the caller's title).
+        # 2. Detected heading is just a generic marker like "Unit 3" or
+        #    "Chapter 6" (no descriptive text) → upgrade to doc_title so the
+        #    chapter name is meaningful to users and to list_chapter_contents.
+        # 3. Detected heading already has descriptive text → keep as-is.
+        import re as _re
+        GENERIC_MARKER_RE = _re.compile(
+            r"^(unit|chapter|module|part|lesson)\s+\w+$", _re.IGNORECASE
+        )
+
+        def _is_generic_marker(s: str) -> bool:
+            return bool(s and GENERIC_MARKER_RE.match(s.strip()))
+
+        if blocks:
+            distinct_chapters = {b.chapter_title for b in blocks if b.chapter_title}
+            # Case 1: nothing detected
+            if not distinct_chapters:
+                fallback = doc_title or next(
+                    (b.section_title for b in blocks if b.section_title), None
+                ) or "Document"
+                for b in blocks:
+                    if not b.chapter_title:
+                        b.chapter_title = fallback
+            # Case 2: single generic marker — upgrade to doc_title
+            elif (
+                doc_title
+                and len(distinct_chapters) == 1
+                and _is_generic_marker(next(iter(distinct_chapters)))
+            ):
+                for b in blocks:
+                    b.chapter_title = doc_title
+
+        return blocks, image_index
+
     def _extract_code_blocks(self, text: str) -> List[Dict]:
         """Extract code blocks with language detection and descriptions."""
         from lib.voice_optimizer import code_to_speech
@@ -2167,16 +2621,29 @@ class IngestionPipeline:
         self,
         content_blocks: List[ContentBlock],
         parallel_questions: bool = True,
-        max_workers: int = 4
+        max_workers: int = 4,
+        extract_concepts: bool = True,
+        generate_questions: bool = True,
     ) -> List[ContentBlock]:
         """
-        Enrich content blocks with embeddings and questions.
-        Uses parallel processing for significant speedup.
+        Enrich content blocks with embeddings, concepts, and questions.
+
+        The three steps are independently gated:
+          - Embeddings: always run (required for retrieval)
+          - Concepts: gated by `extract_concepts` (default True). Populates
+            `block.concepts` with name + type + description + prerequisites.
+            Prerequisites are extracted but only WRITTEN to Neo4j when persist
+            is called with `write_prerequisites=True` (CLAT-LR-only setting).
+          - Questions: gated by `generate_questions` (default True). Skip when
+            you only want a searchable corpus and not exam questions.
 
         Args:
             content_blocks: List of ContentBlocks to enrich
-            parallel_questions: Whether to generate questions in parallel
-            max_workers: Max concurrent question generation workers
+            parallel_questions: Whether to use ThreadPoolExecutor (parallel) vs
+                sequential. Misleading legacy name — applies to concepts too.
+            max_workers: Max concurrent worker threads
+            extract_concepts: Whether to extract concepts via LLM (default True)
+            generate_questions: Whether to generate exam questions (default True)
         """
         from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -2208,31 +2675,38 @@ class IngestionPipeline:
 
         print(f"   ✅ All embeddings done in {time.time() - embed_start:.2f}s")
 
-        # Step 3: Extract concepts first (parallel across blocks), then generate questions with concept names
-        if parallel_questions:
-            # Step 3a: Extract concepts in parallel
-            print(f"🧠 Extracting concepts for {len(content_blocks)} blocks in parallel (max {max_workers} workers)...")
+        # Step 3a: Concept extraction — independent of question generation.
+        if extract_concepts:
+            print(f"🧠 Extracting concepts for {len(content_blocks)} blocks ({'parallel' if parallel_questions else 'sequential'}, max {max_workers} workers)...")
             concept_start = time.time()
 
-            def extract_concepts_for_block(block_idx: int) -> tuple:
+            def extract_for_block(block_idx: int) -> tuple:
                 block = content_blocks[block_idx]
                 concepts = self._extract_concepts(block)
                 print(f"   ✅ Block {block_idx + 1}: {len(concepts)} concepts")
                 return block_idx, concepts
 
-            with ThreadPoolExecutor(max_workers=max_workers) as executor:
-                futures = [executor.submit(extract_concepts_for_block, i) for i in range(len(content_blocks))]
-                for future in as_completed(futures):
-                    idx, concepts = future.result()
-                    content_blocks[idx].concepts = concepts
+            if parallel_questions:
+                with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                    futures = [executor.submit(extract_for_block, i) for i in range(len(content_blocks))]
+                    for future in as_completed(futures):
+                        idx, concepts = future.result()
+                        content_blocks[idx].concepts = concepts
+            else:
+                for i in range(len(content_blocks)):
+                    _, concepts = extract_for_block(i)
+                    content_blocks[i].concepts = concepts
 
             print(f"   ✅ All concepts extracted in {time.time() - concept_start:.2f}s")
+        else:
+            print("🧠 Concept extraction skipped (extract_concepts=False)")
 
-            # Step 3b: Generate questions in parallel (with concept names for tagging)
-            print(f"❓ Generating questions for {len(content_blocks)} blocks in parallel (max {max_workers} workers)...")
+        # Step 3b: Question generation — independent of concept extraction.
+        if generate_questions:
+            print(f"❓ Generating questions for {len(content_blocks)} blocks ({'parallel' if parallel_questions else 'sequential'}, max {max_workers} workers)...")
             question_start = time.time()
 
-            def generate_questions_for_block(block_idx: int) -> tuple:
+            def gen_for_block(block_idx: int) -> tuple:
                 block = content_blocks[block_idx]
                 start = time.time()
                 concept_names = [c["name"] for c in block.concepts] if block.concepts else []
@@ -2241,22 +2715,20 @@ class IngestionPipeline:
                 print(f"   ✅ Block {block_idx + 1}: {len(questions)} questions in {elapsed:.1f}s")
                 return block_idx, questions
 
-            with ThreadPoolExecutor(max_workers=max_workers) as executor:
-                futures = [executor.submit(generate_questions_for_block, i) for i in range(len(content_blocks))]
-                for future in as_completed(futures):
-                    idx, questions = future.result()
-                    content_blocks[idx].questions = questions
+            if parallel_questions:
+                with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                    futures = [executor.submit(gen_for_block, i) for i in range(len(content_blocks))]
+                    for future in as_completed(futures):
+                        idx, questions = future.result()
+                        content_blocks[idx].questions = questions
+            else:
+                for i in range(len(content_blocks)):
+                    _, questions = gen_for_block(i)
+                    content_blocks[i].questions = questions
 
             print(f"   ✅ All questions done in {time.time() - question_start:.2f}s")
         else:
-            # Sequential fallback
-            for i, block in enumerate(content_blocks):
-                question_start = time.time()
-                print(f"❓ Generating questions + concepts for block {i+1}/{len(content_blocks)}...")
-                block.concepts = self._extract_concepts(block)
-                concept_names = [c["name"] for c in block.concepts] if block.concepts else []
-                block.questions = self._generate_questions(block, concept_names=concept_names)
-                print(f"   ✅ Done in {time.time() - question_start:.2f}s ({len(block.questions)} questions, {len(block.concepts)} concepts)")
+            print("❓ Question generation skipped (generate_questions=False)")
 
         # Step 4: Pre-compute concept embeddings (outside Neo4j transactions)
         all_concepts = [(i, c) for i, b in enumerate(content_blocks) for c in b.concepts]
@@ -2291,6 +2763,123 @@ class IngestionPipeline:
         if block.table_descriptions:
             components.append("\n".join(block.table_descriptions))
         return "\n\n".join(components)
+
+    def _generate_context_prefix(self, block: ContentBlock, doc_title: str = "", max_retries: int = 1) -> str:
+        """Generate a 2-3 sentence situating context for a chunk (Anthropic Contextual Retrieval).
+
+        The prefix is prepended to combined_context before embedding so the
+        embedding captures the chunk's place in the document. Empty string on
+        failure — caller falls back to plain text embedding.
+
+        Gated by RAG_INGEST_CONTEXT_PREFIX (default '1' = on).
+        """
+        if os.getenv("RAG_INGEST_CONTEXT_PREFIX", "1") != "1":
+            return ""
+
+        import httpx
+
+        prompt = f"""You are writing a short retrieval hint that situates a chunk inside a larger document.
+
+DOCUMENT: {doc_title or 'Untitled'}
+CHAPTER: {block.chapter_title or 'Unknown'}
+SECTION: {block.section_title or 'Unknown'}
+CONTENT TYPE: {getattr(block, 'content_type', 'narrative')}
+
+CHUNK:
+{(block.text_content or '')[:1500]}
+
+In 2-3 plain sentences (max 60 words), describe:
+1. What this chunk is about in plain language
+2. Where it sits in the document (chapter/section)
+3. The key concept(s) or entities it discusses
+
+Output ONLY the hint, no preamble, no markdown, no quotes."""
+
+        # Cerebras llama-3.3-70b first (much higher RPM than Groq), Groq fallback,
+        # OpenAI as final backstop. Groq's free tier silently empties responses on
+        # the 13th-ish concurrent call which gave us 12/194 stragglers earlier.
+        for attempt in range(max_retries + 1):
+            try:
+                if CEREBRAS_API_KEY:
+                    api_url = CEREBRAS_URL
+                    api_key = CEREBRAS_API_KEY
+                    # Use the *Instruct* variant — gpt-oss-120b is a reasoning model
+                    # and burns max_tokens on internal reasoning before emitting content.
+                    model = "qwen-3-235b-a22b-instruct-2507"
+                elif GROQ_API_KEY:
+                    api_url = GROQ_URL
+                    api_key = GROQ_API_KEY
+                    model = "llama-3.3-70b-versatile"
+                else:
+                    api_url = "https://api.openai.com/v1/chat/completions"
+                    api_key = os.getenv("OPENAI_API_KEY")
+                    model = "gpt-4.1-mini"
+
+                response = httpx.post(
+                    api_url,
+                    headers={
+                        "Authorization": f"Bearer {api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": model,
+                        "messages": [
+                            {"role": "system", "content": "You write concise retrieval hints. Output plain text only — no markdown, no preamble, no quotes."},
+                            {"role": "user", "content": prompt},
+                        ],
+                        "max_tokens": 200,
+                        "temperature": 0.2,
+                    },
+                    timeout=30.0,
+                )
+                if response.status_code == 429:
+                    time.sleep(2 ** attempt)
+                    continue
+                if response.status_code != 200:
+                    return ""
+                text = response.json()["choices"][0]["message"]["content"]
+                # Strip Qwen3 thinking tags. Handle both fully-closed `<think>..</think>`
+                # and the unclosed-when-truncated case (drop everything before the close
+                # if any, otherwise drop the whole thing if it's still inside <think>).
+                import re as _re
+                text = _re.sub(r"<think>.*?</think>", "", text, flags=_re.DOTALL)
+                if "<think>" in text:
+                    # Unclosed thinking block — fall back: keep nothing of the think,
+                    # take whatever came after the close-tag if it leaked.
+                    after = text.split("</think>", 1)
+                    text = after[1] if len(after) > 1 else ""
+                text = text.strip()
+                # Strip wrapping quotes / markdown if any
+                text = text.strip().strip('"').strip("'").strip()
+                # Hard cap: keep prefix tight to avoid blowing the chunk budget
+                if len(text) > 600:
+                    text = text[:600].rsplit(".", 1)[0] + "."
+                return text
+            except Exception as e:
+                if attempt < max_retries:
+                    time.sleep(1)
+                    continue
+                print(f"   ⚠️ context prefix failed for chunk {block.chunk_index}: {e}")
+        return ""
+
+    def _generate_context_prefixes_parallel(self, blocks: List[ContentBlock], doc_title: str = "", workers: int = 6) -> None:
+        """Populate block.context_prefix in parallel for a batch of chunks."""
+        if os.getenv("RAG_INGEST_CONTEXT_PREFIX", "1") != "1":
+            return
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            futures = {ex.submit(self._generate_context_prefix, b, doc_title): b for b in blocks}
+            done = 0
+            for fut in as_completed(futures):
+                block = futures[fut]
+                try:
+                    block.context_prefix = fut.result() or ""
+                except Exception as e:
+                    block.context_prefix = ""
+                    print(f"   ⚠️ prefix worker error on chunk {block.chunk_index}: {e}")
+                done += 1
+                if done % 10 == 0:
+                    print(f"   ...{done}/{len(blocks)} prefixes generated")
 
     def _extract_concepts(self, block: ContentBlock, max_retries: int = 1) -> List[dict]:
         """
@@ -2330,23 +2919,50 @@ Prerequisites should be concept names that appear in this same document (or foun
 Output ONLY valid JSON:
 {{"concepts": [{{"name": "...", "type": "definition|theorem|procedure|formula|principle|term", "description": "1-2 sentence summary", "difficulty_level": "basic|intermediate|advanced", "prerequisites": ["concept name", ...]}}]}}"""
 
+        # Concept extraction is on the ingestion-critical path (downstream
+        # retrieval depends on Concept + TEACHES). Use OpenAI gpt-4.1-mini as
+        # primary — JSON-mode support, no reasoning tokens, reliable. Fall
+        # back to Cerebras (non-reasoning Qwen instruct) then Groq llama.
+        # Don't downgrade this back to qwen/qwen3-32b — it's a reasoning
+        # model that silently empties responses on the 2nd parallel call.
+        OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+        if OPENAI_API_KEY:
+            api_url = "https://api.openai.com/v1/chat/completions"
+            api_key = OPENAI_API_KEY
+            model = "gpt-4.1-mini"
+            use_json_mode = True
+        elif CEREBRAS_API_KEY:
+            api_url = CEREBRAS_URL
+            api_key = CEREBRAS_API_KEY
+            model = "qwen-3-235b-a22b-instruct-2507"
+            use_json_mode = False
+        else:
+            api_url = GROQ_URL
+            api_key = GROQ_API_KEY
+            model = "llama-3.3-70b-versatile"
+            use_json_mode = False
+
         for attempt in range(max_retries + 1):
             try:
+                body = {
+                    "model": model,
+                    "messages": [
+                        {"role": "system", "content": "You are an educational content analyst. Output valid JSON only."},
+                        {"role": "user", "content": prompt}
+                    ],
+                    "max_tokens": 3000,
+                    "temperature": 0.2,
+                }
+                if use_json_mode:
+                    body["response_format"] = {"type": "json_object"}
+
                 response = httpx.post(
-                    GROQ_URL,
+                    api_url,
                     headers={
-                        "Authorization": f"Bearer {GROQ_API_KEY}",
+                        "Authorization": f"Bearer {api_key}",
                         "Content-Type": "application/json"
                     },
-                    json={
-                        "model": "qwen/qwen3-32b",
-                        "messages": [
-                            {"role": "system", "content": "You are an educational content analyst. Output valid JSON only."},
-                            {"role": "user", "content": prompt}
-                        ],
-                        "max_tokens": 3000,
-                        "temperature": 0.2
-                    },
+                    json=body,
                     timeout=60.0
                 )
 
@@ -2360,7 +2976,7 @@ Output ONLY valid JSON:
 
                 text = response.json()["choices"][0]["message"]["content"]
 
-                # Strip Qwen3 thinking tags if present
+                # Strip thinking tags if present (defensive — gpt-4.1-mini doesn't emit them)
                 import re as _re
                 text = _re.sub(r'<think>.*?</think>', '', text, flags=_re.DOTALL).strip()
 
@@ -2462,7 +3078,8 @@ When creating questions about a figure:
   orientation)
 - BAD: "Look at Figure 1. Which chamber receives oxygenated blood from
   the lungs?" (vague — describe the figure instead)
-- At least 1-2 questions should test understanding of the figures if they contain educational content
+- At least 1-2 questions should test understanding of the figures if they
+  contain educational content.
 """
 
         # Topic info for context
@@ -2793,9 +3410,12 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
         Caption multiple images in parallel, classify their type, and tag
         whether they are educationally relevant.
 
-        Non-educational images (logos, watermarks, page furniture) are kept
-        in image_urls/captions for context but excluded from figure_map
-        upstream so QP gen never generates questions for them.
+        The Mistral OCR path used to upload + caption + figure-map every
+        image the model returned, including page footers, logos, watermarks,
+        and decorative borders. Those then became candidates for question
+        generation. EDUCATIONAL=no images are kept in R2 (so the original
+        document still renders) but excluded from figure_map upstream so
+        QP gen never sees them.
 
         Returns:
             List of tuples: (caption, image_type, is_educational)
@@ -2902,7 +3522,13 @@ DESCRIPTION: [your description]"""
         )
     
     def _create_content_block(self, tx, payload: dict):
-        """Create ContentBlock node with embeddings, hierarchy, and rich metadata"""
+        """Create ContentBlock node with embeddings, hierarchy, and rich metadata.
+
+        Uses MERGE with both ON CREATE SET (full insert) and ON MATCH SET
+        (re-ingest path) so re-running ingestion on an existing doc actually
+        refreshes the embedding, combined_context and context_prefix.
+        Without ON MATCH SET, MERGE leaves stale embeddings on existing blocks.
+        """
         tx.run(
             """
             MATCH (d:Document {documentId: $doc_id})
@@ -2911,6 +3537,7 @@ DESCRIPTION: [your description]"""
                 cb.chunk_index = $chunk_index,
                 cb.text_content = $text_content,
                 cb.combined_context = $combined_context,
+                cb.context_prefix = $context_prefix,
                 cb.page_from = $page_from,
                 cb.page_to = $page_to,
                 cb.page_start = $page_start,
@@ -2933,7 +3560,18 @@ DESCRIPTION: [your description]"""
                 cb.procedure_steps = $procedure_steps,
                 cb.equations = $equations,
                 cb.code_blocks = $code_blocks,
-                cb.tables = $tables
+                cb.tables = $tables,
+                cb.created_at = datetime()
+            ON MATCH SET
+                cb.text_content = $text_content,
+                cb.combined_context = $combined_context,
+                cb.context_prefix = $context_prefix,
+                cb.embedding = $embedding,
+                cb.chapter_title = $chapter_title,
+                cb.section_title = $section_title,
+                cb.heading_level = $heading_level,
+                cb.content_type = $content_type,
+                cb.updated_at = datetime()
             MERGE (d)-[:HAS_CONTENT_BLOCK]->(cb)
             """,
             **payload
@@ -2997,10 +3635,16 @@ DESCRIPTION: [your description]"""
                 block_ids=block_ids
             )
 
-    def _create_concept_nodes(self, tx, block_id: str, concepts: List[dict], doc_id: str):
+    def _create_concept_nodes(self, tx, block_id: str, concepts: List[dict], doc_id: str, write_prerequisites: bool = False):
         """
-        Create Concept nodes and TEACHES/REQUIRES relationships for a ContentBlock.
-        Concepts are atomic knowledge units linked to the content that teaches them.
+        Create Concept nodes and TEACHES relationships for a ContentBlock.
+
+        `write_prerequisites` (default False) — when True, also writes
+        `Concept-[:REQUIRES]->Concept` edges from the LLM-extracted prerequisite
+        names. **Default is False because LLM-extracted prerequisites over
+        arbitrary user-uploaded docs hallucinate.** Hand-curated prerequisite
+        chains belong to CLAT-LR (which uses its own Cypher in
+        `clat_content_generator.py`, not this function).
         """
         from datetime import datetime
 
@@ -3055,19 +3699,22 @@ DESCRIPTION: [your description]"""
             )
 
         # Create prerequisite relationships (REQUIRES) within the same document
-        for concept in concepts:
-            for prereq_name in concept.get("prerequisites", []):
-                tx.run(
-                    """
-                    MATCH (c1:Concept {name: $name, doc_id: $doc_id})
-                    MATCH (c2:Concept {name: $prereq_name, doc_id: $doc_id})
-                    WHERE c1 <> c2
-                    MERGE (c1)-[:REQUIRES]->(c2)
-                    """,
-                    name=concept["name"],
-                    prereq_name=prereq_name,
-                    doc_id=doc_id
-                )
+        # ONLY when explicitly opted in. Default off — auto-extracted prerequisites
+        # over arbitrary uploads hallucinate. CLAT-LR has its own Cypher path.
+        if write_prerequisites:
+            for concept in concepts:
+                for prereq_name in concept.get("prerequisites", []):
+                    tx.run(
+                        """
+                        MATCH (c1:Concept {name: $name, doc_id: $doc_id})
+                        MATCH (c2:Concept {name: $prereq_name, doc_id: $doc_id})
+                        WHERE c1 <> c2
+                        MERGE (c1)-[:REQUIRES]->(c2)
+                        """,
+                        name=concept["name"],
+                        prereq_name=prereq_name,
+                        doc_id=doc_id
+                    )
 
     def _create_question_nodes(self, tx, block_id: str, questions: List, doc_id: str):
         """
@@ -3198,8 +3845,14 @@ DESCRIPTION: [your description]"""
                     "doc_id": doc_id,
                     "block_id": block_id,
                     "chunk_index": i,
-                    "text_content": block.text_content[:5000],  # Truncate long text
-                    "combined_context": block.combined_context[:5000],
+                    # Truncation caps. The old 5000 silently dropped second-half
+                    # of any topic-merged section (e.g., section spans pages 10-13
+                    # → goitre/dwarfism content sat past 5000 chars and was lost).
+                    # 24000 fits typical textbook sections AND stays well under
+                    # text-embedding-3-small's ~32k char limit.
+                    "text_content": block.text_content[:24000],
+                    "combined_context": block.combined_context[:24000],
+                    "context_prefix": getattr(block, "context_prefix", "") or "",
                     "page_from": page_from,
                     "page_to": page_to,
                     "page_start": block_page_start,  # First page of topic
@@ -3377,7 +4030,6 @@ DESCRIPTION: [your description]"""
         if generate_questions:
             print("⏳ Phase 5: Enrichment (embeddings + questions)...")
             content_blocks = self.enrich_content_blocks(content_blocks)
-
             print(f"✅ Phase 5 complete\n")
         else:
             # Still generate embeddings even if no questions
@@ -3452,7 +4104,11 @@ DESCRIPTION: [your description]"""
         doc_id: str,
         user_id: str,
         title: str = None,
-        chunk_size: int = 6000,
+        # 6000 was too coarse: at 6k chars, multiple subsections (e.g., 6.1.1
+        # and 6.1.2) often share a single raw chunk, which forces the hierarchy
+        # LLM to merge them. 1800 keeps each raw chunk roughly subsection-sized
+        # so the hierarchy detector can split by leaf node.
+        chunk_size: int = 1800,
         generate_questions: bool = True
     ) -> dict:
         """
@@ -3498,7 +4154,113 @@ DESCRIPTION: [your description]"""
         if not title:
             title = Path(file_path).stem
 
-        # ===== Phase 1: Text extraction (multi-format) =====
+        # ===== Mistral OCR (default PDF path) =====
+        # Single API call replaces Phase 1 (text) + Phase 2 (images) + Phase 3
+        # (LLM hierarchy) + Phase 4 (image-to-chunk matching). Auto-falls back
+        # to the legacy PyMuPDF + LLM-hierarchy path if Mistral errors or if
+        # MISTRAL_API_KEY isn't configured.
+        use_mistral_ocr = ext == '.pdf' and bool(MISTRAL_API_KEY)
+        if use_mistral_ocr:
+            print(f"⏳ Phase 1-4 (Mistral OCR fast path)...")
+            try:
+                ocr_data = mistral_ocr_extract_pdf(file_path, include_image_base64=True)
+                ocr_pages = ocr_data.get("pages", [])
+                temp_blocks, image_index = self._build_blocks_from_mistral_pages(
+                    ocr_pages, doc_id, doc_title=title,
+                )
+                # Build pages_text from per-page markdown for downstream metrics
+                pages_text = [p.get("markdown", "") for p in ocr_pages]
+                images_by_page = {}
+                images_before_vision = sum(len(p.get("images", []) or []) for p in ocr_pages)
+                images_after_vision = sum(len(b.image_urls) for b in temp_blocks)
+                # Skip the legacy phases by jumping past them
+                print(
+                    f"✅ Mistral OCR fast path complete: "
+                    f"{len(ocr_pages)} pages → {len(temp_blocks)} blocks  "
+                    f"({images_before_vision} images extracted, {images_after_vision} attached)\n"
+                )
+                # Filter empty blocks
+                pre_filter = len(temp_blocks)
+                temp_blocks = [b for b in temp_blocks if b.text_content and b.text_content.strip()]
+                skipped_empty = pre_filter - len(temp_blocks)
+                if skipped_empty:
+                    print(f"   ⚠️  Filtered {skipped_empty} empty blocks")
+                # Run the same content-detector enrichment the legacy path runs
+                from lib.content_detector import detect_content_type, extract_definitions, extract_procedure_steps
+                from lib.math_to_speech import extract_equations
+                for block in temp_blocks:
+                    block.content_type = detect_content_type(block.text_content).value
+                    if block.content_type == "definition" or "definition" in block.text_content.lower():
+                        block.definitions = extract_definitions(block.text_content)
+                    if block.content_type == "procedure":
+                        block.procedure_steps = extract_procedure_steps(block.text_content)
+                    # Mistral emits clean LaTeX in markdown — extract_equations will now find real math
+                    block.equations = extract_equations(block.text_content)
+                    block.code_blocks = self._extract_code_blocks(block.text_content)
+                # Phase 5a: Contextual prefix
+                if os.getenv("RAG_INGEST_CONTEXT_PREFIX", "1") == "1":
+                    print("⏳ Phase 5a: Contextual prefix generation...")
+                    self._generate_context_prefixes_parallel(temp_blocks, doc_title=title or "")
+                    populated = sum(1 for b in temp_blocks if b.context_prefix)
+                    print(f"✅ Phase 5a complete ({populated}/{len(temp_blocks)} prefixes generated)\n")
+                # Phase 5: Embeddings + Concepts (+ Questions)
+                print(f"⏳ Phase 5: Embeddings + Concepts{' + Questions' if generate_questions else ''} (parallel)...")
+                for block in temp_blocks:
+                    block.combined_context = build_combined_context_with_figures(block)
+                temp_blocks = self.enrich_content_blocks(
+                    temp_blocks,
+                    parallel_questions=True,
+                    extract_concepts=True,
+                    generate_questions=generate_questions,
+                )
+                print("✅ Phase 5 complete\n")
+                # Phase 6: persist
+                print("⏳ Phase 6: Neo4j Persistence...")
+                doc_meta = {
+                    "user_id": user_id,
+                    "doc_id": doc_id,
+                    "title": title,
+                    "source": Path(file_path).name,
+                }
+                self.persist_to_neo4j(doc_id, doc_meta, temp_blocks)
+                print(f"✅ Phase 6 complete\n")
+                # Build summary
+                total_elapsed = time.time() - total_start
+                total_questions = sum(len(b.questions) for b in temp_blocks)
+                total_images = sum(len(b.image_urls) for b in temp_blocks)
+                chapters = set(b.chapter_title for b in temp_blocks if b.chapter_title)
+                sections = set(b.section_title for b in temp_blocks if b.section_title)
+                summary = {
+                    "doc_id": doc_id,
+                    "title": title,
+                    "content_blocks": len(temp_blocks),
+                    "chapters": len(chapters),
+                    "sections": len(sections),
+                    "questions": total_questions,
+                    "images_extracted": images_before_vision,
+                    "images_uploaded": len(image_index),
+                    "images_matched": total_images,
+                    "page_count": len(pages_text),
+                    "skipped_empty_blocks": skipped_empty,
+                    "orphan_chunks": 0,
+                    "image_description_failures": 0,
+                    "elapsed_seconds": round(total_elapsed, 2),
+                    "pipeline": "fast-mistral-ocr",
+                }
+                print(f"{'='*60}")
+                print(f"✅ Mistral-OCR Ingestion Complete!")
+                print(f"   📦 Blocks: {summary['content_blocks']}")
+                print(f"   📖 Chapters: {summary['chapters']}, Sections: {summary['sections']}")
+                print(f"   ❓ Questions: {summary['questions']}")
+                print(f"   🖼️  Images: {summary['images_extracted']} extracted, {summary['images_matched']} attached")
+                print(f"   ⏱️  Time: {total_elapsed:.2f}s ({total_elapsed/60:.1f} min)")
+                print(f"{'='*60}\n")
+                return summary
+            except Exception as e:
+                print(f"⚠️  Mistral OCR path failed: {type(e).__name__}: {e}")
+                print(f"   Falling back to legacy PyMuPDF + LLM-hierarchy path...\n")
+
+        # ===== Phase 1: Text extraction (multi-format) — legacy path =====
         print(f"⏳ Phase 1: Text Extraction ({ext})...")
 
         if ext == '.pdf':
@@ -3606,22 +4368,18 @@ DESCRIPTION: [your description]"""
         else:
             print("⏳ Phase 2: Skipped (image extraction is PDF-only)\n")
 
-        # ===== Phase 3: Create hierarchy with LLM =====
-        print("⏳ Phase 3: Hierarchy Creation (LLM)...")
-        # Create temporary ContentBlock-like objects for hierarchy function
-        temp_blocks = []
-        for chunk in chunks:
-            block = ContentBlock()
-            block.text_content = chunk["text"]
-            block.page_number = chunk["page_start"]
-            block.page_start = chunk["page_start"]
-            block.page_end = chunk["page_end"]
-            block.chunk_index = chunk["chunk_index"]
-            temp_blocks.append(block)
-
-        hierarchy = create_hierarchy_with_llm(temp_blocks)
-        temp_blocks = apply_hierarchy_to_chunks(temp_blocks, hierarchy)
-        print(f"✅ Phase 3 complete: Hierarchy applied\n")
+        # ===== Phase 3: Hierarchy detection + topic-level ContentBlock formation =====
+        # Sophisticated path: instead of just stamping section labels on the raw
+        # 4000-char chunks (which lets a single chunk straddle two sections and
+        # inherit just one label), we use the LLM hierarchy to MERGE chunks
+        # within the same section into one topic-pure ContentBlock. This is what
+        # the original ingest_document() path always did via
+        # create_topic_content_blocks(); the "fast" pipeline had silently
+        # dropped this step and was producing topically-mixed chunks.
+        print("⏳ Phase 3: Hierarchy Creation (LLM) + topic-level block formation...")
+        hierarchy = create_hierarchy_with_llm(chunks)
+        temp_blocks, _block_metrics = create_topic_content_blocks(chunks, hierarchy)
+        print(f"✅ Phase 3 complete: {len(chunks)} raw chunks → {len(temp_blocks)} topic-level blocks\n")
 
         # ===== Phase 3b: Filter empty blocks =====
         pre_filter = len(temp_blocks)
@@ -3658,24 +4416,33 @@ DESCRIPTION: [your description]"""
         else:
             print("⏳ Phase 4: Skipped (no images)\n")
 
-        # ===== Phase 5: Embeddings + Questions (parallel) =====
-        if generate_questions:
-            print("⏳ Phase 5: Embeddings + Questions (parallel)...")
-            # Build combined context WITH figure descriptions for QP generation
-            for block in temp_blocks:
-                block.combined_context = build_combined_context_with_figures(block)
-
-            temp_blocks = self.enrich_content_blocks(temp_blocks, parallel_questions=True)
-            # Note: image linking now happens inside _generate_questions via figure_ref
-            print(f"✅ Phase 5 complete\n")
+        # ===== Phase 5a: Contextual prefix generation (parallel) =====
+        # Anthropic Contextual Retrieval — adds 2-3 sentence situating context
+        # per chunk before embedding. Gated by RAG_INGEST_CONTEXT_PREFIX env.
+        if os.getenv("RAG_INGEST_CONTEXT_PREFIX", "1") == "1":
+            print("⏳ Phase 5a: Contextual prefix generation...")
+            self._generate_context_prefixes_parallel(temp_blocks, doc_title=title or "")
+            populated = sum(1 for b in temp_blocks if b.context_prefix)
+            print(f"✅ Phase 5a complete ({populated}/{len(temp_blocks)} prefixes generated)\n")
         else:
-            # Just generate embeddings
-            print("⏳ Phase 5: Embeddings only...")
-            for block in temp_blocks:
-                block.combined_context = build_combined_context_with_figures(block)
-                if block.combined_context:
-                    block.embeddings = embed_text(block.combined_context)
-            print(f"✅ Phase 5 complete\n")
+            print("⏳ Phase 5a: Skipped (RAG_INGEST_CONTEXT_PREFIX=0)\n")
+
+        # ===== Phase 5: Embeddings + Concepts (+ optional Questions) =====
+        # Always: build combined_context, embed, extract concepts.
+        # Questions are gated by the user-facing `generate_questions` flag,
+        # but concepts are extracted regardless because they power retrieval
+        # (TEACHES edges + concept-aware multi-hop in chat).
+        print(f"⏳ Phase 5: Embeddings + Concepts{' + Questions' if generate_questions else ''} (parallel)...")
+        for block in temp_blocks:
+            block.combined_context = build_combined_context_with_figures(block)
+
+        temp_blocks = self.enrich_content_blocks(
+            temp_blocks,
+            parallel_questions=True,
+            extract_concepts=True,
+            generate_questions=generate_questions,
+        )
+        print("✅ Phase 5 complete\n")
 
         # ===== Phase 6: Persist to Neo4j =====
         print("⏳ Phase 6: Neo4j Persistence...")

@@ -121,6 +121,9 @@ async def send_question_data(room, question: dict, index: int, total: int,
         "passage_text": question.get("passage_text") or None,
         "passage_chapter": question.get("passage_chapter") or None,
         "passage_section": question.get("passage_section") or None,
+        # Static highlight: question authors mark the passage span this
+        # question is testing. Frontend wraps the match in <mark>.
+        "passage_highlight": question.get("passage_highlight") or None,
     }
     if p_num is not None:
         payload["passage_number"] = p_num
@@ -251,11 +254,14 @@ async def monitor_credit_limit(
     shutdown_event: asyncio.Event,
     tracker: ConnectedTimeTracker = None,
     dg_ws=None,
+    product: str = "WORKSPACE",
 ):
     """
     Background task to monitor user's remaining voice minutes.
     Warns at 2 minutes remaining, force-ends at 0.
     Uses local ConnectedTimeTracker to avoid DB reads every cycle.
+
+    `product` selects which Entitlement row to check ("CLAT" or "WORKSPACE").
     """
     from credits import check_voice_minutes, calculate_session_minutes
 
@@ -269,7 +275,7 @@ async def monitor_credit_limit(
                 break
 
             # Get user's remaining minutes (1 DB query)
-            has_credits, remaining_minutes = check_voice_minutes(user_id)
+            has_credits, remaining_minutes = check_voice_minutes(user_id, product)
 
             # Get current session time from local tracker (no DB query)
             total_seconds = tracker.get_total_seconds() if tracker else 0
@@ -368,6 +374,7 @@ async def start_exam_agent(
     user_id: str = None,
     language: str = "en",
     exam_type: str = "general",
+    product: str = "WORKSPACE",
 ):
     """
     Exam agent that joins a LiveKit room, listens to student audio,
@@ -518,9 +525,12 @@ async def start_exam_agent(
     # Start credit monitoring if session_id and user_id provided
     if session_id and user_id:
         asyncio.create_task(
-            monitor_credit_limit(session_id, user_id, room, audio_source, region, shutdown_event, tracker, dg_ws=dg_ws)
+            monitor_credit_limit(
+                session_id, user_id, room, audio_source, region,
+                shutdown_event, tracker, dg_ws=dg_ws, product=product,
+            )
         )
-        print(f"📊 Credit monitor started for session {session_id}")
+        print(f"📊 Credit monitor started for session {session_id} ({product})")
 
     async def handle_reconnect_timeout():
         """Called when reconnection grace period expires."""
@@ -549,8 +559,8 @@ async def start_exam_agent(
                     from credits import deduct_voice_minutes, calculate_session_minutes
                     minutes = calculate_session_minutes(session.data.get("totalConnectedSeconds", 0))
                     if minutes > 0:
-                        deduct_voice_minutes(user_id, minutes)
-                        print(f"💳 Deducted {minutes} minutes for abandoned session")
+                        deduct_voice_minutes(user_id, minutes, product)
+                        print(f"💳 Deducted {minutes} minutes for abandoned session ({product})")
 
                     supabase.table("ExamSession").update(with_updated_at({
                         "creditsDeducted": True,

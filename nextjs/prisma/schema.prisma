@@ -20,50 +20,106 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Usage (merged from UserCredits table)
-  voiceMinutesUsed   Int @default(0)
-  chatMessagesUsed   Int @default(0)
-  pagesUsed          Int @default(0)
-  voiceMinutesLimit  Int @default(15)   // Free tier: 1 short exam
-  chatMessagesLimit  Int @default(100)  // Free tier default (100 for testing)
-  pagesLimit         Int @default(3)    // Free tier: 1 small doc
-
   // Geo-based settings
-  region             String @default("india")  // "india" or "global" - affects pricing & TTS
+  region String @default("india") // "india" or "global" - affects pricing & TTS
+
+  // Quotas live on Entitlement(userId, product). User is identity-only.
 
   // Relations
-  documents    Document[]
+  entitlements   Entitlement[]
+  documents      Document[]
   questionPapers QuestionPaper[]
-  examSessions ExamSession[]
-  learnSessions LearnSession[]
-  transactions Transaction[]
+  examSessions   ExamSession[]
+  learnSessions  LearnSession[]
+  transactions   Transaction[]
+  chatThreads    ChatThread[]
 
   @@index([email])
+}
+
+// ========== PRODUCTS, PLANS, ENTITLEMENTS ==========
+
+enum Product {
+  CLAT
+  WORKSPACE
+}
+
+model Plan {
+  id          String  @id // "clat-2027", "workspace-starter-in", etc.
+  product     Product
+  code        String // "clat-2027", "starter", "topup", "free-trial"
+  displayName String
+  region      String  @default("universal") // "india" | "global" | "universal"
+
+  priceMinor Int // paise (INR) or cents (USD); 0 for free tier
+  currency   String // "INR" | "USD"
+
+  // What this plan grants
+  voiceMinutes   Int       @default(0)
+  pages          Int       @default(0) // workspace only
+  chatMessages   Int       @default(0) // -1 = unlimited (CLAT)
+  termDays       Int? // null = no expiry (workspace credit pack)
+  validUntilDate DateTime? // alternative: hard date (CLAT 2027 cohort)
+
+  active Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions Transaction[]
+
+  @@unique([product, code, region])
+  @@index([product, active])
+}
+
+model Entitlement {
+  id     String  @id @default(uuid())
+  userId String
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product
+
+  // Stacking quotas — purchases add to *Granted; usage adds to *Used
+  voiceMinutesGranted Int @default(0)
+  voiceMinutesUsed    Int @default(0)
+  pagesGranted        Int @default(0)
+  pagesUsed           Int @default(0)
+  chatMessagesGranted Int @default(0) // -1 = unlimited
+  chatMessagesUsed    Int @default(0)
+
+  // CLAT term-pass: 2027-05-01. Workspace credit-pack: null.
+  validUntil DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, product])
+  @@index([userId])
 }
 
 // ========== DOCUMENTS ==========
 
 model Document {
-  id        String         @id @default(uuid())
-  title     String
-  fileKey   String         // R2/S3 storage key
-  fileName  String?        // Original filename
-  fileSize  Int?           // Size in bytes
-  mimeType  String?        // application/pdf, etc.
-  pageCount Int?
-  status    DocumentStatus @default(PENDING)
-  taskId    String?        // Celery task ID for processing
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
-  archivedAt DateTime?     // Soft delete - null means active
+  id         String         @id @default(uuid())
+  title      String
+  fileKey    String // R2/S3 storage key
+  fileName   String? // Original filename
+  fileSize   Int? // Size in bytes
+  mimeType   String? // application/pdf, etc.
+  pageCount  Int?
+  status     DocumentStatus @default(PENDING)
+  taskId     String? // Celery task ID for processing
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  archivedAt DateTime? // Soft delete - null means active
 
   // Relations
   userId String
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  examSessions ExamSession[]
-  learnSessions LearnSession[]
+  examSessions   ExamSession[]
+  learnSessions  LearnSession[]
   questionPapers QuestionPaper[]
+  chatThreads    ChatThread[]
 
   @@index([userId])
   @@index([status])
@@ -73,27 +129,29 @@ model Document {
 // ========== EXAM SESSIONS ==========
 
 model ExamSession {
-  id        String     @id @default(uuid())
-  threadId  String     @unique // LangGraph thread ID
-  mode      ExamMode   @default(EXAM)
-  status    ExamStatus @default(SCHEDULED)
-  language  String     @default("en")  // "en", "ta" (Tamil), "hi" (Hindi), etc.
+  id        String        @id @default(uuid())
+  threadId  String        @unique // LangGraph thread ID
+  mode      ExamMode      @default(EXAM)
+  status    ExamStatus    @default(SCHEDULED)
+  interface ExamInterface @default(VOICE) // VOICE (LiveKit) or TEXT (written mock)
+  language  String        @default("en") // "en", "ta" (Tamil), "hi" (Hindi), etc.
+  product   Product       @default(WORKSPACE) // drives runner theming + entitlement attribution
 
   // Timestamps
-  startedAt   DateTime?
-  endedAt     DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  startedAt DateTime?
+  endedAt   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   // Voice minutes tracking (for billing actual connected time)
-  totalConnectedSeconds Int       @default(0)  // Cumulative connected time
-  lastConnectedAt       DateTime?              // When user last connected to LiveKit
-  lastDisconnectedAt    DateTime?              // When user last disconnected
+  totalConnectedSeconds Int       @default(0) // Cumulative connected time
+  lastConnectedAt       DateTime? // When user last connected to LiveKit
+  lastDisconnectedAt    DateTime? // When user last disconnected
   creditsDeducted       Boolean   @default(false) // Prevents double credit deduction
 
   // Relations
-  userId     String
-  user       User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   documentId String
   document   Document @relation(fields: [documentId], references: [id])
@@ -113,26 +171,26 @@ model ExamSession {
 // ========== CORRECTION REPORTS ==========
 
 model CorrectionReport {
-  id        String   @id @default(uuid())
-  
+  id String @id @default(uuid())
+
   // Scoring
-  score     Int      // 0-100
-  grade     String   // A+, A, B+, B, C, D, F
-  
+  score Int // 0-100
+  grade String // A+, A, B+, B, C, D, F
+
   // Feedback arrays (stored as JSON)
-  strengths      String[]
-  weaknesses     String[]
+  strengths       String[]
+  weaknesses      String[]
   recommendations String[]
-  
+
   // Summary
-  summary   String   @db.Text
-  
+  summary String @db.Text
+
   // Full report data
   reportJson Json?
-  
+
   // Processing
-  taskId    String?  // Celery task ID
-  
+  taskId String? // Celery task ID
+
   createdAt DateTime @default(now())
 
   // Relations
@@ -143,36 +201,36 @@ model CorrectionReport {
 // ========== LEARN SESSIONS ==========
 
 model LearnSession {
-  id        String   @id @default(uuid())
-  threadId  String   @unique  // LangGraph thread ID
-  lpId      String   // Learn Pack ID (Redis key)
+  id       String @id @default(uuid())
+  threadId String @unique // LangGraph thread ID
+  lpId     String // Learn Pack ID (Redis key)
 
   // Summary (LLM-generated on cleanup)
-  title     String            // "Introduction to Photosynthesis"
-  summary   String   @db.Text // 2-3 sentence summary
+  title   String // "Introduction to Photosynthesis"
+  summary String @db.Text // 2-3 sentence summary
 
   // Topic Coverage
-  topicsCovered      String[]
-  topicsPlanned      Int       @default(0)
-  topicsCompleted    Int       @default(0)
+  topicsCovered   String[]
+  topicsPlanned   Int      @default(0)
+  topicsCompleted Int      @default(0)
 
   // Performance
-  overallUnderstanding Int     @default(0) // 0-100
-  strengths           String[]
-  areasToReview       String[]
+  overallUnderstanding Int      @default(0) // 0-100
+  strengths            String[]
+  areasToReview        String[]
 
   // Full report data
   summaryJson Json?
 
   // Meta
-  messageCount Int      @default(0)
+  messageCount Int                @default(0)
   status       LearnSessionStatus @default(ACTIVE)
-  createdAt    DateTime @default(now())
+  createdAt    DateTime           @default(now())
   completedAt  DateTime?
 
   // Relations
   userId String
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   documentId String?
   document   Document? @relation(fields: [documentId], references: [id])
@@ -183,75 +241,86 @@ model LearnSession {
 }
 
 enum LearnSessionStatus {
-  ACTIVE     // Session in progress
-  COMPLETED  // Session finished normally
-  ABANDONED  // User left without finishing
+  ACTIVE // Session in progress
+  COMPLETED // Session finished normally
+  ABANDONED // User left without finishing
 }
 
 // ========== TRANSACTIONS ==========
 
 model Transaction {
-  id                String            @id @default(uuid())
-  
+  id String @id @default(uuid())
+
   // Razorpay IDs
-  razorpayPaymentId String?           @unique
+  razorpayPaymentId String? @unique
   razorpayOrderId   String?
-  
+
   // Amount
-  amount   Int    // Amount in paise (39900 = ₹399)
+  amount   Int // Amount in paise (39900 = ₹399)
   currency String @default("INR")
-  
+
   // Status
   status TransactionStatus
   type   TransactionType
-  
+
+  // Product + plan attribution (nullable on legacy rows; required for new writes)
+  product Product?
+  planId  String?
+  plan    Plan?    @relation(fields: [planId], references: [id])
+
   // Metadata
   metadata Json?
-  
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   // Relations
   userId String
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([razorpayPaymentId])
   @@index([status])
+  @@index([product])
 }
 
 // ========== ENUMS ==========
 
 enum DocumentStatus {
-  PENDING    // Uploaded, not processed
+  PENDING // Uploaded, not processed
   PROCESSING // Currently being processed
-  READY      // Ready for use
-  FAILED     // Processing failed
+  READY // Ready for use
+  FAILED // Processing failed
 }
 
 enum ExamMode {
-  EXAM  // Strict exam mode
+  EXAM // Strict exam mode
   LEARN // Interactive learning mode
 }
 
+enum ExamInterface {
+  VOICE // LiveKit voice exam
+  TEXT // Written mock exam
+}
+
 enum ExamStatus {
-  SCHEDULED   // QP created, waiting to start
+  SCHEDULED // QP created, waiting to start
   IN_PROGRESS // Exam ongoing
-  COMPLETED   // Exam finished
-  ABANDONED   // User left without finishing
+  COMPLETED // Exam finished
+  ABANDONED // User left without finishing
 }
 
 enum TransactionStatus {
-  PENDING  // Awaiting payment
-  SUCCESS  // Payment successful
-  FAILED   // Payment failed
+  PENDING // Awaiting payment
+  SUCCESS // Payment successful
+  FAILED // Payment failed
   REFUNDED // Refunded
 }
 
 enum TransactionType {
-  PACK_PURCHASE  // One-time pack purchase
-  TOP_UP         // Extra credits purchase
-  REFUND         // Refund issued
+  PACK_PURCHASE // One-time pack purchase
+  TOP_UP // Extra credits purchase
+  REFUND // Refund issued
 }
 
 enum QPStatus {
@@ -262,35 +331,95 @@ enum QPStatus {
 }
 
 model QuestionPaper {
-  id        String   @id @default(uuid())
-  status    QPStatus @default(PENDING)
-  
+  id     String   @id @default(uuid())
+  status QPStatus @default(PENDING)
+
   // Params from qp_agent.py
   duration     Int
-  numQuestions Int      @default(10)
-  typeOfQp     String   @default("regular")
-  
+  numQuestions Int    @default(10)
+  typeOfQp     String @default("regular")
+
   // Configuration (Arrays stored as JSON/String[] since Postgres supports it)
-  difficulty    String[] 
+  difficulty    String[]
   bloomLevel    String[]
   questionTypes String[]
-  
+
   // Output Content
-  questions    Json?    // Full QP stored permanently here
-  
+  questions Json? // Full QP stored permanently here
+
   // Timestamps
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+
   // Relations
   documentId String
   document   Document @relation(fields: [documentId], references: [id])
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+
   examSessions ExamSession[]
 
   @@index([userId])
   @@index([documentId])
   @@index([status])
+}
+
+// ========== BETA WAITLIST ==========
+// Owned by supabase/migrations/20260314_add_beta_waitlist.sql. Declared here
+// so `prisma db push` doesn't try to drop it. snake_case column names match
+// the original SQL migration; @@map keeps the snake_case table name.
+model BetaWaitlist {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  source    String?  @default("clat")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("beta_waitlist")
+}
+
+// ========== CHAT THREADS ==========
+// Source-of-truth for multi-thread chat. Redis (LangGraph checkpointer)
+// is just a 24h TTL cache; on cold reopen we rehydrate by passing message
+// rows + summary fields as input to the graph. ChatMessage.id == BaseMessage.id
+// (the LangGraph reducer dedupes by id, so the round-trip is idempotent).
+
+model ChatThread {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Optional doc scope — null = general chat, non-null = study mode
+  documentId String?
+  document   Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  // Display
+  title String @default("New chat") // LLM-generated after first turn
+
+  // Mirrored from ChatState on each turn (rehydration needs these)
+  summary             String? @db.Text
+  workingContext      String? @db.Text
+  summaryMessageIndex Int     @default(0)
+
+  // Sort key for sidebar
+  lastMessageAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  messages ChatMessage[]
+
+  @@index([userId, lastMessageAt(sort: Desc)])
+}
+
+model ChatMessage {
+  id       String     @id @default(uuid()) // == LangGraph BaseMessage.id (load-bearing)
+  threadId String
+  thread   ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  role      String // "user" | "assistant"
+  content   String @db.Text
+  toolCalls Json? // [{id, name, args}] — for UI tools (forms, upload)
+
+  createdAt DateTime @default(now())
+
+  @@index([threadId, createdAt])
 }

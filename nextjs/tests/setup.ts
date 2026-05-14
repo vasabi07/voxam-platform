@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({
     forward: vi.fn(),
     prefetch: vi.fn(),
   }),
-  usePathname: () => '/authenticated/documents',
+  usePathname: () => '/workspace/documents',
   useSearchParams: () => new URLSearchParams(),
   useParams: () => ({}),
 }))

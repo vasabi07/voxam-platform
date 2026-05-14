@@ -84,32 +84,38 @@ export async function updateSession(request: NextRequest) {
 
   const user = data?.claims
 
-  if (
-    !user &&
-    request.nextUrl.pathname.startsWith('/authenticated')
-  ) {
-    // no user, redirect to landing page
+  const hostname = request.headers.get('host') || ''
+  const isClatSubdomain = hostname.startsWith('clat.voxam.in')
+  const pathname = request.nextUrl.pathname
+
+  // Marketing surfaces stay public; everything else under product trees needs auth.
+  const isPublicMarketing =
+    pathname === '/clat' ||
+    pathname.startsWith('/clat/lawyer-review')
+  const requiresAuth =
+    pathname.startsWith('/workspace/') ||
+    pathname.startsWith('/exam/') ||
+    pathname === '/exam' ||
+    (pathname.startsWith('/clat/') && !isPublicMarketing)
+
+  // Workspace launch gate. CLAT is live; the general workspace product hides
+  // behind /coming-soon until NEXT_PUBLIC_WORKSPACE_LIVE=true.
+  const workspaceLive = process.env.NEXT_PUBLIC_WORKSPACE_LIVE === 'true'
+  const isLiveProduct =
+    pathname.startsWith('/clat/') ||
+    pathname.startsWith('/exam/') ||
+    pathname === '/exam' ||
+    (pathname.startsWith('/workspace/') && workspaceLive)
+
+  // Not logged in + auth-required path → kick to landing
+  if (!user && requiresAuth) {
     const url = request.nextUrl.clone()
     url.pathname = '/'
     return NextResponse.redirect(url)
   }
 
-  // Redirect authenticated users to coming-soon (backend not live yet)
-  // Exception: CLAT beta routes are allowed through
-  const hostname = request.headers.get('host') || ''
-  const isClat = hostname.startsWith('clat.voxam.in')
-  const pathname = request.nextUrl.pathname
-
-  // CLAT beta: allow exam room + results pages through
-  const isClatAllowedRoute =
-    isClat || pathname.startsWith('/clat/') ||
-    pathname.startsWith('/authenticated/exam')
-
-  if (
-    user &&
-    request.nextUrl.pathname.startsWith('/authenticated') &&
-    !isClatAllowedRoute
-  ) {
+  // Logged in but landing on a not-yet-live product → coming-soon
+  if (user && pathname.startsWith('/workspace/') && !isLiveProduct) {
     const url = request.nextUrl.clone()
     url.pathname = '/coming-soon'
     const redirectResponse = NextResponse.redirect(url)
@@ -119,8 +125,8 @@ export async function updateSession(request: NextRequest) {
     return redirectResponse
   }
 
-  // CLAT subdomain: redirect root to CLAT landing page
-  if (isClat && pathname === '/') {
+  // CLAT subdomain: rewrite root to /clat
+  if (isClatSubdomain && pathname === '/') {
     const url = request.nextUrl.clone()
     url.pathname = '/clat'
     return NextResponse.rewrite(url, {

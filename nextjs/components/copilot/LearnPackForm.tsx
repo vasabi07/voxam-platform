@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { getDocuments } from "@/app/actions/document";
 import { Loader2, CheckCircle2, BookOpen } from "lucide-react";
 import { v4 as uuidv4 } from "uuid";
 
@@ -59,19 +60,16 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
 
   const loadDocuments = async () => {
     try {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-
-      const { data: docs } = await supabase
-        .from("Document")
-        .select("id, filename")
-        .eq("userId", user.id)
-        .eq("status", "READY")
-        .order("createdAt", { ascending: false });
-
-      if (docs && docs.length > 0) {
-        setDocuments(docs);
+      const result = await getDocuments();
+      if (!result.success) {
+        console.error("Failed to load documents:", result.error);
+        return;
+      }
+      const ready = result.documents
+        .filter((d) => d.status === "READY")
+        .map((d) => ({ id: d.id, filename: d.fileName ?? d.title }));
+      if (ready.length > 0) {
+        setDocuments(ready);
         setStatus("IDLE");
       }
     } catch (e) {
@@ -208,7 +206,7 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
       }
 
       // 4. Build redirect URL
-      const url = new URL("/authenticated/learn", window.location.origin);
+      const url = new URL("/workspace/learn", window.location.origin);
       url.searchParams.set("room", sessionData.room_name);
       url.searchParams.set("token", sessionData.token);
       url.searchParams.set("url", sessionData.livekit_url);

@@ -58,7 +58,7 @@ export function QPForm({ docId, isFromHistory }: QPFormProps) { // docId is pass
                         toast.success("Question Paper Generated!", {
                             action: {
                                 label: "Start Exam",
-                                onClick: () => window.location.href = `/authenticated/exam/${qpId}` // Or trigger another action
+                                onClick: () => window.location.href = `/exam/${qpId}` // Or trigger another action
                             }
                         });
                     } else if (newStatus === "FAILED") {
@@ -159,7 +159,7 @@ export function QPForm({ docId, isFromHistory }: QPFormProps) { // docId is pass
                 <h3 className="text-lg font-bold text-gray-800">Exam Ready!</h3>
                 <p className="text-sm text-gray-600">Your question paper has been generated successfully.</p>
                 <button
-                    onClick={() => window.location.href = `/authenticated/exam/${qpId}`}
+                    onClick={() => window.location.href = `/exam/${qpId}`}
                     className="mt-2 w-full bg-green-600 text-white py-2 rounded-lg font-medium hover:bg-green-700 transition-colors"
                 >
                     Start Exam

@@ -235,10 +235,18 @@ class TestExistingData:
         print(f"  User: {existing_document['user_id']}")
         print(f"  Blocks: {existing_document['block_count']}")
 
-    def test_test_user_has_credits(self, test_user):
-        """Verify test user has credit fields."""
+    def test_test_user_has_entitlement(self, test_user, supabase_client):
+        """Verify test user has an Entitlement row."""
         assert "id" in test_user
-        assert "voiceMinutesUsed" in test_user or test_user.get("voiceMinutesUsed") is not None
+        assert "product" in test_user
 
-        print(f"Test user: {test_user['id']}")
-        print(f"  Voice minutes: {test_user.get('voiceMinutesUsed', 0)}/{test_user.get('voiceMinutesLimit', 'N/A')}")
+        ent = (
+            supabase_client.table("Entitlement")
+            .select("voiceMinutesGranted, voiceMinutesUsed")
+            .eq("userId", test_user["id"])
+            .eq("product", test_user["product"])
+            .single()
+            .execute()
+        ).data
+        print(f"Test user: {test_user['id']} ({test_user['product']})")
+        print(f"  Voice minutes: {ent['voiceMinutesUsed']}/{ent['voiceMinutesGranted']}")

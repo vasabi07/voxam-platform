@@ -136,14 +136,18 @@ def supabase_client():
 
 @pytest.fixture(scope="session")
 def test_user(supabase_client):
-    """Find or verify a test user exists in Supabase."""
-    # Try to find an existing user
-    result = supabase_client.table("User").select("id, email, voiceMinutesUsed, voiceMinutesLimit").limit(1).execute()
-
-    if not result.data:
-        pytest.skip("No users found in Supabase")
-
-    return result.data[0]
+    """Find a user that has at least one Entitlement row (so credit tests work)."""
+    ent = (
+        supabase_client.table("Entitlement")
+        .select("userId, product")
+        .limit(1)
+        .execute()
+    )
+    if not ent.data:
+        pytest.skip("No Entitlement rows found in Supabase — seed plans + sign up a user first")
+    user_id = ent.data[0]["userId"]
+    user = supabase_client.table("User").select("id, email").eq("id", user_id).single().execute()
+    return {**user.data, "product": ent.data[0]["product"]}
 
 
 # ============================================================

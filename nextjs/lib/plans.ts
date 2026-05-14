@@ -1,37 +1,44 @@
-export type Region = 'india' | 'global';
-export type PlanKey = 'starter' | 'standard' | 'achiever' | 'topup';
+import { db } from "@/lib/prisma";
+import type { Plan, Product } from "@/app/generated/prisma";
 
-export interface PlanDefinition {
-    name: string;
-    amount: number; // paise (INR) or cents (USD)
-    currency: string;
-    minutes: number;
-    pages: number;
-    chatMessages: number;
+export type Region = "india" | "global";
+
+/**
+ * Look up a Plan row by (product, code, region).
+ *
+ * Region is checked first, then the universal (`region = "universal"`) fallback.
+ * Returns null if no matching plan exists or the plan is inactive.
+ *
+ * Plans live in Postgres (seeded via `prisma/seed.ts`). See
+ * `docs/clat_workspace_architecture.md` for the canonical model.
+ */
+export async function getPlan(
+  product: Product,
+  code: string,
+  region?: string | null
+): Promise<Plan | null> {
+  if (region && region !== "universal") {
+    const regional = await db.plan.findFirst({
+      where: { product, code, region, active: true },
+    });
+    if (regional) return regional;
+  }
+  return db.plan.findFirst({
+    where: { product, code, region: "universal", active: true },
+  });
 }
 
 /**
- * Plan definitions for one-time purchases.
- * Single source of truth — used by create-order, webhook verification, and pricing UI.
- *
- * Amount in paise (INR) or cents (USD).
+ * List all active plans for a product+region (e.g. for a pricing page).
+ * Includes universal plans.
  */
-export const PLANS: Record<Region, Record<PlanKey, PlanDefinition>> = {
-    india: {
-        starter: { name: 'Starter', amount: 39900, currency: 'INR', minutes: 100, pages: 100, chatMessages: 500 },
-        standard: { name: 'Standard', amount: 69900, currency: 'INR', minutes: 200, pages: 250, chatMessages: 1000 },
-        achiever: { name: 'Achiever', amount: 129900, currency: 'INR', minutes: 350, pages: 500, chatMessages: 1500 },
-        topup: { name: 'Top-Up', amount: 19900, currency: 'INR', minutes: 60, pages: 0, chatMessages: 0 },
-    },
-    global: {
-        starter: { name: 'Starter', amount: 999, currency: 'USD', minutes: 120, pages: 150, chatMessages: 500 },
-        standard: { name: 'Standard', amount: 1999, currency: 'USD', minutes: 250, pages: 350, chatMessages: 1000 },
-        achiever: { name: 'Achiever', amount: 2999, currency: 'USD', minutes: 400, pages: 700, chatMessages: 1500 },
-        topup: { name: 'Top-Up', amount: 599, currency: 'USD', minutes: 60, pages: 0, chatMessages: 0 },
-    },
-};
-
-export function getPlan(region: string, planKey: string): PlanDefinition | undefined {
-    const r = (region === 'india' ? 'india' : 'global') as Region;
-    return PLANS[r]?.[planKey as PlanKey];
+export async function listPlans(
+  product: Product,
+  region?: string | null
+): Promise<Plan[]> {
+  const regions = region && region !== "universal" ? [region, "universal"] : ["universal"];
+  return db.plan.findMany({
+    where: { product, active: true, region: { in: regions } },
+    orderBy: { priceMinor: "asc" },
+  });
 }

@@ -377,3 +377,69 @@
   filter: hue-rotate(-45deg) saturate(1.3) brightness(0.85);
   mix-blend-mode: multiply;
 }
+
+/* ===== Workspace theme — chat + library + study (Track Q dark chrome + paper canvas) ===== */
+.theme-workspace {
+  /* Dark chrome */
+  --ws-navy: #0b0c0e;
+  --ws-navy-raised: #121317;
+  --ws-navy-panel: #16181d;
+  --ws-navy-line: #22242a;
+  --ws-navy-fg: #e8e6df;
+  --ws-navy-fg-dim: #9b9a93;
+  --ws-navy-fg-faint: #5a5a55;
+  --ws-cyan: #7dd3fc;
+  --ws-ok: #34d399;
+  --ws-warn: #f97316;
+
+  /* Light work surface */
+  --ws-paper: #fafaf6;
+  --ws-paper-raised: #ffffff;
+  --ws-paper-sunken: #f0eee6;
+  --ws-ink: #16181d;
+  --ws-ink-soft: #4a4d54;
+  --ws-ink-faint: #86887f;
+  --ws-ink-ghost: #b8b9af;
+  --ws-rule: #e7e5db;
+  --ws-rule-strong: #d2cfc2;
+
+  /* Shared accent */
+  --ws-accent: #0ea5e9;
+  --ws-accent-soft: #e0f2fe;
+  --ws-accent-ink: #075985;
+  --ws-highlight: #fff3c4;
+
+  /* Override shadcn tokens so existing children blend with paper canvas */
+  --background: var(--ws-paper);
+  --foreground: var(--ws-ink);
+  --card: var(--ws-paper-raised);
+  --card-foreground: var(--ws-ink);
+  --popover: var(--ws-paper-raised);
+  --popover-foreground: var(--ws-ink);
+  --primary: var(--ws-navy);
+  --primary-foreground: var(--ws-cyan);
+  --secondary: var(--ws-paper-sunken);
+  --secondary-foreground: var(--ws-ink-soft);
+  --muted: var(--ws-paper-sunken);
+  --muted-foreground: var(--ws-ink-soft);
+  --accent: var(--ws-accent-soft);
+  --accent-foreground: var(--ws-accent-ink);
+  --border: var(--ws-rule);
+  --input: var(--ws-paper-sunken);
+  --ring: var(--ws-accent);
+
+  background: var(--ws-paper);
+  color: var(--ws-ink);
+  font-family: var(--font-workspace-sans), 'Inter', system-ui, sans-serif;
+}
+
+.theme-workspace .ws-mono { font-family: var(--font-workspace-mono), 'IBM Plex Mono', ui-monospace, monospace; }
+.theme-workspace .ws-serif { font-family: var(--font-workspace-serif), 'Source Serif 4', Georgia, serif; }
+.theme-workspace .ws-sans { font-family: var(--font-workspace-sans), 'Inter', system-ui, sans-serif; }
+
+@keyframes ws-blink { 50% { opacity: 0; } }
+@keyframes ws-pulse-soft { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+.ws-caret { display: inline-block; width: 7px; height: 14px; background: currentColor; margin-left: 2px; vertical-align: text-bottom; animation: ws-blink 1s steps(2) infinite; }
+.ws-pulse-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ws-accent); animation: ws-pulse-soft 1.4s infinite; display: inline-block; }
+.ws-glow-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ws-ok); box-shadow: 0 0 6px var(--ws-ok); display: inline-block; }
+

@@ -5,7 +5,6 @@ import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, X, FileText, Loader2, Messa
 import { cn } from "@/lib/utils"
 import * as pdfjsLib from "pdfjs-dist"
 
-// Set worker path - use local worker file for reliability
 pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs"
 
 interface PdfViewerProps {
@@ -16,7 +15,8 @@ interface PdfViewerProps {
   className?: string
   documentId?: string
   onChatOnDocument?: () => void
-  isChatScoped?: boolean  // True when chat is already scoped to this document
+  isChatScoped?: boolean
+  onPageChange?: (page: number) => void
 }
 
 export function PdfViewer({
@@ -28,6 +28,7 @@ export function PdfViewer({
   documentId,
   onChatOnDocument,
   isChatScoped,
+  onPageChange,
 }: PdfViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -38,7 +39,6 @@ export function PdfViewer({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // Load PDF when URL changes
   useEffect(() => {
     if (!url) {
       setLoading(false)
@@ -50,10 +50,8 @@ export function PdfViewer({
 
     const loadPdf = async () => {
       try {
-        console.log("[PdfViewer] Loading PDF from URL:", url?.substring(0, 100) + "...")
         const loadingTask = pdfjsLib.getDocument(url)
         const pdfDoc = await loadingTask.promise
-        console.log("[PdfViewer] PDF loaded successfully, pages:", pdfDoc.numPages)
         setPdf(pdfDoc)
         setTotalPages(pdfDoc.numPages)
         setCurrentPage(targetPage || 1)
@@ -69,14 +67,17 @@ export function PdfViewer({
     loadPdf()
   }, [url, targetPage])
 
-  // Navigate to target page when it changes
   useEffect(() => {
     if (targetPage && targetPage >= 1 && targetPage <= totalPages) {
       setCurrentPage(targetPage)
     }
   }, [targetPage, totalPages])
 
-  // Render page when page number or scale changes
+  // Notify parent when current page changes (for page-aware composer suggestions)
+  useEffect(() => {
+    onPageChange?.(currentPage)
+  }, [currentPage, onPageChange])
+
   const renderPage = useCallback(async () => {
     if (!pdf || !canvasRef.current) return
 
@@ -86,10 +87,9 @@ export function PdfViewer({
       const context = canvas.getContext("2d")
       if (!context) return
 
-      // Calculate scale to fit container width
       const containerWidth = containerRef.current?.clientWidth || 600
       const viewport = page.getViewport({ scale: 1 })
-      const fitScale = (containerWidth - 32) / viewport.width
+      const fitScale = (containerWidth - 48) / viewport.width
       const actualScale = scale * fitScale
 
       const scaledViewport = page.getViewport({ scale: actualScale })
@@ -122,115 +122,145 @@ export function PdfViewer({
 
   if (!url) {
     return (
-      <div className={cn("flex flex-col items-center justify-center h-full bg-muted/30 rounded-lg border", className)}>
-        <FileText className="w-12 h-12 text-muted-foreground/50 mb-3" />
-        <p className="text-sm text-muted-foreground">No document selected</p>
-        <p className="text-xs text-muted-foreground mt-1">
-          Select a document to view it here
+      <div
+        className={cn("flex flex-col items-center justify-center h-full", className)}
+        style={{ background: "var(--ws-paper-sunken)" }}
+      >
+        <FileText className="w-10 h-10 mb-3" style={{ color: "var(--ws-ink-ghost)" }} />
+        <p style={{ fontSize: 13, color: "var(--ws-ink-soft)" }}>No document selected</p>
+        <p className="ws-mono mt-1" style={{ fontSize: 11, color: "var(--ws-ink-faint)" }}>
+          select a document to view it here
         </p>
       </div>
     )
   }
 
   return (
-    <div className={cn("flex flex-col h-full bg-background border rounded-lg overflow-hidden", className)}>
-      {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/30">
-        <div className="flex items-center gap-2 min-w-0">
-          <FileText className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-          <span className="text-sm font-medium truncate">
-            {documentTitle || "Document"}
+    <div
+      className={cn("flex flex-col h-full overflow-hidden", className)}
+      style={{ background: "var(--ws-paper-sunken)" }}
+    >
+      {/* Toolbar */}
+      <div
+        className="flex items-center justify-between"
+        style={{
+          height: 38,
+          padding: "0 14px",
+          borderBottom: "1px solid var(--ws-rule)",
+          background: "var(--ws-paper-raised)",
+        }}
+      >
+        <div className="flex items-center gap-2 ws-mono" style={{ fontSize: 11, color: "var(--ws-ink-soft)" }}>
+          <button
+            onClick={goToPrevPage}
+            disabled={currentPage <= 1 || loading}
+            className="disabled:opacity-30"
+            aria-label="Previous page"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <span style={{ color: "var(--ws-ink)", padding: "0 4px" }}>
+            p.{currentPage} / {totalPages || "—"}
           </span>
+          <button
+            onClick={goToNextPage}
+            disabled={currentPage >= totalPages || loading}
+            className="disabled:opacity-30"
+            aria-label="Next page"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+          <span style={{ width: 1, height: 12, background: "var(--ws-rule)", margin: "0 6px" }} />
+          <button
+            onClick={zoomOut}
+            disabled={scale <= 0.5}
+            className="disabled:opacity-30"
+            aria-label="Zoom out"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <span style={{ minWidth: 38, textAlign: "center" }}>{Math.round(scale * 100)}%</span>
+          <button
+            onClick={zoomIn}
+            disabled={scale >= 3}
+            className="disabled:opacity-30"
+            aria-label="Zoom in"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2 ws-mono" style={{ fontSize: 11, color: "var(--ws-ink-faint)" }}>
           {!isChatScoped && documentId && onChatOnDocument && (
             <button
               onClick={onChatOnDocument}
-              className="flex items-center gap-1 px-2 py-1 text-xs text-blue-700 bg-blue-50 hover:bg-blue-100 rounded transition-colors"
+              className="flex items-center gap-1 px-2 py-1 rounded transition-colors"
+              style={{
+                fontSize: 11,
+                color: "var(--ws-accent-ink)",
+                background: "var(--ws-accent-soft)",
+              }}
               title="Start a document-scoped chat"
             >
               <MessageSquare className="w-3 h-3" />
-              <span className="hidden sm:inline">Chat on Doc</span>
+              <span className="hidden sm:inline">scope chat</span>
             </button>
           )}
           {onClose && (
             <button
               onClick={onClose}
-              className="p-1 hover:bg-muted rounded transition-colors"
+              className="p-1 rounded transition-colors"
+              style={{ color: "var(--ws-ink-faint)" }}
+              aria-label="Close PDF"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Content */}
-      <div
-        ref={containerRef}
-        className="flex-1 overflow-auto p-4 bg-muted/10"
-      >
+      {/* Page surface */}
+      <div ref={containerRef} className="flex-1 overflow-auto" style={{ padding: "20px 24px" }}>
         {loading ? (
           <div className="flex items-center justify-center h-full">
-            <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+            <Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--ws-accent-ink)" }} />
           </div>
         ) : error ? (
-          <div className="flex flex-col items-center justify-center h-full text-red-500">
-            <p className="text-sm">{error}</p>
+          <div className="flex flex-col items-center justify-center h-full" style={{ color: "#b91c1c" }}>
+            <p style={{ fontSize: 13 }}>{error}</p>
           </div>
         ) : (
           <div className="flex justify-center">
             <canvas
               ref={canvasRef}
-              className="shadow-lg rounded bg-white"
+              style={{
+                background: "#fff",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.04)",
+                borderRadius: 2,
+                maxWidth: "100%",
+              }}
             />
           </div>
         )}
       </div>
 
-      {/* Controls */}
-      {!loading && !error && totalPages > 0 && (
-        <div className="flex items-center justify-between px-3 py-2 border-t bg-muted/30">
-          {/* Page Navigation */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={goToPrevPage}
-              disabled={currentPage <= 1}
-              className="p-1.5 hover:bg-muted rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="text-sm tabular-nums">
-              {currentPage} / {totalPages}
-            </span>
-            <button
-              onClick={goToNextPage}
-              disabled={currentPage >= totalPages}
-              className="p-1.5 hover:bg-muted rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Zoom Controls */}
-          <div className="flex items-center gap-1">
-            <button
-              onClick={zoomOut}
-              disabled={scale <= 0.5}
-              className="p-1.5 hover:bg-muted rounded transition-colors disabled:opacity-50"
-            >
-              <ZoomOut className="w-4 h-4" />
-            </button>
-            <span className="text-xs tabular-nums w-12 text-center">
-              {Math.round(scale * 100)}%
-            </span>
-            <button
-              onClick={zoomIn}
-              disabled={scale >= 3}
-              className="p-1.5 hover:bg-muted rounded transition-colors disabled:opacity-50"
-            >
-              <ZoomIn className="w-4 h-4" />
-            </button>
-          </div>
+      {/* Footer — title strip */}
+      {documentTitle && (
+        <div
+          className="ws-mono"
+          style={{
+            padding: "8px 14px",
+            borderTop: "1px solid var(--ws-rule)",
+            background: "var(--ws-paper-raised)",
+            fontSize: 10,
+            color: "var(--ws-ink-faint)",
+            letterSpacing: "0.04em",
+            textAlign: "center",
+            textTransform: "uppercase",
+          }}
+        >
+          <span className="truncate inline-block" style={{ maxWidth: "100%" }}>
+            {documentTitle}
+          </span>
         </div>
       )}
     </div>

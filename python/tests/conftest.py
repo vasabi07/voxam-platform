@@ -247,38 +247,49 @@ def mock_jwks_client():
 # Database State Fixtures
 # ============================================================
 
+def _mock_entitlement_chain(mock_supabase, data):
+    """Wire `supabase.table("Entitlement").select(...).eq(...).eq(...).maybe_single().execute()` to return `data`."""
+    chain = mock_supabase.table.return_value.select.return_value.eq.return_value.eq.return_value.maybe_single.return_value
+    chain.execute.return_value = MagicMock(data=data)
+    return chain
+
+
 @pytest.fixture
 def mock_user_with_credits(mock_supabase, test_user_id):
-    """Setup mock user with available credits."""
-    user_data = {
-        "id": test_user_id,
-        "email": "test@example.com",
+    """Entitlement(product=WORKSPACE) with credits available."""
+    ent = {
+        "id": "ent-1",
+        "userId": test_user_id,
+        "product": "WORKSPACE",
+        "voiceMinutesGranted": 60,
         "voiceMinutesUsed": 10,
-        "voiceMinutesLimit": 60,
+        "chatMessagesGranted": 100,
         "chatMessagesUsed": 5,
-        "chatMessagesLimit": 100,
+        "pagesGranted": 50,
         "pagesUsed": 10,
-        "pagesLimit": 50,
+        "validUntil": None,
     }
-    mock_supabase.table.return_value.select.return_value.eq.return_value.single.return_value.execute.return_value = MagicMock(data=user_data)
-    return user_data
+    _mock_entitlement_chain(mock_supabase, ent)
+    return ent
 
 
 @pytest.fixture
 def mock_user_no_credits(mock_supabase, test_user_id):
-    """Setup mock user with no credits remaining."""
-    user_data = {
-        "id": test_user_id,
-        "email": "test@example.com",
+    """Entitlement(product=WORKSPACE) fully consumed."""
+    ent = {
+        "id": "ent-1",
+        "userId": test_user_id,
+        "product": "WORKSPACE",
+        "voiceMinutesGranted": 60,
         "voiceMinutesUsed": 60,
-        "voiceMinutesLimit": 60,
+        "chatMessagesGranted": 100,
         "chatMessagesUsed": 100,
-        "chatMessagesLimit": 100,
+        "pagesGranted": 50,
         "pagesUsed": 50,
-        "pagesLimit": 50,
+        "validUntil": None,
     }
-    mock_supabase.table.return_value.select.return_value.eq.return_value.single.return_value.execute.return_value = MagicMock(data=user_data)
-    return user_data
+    _mock_entitlement_chain(mock_supabase, ent)
+    return ent
 
 
 @pytest.fixture

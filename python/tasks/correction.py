@@ -87,31 +87,44 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
             raise ValueError(f"No QP found for qp_id: {qp_id} (checked Redis + Postgres)")
         
         update_progress(task_id, 25, "fetching", "Fetching exam conversation...")
-        
-        # 2. Fetch conversation + time data from LangGraph checkpointer
+
+        # 2. Fetch conversation + time data
+        # Text-mode exams write a synthesized transcript to Redis under
+        # `text_exam:{thread_id}:payload` because they don't run through the
+        # LangGraph checkpointer. Try that first; fall back to the voice-path
+        # checkpoint fetch if absent.
         time_per_question = None
         student_persona = None
         exam_type = "general"
-        try:
-            with RedisSaver.from_conn_string(REDIS_URI) as checkpointer:
-                result = checkpointer.get_tuple({"configurable": {"thread_id": thread_id}})
+        messages = []
 
-                if result and result.checkpoint:
-                    state = result.checkpoint.get("channel_values", {})
-                    raw_messages = state.get("messages", [])
-                    messages = [
-                        {"type": msg.type, "content": msg.content}
-                        for msg in raw_messages
-                    ]
-                    time_per_question = state.get("time_per_question")
-                    student_persona = state.get("student_persona")
-                    exam_type = state.get("exam_type", "general")
-                else:
-                    messages = []
-                    print(f"⚠️ No checkpoint found for thread: {thread_id}")
-        except Exception as e:
-            print(f"⚠️ Error fetching checkpoint: {e}")
-            messages = []
+        text_payload = r.json().get(f"text_exam:{thread_id}:payload")
+        if text_payload:
+            messages = text_payload.get("messages", [])
+            time_per_question = text_payload.get("time_per_question")
+            student_persona = text_payload.get("student_persona")
+            exam_type = text_payload.get("exam_type", "general")
+            print(f"✅ Loaded text-mode transcript ({len(messages)} turns)")
+        else:
+            try:
+                with RedisSaver.from_conn_string(REDIS_URI) as checkpointer:
+                    result = checkpointer.get_tuple({"configurable": {"thread_id": thread_id}})
+
+                    if result and result.checkpoint:
+                        state = result.checkpoint.get("channel_values", {})
+                        raw_messages = state.get("messages", [])
+                        messages = [
+                            {"type": msg.type, "content": msg.content}
+                            for msg in raw_messages
+                        ]
+                        time_per_question = state.get("time_per_question")
+                        student_persona = state.get("student_persona")
+                        exam_type = state.get("exam_type", "general")
+                    else:
+                        print(f"⚠️ No checkpoint found for thread: {thread_id}")
+            except Exception as e:
+                print(f"⚠️ Error fetching checkpoint: {e}")
+                messages = []
         
         if not messages:
             raise ValueError(f"No conversation found for thread_id: {thread_id}")
@@ -191,6 +204,8 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
 
         # 6. Cleanup QP from Redis (after correction is done)
         r.delete(f"qp:{qp_id}:questions")
+        r.delete(f"text_exam:{thread_id}:payload")
+        r.delete(f"text_exam:{thread_id}:progress")
         print(f"✅ Cleaned up QP: {qp_id}")
 
         # 7. Update student mastery graph (after report saved + cleanup)

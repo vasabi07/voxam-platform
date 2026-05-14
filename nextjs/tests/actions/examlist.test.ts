@@ -1,7 +1,7 @@
 /**
  * Server Action Tests - Exam List Actions
  *
- * Tests for app/authenticated/examlist/actions.ts
+ * Tests for app/workspace/examlist/actions.ts
  *
  * Covers:
  * 1. createQuestionPaper - create QP record (requires auth)
@@ -81,7 +81,7 @@ import {
   getCompletedExams,
   getExamSession,
   getUserDocuments,
-} from '@/app/authenticated/examlist/actions'
+} from '@/app/workspace/examlist/actions'
 
 describe('Exam List Server Actions', () => {
   const TEST_USER_ID = 'test-user-id'

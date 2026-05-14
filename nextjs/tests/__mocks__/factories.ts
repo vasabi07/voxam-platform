@@ -15,13 +15,6 @@ export const createMockUser = (overrides: Partial<MockUser> = {}): MockUser => (
   email: 'test@example.com',
   name: 'Test User',
   region: 'india',
-  voiceMinutesUsed: 10,
-  voiceMinutesLimit: 60,
-  chatMessagesUsed: 100,
-  chatMessagesLimit: 1000,
-  pagesUsed: 5,
-  pagesLimit: 50,
-  subscriptionTier: 'FREE',
   createdAt: new Date('2024-01-01'),
   updatedAt: new Date('2024-01-01'),
   ...overrides,
@@ -32,15 +25,74 @@ export interface MockUser {
   email: string
   name: string
   region: 'india' | 'global'
-  voiceMinutesUsed: number
-  voiceMinutesLimit: number
-  chatMessagesUsed: number
-  chatMessagesLimit: number
-  pagesUsed: number
-  pagesLimit: number
-  subscriptionTier: string
   createdAt: Date
   updatedAt: Date
+}
+
+export type Product = 'CLAT' | 'WORKSPACE'
+
+export const createMockEntitlement = (overrides: Partial<MockEntitlement> = {}): MockEntitlement => ({
+  id: 'ent-123',
+  userId: 'test-user-id',
+  product: 'WORKSPACE',
+  voiceMinutesGranted: 60,
+  voiceMinutesUsed: 10,
+  pagesGranted: 50,
+  pagesUsed: 5,
+  chatMessagesGranted: 1000,
+  chatMessagesUsed: 100,
+  validUntil: null,
+  createdAt: new Date('2024-01-01'),
+  updatedAt: new Date('2024-01-01'),
+  ...overrides,
+})
+
+export interface MockEntitlement {
+  id: string
+  userId: string
+  product: Product
+  voiceMinutesGranted: number
+  voiceMinutesUsed: number
+  pagesGranted: number
+  pagesUsed: number
+  chatMessagesGranted: number
+  chatMessagesUsed: number
+  validUntil: Date | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+export const createMockPlan = (overrides: Partial<MockPlan> = {}): MockPlan => ({
+  id: 'workspace-standard-in',
+  product: 'WORKSPACE',
+  code: 'standard',
+  displayName: 'Standard',
+  region: 'india',
+  priceMinor: 69900,
+  currency: 'INR',
+  voiceMinutes: 200,
+  pages: 250,
+  chatMessages: 1000,
+  termDays: null,
+  validUntilDate: null,
+  active: true,
+  ...overrides,
+})
+
+export interface MockPlan {
+  id: string
+  product: Product
+  code: string
+  displayName: string
+  region: string | null
+  priceMinor: number
+  currency: string
+  voiceMinutes: number
+  pages: number
+  chatMessages: number
+  termDays: number | null
+  validUntilDate: Date | null
+  active: boolean
 }
 
 // ============================================
@@ -199,15 +251,18 @@ export const createMockTransaction = (overrides: Partial<MockTransaction> = {}):
   id: 'txn-123',
   type: 'PACK_PURCHASE',
   status: 'SUCCESS',
-  amount: 59900,
+  amount: 69900,
   currency: 'INR',
   razorpayOrderId: 'order_123',
   razorpayPaymentId: 'pay_123',
+  product: 'WORKSPACE',
+  planId: 'workspace-standard-in',
   metadata: {
-    planName: 'standard',
-    minutes: 250,
-    pages: 200,
+    planCode: 'standard',
     region: 'india',
+    voiceMinutes: 200,
+    pages: 250,
+    chatMessages: 1000,
   },
   userId: 'test-user-id',
   createdAt: new Date('2024-01-01'),
@@ -222,6 +277,8 @@ export interface MockTransaction {
   currency: string
   razorpayOrderId: string
   razorpayPaymentId: string | null
+  product: Product | null
+  planId: string | null
   metadata: Record<string, unknown>
   userId: string
   createdAt: Date
@@ -270,7 +327,7 @@ export const createMockRazorpayWebhookPayload = (
       entity: {
         id: 'pay_123456789',
         order_id: 'order_123456789',
-        amount: 59900,
+        amount: 69900,
         currency: 'INR',
         status: event === 'payment.captured' ? 'captured' : 'failed',
         method: 'card',
@@ -278,9 +335,9 @@ export const createMockRazorpayWebhookPayload = (
         contact: '+919876543210',
         notes: {
           userId: 'test-user-id',
-          planName: 'standard',
-          minutes: '250',
-          pages: '200',
+          product: 'WORKSPACE',
+          planId: 'workspace-standard-in',
+          planCode: 'standard',
           region: 'india',
         },
         created_at: Math.floor(Date.now() / 1000),
@@ -425,15 +482,26 @@ export const generateRazorpaySignature = (payload: string, secret: string): stri
 // Plan Configuration (matches actual pricing)
 // ============================================
 
+// Reference values mirroring nextjs/lib/plans.ts table. Real Plan rows are
+// seeded in prisma/seed-plans.ts and looked up at runtime; these constants
+// are kept here for snapshot-style tests that need a stable amount/quota.
 export const INDIA_PLANS = {
-  starter: { amount: 29900, minutes: 90, pages: 50 },
-  standard: { amount: 59900, minutes: 250, pages: 200 },
-  achiever: { amount: 109900, minutes: 500, pages: 500 },
-  topup: { amount: 19900, minutes: 60, pages: 0 },
+  starter: { amount: 39900, minutes: 100, pages: 100, chatMessages: 500 },
+  standard: { amount: 69900, minutes: 200, pages: 250, chatMessages: 1000 },
+  achiever: { amount: 129900, minutes: 350, pages: 500, chatMessages: 1500 },
+  topup: { amount: 19900, minutes: 60, pages: 0, chatMessages: 0 },
 } as const
 
 export const GLOBAL_PLANS = {
-  standard: { amount: 999, minutes: 120, pages: 100 },
-  pro: { amount: 1999, minutes: 300, pages: 300 },
-  topup: { amount: 599, minutes: 60, pages: 0 },
+  starter: { amount: 999, minutes: 120, pages: 150, chatMessages: 500 },
+  standard: { amount: 1999, minutes: 250, pages: 350, chatMessages: 1000 },
+  achiever: { amount: 2999, minutes: 400, pages: 700, chatMessages: 1500 },
+  topup: { amount: 599, minutes: 60, pages: 0, chatMessages: 0 },
+} as const
+
+export const CLAT_PLAN = {
+  amount: 499900, // ₹4,999
+  minutes: 300,
+  chatMessages: -1, // unlimited
+  validUntil: new Date('2027-05-01T00:00:00Z'),
 } as const

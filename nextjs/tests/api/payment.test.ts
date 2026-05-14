@@ -33,7 +33,7 @@ describe('POST /api/payment/create-order', () => {
       const response = await fetch(`${API_BASE}/api/payment/create-order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
 
       expect(response.status).toBe(401)
@@ -51,7 +51,7 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           // MSW handler checks handlerState.authenticated, not the actual token
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
 
       expect(response.status).toBe(401)
@@ -64,7 +64,7 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
 
       expect(response.status).toBe(200)
@@ -87,7 +87,7 @@ describe('POST /api/payment/create-order', () => {
 
       expect(response.status).toBe(400)
       const data = await response.json()
-      expect(data.error).toContain('planName')
+      expect(data.error).toContain('planCode')
     })
 
     it('returns 400 when planName is invalid', async () => {
@@ -97,12 +97,12 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'premium' }), // Invalid plan
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'premium' }), // Invalid plan
       })
 
       expect(response.status).toBe(400)
       const data = await response.json()
-      expect(data.error).toBe('Invalid plan name')
+      expect(data.error).toBe('Invalid plan')
     })
 
     it('returns 400 when planName is empty string', async () => {
@@ -112,7 +112,7 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: '' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: '' }),
       })
 
       // Empty string should be rejected (either as missing or invalid)
@@ -126,7 +126,7 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: null }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: null }),
       })
 
       expect(response.status).toBe(400)
@@ -146,7 +146,7 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
 
       expect(response.status).toBe(200)
@@ -163,7 +163,7 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
 
       expect(response.status).toBe(200)
@@ -171,7 +171,10 @@ describe('POST /api/payment/create-order', () => {
       expect(data.currency).toBe('USD')
     })
 
-    it('returns 400 for india-only plan when region is global', async () => {
+    it('serves a region-specific plan row per the user region', async () => {
+      // After the Plan-catalog migration, every Workspace plan code (starter,
+      // standard, achiever, topup) exists in both regions — pricing differs
+      // by row. Verify the global row is returned when region=global.
       handlerState.userRegion = 'global'
 
       const response = await fetch(`${API_BASE}/api/payment/create-order`, {
@@ -180,15 +183,16 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'achiever' }), // India-only plan
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'achiever' }),
       })
 
-      expect(response.status).toBe(400)
+      expect(response.status).toBe(200)
       const data = await response.json()
-      expect(data.error).toBe('Invalid plan name')
+      expect(data.currency).toBe('USD')
+      expect(data.planId).toBe('workspace-achiever-global')
     })
 
-    it('returns 400 for global-only plan when region is india', async () => {
+    it('returns 400 for unknown plan code', async () => {
       handlerState.userRegion = 'india'
 
       const response = await fetch(`${API_BASE}/api/payment/create-order`, {
@@ -197,12 +201,12 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'pro' }), // Global-only plan
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'pro' }),
       })
 
       expect(response.status).toBe(400)
       const data = await response.json()
-      expect(data.error).toBe('Invalid plan name')
+      expect(data.error).toBe('Invalid plan')
     })
   })
 
@@ -221,13 +225,13 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'starter' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'starter' }),
       })
 
       expect(response.status).toBe(200)
       const data = await response.json()
       expect(data.amount).toBe(INDIA_PLANS.starter.amount)
-      expect(data.minutes).toBe(INDIA_PLANS.starter.minutes)
+      expect(data.planId).toBe("workspace-starter-in")
     })
 
     it('returns correct amount for standard plan (59900 paise)', async () => {
@@ -237,13 +241,13 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
 
       expect(response.status).toBe(200)
       const data = await response.json()
       expect(data.amount).toBe(INDIA_PLANS.standard.amount)
-      expect(data.minutes).toBe(INDIA_PLANS.standard.minutes)
+      expect(data.planId).toBe("workspace-standard-in")
     })
 
     it('returns correct amount for achiever plan (109900 paise)', async () => {
@@ -253,13 +257,13 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'achiever' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'achiever' }),
       })
 
       expect(response.status).toBe(200)
       const data = await response.json()
       expect(data.amount).toBe(INDIA_PLANS.achiever.amount)
-      expect(data.minutes).toBe(INDIA_PLANS.achiever.minutes)
+      expect(data.planId).toBe("workspace-achiever-in")
     })
 
     it('returns correct amount for topup plan (19900 paise)', async () => {
@@ -269,13 +273,13 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'topup' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'topup' }),
       })
 
       expect(response.status).toBe(200)
       const data = await response.json()
       expect(data.amount).toBe(INDIA_PLANS.topup.amount)
-      expect(data.minutes).toBe(INDIA_PLANS.topup.minutes)
+      expect(data.planId).toBe("workspace-topup-in")
     })
   })
 
@@ -294,29 +298,29 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
 
       expect(response.status).toBe(200)
       const data = await response.json()
       expect(data.amount).toBe(GLOBAL_PLANS.standard.amount)
-      expect(data.minutes).toBe(GLOBAL_PLANS.standard.minutes)
+      expect(data.planId).toBe("workspace-standard-global")
     })
 
-    it('returns correct amount for pro plan (1999 cents)', async () => {
+    it('returns correct amount for achiever plan (2999 cents)', async () => {
       const response = await fetch(`${API_BASE}/api/payment/create-order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'pro' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'achiever' }),
       })
 
       expect(response.status).toBe(200)
       const data = await response.json()
-      expect(data.amount).toBe(GLOBAL_PLANS.pro.amount)
-      expect(data.minutes).toBe(GLOBAL_PLANS.pro.minutes)
+      expect(data.amount).toBe(GLOBAL_PLANS.achiever.amount)
+      expect(data.planId).toBe("workspace-achiever-global")
     })
 
     it('returns correct amount for topup plan (599 cents)', async () => {
@@ -326,13 +330,13 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'topup' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'topup' }),
       })
 
       expect(response.status).toBe(200)
       const data = await response.json()
       expect(data.amount).toBe(GLOBAL_PLANS.topup.amount)
-      expect(data.minutes).toBe(GLOBAL_PLANS.topup.minutes)
+      expect(data.planId).toBe("workspace-topup-global")
     })
   })
 
@@ -347,7 +351,7 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
 
       expect(response.status).toBe(200)
@@ -363,7 +367,7 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
 
       expect(response.status).toBe(200)
@@ -372,20 +376,20 @@ describe('POST /api/payment/create-order', () => {
       expect(data.keyId).toMatch(/^rzp_/)
     })
 
-    it('returns planName and minutes', async () => {
+    it('returns planName and planId', async () => {
       const response = await fetch(`${API_BASE}/api/payment/create-order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
 
       expect(response.status).toBe(200)
       const data = await response.json()
       expect(data.planName).toBeDefined()
-      expect(data.minutes).toBeGreaterThan(0)
+      expect(data.planId).toBeDefined()
     })
 
     it('returns currency matching region', async () => {
@@ -397,7 +401,7 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
       let data = await response.json()
       expect(data.currency).toBe('INR')
@@ -410,7 +414,7 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
       data = await response.json()
       expect(data.currency).toBe('USD')
@@ -430,7 +434,7 @@ describe('POST /api/payment/create-order', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer mock-token',
         },
-        body: JSON.stringify({ planName: 'standard' }),
+        body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
       })
 
       expect(response.status).toBe(500)

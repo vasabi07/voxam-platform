@@ -32,13 +32,13 @@ export default function Navbar() {
           <Link href="/authenticated" className="text-white text-sm font-medium leading-normal hover:text-[#47a7eb] transition-colors">
             Dashboard
           </Link>
-          <Link href="/authenticated/examlist" className="text-white text-sm font-medium leading-normal hover:text-[#47a7eb] transition-colors">
+          <Link href="/workspace/examlist" className="text-white text-sm font-medium leading-normal hover:text-[#47a7eb] transition-colors">
             Exams
           </Link>
-          <Link href="/authenticated/documents" className="text-white text-sm font-medium leading-normal hover:text-[#47a7eb] transition-colors">
+          <Link href="/workspace/documents" className="text-white text-sm font-medium leading-normal hover:text-[#47a7eb] transition-colors">
             Documents
           </Link>
-          <Link href="/authenticated/settings" className="text-white text-sm font-medium leading-normal hover:text-[#47a7eb] transition-colors">
+          <Link href="/workspace/settings" className="text-white text-sm font-medium leading-normal hover:text-[#47a7eb] transition-colors">
             Settings
           </Link>
         </div>

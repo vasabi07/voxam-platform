@@ -126,7 +126,6 @@ export function IngestionUpload({ isFromHistory }: IngestionUploadProps) {
                 fileName: file.name,
                 fileSize: file.size,
                 mimeType: file.type,
-                userId: user.id
             });
 
             if (!res.success || !res.docId) {
@@ -211,7 +210,7 @@ export function IngestionUpload({ isFromHistory }: IngestionUploadProps) {
                     <p className="text-xs text-green-600">Ready for questions.</p>
                 </div>
                 <a
-                    href={`/authenticated/documents/${docId}`}
+                    href={`/workspace/documents/${docId}`}
                     className="px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 transition-colors"
                 >
                     Open

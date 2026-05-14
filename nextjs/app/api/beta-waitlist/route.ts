@@ -1,4 +1,5 @@
-import { createClient } from "@/lib/supabase/server"
+import { db } from "@/lib/prisma"
+import { Prisma } from "@/app/generated/prisma"
 import { NextRequest, NextResponse } from "next/server"
 
 // In-memory rate limit: max 5 requests per IP per 15 minutes
@@ -32,14 +33,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid email format." }, { status: 400 })
   }
 
-  const supabase = await createClient()
-
-  const { error } = await supabase
-    .from("beta_waitlist")
-    .insert({ email: email.toLowerCase().trim(), source: source || "clat" })
-
-  if (error) {
-    if (error.code === "23505") {
+  try {
+    await db.betaWaitlist.create({
+      data: {
+        email: email.toLowerCase().trim(),
+        source: source || "clat",
+      },
+    })
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return NextResponse.json({ error: "You're already on the list!" }, { status: 409 })
     }
     console.error("beta_waitlist insert error:", error)

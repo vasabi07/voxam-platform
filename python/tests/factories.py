@@ -7,19 +7,32 @@ from datetime import datetime, timedelta
 
 
 def create_mock_user(overrides: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Create a mock user with credits."""
+    """Create a mock user (identity only — quotas live on Entitlement)."""
     defaults = {
         "id": str(uuid.uuid4()),
         "email": "test@example.com",
         "name": "Test User",
         "region": "india",
-        "voiceMinutesUsed": 0,
-        "voiceMinutesLimit": 60,
-        "chatMessagesUsed": 0,
-        "chatMessagesLimit": 100,
-        "pagesUsed": 0,
-        "pagesLimit": 50,
         "createdAt": datetime.now().isoformat(),
+    }
+    return {**defaults, **(overrides or {})}
+
+
+def create_mock_entitlement(overrides: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Create a mock Entitlement row."""
+    defaults = {
+        "id": str(uuid.uuid4()),
+        "userId": "test-user-id",
+        "product": "WORKSPACE",
+        "voiceMinutesGranted": 60,
+        "voiceMinutesUsed": 0,
+        "pagesGranted": 50,
+        "pagesUsed": 0,
+        "chatMessagesGranted": 100,
+        "chatMessagesUsed": 0,
+        "validUntil": None,
+        "createdAt": datetime.now().isoformat(),
+        "updatedAt": datetime.now().isoformat(),
     }
     return {**defaults, **(overrides or {})}
 

@@ -58,7 +58,14 @@ def update_student_mastery(user_id: str, session_id: str, questions: list, repor
                     "was_skipped": qr.get("was_skipped", False),
                 }
 
-    now = datetime.utcnow().isoformat()
+    # `ts` is a full ISO timestamp (used on ATTEMPTED.date and inside history
+    # entries for ordering). `today` is a date-only string used on
+    # HAS_MASTERY.last_seen because all read-path Cypher passes it through
+    # Neo4j's `date()` function, which requires YYYY-MM-DD. Mixing the two
+    # used to cause every persona lookup to crash silently — see commit
+    # touching Track 3.
+    ts = datetime.utcnow().isoformat()
+    today = datetime.utcnow().date().isoformat()
 
     with driver.session() as session:
         # Ensure User node exists
@@ -93,12 +100,12 @@ def update_student_mastery(user_id: str, session_id: str, questions: list, repor
                 score=score,
                 time_taken=result["time_taken"],
                 session_id=session_id,
-                date=now,
+                date=ts,
                 was_skipped=result["was_skipped"]
             )
 
             # Update HAS_MASTERY for each concept tested by this question
-            history_entry = json.dumps({"score": score, "date": now, "session_id": session_id})
+            history_entry = json.dumps({"score": score, "date": ts, "session_id": session_id})
             session.run(
                 """
                 MATCH (u:User {id: $uid})
@@ -108,7 +115,7 @@ def update_student_mastery(user_id: str, session_id: str, questions: list, repor
                               m.raw_score = $score,
                               m.attempts = 1,
                               m.trend = 'stable',
-                              m.last_seen = $date,
+                              m.last_seen = $today,
                               m.decay_factor = coalesce(c.decay_factor, 0.05),
                               m.history = '[' + $history + ']'
                 ON MATCH SET m.raw_score = (m.raw_score * m.attempts + $score) / (m.attempts + 1),
@@ -119,13 +126,13 @@ def update_student_mastery(user_id: str, session_id: str, questions: list, repor
                                  WHEN $score < m.raw_score - 0.1 THEN 'declining'
                                  ELSE 'stable'
                              END,
-                             m.last_seen = $date,
+                             m.last_seen = $today,
                              m.history = left(m.history, size(m.history) - 1) + ',' + $history + ']'
                 """,
                 uid=user_id,
                 qid=qid,
                 score=score,
-                date=now,
+                today=today,
                 history=history_entry
             )
 
@@ -159,7 +166,7 @@ def get_student_persona_for_qp(user_id: str, question_ids: list) -> Optional[dic
                 WITH c, m,
                      CASE WHEN m IS NULL OR m.last_seen IS NULL THEN 0.0
                           ELSE m.raw_score * exp(-coalesce(m.decay_factor, 0.05)
-                               * duration.inDays(date(m.last_seen), date()).days)
+                               * duration.inDays(date(substring(m.last_seen, 0, 10)), date()).days)
                      END AS effective_score,
                      m.trend AS trend,
                      m.attempts AS attempts
@@ -200,7 +207,13 @@ def get_student_persona_for_qp(user_id: str, question_ids: list) -> Optional[dic
                 total_score += score
                 total_attempts += attempts
 
-                if score < 0.5:
+                # `weak` means the student has ACTUALLY attempted this concept
+                # and scored poorly. We deliberately exclude unseen concepts
+                # (attempts == 0) because the QP-bias quota is meant to
+                # re-test failed material — not to push the student into
+                # fresh ground they've never seen. Unseen coverage is the
+                # job of `get_suggestions().unexplored`, not weak_concepts.
+                if score < 0.5 and (attempts or 0) > 0:
                     weak_concepts.append({"name": name, "score": round(score, 2), "trend": trend or "new"})
                 elif score >= 0.7:
                     strong_concepts.append({"name": name, "score": round(score, 2)})
@@ -301,7 +314,7 @@ def get_mastery_overview(user_id: str, doc_id: str) -> dict:
                 WITH c, m,
                      CASE WHEN m IS NULL OR m.last_seen IS NULL THEN 0.0
                           ELSE m.raw_score * exp(-coalesce(m.decay_factor, 0.05)
-                               * duration.inDays(date(m.last_seen), date()).days)
+                               * duration.inDays(date(substring(m.last_seen, 0, 10)), date()).days)
                      END AS effective_score
 
                 RETURN
@@ -351,7 +364,7 @@ def get_concepts_with_mastery(user_id: str, doc_id: str) -> list:
                 WITH c, m,
                      CASE WHEN m IS NULL OR m.last_seen IS NULL THEN 0.0
                           ELSE m.raw_score * exp(-coalesce(m.decay_factor, 0.05)
-                               * duration.inDays(date(m.last_seen), date()).days)
+                               * duration.inDays(date(substring(m.last_seen, 0, 10)), date()).days)
                      END AS effective_score
                 RETURN c.name AS name,
                        c.type AS type,
@@ -399,7 +412,7 @@ def get_suggestions(user_id: str, doc_id: str) -> dict:
                 MATCH (u:User {id: $uid})-[m:HAS_MASTERY]->(weak:Concept {doc_id: $doc_id})
                 WHERE m.last_seen IS NULL OR
                       m.raw_score * exp(-coalesce(m.decay_factor, 0.05)
-                      * duration.inDays(date(m.last_seen), date()).days) < 0.5
+                      * duration.inDays(date(substring(m.last_seen, 0, 10)), date()).days) < 0.5
                 MATCH (weak)-[:REQUIRES]->(prereq:Concept)
                 OPTIONAL MATCH (u)-[pm:HAS_MASTERY]->(prereq)
                 WHERE pm IS NULL OR pm.raw_score < 0.5
@@ -418,7 +431,7 @@ def get_suggestions(user_id: str, doc_id: str) -> dict:
                 WHERE m.raw_score >= 0.7
                   AND (m.last_seen IS NULL OR
                        m.raw_score * exp(-coalesce(m.decay_factor, 0.05)
-                       * duration.inDays(date(m.last_seen), date()).days) < 0.5)
+                       * duration.inDays(date(substring(m.last_seen, 0, 10)), date()).days) < 0.5)
                 RETURN c.name AS concept,
                        toInteger(m.raw_score * 100) AS original_score,
                        m.last_seen AS last_seen
@@ -479,7 +492,7 @@ def get_mental_map(user_id: str, doc_id: str) -> dict:
                 WITH c, m,
                      CASE WHEN m IS NULL OR m.last_seen IS NULL THEN 0.0
                           ELSE m.raw_score * exp(-coalesce(m.decay_factor, 0.05)
-                               * duration.inDays(date(m.last_seen), date()).days)
+                               * duration.inDays(date(substring(m.last_seen, 0, 10)), date()).days)
                      END AS mastery,
                      collect(DISTINCT prereq.concept_id) AS prerequisites,
                      collect(DISTINCT related.concept_id) AS related_ids

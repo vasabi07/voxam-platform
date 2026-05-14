@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voxam Voice Exam Pipeline — Complete Architecture</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22262f;
+    --border: #2e3340;
+    --text: #e4e6eb;
+    --text-muted: #9ca3af;
+    --accent: #6366f1;
+    --accent-light: #818cf8;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --orange: #fb923c;
+    --pink: #f472b6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 32px;
+  }
+
+  /* Title */
+  .doc-title {
+    font-size: 2.4em;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-light), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+    letter-spacing: -0.03em;
+  }
+
+  .doc-subtitle {
+    color: var(--text-muted);
+    font-size: 0.95em;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Headings */
+  h2 {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 56px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  h3 {
+    font-size: 1.15em;
+    font-weight: 600;
+    color: var(--accent-light);
+    margin-top: 32px;
+    margin-bottom: 14px;
+  }
+
+  h4 {
+    font-size: 1em;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 24px;
+    margin-bottom: 10px;
+  }
+
+  p { margin-bottom: 14px; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 0.88em;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  th {
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:nth-child(even) td { background: var(--surface); }
+  tr:hover td { background: var(--surface2); }
+
+  /* Code */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--surface2);
+    color: var(--accent-light);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    margin: 18px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82em;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+  }
+
+  /* Mermaid diagrams */
+  .mermaid {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 22px 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  /* Callout boxes */
+  .callout {
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 18px 0;
+    border-left: 4px solid;
+    font-size: 0.9em;
+  }
+  .callout-important {
+    background: rgba(99, 102, 241, 0.1);
+    border-color: var(--accent);
+  }
+  .callout-note {
+    background: rgba(96, 165, 250, 0.08);
+    border-color: var(--blue);
+  }
+  .callout-title {
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    font-size: 0.82em;
+    letter-spacing: 0.06em;
+  }
+
+  /* Scenario cards */
+  .scenario-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin: 14px 0;
+  }
+  .scenario-card h4 {
+    margin-top: 0;
+    color: var(--accent-light);
+    font-size: 1em;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.78em;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .badge-green { background: rgba(52,211,153,0.15); color: var(--green); }
+  .badge-red { background: rgba(248,113,113,0.15); color: var(--red); }
+  .badge-yellow { background: rgba(251,191,36,0.15); color: var(--yellow); }
+  .badge-blue { background: rgba(96,165,250,0.15); color: var(--blue); }
+
+  /* Lists */
+  ul, ol { margin: 10px 0 14px 24px; }
+  li { margin-bottom: 6px; }
+
+  /* Horizontal rules */
+  hr {
+    border: none;
+    height: 1px;
+    background: var(--border);
+    margin: 40px 0;
+  }
+
+  /* Print styles */
+  @media print {
+    body { background: white; color: #1a1a1a; font-size: 11px; }
+    .container { padding: 20px; max-width: 100%; }
+    .doc-title { -webkit-text-fill-color: #4338ca; font-size: 1.8em; }
+    .doc-subtitle { color: #666; }
+    h2 { color: #1a1a1a; border-color: #4338ca; page-break-after: avoid; font-size: 1.3em; margin-top: 32px; }
+    h3 { color: #4338ca; page-break-after: avoid; }
+    .mermaid { background: #f8f9fa; border-color: #ddd; }
+    table { font-size: 0.8em; }
+    th { background: #4338ca; }
+    tr:nth-child(even) td { background: #f8f9fa; }
+    pre { background: #f5f5f5; border-color: #ddd; font-size: 0.75em; }
+    code { background: #f0f0f0; color: #4338ca; }
+    .callout-important { background: #f0f0ff; }
+    .callout-note { background: #f0f7ff; }
+    .scenario-card { background: #fafafa; page-break-inside: avoid; }
+    .no-print { display: none; }
+    @page { margin: 1.5cm; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1 class="doc-title">Voxam Voice Exam Pipeline</h1>
+<p class="doc-subtitle">Complete Architecture Document — March 2026. Covers all recent changes including partial-speech interruption, RemoveMessage logic, prosody classification, and CLAT legal reasoning support.</p>
+
+<!-- ============================================================ -->
+<h2>1. High-Level System Overview</h2>
+
+<div class="mermaid">
+graph TB
+    subgraph Frontend["Next.js Frontend"]
+        UI["Exam UI"]
+        LK_Client["LiveKit Client SDK"]
+    end
+    subgraph API["FastAPI Backend"]
+        StartSession["/start-exam-session"]
+        EndExam["/end-exam"]
+    end
+    subgraph Datastores
+        Postgres["Supabase Postgres"]
+        Redis["Redis Cache + State"]
+        Neo4j["Neo4j Knowledge Graph"]
+    end
+    subgraph VoicePipeline["Realtime Voice Pipeline"]
+        LiveKit["LiveKit Room"]
+        STT["STT Handler"]
+        RT_Exam["realtime_exam.py"]
+        TTS_Q["TTSQueue"]
+        TTS["TTS Engine"]
+    end
+    subgraph LangGraph["LangGraph State Machine"]
+        Agent["agent node"]
+        Tools["tools node"]
+        Advance["advance node"]
+        Summarize["summarization"]
+        Cleanup["cleanup"]
+    end
+    UI -->|"POST /start-exam-session"| StartSession
+    StartSession -->|"creates room, spawns agent"| LiveKit
+    StartSession -->|"returns token"| LK_Client
+    LK_Client <-->|"WebRTC audio + data"| LiveKit
+    LiveKit -->|"student audio"| STT
+    STT -->|"transcript + metadata"| RT_Exam
+    RT_Exam -->|"HumanMessage"| Agent
+    Agent -->|"tool_calls"| Tools
+    Agent -->|"advance"| Advance
+    Agent -->|"AIMessage"| RT_Exam
+    RT_Exam -->|"enqueue"| TTS_Q
+    TTS_Q -->|"speak_fn"| TTS
+    TTS -->|"audio frames"| LiveKit
+    StartSession -->|"fetch QP"| Postgres
+    StartSession -->|"cache QP"| Redis
+    Agent -->|"fetch questions"| Redis
+    Advance -->|"checkpoint"| Redis
+    EndExam -->|"deduct credits"| Postgres
+</div>
+
+<!-- ============================================================ -->
+<h2>2. File Map</h2>
+
+<table>
+  <thead>
+    <tr><th>File</th><th>Role</th><th>Lines</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>api.py</code></td><td>FastAPI endpoints — session lifecycle</td><td>1787</td></tr>
+    <tr><td><code>realtime_exam.py</code></td><td>Exam voice handler — orchestrates STT→LLM→TTS</td><td>1040</td></tr>
+    <tr><td><code>realtime_base.py</code></td><td>Shared voice utils — TTS/STT/LiveKit</td><td>1068</td></tr>
+    <tr><td><code>exam_agent.py</code></td><td>LangGraph state machine — Socratic examiner</td><td>1648</td></tr>
+    <tr><td><code>tts_queue.py</code></td><td>TTS queue + interruption + intent classification</td><td>490</td></tr>
+    <tr><td><code>guardrails.py</code></td><td>Answer/key-point leak prevention</td><td>117</td></tr>
+    <tr><td><code>voice_optimizer.py</code></td><td>Math/abbreviation → speech preprocessing</td><td>299</td></tr>
+    <tr><td><code>content_detector.py</code></td><td>Educational content type classifier</td><td>262</td></tr>
+    <tr><td><code>mastery_service.py</code></td><td>Student mastery/persona from Neo4j</td><td>—</td></tr>
+    <tr><td><code>rules/</code></td><td>Exam conduct, edge cases, question presentation</td><td>10 files</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2>3. Session Lifecycle</h2>
+
+<div class="mermaid">
+sequenceDiagram
+    participant Student as Student Browser
+    participant FE as Next.js Frontend
+    participant API as FastAPI
+    participant LK as LiveKit Cloud
+    participant Agent as realtime_exam.py
+    participant Graph as LangGraph
+
+    Student->>FE: Click "Start Exam"
+    FE->>API: POST /start-exam-session
+    API->>API: verify_token + check_voice_minutes
+    API->>API: Fetch QP → cache to Redis
+    API->>Agent: asyncio.create_task(start_exam_agent)
+    API-->>FE: {room_name, token}
+
+    FE->>LK: Connect with student token
+    Agent->>LK: Connect with agent token
+    Agent->>Agent: publish_audio_track + open_tts_ws
+
+    LK-->>Agent: participant_connected
+    Agent->>Graph: astream(SESSION_START)
+    Graph-->>Agent: AIMessage greeting
+    Agent->>Agent: TTS enqueue → speak greeting
+
+    Note over Student,Agent: "Welcome! This exam has 10 questions..."
+
+    Student->>LK: Speaks "I'm ready"
+    LK-->>Agent: STT → EndOfTurn → "I'm ready"
+    Agent->>Graph: astream(HumanMessage)
+    Graph-->>Agent: AIMessage (reads Q1)
+    Agent->>Agent: send_question_data + TTS speak
+
+    Note over Student,Agent: Exam loop continues...
+
+    Student->>FE: Click "End Exam"
+    FE->>API: POST /end-exam
+    API->>API: deduct credits + trigger correction
+</div>
+
+<!-- ============================================================ -->
+<h2>4. The Turn Loop — Per Utterance</h2>
+
+<div class="mermaid">
+flowchart TB
+    A["🎤 Student speaks"] --> B["Deepgram Flux STT"]
+    B -->|"partial > 10 chars"| C{"TTS playing?"}
+    C -->|Yes| D["interrupt_on_speech()"]
+    C -->|No| E["Continue listening"]
+
+    B -->|"EndOfTurn"| F["process_complete_transcript"]
+
+    F --> G{"was_interrupted?"}
+
+    G -->|Yes| H["classify_with_prosody"]
+    H -->|ACK| I["✅ Ignore"]
+    H -->|CANCEL| J["🛑 Stop TTS"]
+    H -->|NEW_INPUT| K["🆕 Process"]
+
+    G -->|No| L["Normal processing"]
+
+    K --> M["RemoveMessage interrupted AI"]
+    M --> N["HumanMessage → LangGraph"]
+    L --> N
+
+    N --> O["LangGraph agent node"]
+    O --> P["AIMessage response"]
+    P --> Q["apply_guardrails"]
+    Q --> R["tts_queue.enqueue"]
+    R --> S["🔊 Audio via LiveKit"]
+</div>
+
+<!-- ============================================================ -->
+<h2>5. Interruption Handling</h2>
+
+<h3>Three-Phase Detection</h3>
+
+<table>
+  <thead><tr><th>Phase</th><th>Trigger</th><th>Handler</th><th>What Happens</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-green">1. Partial Speech</span></td>
+      <td>STT Update, transcript > 10 chars</td>
+      <td><code>on_partial_speech()</code> (sync)</td>
+      <td>Sets cancel_event, speech_interrupted=True, drains queue</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-blue">2. EndOfTurn</span></td>
+      <td>STT EndOfTurn event</td>
+      <td><code>process_complete_transcript</code></td>
+      <td>Checks speech_interrupted flag, classifies intent</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-yellow">3. Classification</span></td>
+      <td>Full transcript + TurnMetadata</td>
+      <td><code>classify_with_prosody()</code></td>
+      <td>Determines ACKNOWLEDGMENT / CANCEL / NEW_INPUT</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Prosody-Enhanced Classification</h3>
+
+<div class="mermaid">
+flowchart LR
+    T["Transcript + Metadata"] --> D1{"< 800ms?"}
+    D1 -->|Yes| D1A{"Ack keyword?"}
+    D1A -->|Yes| ACK["✅ ACK"]
+    D1A -->|No| D1B{"Cancel?"}
+    D1B -->|Yes| CAN["🛑 CANCEL"]
+    D1B -->|No| NEW["🆕 NEW"]
+
+    D1 -->|No| D2{"< 1500ms?"}
+    D2 -->|Yes| D2A{"Ack keyword?"}
+    D2A -->|Yes| ACK
+    D2A -->|No| D2B{"Cancel?"}
+    D2B -->|Yes| CAN
+    D2B -->|No| NEW
+
+    D2 -->|No| D3{" >= 3000ms?"}
+    D3 -->|Yes| NEW
+    D3 -->|No| D4{"Resumed + >3w?"}
+    D4 -->|Yes| NEW
+    D4 -->|No| D5["Keyword fallback"]
+</div>
+
+<h3>Example Scenarios</h3>
+
+<div class="scenario-card">
+  <h4>Scenario 1: "okay" while agent talks → <span class="badge badge-green">ACKNOWLEDGMENT</span></h4>
+  <pre><code>t=0.0s  Agent: "Let me read question 3. In photosynthesis..."
+t=0.8s  Student: "okay"           ← 400ms, ack keyword
+t=1.2s  EndOfTurn fires
+
+Decision:
+- "okay" is < 10 chars → on_partial didn't fire
+- classify_with_prosody: duration 400ms + "okay" → ACKNOWLEDGMENT
+- Action: IGNORED, TTS keeps playing ✅</code></pre>
+</div>
+
+<div class="scenario-card">
+  <h4>Scenario 2: Student answers mid-question → <span class="badge badge-blue">NEW_INPUT</span></h4>
+  <pre><code>t=0.0s  Agent: "Question 4 asks about the process of..."
+t=1.5s  Student: "Oh I know this one, it's about the water cycle"
+t=1.8s  Partial "Oh I know this one" (> 10 chars)
+        → on_partial_speech() fires → TTS STOPS immediately
+        → speech_interrupted = True, cancel_event set
+t=4.5s  EndOfTurn: "...evaporation leads to condensation"
+
+Decision:
+- speech_interrupted = True (on_partial already stopped TTS)
+- classify → NEW_INPUT (duration 2700ms, > 5 words)
+- RemoveMessage: drops interrupted AIMessage from state
+- Process full answer through LangGraph</code></pre>
+</div>
+
+<div class="scenario-card">
+  <h4>Scenario 3: "stop" during TTS → <span class="badge badge-red">CANCEL</span></h4>
+  <pre><code>t=0.0s  Agent: "Based on what you've told me so far..."
+t=0.5s  Student: "stop"           ← 3 chars, on_partial doesn't trigger
+t=0.9s  EndOfTurn fires
+
+Decision:
+- was_interrupted = True (TTS was playing)
+- classify: duration < 800ms + cancel word → CANCEL
+- Action: clear_and_interrupt() → TTS stops, queue cleared</code></pre>
+</div>
+
+<h3>RemoveMessage — Why It Matters</h3>
+
+<div class="callout callout-important">
+  <div class="callout-title">⚠️ Important</div>
+  When a student interrupts with <strong>NEW_INPUT</strong>, the last AIMessage is removed from LangGraph state. The student only heard <em>part</em> of the agent's response. If the truncated message stays, the LLM might reference content the student never heard ("As I was saying..."). RemoveMessage keeps the conversation coherent.
+</div>
+
+<pre><code># realtime_exam.py — lines 792-797
+if was_interrupted and prev_state and prev_state.values:
+    for msg in reversed(prev_state.values.get("messages", [])):
+        if isinstance(msg, AIMessage) and msg.content:
+            messages_input.append(RemoveMessage(id=msg.id))
+            break
+messages_input.append(HumanMessage(content=full_transcript))</code></pre>
+
+<!-- ============================================================ -->
+<h2>6. LangGraph State Machine</h2>
+
+<h3>State Fields</h3>
+
+<table>
+  <thead><tr><th>Field</th><th>Type</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>messages</code></td><td>list[Message]</td><td>Full conversation history</td></tr>
+    <tr><td><code>current_index</code></td><td>int</td><td>Current question (0-based)</td></tr>
+    <tr><td><code>current_question</code></td><td>dict</td><td>Question data (text, options, key_points, bloom)</td></tr>
+    <tr><td><code>exam_started</code></td><td>bool</td><td>False → greeting; True → exam mode</td></tr>
+    <tr><td><code>running_summary</code></td><td>str</td><td>Rolling summary for context window management</td></tr>
+    <tr><td><code>student_persona</code></td><td>dict</td><td>Mastery profile (weak/strong concepts)</td></tr>
+    <tr><td><code>just_advanced</code></td><td>bool</td><td>Prevents double-advance, triggers Q-read mode</td></tr>
+    <tr><td><code>follow_up_count</code></td><td>int</td><td>Probing count per question (resets on advance)</td></tr>
+    <tr><td><code>exam_type</code></td><td>str</td><td>"general" or "clat_legal_reasoning"</td></tr>
+    <tr><td><code>time_per_question</code></td><td>dict</td><td>Performance: {index: {actual_secs, status}}</td></tr>
+  </tbody>
+</table>
+
+<h3>Graph Topology</h3>
+
+<div class="mermaid">
+stateDiagram-v2
+    [*] --> RouteStart: __start__
+    RouteStart --> summarization: needs_summary
+    RouteStart --> agent: no_summary
+    summarization --> agent
+    agent --> advance: advance_to_next_question
+    agent --> tools: other tool_calls
+    agent --> check_completion: no tools
+    tools --> agent: tool result
+    advance --> agent: goto agent
+    advance --> summarization: passage transition
+    check_completion --> cleanup: all done
+    check_completion --> [*]: more questions
+    cleanup --> [*]
+</div>
+
+<h3>Node Descriptions</h3>
+
+<table>
+  <thead><tr><th>Node</th><th>Key Behavior</th></tr></thead>
+  <tbody>
+    <tr><td><code>route_summarization</code></td><td>Entry routing — checks if messages exceed 12 msgs or 5000 chars threshold</td></tr>
+    <tr><td><code>summarization</code></td><td>LLM summarizes unsummarized messages. <strong>Never deletes messages</strong> (needed for correction report)</td></tr>
+    <tr><td><code>agent</code></td><td>Main reasoning — builds layered system prompt, invokes LLM with windowed messages (last 4 turns)</td></tr>
+    <tr><td><code>tools</code></td><td>SafeToolNode — catches exceptions → returns error ToolMessage instead of crashing</td></tr>
+    <tr><td><code>advance</code></td><td>Fetches next Q from Redis, tracks time, removes tool AIMessage, resets follow_up_count. Returns Command(goto="agent")</td></tr>
+    <tr><td><code>cleanup</code></td><td>Marks ExamSession as COMPLETED in Supabase</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2>7. System Prompt Architecture</h2>
+
+<p>The agent node constructs a <strong>layered system prompt</strong> every turn:</p>
+
+<div class="mermaid">
+graph TB
+    P1["📋 Student Persona — weak/strong, mastery"]
+    P2["📝 Exam Mode Prompt — Socratic examiner rules"]
+    P3["📖 Tiered Rule Context — conduct + presentation + edge cases"]
+    P4["📊 Running Summary — session progress digest"]
+    P5["❓ Question Context — text, options, key_points, bloom"]
+    P6["⚡ Advance Signal — coverage check / cap reached"]
+    P1 --> P2 --> P3 --> P4 --> P5 --> P6
+</div>
+
+<h3>Tiered Rule Injection</h3>
+
+<table>
+  <thead><tr><th>Tier</th><th>When</th><th>Content</th><th>Cost</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge badge-green">Tier 1</span></td><td>Every turn</td><td>EXAM_CONDUCT_SUMMARY (~150 tokens)</td><td>Low</td></tr>
+    <tr><td><span class="badge badge-yellow">Tier 2</span></td><td>just_advanced</td><td>Question presentation rules by type</td><td>Medium</td></tr>
+    <tr><td><span class="badge badge-red">Tier 3</span></td><td>Edge case signal</td><td>Matching edge_cases.md sections</td><td>Variable</td></tr>
+  </tbody>
+</table>
+
+<h3>Message Windowing</h3>
+
+<p>Only <strong>last 4 conversation messages</strong> sent to LLM:</p>
+
+<pre><code>[SystemMessage (full prompt)]           ← always latest
+[HumanMessage: "I think it's B"]        ← last 4 turns
+[AIMessage: "Why did you choose B?"]
+[HumanMessage: "Because of osmosis"]
+[AIMessage: (latest response)]
+
+Tool call groups kept together and don't count against window.</code></pre>
+
+<!-- ============================================================ -->
+<h2>8. TTS Queue — Race Condition Handling</h2>
+
+<div class="mermaid">
+graph LR
+    E["enqueue()"] --> Q["asyncio.Queue"]
+    Q --> W["_worker task"]
+    W -->|"speak_fn"| TTS["generate_and_stream_tts"]
+    TTS -->|"audio frames"| LK["LiveKit"]
+    INT["interrupt_on_speech()"] -->|"cancel_event.set()"| TTS
+    INT -->|"drain queue"| Q
+</div>
+
+<table>
+  <thead><tr><th>Method</th><th>Sync/Async</th><th>When Called</th></tr></thead>
+  <tbody>
+    <tr><td><code>enqueue(text)</code></td><td>async</td><td>From graph output — non-blocking</td></tr>
+    <tr><td><code>wait_until_empty()</code></td><td>async</td><td>After enqueuing — blocks until done</td></tr>
+    <tr><td><code>clear_and_interrupt()</code></td><td>async</td><td>User interruption — cancel + clear</td></tr>
+    <tr><td><code>interrupt_on_speech()</code></td><td><strong>sync</strong></td><td>Deepgram callback — sync-safe ops only</td></tr>
+  </tbody>
+</table>
+
+<div class="callout callout-note">
+  <div class="callout-title">📝 Note</div>
+  <code>interrupt_on_speech()</code> is sync because Deepgram's callback runs inside the event loop. <code>asyncio.Event.set()</code> and <code>queue.get_nowait()</code> are both sync-safe.
+</div>
+
+<!-- ============================================================ -->
+<h2>9. STT & TTS Provider Routing</h2>
+
+<table>
+  <thead><tr><th>Language</th><th>STT Provider</th><th>TTS Provider</th></tr></thead>
+  <tbody>
+    <tr><td>English (<code>en</code>)</td><td>Deepgram Flux v2 (with prosody)</td><td>Deepgram Aura 2 (streaming WS)</td></tr>
+    <tr><td>Tamil (<code>ta</code>)</td><td>Sarvam STT (translate → English)</td><td>Sarvam Bulbul v3 (24kHz→48kHz)</td></tr>
+    <tr><td>Hindi (<code>hi</code>)</td><td>Sarvam STT (translate → English)</td><td>Sarvam Bulbul v3</td></tr>
+    <tr><td>Other Indic</td><td>Sarvam STT (translate)</td><td>Sarvam Bulbul v3</td></tr>
+  </tbody>
+</table>
+
+<h3>Deepgram Flux Event Flow</h3>
+
+<div class="mermaid">
+sequenceDiagram
+    participant A as Student Audio
+    participant DG as Deepgram Flux v2
+    participant H as on_message()
+    participant CB as on_partial_speech()
+
+    A->>DG: PCM16 frames (48kHz)
+    DG->>H: StartOfTurn
+    Note over H: turn_start_time = now()
+    DG->>H: Update: "I think"
+    Note over H: < 10 chars → skip
+    DG->>H: Update: "I think the answer is B"
+    H->>CB: on_partial (22 chars)
+    Note over CB: If TTS playing → interrupt
+    DG->>H: EagerEndOfTurn
+    DG->>H: TurnResumed
+    DG->>H: EndOfTurn (final transcript)
+    Note over H: Build TurnMetadata → process
+</div>
+
+<!-- ============================================================ -->
+<h2>10. Guardrails — Preventing Answer Leakage</h2>
+
+<div class="mermaid">
+flowchart LR
+    LLM["LLM Response"] --> T["truncate 150 words"]
+    T --> V["check_violations()"]
+    V -->|None| PASS["✅ Send to TTS"]
+    V -->|leak| FB["Random safe fallback"]
+</div>
+
+<table>
+  <thead><tr><th>Check</th><th>Catches</th><th>Allows</th></tr></thead>
+  <tbody>
+    <tr><td>Verbatim answer</td><td><code>correct_answer</code> in response</td><td>Socratic questions about the answer</td></tr>
+    <tr><td>Key point leak</td><td><code>key_points</code> stated as fact</td><td>Same text as question (ends with ?)</td></tr>
+    <tr><td>Image leak</td><td>> 50% word overlap with <code>image_description</code></td><td>—</td></tr>
+    <tr><td>Giveaway phrases</td><td>"the answer is", "here's a hint"</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2>11. CLAT Legal Reasoning — Specialized Pipeline</h2>
+
+<table>
+  <thead><tr><th>Feature</th><th>Behavior</th></tr></thead>
+  <tbody>
+    <tr><td>System prompt</td><td>CLAT_EXAM_MODE_PROMPT replaces standard prompt</td></tr>
+    <tr><td>Passage flow</td><td>New passage → read aloud; same → "Still on the same passage"</td></tr>
+    <tr><td>Probing strategies</td><td>Bloom-level specific from CLAT_PROBING_STRATEGIES</td></tr>
+    <tr><td>Passage transitions</td><td>Advance detects passage_id change → stores stats → summarization</td></tr>
+    <tr><td>Follow-up caps</td><td>remember: 2, understand/apply: 3, analyze+: 4</td></tr>
+  </tbody>
+</table>
+
+<h3>Bloom-Scaled Probing</h3>
+
+<div class="mermaid">
+graph TD
+    A["Student picks option"] --> B{"Bloom level?"}
+    B -->|remember| C["'What fact from the passage?'<br>1 follow-up max"]
+    B -->|understand| D["'In your own words?'<br>2 follow-ups"]
+    B -->|apply| E["'How does the test apply?'<br>2 follow-ups"]
+    B -->|analyze| F["'What evidence cuts against?'<br>3 follow-ups"]
+    B -->|evaluate| G["'Strongest counterargument?'<br>3 follow-ups"]
+</div>
+
+<!-- ============================================================ -->
+<h2>12. Credit & Time Management</h2>
+
+<div class="mermaid">
+sequenceDiagram
+    participant API as /start-exam-session
+    participant Mon as monitor_credit_limit
+    participant Track as ConnectedTimeTracker
+    participant End as /end-exam
+
+    API->>API: check_voice_minutes(user_id)
+    API->>API: Verify remaining >= QP duration
+
+    Note over Mon: Background: checks every 60s
+    Mon->>Track: get_total_seconds()
+    Mon->>Mon: effective = remaining - used
+
+    alt 2 min left
+        Mon->>Mon: TTS warning
+    end
+    alt 0 min left
+        Mon->>Mon: Force end + disconnect
+    end
+
+    End->>End: totalConnectedSeconds → deduct
+    End->>End: creditsDeducted = True (idempotent)
+</div>
+
+<h3>Time Warnings (Local, No Redis)</h3>
+
+<table>
+  <thead><tr><th>Remaining</th><th>Warning</th></tr></thead>
+  <tbody>
+    <tr><td>≤ 5 min</td><td>"Five minutes remaining."</td></tr>
+    <tr><td>≤ 2 min</td><td>"Two minutes remaining."</td></tr>
+    <tr><td>≤ 1 min</td><td>"One minute remaining."</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2>13. Reconnection Flow</h2>
+
+<div class="mermaid">
+sequenceDiagram
+    participant S as Student
+    participant LK as LiveKit
+    participant A as Agent
+
+    S->>LK: Disconnects
+    LK-->>A: participant_disconnected
+    A->>A: Start 5-min timer
+
+    alt Reconnects in time
+        S->>LK: Reconnects
+        LK-->>A: participant_connected
+        A->>A: Cancel timer
+        A->>S: "Welcome back. Q4 of 10."
+        A->>S: Re-send question data
+    end
+
+    alt Timer expires
+        A->>A: Mark ABANDONED
+        A->>A: Deduct credits
+        A->>A: Disconnect
+    end
+</div>
+
+<!-- ============================================================ -->
+<h2>14. Data Channel Messages</h2>
+
+<table>
+  <thead><tr><th>Type</th><th>When</th><th>Payload</th></tr></thead>
+  <tbody>
+    <tr><td><code>question</code></td><td>Advance to new Q</td><td>{number, total, text, type, options, difficulty, image_url}</td></tr>
+    <tr><td><code>instruction</code></td><td>Greeting, reconnect</td><td>Text message</td></tr>
+    <tr><td><code>warning</code></td><td>Time / credit low</td><td>Warning text</td></tr>
+    <tr><td><code>exam_complete</code></td><td>All Qs done</td><td>"All questions completed."</td></tr>
+    <tr><td><code>force_end</code></td><td>Credits exhausted</td><td>Force-end message</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2>15. Anti-Cheat: Reading Detection</h2>
+
+<pre><code># Bidirectional overlap on content words (stop words stripped):
+question_coverage = overlap / len(q_words)      # How much of Q they said
+transcript_purity = overlap / len(trans_words)   # How much speech IS the Q
+
+# Both > 60% → reading aloud, not answering
+if question_coverage > 0.6 and transcript_purity > 0.6:
+    → "Please don't read the question out loud."</code></pre>
+
+<!-- ============================================================ -->
+<h2>16. Complete Turn — End to End Timing</h2>
+
+<pre><code>TURN 5: Student answers Q3 (MCQ, understand level)
+═══════════════════════════════════════════════════
+
+[t=0ms]     🎤 Student starts speaking
+            Deepgram: StartOfTurn
+
+[t=1200ms]  Update: "I think it's option B"
+            → on_partial: 21 chars > 10, but TTS not playing → skip
+
+[t=2800ms]  EndOfTurn: "I think it's option B"
+            TurnMetadata(duration=2800ms, words=6)
+
+[t=2812ms]  STATE FETCH: aget_state() → 12ms
+            is_reading_question() → False
+            was_interrupted → False
+
+[t=2812ms]  LLM CALL: astream(HumanMessage)
+
+[t=3800ms]  LLM TTFE: 988ms (first event)
+[t=4200ms]  LLM DONE: "You chose B. Can you explain why?"
+            ⏱️ 1388ms total
+
+[t=4200ms]  GUARDRAILS: check_violations() → None ✅
+[t=4200ms]  TTS ENQUEUE: tts_queue.enqueue()
+[t=4480ms]  TTS TTFB: 250ms — audio starts playing 🔊
+[t=6800ms]  TTS DONE: 2.57s audio
+
+📊 LATENCY BREAKDOWN:
+  STT → State:      12ms
+  LLM total:      1388ms  (TTFE: 988ms)
+  TTS total:      2600ms  (TTFB: 250ms)
+  E2E:            3988ms
+  STT → Speech:   1680ms  ← student waits this long</code></pre>
+
+<hr>
+
+<p style="text-align: center; color: var(--text-muted); font-size: 0.85em; margin-top: 40px;">
+  Voxam Voice Exam Pipeline Architecture — Generated March 2026
+</p>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#6366f1',
+      primaryTextColor: '#e4e6eb',
+      primaryBorderColor: '#818cf8',
+      lineColor: '#9ca3af',
+      secondaryColor: '#1a1d27',
+      tertiaryColor: '#22262f',
+      fontFamily: 'Inter, sans-serif',
+      fontSize: '13px',
+    },
+    flowchart: { curve: 'basis', padding: 16 },
+    sequence: { actorMargin: 40, messageMargin: 40 },
+  });
+</script>
+</body>
+</html>

@@ -285,6 +285,7 @@ def preload_first_question(qp_id: str) -> tuple[dict, int]:
                 "passage_text": q.get('passage_text', ''),
                 "passage_chapter": q.get('passage_chapter', ''),
                 "passage_section": q.get('passage_section', ''),
+                "passage_highlight": q.get('passage_highlight'),
                 "tested_concepts": q.get('tested_concepts', []),
             }
             return first_question, len(questions)
@@ -1786,6 +1787,7 @@ def advance_question(state: State) -> Command:
             "passage_text": q.get('passage_text', ''),
             "passage_chapter": q.get('passage_chapter', ''),
             "passage_section": q.get('passage_section', ''),
+            "passage_highlight": q.get('passage_highlight'),
             "tested_concepts": q.get('tested_concepts', []),
         }
         # Add passage position info for frontend header

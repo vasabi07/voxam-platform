@@ -5,7 +5,7 @@ export interface Message {
   role: 'user' | 'assistant'
   content: string
   toolCalls?: ToolCall[]
-  isFromHistory?: boolean  // Track if message is from history (for disabling UI tools)
+  isFromHistory?: boolean
 }
 
 export interface ToolCall {
@@ -15,171 +15,177 @@ export interface ToolCall {
 }
 
 interface StreamEvent {
-  type: 'token' | 'tool_call' | 'done' | 'error'
+  type: 'thread' | 'token' | 'tool_call' | 'done' | 'error'
+  id?: string                 // thread id (when type='thread') or tool call id
   content?: string
-  id?: string
   name?: string
   args?: Record<string, unknown>
   message?: string
 }
 
-export function useChatStream(docId?: string) {
+/**
+ * Multi-thread chat stream.
+ *
+ * - `threadId` is the persisted ChatThread.id. Pass `null` for a new thread —
+ *   the backend will create one and emit a `{type:'thread', id}` event before
+ *   the first token; consumers receive it via `onThreadCreated`.
+ * - `docId` is only used when starting a new thread (scopes it to a document).
+ *   For an existing thread the doc scope is read from the row server-side.
+ * - History is loaded from Postgres via `/api/chat/threads/{id}/messages`.
+ *   Redis is just a 24h TTL cache; rehydration on cache miss happens server-side.
+ */
+export function useChatStream(threadId: string | null, docId?: string) {
   const [messages, setMessages] = useState<Message[]>([])
   const [isStreaming, setIsStreaming] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const sendMessage = useCallback(async (content: string) => {
-    if (!content.trim() || isStreaming) return
+  const sendMessage = useCallback(
+    async (
+      content: string,
+      onThreadCreated?: (newThreadId: string) => void
+    ) => {
+      if (!content.trim() || isStreaming) return
 
-    setError(null)
+      setError(null)
 
-    // Add user message
-    const userMsg: Message = {
-      id: crypto.randomUUID(),
-      role: 'user',
-      content: content.trim()
-    }
-    setMessages(prev => [...prev, userMsg])
-
-    // Create placeholder for assistant
-    const assistantId = crypto.randomUUID()
-    const assistantMsg: Message = {
-      id: assistantId,
-      role: 'assistant',
-      content: '',
-      toolCalls: []
-    }
-    setMessages(prev => [...prev, assistantMsg])
-
-    setIsStreaming(true)
-
-    try {
-      const res = await fetch('/api/chat/stream', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: content.trim(), doc_id: docId })
-      })
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}))
-        throw new Error(errorData.error || `Stream failed: ${res.status}`)
+      const userMsg: Message = {
+        id: crypto.randomUUID(),
+        role: 'user',
+        content: content.trim(),
       }
+      setMessages((prev) => [...prev, userMsg])
 
-      if (!res.body) {
-        throw new Error('No response body')
+      const assistantId = crypto.randomUUID()
+      const assistantMsg: Message = {
+        id: assistantId,
+        role: 'assistant',
+        content: '',
+        toolCalls: [],
       }
+      setMessages((prev) => [...prev, assistantMsg])
 
-      const reader = res.body.getReader()
-      const decoder = new TextDecoder()
-      let buffer = ''
+      setIsStreaming(true)
 
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
+      try {
+        const res = await fetch('/api/chat/stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: content.trim(),
+            thread_id: threadId,
+            doc_id: docId,
+          }),
+        })
 
-        buffer += decoder.decode(value, { stream: true })
-        const lines = buffer.split('\n\n')
-        buffer = lines.pop() || ''
+        if (!res.ok) {
+          const errorData = await res.json().catch(() => ({}))
+          throw new Error(errorData.error || `Stream failed: ${res.status}`)
+        }
+        if (!res.body) throw new Error('No response body')
 
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue
+        const reader = res.body.getReader()
+        const decoder = new TextDecoder()
+        let buffer = ''
 
-          try {
-            const data: StreamEvent = JSON.parse(line.slice(6))
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
 
-            if (data.type === 'token' && data.content) {
-              // Append token to assistant message
-              setMessages(prev => prev.map(m =>
-                m.id === assistantId
-                  ? { ...m, content: m.content + data.content }
-                  : m
-              ))
-            } else if (data.type === 'tool_call' && data.name) {
-              // Complete tool call received - deduplicate by ID
-              const toolCall: ToolCall = {
-                id: data.id || crypto.randomUUID(),
-                name: data.name,
-                args: typeof data.args === 'object' ? data.args as Record<string, unknown> : {}
+          buffer += decoder.decode(value, { stream: true })
+          const lines = buffer.split('\n\n')
+          buffer = lines.pop() || ''
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue
+
+            try {
+              const data: StreamEvent = JSON.parse(line.slice(6))
+
+              if (data.type === 'thread' && data.id) {
+                // Server tells us which thread we're in (newly created or resumed).
+                onThreadCreated?.(data.id)
+              } else if (data.type === 'token' && data.content) {
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === assistantId
+                      ? { ...m, content: m.content + data.content }
+                      : m
+                  )
+                )
+              } else if (data.type === 'tool_call' && data.name) {
+                const toolCall: ToolCall = {
+                  id: data.id || crypto.randomUUID(),
+                  name: data.name,
+                  args:
+                    typeof data.args === 'object'
+                      ? (data.args as Record<string, unknown>)
+                      : {},
+                }
+                setMessages((prev) =>
+                  prev.map((m) => {
+                    if (m.id !== assistantId) return m
+                    const existingIds = new Set((m.toolCalls || []).map((tc) => tc.id))
+                    if (existingIds.has(toolCall.id)) return m
+                    return { ...m, toolCalls: [...(m.toolCalls || []), toolCall] }
+                  })
+                )
+              } else if (data.type === 'error') {
+                setError(data.message || 'An error occurred')
               }
-              setMessages(prev => prev.map(m => {
-                if (m.id !== assistantId) return m
-                // Check if tool call already exists
-                const existingIds = new Set((m.toolCalls || []).map(tc => tc.id))
-                if (existingIds.has(toolCall.id)) return m
-                return { ...m, toolCalls: [...(m.toolCalls || []), toolCall] }
-              }))
-            } else if (data.type === 'error') {
-              setError(data.message || 'An error occurred')
+            } catch (parseError) {
+              console.warn('Failed to parse SSE data:', line, parseError)
             }
-          } catch (parseError) {
-            console.warn('Failed to parse SSE data:', line, parseError)
           }
         }
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Failed to send message'
+        setError(errorMessage)
+        setMessages((prev) => prev.filter((m) => m.id !== assistantId))
+      } finally {
+        setIsStreaming(false)
       }
+    },
+    [threadId, docId, isStreaming]
+  )
 
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to send message'
-      setError(errorMessage)
-      // Remove the empty assistant message on error
-      setMessages(prev => prev.filter(m => m.id !== assistantId))
-    } finally {
-      setIsStreaming(false)
-    }
-  }, [docId, isStreaming])
-
-  const clearMessages = useCallback(async () => {
-    try {
-      await fetch('/api/chat/history', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ doc_id: docId })
-      })
-      setMessages([])
-      setError(null)
-    } catch (err) {
-      console.error('Failed to clear messages:', err)
-    }
-  }, [docId])
-
+  /** Load history for an existing thread from Postgres. */
   const loadHistory = useCallback(async (): Promise<boolean> => {
+    if (!threadId) {
+      setMessages([])
+      return false
+    }
     try {
-      // Include doc_id in query params for document-specific chat history
-      const url = docId
-        ? `/api/chat/history?doc_id=${encodeURIComponent(docId)}`
-        : '/api/chat/history'
-      const res = await fetch(url)
+      const res = await fetch(`/api/chat/threads/${encodeURIComponent(threadId)}/messages`)
       const data = await res.json()
+      const list = data.messages as
+        | { id: string; role: string; content: string; toolCalls?: ToolCall[] }[]
+        | undefined
 
-      if (data.messages?.length) {
-        setMessages(data.messages.map((m: {
-          id: string;
-          role: string;
-          content: string;
-          toolCalls?: ToolCall[]
-        }) => ({
-          id: m.id || crypto.randomUUID(),
-          role: m.role as 'user' | 'assistant',
-          content: m.content,
-          // Preserve toolCalls from history so UI tools (upload, forms) render correctly after refresh
-          toolCalls: m.toolCalls || [],
-          // Mark as from history so UI tools render as disabled/read-only
-          isFromHistory: true
-        })))
+      if (list?.length) {
+        setMessages(
+          list.map((m) => ({
+            id: m.id || crypto.randomUUID(),
+            role: m.role as 'user' | 'assistant',
+            content: m.content,
+            toolCalls: m.toolCalls || [],
+            isFromHistory: true,
+          }))
+        )
         return true
       }
+      setMessages([])
       return false
     } catch (err) {
       console.error('Failed to load history:', err)
       return false
     }
-  }, [docId])
+  }, [threadId])
 
   return {
     messages,
     isStreaming,
     error,
     sendMessage,
-    clearMessages,
-    loadHistory
+    loadHistory,
   }
 }

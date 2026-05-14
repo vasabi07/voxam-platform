@@ -275,29 +275,50 @@ def _slot_to_utc(iso_time: str) -> str:
 
 tools = [end_call, check_availability, book_appointment]
 
-# Multi-provider LLM (same pattern as exam_agent.py)
+# Multi-provider LLM. Primary: Cerebras zai-glm-4.7 (sub-second tool turns,
+# verified 14/14 quality on the booking-flow harness). Fallback: OpenAI
+# gpt-4.1-mini (rate-limit safety net for Cerebras 503 traffic spikes that
+# happen even on developer tier).
+#
+# zai-glm-4.7 needs max_tokens=4000: it spends ~300+ tokens on internal
+# reasoning before emitting the final answer. With smaller max_tokens it
+# returns empty content.
+#
+# timeout=5.0 on the Cerebras client: if Cerebras is hung/slow, we want to
+# fail fast to OpenAI rather than keep callers waiting in dead air.
 _PROVIDERS: list[dict] = []
+
+if CEREBRAS_API_KEY:
+    _cerebras_llm = ChatOpenAI(
+        model="zai-glm-4.7",
+        api_key=CEREBRAS_API_KEY,
+        base_url="https://api.cerebras.ai/v1",
+        temperature=0.3, max_tokens=4000,
+        timeout=5.0,
+    )
+    _PROVIDERS.append({"name": "zai-glm-4.7 (cerebras)", "tools": _cerebras_llm.bind_tools(tools)})
 
 if OPENAI_API_KEY:
     _openai_llm = ChatOpenAI(model="gpt-4.1-mini", api_key=OPENAI_API_KEY, temperature=0.3, max_tokens=2048)
     _PROVIDERS.append({"name": "gpt-4.1-mini", "tools": _openai_llm.bind_tools(tools)})
-
-if CEREBRAS_API_KEY:
-    _cerebras_llm = ChatOpenAI(model="gpt-oss-120b", api_key=CEREBRAS_API_KEY, base_url="https://api.cerebras.ai/v1", temperature=0.3, max_tokens=2048)
-    _PROVIDERS.append({"name": "gpt-oss-120b (cerebras)", "tools": _cerebras_llm.bind_tools(tools)})
 
 if not _PROVIDERS:
     print("WARNING: No LLM providers configured for phone agent (need OPENAI_API_KEY or CEREBRAS_API_KEY)")
 
 
 async def ainvoke_with_fallback(messages: list, providers: list[dict]):
-    """Try providers in order until one succeeds (async version)."""
+    """Try providers in order until one succeeds (async version).
+
+    Catches 503s, timeouts, rate limits, and any other transient errors
+    and falls through to the next provider. Logs each failure for telemetry."""
     last_error = None
     for p in providers:
         try:
             return await p["tools"].ainvoke(messages)
         except Exception as e:
-            print(f"Phone LLM {p['name']} failed: {str(e)[:100]}, trying next...")
+            err_str = str(e)[:140]
+            # Surface the specific status code if it's an HTTP error (503/429/etc.)
+            print(f"Phone LLM {p['name']} failed: {err_str}, trying next...")
             last_error = e
     raise last_error or RuntimeError("No LLM providers available")
 

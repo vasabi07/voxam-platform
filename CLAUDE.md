@@ -33,15 +33,105 @@ voxam/
 ### Python Agents (`python/agents/`)
 - `realtime.py` - LiveKit voice agent (Deepgram STT, Google/Deepgram TTS)
 - `exam_agent.py` - LangGraph exam proctor (EXAM mode strict, LEARN mode interactive)
-- `chat_agent.py` - Agentic RAG with query rewriting and hybrid search
+- `chat_agent.py` - Agentic RAG with query rewriting and hybrid search. LLM is
+  swappable via `CHAT_LLM_PROVIDER` env (presets: `openai-mini` (default),
+  `cerebras-gpt-oss`, `deepinfra-minimax`, `deepinfra-glm`, `deepinfra-kimi`,
+  `together-minimax-2_7`, `together-kimi`, `together-glm`, etc.). Default =
+  OpenAI gpt-4.1-mini; fallback = MiniMax-M2.5 via DeepInfra. Picked after
+  TTFB harness (`tests/eval/chat_agent_ttfb_harness.py`):
+  - Targets: 3-5s factoid TTFB, 5-6s conceptual TTFB
+  - Cerebras gpt-oss is fastest but mis-routes comparison queries (2/3 routing)
+  - DeepInfra and Together both run too slow on long-context answer composition
+    (7-18s TTFB) — Together is slower than DeepInfra for our workload despite
+    its TTFT marketing claims
+  - gpt-4.1-mini hits 3.1s/4.5s/4.8s TTFB across summary/conceptual/factoid
+    with 3/3 correct routing
+  See `python/scripts/probe_chat_tool_calling.py` for routing smoke test.
 - `correction_agent.py` - Post-exam evaluation and report generation
 
 ### Key Python Modules
 - `api.py` - FastAPI main application with all endpoints
 - `ingestion_workflow.py` - Document processing pipeline (OCR, embeddings, Neo4j persistence)
-- `qp_agent.py` - Question paper generation workflow (LangGraph)
+- `qp_agent.py` - Question paper generation workflow (LangGraph). **Mastery-aware
+  selection (Track 3)**: when `QPInputState.user_id` is set, the planner queries
+  the user's mastery graph via `services.mastery_service.get_student_persona_for_qp`
+  and enforces a 40% quota (`MASTERY_QUOTA_FRACTION`) of questions whose
+  `tested_concepts` overlap the user's weak concepts. Post-hoc enforcement
+  (`_enforce_quota`) swaps in priority questions if the LLM under-selects.
+  Cold path (no user_id, or no prior history) preserves the original
+  content-coverage-only selection. `/create-qp` plumbs `user_id` from the
+  verified JWT into the state before invoking the workflow. Smoke test:
+  `scripts/smoke_qp_mastery_bias.py`.
+- `services/mastery_service.py` - Per-user mastery graph. `HAS_MASTERY.last_seen`
+  is stored as **date-only `YYYY-MM-DD`** (read paths pass it through Neo4j's
+  `date()` function which rejects full ISO timestamps). All read-path Cypher
+  uses `date(substring(m.last_seen, 0, 10))` so legacy rows written with full
+  timestamps still work without a migration. `weak_concepts` in the persona
+  output **requires `attempts > 0`** — unseen concepts are NOT weak. Surfacing
+  unseen material is `get_suggestions().unexplored`'s job.
 - `retrieval.py` - Hybrid search implementation (vector + keyword + RRF)
 - `tasks/ingestion.py` - Celery background task for document processing
+
+## Knowledge Base / RAG Architecture
+
+VOXAM has THREE distinct content subgraphs in Neo4j. Don't conflate them.
+
+### CLAT GK (current affairs / news)
+- Source: GK scraper agent + `api.py:2117-2331` (GK feed endpoints)
+- Schema: `GKCurriculum → GKDomain → GKSubtopic → GKStory`. Each scraped article also gets
+  a `system_document=true` `Document` + `ContentBlock` for vector retrieval.
+- Never goes through `ingest_document_fast`. Never has `Concept`/`TEACHES`/`REQUIRES`.
+
+### CLAT Legal Reasoning (curated knowledge base)
+- Source: `python/scripts/clat_content_generator.py`, which reads:
+  - `python/scripts/clat_legal_reasoning_batch1.json` (10 passages P01-P10, 50 questions)
+  - `python/scripts/clat_legal_reference.json` (verified statute text + case law)
+  - `docs/CLAT/legal_reasoning_concept_hierarchy.md` (concept tree + prerequisite blueprint)
+- Schema: `Document → Chapter → Section → ContentBlock → Concept → Question` with
+  `TEACHES`, `REQUIRES`, `TESTS`. **Concepts and prerequisites are HAND-CURATED from
+  the JSON — never auto-extracted.**
+- `system_document=true`, doc_id `clat-ug-legal-reasoning`.
+- To ingest: `cd python && uv run python scripts/clat_content_generator.py`.
+
+### User-uploaded documents
+- Source: user upload → R2 → Celery → `tasks/ingestion.py` → `ingest_document_fast()` in
+  `ingestion_workflow.py`.
+- **Vision-first ingestion path (DEFAULT for PDFs whenever `MISTRAL_API_KEY`
+  is set)**: Mistral OCR 3 (`mistral-ocr-latest`) renders each PDF page
+  server-side and returns markdown with proper `# / ## / ###` heading levels,
+  LaTeX equations inside `$...$` / `$$...$$`, and per-page image bboxes +
+  base64. Replaces the legacy PyMuPDF-text → LLM-hierarchy → Gemini-image-
+  classifier → gpt-4o-mini-caption stack with a single API call (~3s for 13
+  pages, $0.001-0.002/page). Auto-falls back to legacy path on Mistral API
+  errors. See `_build_blocks_from_mistral_pages()` and the Mistral branch at
+  the top of `ingest_document_fast()`. Fixes were proven on chapter1.pdf:
+  - Hierarchy: 9 real sections vs 14 noisy (legacy hallucinated 6.4/6.5,
+    promoted "Activity 6.2" to section, missed 6.1, 6.1.4, 6.2, 6.2.1, 6.3)
+  - Math: clean LaTeX (`$\Delta t \rightarrow 0$`) vs PyMuPDF garbage
+    (`Dt → 0`, dropped digits in `1.90 × 10⁻⁴`)
+  - Images: 10 figures attached to correct sections (was 0 due to silent
+    Gemini 403 bug in `classify_and_describe_image` — also now fixed).
+- Schema: **SAME as CLAT-LR** (`Document → Chapter → Section → ContentBlock → Concept →
+  Question`). The alignment is intentional — both are pedagogical content with hierarchy.
+- `system_document=false`, owned by `(User)-[:UPLOADED]->(Document)`.
+- Differentiator from CLAT-LR is **content authoring, not schema**:
+  - Concepts: auto-extracted via LLM (`_extract_concepts` in `ingestion_workflow.py`),
+    gated on `generate_questions=True`.
+  - **DO NOT auto-generate `REQUIRES` for user-docs.** Hand-curated prerequisite chains
+    are CLAT-LR-only — auto-extraction over arbitrary uploads hallucinates.
+  - **DO NOT add cross-doc `RELATED_TO`** between user docs (typically unrelated subjects).
+
+### Subgraph isolation
+- User-scoped retrieval (`retrieval.py` `RETRIEVAL_QUERY`) starts with
+  `(u:User)-[:UPLOADED]->(d:Document)` — CLAT system_documents have no `UPLOADED` edge
+  from any user, so they're invisible to user-doc chat queries.
+- All three subgraphs share the `ContentBlock` label and the vector index
+  (`contentBlockEmbeddingIdx`) but are otherwise disjoint.
+- When touching CLAT-GK: only `GK*` labels + scraper + `api.py` GK endpoints.
+- When touching CLAT-LR: only `clat_content_generator.py` + the JSON blueprints + the
+  hierarchy markdown.
+- When touching user-doc ingestion: only `ingestion_workflow.py` / `tasks/ingestion.py`.
+  Never write code that auto-extracts `REQUIRES` or cross-doc `RELATED_TO` for user-docs.
 
 ## Common Commands
 

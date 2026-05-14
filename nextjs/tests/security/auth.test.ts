@@ -82,7 +82,7 @@ import {
   updateQuestionPaperStatus,
   startExamSession,
   getExamSession,
-} from '@/app/authenticated/examlist/actions'
+} from '@/app/workspace/examlist/actions'
 
 describe('Security - Authentication', () => {
   beforeEach(() => {

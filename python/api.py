@@ -20,8 +20,6 @@ from langchain_core.messages import HumanMessage, AIMessage
 from fastapi import Depends, HTTPException
 from security import verify_token
 
-app = FastAPI()
-
 load_dotenv()
 DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY")
 
@@ -32,6 +30,15 @@ LIVEKIT_API_SECRET = os.getenv("LIVEKIT_API_SECRET")
 
 # Apply CORS middleware
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+# Single signal for "this is a real prod deploy" — the frontend won't work
+# without an https CORS origin, so this is reliable.
+IS_PROD = CORS_ORIGINS[0].startswith("https://")
+
+app = FastAPI(
+    docs_url=None if IS_PROD else "/docs",
+    redoc_url=None if IS_PROD else "/redoc",
+    openapi_url=None if IS_PROD else "/openapi.json",
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
@@ -374,13 +381,27 @@ async def delete_document(document_id: str, user: dict = Depends(verify_token)):
     """
     Delete a document and clean up associated data from Neo4j and R2.
     Postgres deletion is handled by the Next.js server action.
-    Requires authentication.
+    Requires authentication AND ownership of the document.
     """
     import boto3
     from botocore.client import Config
     from neo4j import GraphDatabase
+    from supabase import create_client
 
     user_id = user.get("sub")
+
+    # SECURITY: Verify the caller owns the document. Without this, any
+    # authenticated user can wipe any other user's Neo4j content + R2 images.
+    try:
+        sb = create_client(os.getenv("NEXT_PUBLIC_SUPABASE_URL"), os.getenv("SUPABASE_SERVICE_ROLE_KEY"))
+        owner_res = sb.table("Document").select("userId").eq("id", document_id).execute()
+        if not owner_res.data:
+            return JSONResponse(status_code=404, content={"error": "Document not found"})
+        if owner_res.data[0].get("userId") != user_id:
+            return JSONResponse(status_code=403, content={"error": "Unauthorized"})
+    except Exception as e:
+        print(f"❌ Ownership check failed: {e}")
+        return JSONResponse(status_code=500, content={"error": "Ownership verification failed"})
 
     print(f"\n{'='*60}")
     print(f"🗑️  Deleting document: {document_id}")
@@ -398,9 +419,11 @@ async def delete_document(document_id: str, user: dict = Depends(verify_token)):
         if neo4j_uri and neo4j_user and neo4j_password:
             driver = GraphDatabase.driver(neo4j_uri, auth=(neo4j_user, neo4j_password))
             with driver.session() as session:
-                # Delete document and all related nodes (ContentBlocks, Questions)
+                # Defense-in-depth: scope Neo4j delete by UPLOADED edge so even if
+                # the Postgres ownership check is somehow stale, we don't wipe a
+                # document the caller doesn't own at the graph layer.
                 result = session.run("""
-                    MATCH (d:Document {documentId: $doc_id})
+                    MATCH (u:User {id: $user_id})-[:UPLOADED]->(d:Document {documentId: $doc_id})
                     OPTIONAL MATCH (d)-[:HAS_CONTENT_BLOCK]->(cb:ContentBlock)
                     OPTIONAL MATCH (cb)-[:HAS_QUESTIONS]->(qs)
                     OPTIONAL MATCH (cb)-[:TEACHES]->(c:Concept {doc_id: $doc_id})
@@ -409,7 +432,7 @@ async def delete_document(document_id: str, user: dict = Depends(verify_token)):
                     OPTIONAL MATCH (ch)-[:HAS_SECTION]->(s:Section)
                     DETACH DELETE qs, q, c, s, ch, cb, d
                     RETURN count(d) as deleted_docs
-                """, doc_id=document_id)
+                """, doc_id=document_id, user_id=user_id)
                 record = result.single()
                 deleted = record["deleted_docs"] if record else 0
                 print(f"✅ Neo4j: Deleted document and related nodes (docs: {deleted})")
@@ -761,7 +784,24 @@ async def ingest(request_data: IngestRequest, user: dict = Depends(verify_token)
         return {"error": "file_key is required"}
     if not document_id:
         return {"error": "document_id is required"}
-    
+
+    # Verify caller owns the document AND the file_key matches what's on the row.
+    # Without this, a malicious user could submit another user's document_id, and
+    # the celery worker would do MERGE (User {id: their_id})-[:UPLOADED]->(Document {id: doc_a}),
+    # forging an UPLOADED edge that grants retrieval access to user A's content.
+    from supabase import create_client
+    sb = create_client(os.getenv("NEXT_PUBLIC_SUPABASE_URL"), os.getenv("SUPABASE_SERVICE_ROLE_KEY"))
+    doc_res = sb.table("Document").select("userId, fileKey").eq("id", document_id).execute()
+    if not doc_res.data:
+        return {"error": "Document not found"}
+    doc_row = doc_res.data[0]
+    if doc_row.get("userId") != user_id:
+        return {"error": "Unauthorized"}
+    if doc_row.get("fileKey") != file_key:
+        # The file_key column is set by the BFF when the document row is created.
+        # If the request body's file_key disagrees, treat as forged.
+        return {"error": "file_key does not match document"}
+
     # Queue the task
     task = ingest_document.delay(document_id, user_id, file_key)
     
@@ -818,27 +858,17 @@ class IngestLocalRequest(BaseModel):
     title: Optional[str] = None
 
 
-@app.post("/ingest-local")
 async def ingest_local(request_data: IngestLocalRequest):
     """
     Ingest a local file synchronously (for testing).
     Bypasses R2 and Celery for quick local testing.
 
-    1. Creates Document in Postgres
-    2. Runs ingestion pipeline synchronously
-    3. Saves questions to Neo4j
-    4. Updates Document status to READY
-
-    Blocked in production (when CORS_ORIGINS is set to https://).
+    Route registration is gated on `IS_PROD` below — in production this
+    function exists but is never reachable via HTTP.
     """
-    # Block in production - this endpoint has no auth and is for local testing only
-    cors_origins = os.getenv("CORS_ORIGINS", "")
-    if cors_origins.startswith("https://"):
-        raise HTTPException(status_code=404, detail="Not found")
-
     import time
     from pathlib import Path
-    
+
     file_path = request_data.file_path
     document_id = request_data.document_id
     user_id = request_data.user_id
@@ -946,6 +976,13 @@ async def ingest_local(request_data: IngestLocalRequest):
                 pass
         
         return {"error": f"Ingestion failed: {str(e)}"}
+
+
+# Dev-only: register /ingest-local only when not in production. The endpoint
+# trusts `user_id` from the request body and has no auth — fine for local
+# testing, dangerous if exposed.
+if not IS_PROD:
+    app.post("/ingest-local")(ingest_local)
 
 
 def _sign_image_keys(image_keys: list, expires_in: int = 4 * 60 * 60) -> dict:
@@ -1190,6 +1227,7 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
                 user_id=user_id,
                 language=language,
                 exam_type=request_data.exam_type if hasattr(request_data, 'exam_type') else "general",
+                product="WORKSPACE",
             )
         )
         _background_tasks.add(task)
@@ -1227,6 +1265,396 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
         traceback.print_exc()
         return {"error": f"Failed to start exam session: {str(e)}"}
 
+
+# ============================================================
+# Text-mode mock exam endpoints
+# ============================================================
+#
+# Text mode is an HTTP-only path with no LiveKit, no Deepgram, no exam
+# agent. The student reads questions on screen, types answers into a form,
+# and submits. Correction reuses the existing Kimi-K2-Thinking agent by
+# synthesizing a transcript on submit (see `tasks/correction.py` Redis
+# fallback under `text_exam:{thread_id}:payload`).
+#
+# Security:
+# - `correct_answer`, `key_points`, `explanation`, `image_description` are
+#   stripped from the start response. The client never sees the answer key.
+# - The full QP (with answers) stays in Redis at `qp:{qp_id}:questions`
+#   and is re-read on submit to grade.
+# - Server-enforced timer: submits past `started_at + duration*60 + grace`
+#   are auto-graded with a `time_expired` flag (we still grade what was
+#   answered — students shouldn't lose progress to a slow connection).
+
+class TextExamStartRequest(BaseModel):
+    qp_id: str
+    session_id: str
+
+
+def _strip_answers_for_client(questions: list) -> list:
+    """Return the client-safe view of QP questions.
+
+    Drops answer-key fields so a curious user can't read the correct answers
+    out of the network tab. image_description is the LLM's multimodal
+    scratchpad, not student-facing copy.
+    """
+    safe_fields = {
+        "question_id", "text", "question_type", "difficulty", "bloom_level",
+        "expected_time", "options", "context", "image_url", "image_key",
+        "figure_ref", "tested_concepts", "passage_id", "passage_text",
+        "passage_chapter", "passage_section", "passage_highlight",
+    }
+    return [{k: v for k, v in q.items() if k in safe_fields} for q in questions]
+
+
+def _load_qp_for_session(qp_id: str, user_id: str, redis_client) -> tuple[Optional[list], Optional[int], Optional[str]]:
+    """Fetch QP questions + duration. Returns (questions, duration, error).
+
+    Mirrors the cache-then-Postgres pattern used by /start-exam-session so
+    a text exam can resume from Redis on refresh without re-querying.
+    """
+    questions = redis_client.json().get(f"qp:{qp_id}:questions")
+    duration = None
+    if questions:
+        cached_duration = redis_client.get(f"qp:{qp_id}:duration")
+        if cached_duration:
+            duration = int(cached_duration)
+
+    if not questions or duration is None:
+        supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
+        supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        if not supabase_url or not supabase_key:
+            return None, None, "Supabase not configured"
+        from supabase import create_client
+        sb = create_client(supabase_url, supabase_key)
+        result = sb.table("QuestionPaper").select("questions, status, duration").eq(
+            "id", qp_id
+        ).eq("userId", user_id).single().execute()
+        if not result.data:
+            return None, None, "Question paper not found or access denied"
+        if result.data.get("status") != "READY":
+            return None, None, f"Question paper is not ready (status: {result.data.get('status')})"
+        questions = questions or result.data.get("questions")
+        duration = duration or result.data.get("duration")
+        # Refresh Redis so submit doesn't re-hit Postgres
+        if questions:
+            redis_client.json().set(f"qp:{qp_id}:questions", "$", questions)
+            redis_client.expire(f"qp:{qp_id}:questions", 4 * 60 * 60)
+        if duration is not None:
+            redis_client.set(f"qp:{qp_id}:duration", str(duration))
+            redis_client.expire(f"qp:{qp_id}:duration", 4 * 60 * 60)
+    return questions, duration, None
+
+
+@app.post("/text-exam/start")
+async def text_exam_start(request_data: TextExamStartRequest, user: dict = Depends(verify_token)):
+    """Start (or resume) a text mock exam.
+
+    Idempotent: calling on an IN_PROGRESS session returns the same questions
+    and preserves the original startedAt — page refreshes don't reset the
+    timer.
+    """
+    try:
+        user_id = user.get("sub")
+        qp_id = request_data.qp_id
+        session_id = request_data.session_id
+
+        from supabase import create_client
+        from redis import Redis
+        from datetime import datetime, timezone
+        from lib.supabase_client import with_updated_at
+
+        supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
+        supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        if not supabase_url or not supabase_key:
+            return {"error": "Supabase not configured"}
+        sb = create_client(supabase_url, supabase_key)
+
+        # Verify session ownership + status
+        sess = sb.table("ExamSession").select(
+            "id, userId, status, startedAt, questionPaperId, interface"
+        ).eq("id", session_id).single().execute()
+        if not sess.data:
+            return {"error": "Session not found"}
+        if sess.data.get("userId") != user_id:
+            return {"error": "Access denied"}
+        if sess.data.get("questionPaperId") != qp_id:
+            return {"error": "Session/QP mismatch"}
+        if sess.data.get("status") not in ("SCHEDULED", "IN_PROGRESS"):
+            return {"error": f"Session is {sess.data.get('status')}, cannot start"}
+
+        redis_client = Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379"), decode_responses=True)
+
+        questions, duration, load_err = _load_qp_for_session(qp_id, user_id, redis_client)
+        if load_err:
+            return {"error": load_err}
+        if not questions:
+            return {"error": "Question paper has no questions"}
+
+        # Sign image URLs (same 4h TTL as voice path). Refresh on every start
+        # so a session resumed near the cache boundary doesn't hand the
+        # browser dead URLs.
+        unique_keys = list({q.get("image_key") for q in questions if q.get("image_key")})
+        if unique_keys:
+            signed_map = _sign_image_keys(unique_keys, expires_in=4 * 60 * 60)
+            for q in questions:
+                k = q.get("image_key")
+                if k and k in signed_map:
+                    q["image_url"] = signed_map[k]
+            # Re-cache with fresh URLs so submit (and re-renders) see them.
+            redis_client.json().set(f"qp:{qp_id}:questions", "$", questions)
+            redis_client.expire(f"qp:{qp_id}:questions", 4 * 60 * 60)
+
+        # Determine startedAt. First call sets it; subsequent calls reuse so
+        # the timer is monotonic across refreshes.
+        now = datetime.now(timezone.utc)
+        started_at_iso = sess.data.get("startedAt")
+        if not started_at_iso:
+            started_at_iso = now.isoformat()
+            sb.table("ExamSession").update(with_updated_at({
+                "status": "IN_PROGRESS",
+                "startedAt": started_at_iso,
+            })).eq("id", session_id).execute()
+
+        # Load saved progress if any (page refresh case)
+        saved_progress = redis_client.json().get(f"text_exam:{session_id}:progress") or {}
+
+        return {
+            "success": True,
+            "session_id": session_id,
+            "qp_id": qp_id,
+            "started_at": started_at_iso,
+            "duration_minutes": duration or 30,
+            "questions": _strip_answers_for_client(questions),
+            "saved_answers": saved_progress.get("answers", {}),
+            "saved_flags": saved_progress.get("flags", []),
+        }
+
+    except Exception as e:
+        print(f"❌ Error starting text exam: {e}")
+        import traceback
+        traceback.print_exc()
+        return {"error": f"Failed to start text exam: {str(e)}"}
+
+
+class TextExamProgressRequest(BaseModel):
+    session_id: str
+    answers: dict          # question_id -> answer string
+    flags: list[str] = []  # question_ids marked for review
+    current_index: int = 0
+
+
+@app.post("/text-exam/save-progress")
+async def text_exam_save_progress(request_data: TextExamProgressRequest, user: dict = Depends(verify_token)):
+    """Persist partial answers to Redis so a refresh doesn't wipe progress.
+
+    Lightweight — written on each question navigate. 4h TTL matches the QP
+    cache window. No DB write per save; final answers land in
+    CorrectionReport via /submit.
+    """
+    try:
+        user_id = user.get("sub")
+        session_id = request_data.session_id
+
+        # Light auth check — verify session belongs to user before we cache
+        # arbitrary payloads under their session_id key.
+        from supabase import create_client
+        sb = create_client(
+            os.getenv("NEXT_PUBLIC_SUPABASE_URL"),
+            os.getenv("SUPABASE_SERVICE_ROLE_KEY"),
+        )
+        sess = sb.table("ExamSession").select("userId, status").eq("id", session_id).single().execute()
+        if not sess.data or sess.data.get("userId") != user_id:
+            return {"error": "Access denied"}
+        if sess.data.get("status") != "IN_PROGRESS":
+            return {"error": f"Session is {sess.data.get('status')}, cannot save"}
+
+        from redis import Redis
+        r = Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379"), decode_responses=True)
+        r.json().set(f"text_exam:{session_id}:progress", "$", {
+            "answers": request_data.answers,
+            "flags": request_data.flags,
+            "current_index": request_data.current_index,
+        })
+        r.expire(f"text_exam:{session_id}:progress", 4 * 60 * 60)
+        return {"success": True}
+    except Exception as e:
+        print(f"❌ Error saving text-exam progress: {e}")
+        return {"error": str(e)}
+
+
+class TextExamSubmitRequest(BaseModel):
+    session_id: str
+    qp_id: str
+    thread_id: str
+    answers: dict                  # question_id -> answer string
+    time_per_question: dict = {}   # question_id -> seconds spent (client-tracked)
+
+
+def _synthesize_text_transcript(questions: list, answers: dict) -> list:
+    """Build a fake voice-style transcript from text submissions.
+
+    The correction agent's prompt expects a conversation. We render each
+    question as an AI turn ("Question 1: ...") and each answer as a Human
+    turn. For MCQs we expand a bare letter ("B") into "Option B. <option
+    text>" so the LLM grader matches the same heuristics it uses on STT
+    output. Unanswered questions get an explicit "(no answer)" so the
+    grader can score them 0 rather than silently skip.
+    """
+    transcript = []
+    for idx, q in enumerate(questions, start=1):
+        qid = q.get("question_id")
+        qtext = q.get("text", "")
+        transcript.append({"type": "ai", "content": f"Question {idx}: {qtext}"})
+
+        raw = (answers.get(qid) or "").strip()
+        if not raw:
+            transcript.append({"type": "human", "content": "(no answer)"})
+            continue
+
+        # For MCQs, expand a bare letter pick into "Option X. <text>" so the
+        # grader sees both the selection and the choice text.
+        options = q.get("options") or []
+        if options and len(raw) <= 2 and raw[0].upper() in "ABCDE":
+            letter = raw[0].upper()
+            try:
+                letter_idx = ord(letter) - ord("A")
+                if 0 <= letter_idx < len(options):
+                    opt_text = options[letter_idx]
+                    # Strip leading "A) " / "A. " from the option text if present
+                    import re as _re
+                    opt_text = _re.sub(r"^\s*[A-E][\.\)]\s*", "", str(opt_text))
+                    transcript.append({
+                        "type": "human",
+                        "content": f"Option {letter}. {opt_text}",
+                    })
+                    continue
+            except (ValueError, IndexError):
+                pass
+        transcript.append({"type": "human", "content": raw})
+    return transcript
+
+
+@app.post("/text-exam/submit")
+async def text_exam_submit(request_data: TextExamSubmitRequest, user: dict = Depends(verify_token)):
+    """Submit a completed text exam.
+
+    Synthesizes a transcript, writes it to Redis under the thread key the
+    correction Celery task already knows how to read (see
+    `tasks/correction.py`), marks the session COMPLETED, and fires
+    correction. Idempotent on existing CorrectionReport.
+    """
+    try:
+        user_id = user.get("sub")
+        session_id = request_data.session_id
+        qp_id = request_data.qp_id
+        thread_id = request_data.thread_id
+
+        from supabase import create_client
+        from redis import Redis
+        from datetime import datetime, timezone
+        from lib.supabase_client import with_updated_at
+
+        supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
+        supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        sb = create_client(supabase_url, supabase_key)
+
+        sess = sb.table("ExamSession").select(
+            "userId, status, startedAt, questionPaperId, threadId"
+        ).eq("id", session_id).single().execute()
+        if not sess.data:
+            return {"error": "Session not found"}
+        if sess.data.get("userId") != user_id:
+            return {"error": "Access denied"}
+        if sess.data.get("questionPaperId") != qp_id:
+            return {"error": "Session/QP mismatch"}
+        if sess.data.get("threadId") != thread_id:
+            return {"error": "Thread mismatch"}
+
+        # Idempotent: if a report already exists, return it instead of
+        # firing a duplicate correction task.
+        existing_report = sb.table("CorrectionReport").select("id, score, grade").eq(
+            "examSessionId", session_id
+        ).limit(1).execute()
+        if existing_report and existing_report.data and len(existing_report.data) > 0:
+            return {
+                "success": True,
+                "session_id": session_id,
+                "report_exists": True,
+                "score": existing_report.data[0].get("score"),
+                "grade": existing_report.data[0].get("grade"),
+                "message": "Already submitted. Report available.",
+            }
+
+        r = Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379"), decode_responses=True)
+        questions, duration, load_err = _load_qp_for_session(qp_id, user_id, r)
+        if load_err or not questions:
+            return {"error": load_err or "Question paper has no questions"}
+
+        # Build the transcript the correction agent will read.
+        transcript = _synthesize_text_transcript(questions, request_data.answers or {})
+
+        # time_per_question: client sends seconds-per-qid, but the correction
+        # agent + mastery service expect {index: {actual_secs, expected_secs}}.
+        # Normalize. Index is 1-based to match how the voice path emits it.
+        tpq_by_idx: dict = {}
+        for idx, q in enumerate(questions, start=1):
+            qid = q.get("question_id")
+            actual = int(request_data.time_per_question.get(qid, 0) or 0)
+            expected = int(q.get("expected_time", 0) or 0) * 60  # expected_time is minutes
+            status = "answered" if (request_data.answers or {}).get(qid) else "skipped"
+            tpq_by_idx[str(idx)] = {
+                "question_id": qid,
+                "actual_secs": actual,
+                "expected_secs": expected,
+                "status": status,
+            }
+
+        # Determine exam_type from QP — CLAT questions carry passage_id.
+        exam_type = "clat_legal_reasoning" if any(q.get("passage_id") for q in questions) else "general"
+
+        # Write the synthesized transcript payload that
+        # `tasks.correction.run_correction` checks before the LangGraph
+        # checkpointer fallback. 4h TTL matches the QP cache.
+        r.json().set(f"text_exam:{thread_id}:payload", "$", {
+            "messages": transcript,
+            "time_per_question": tpq_by_idx,
+            "exam_type": exam_type,
+        })
+        r.expire(f"text_exam:{thread_id}:payload", 4 * 60 * 60)
+
+        # Mark COMPLETED (skip if already terminal). No voice-minute
+        # deduction — text mode is currently unmetered. TODO: wire metering.
+        current_status = sess.data.get("status")
+        if current_status not in ("COMPLETED", "ABANDONED"):
+            sb.table("ExamSession").update(with_updated_at({
+                "status": "COMPLETED",
+                "endedAt": datetime.now(timezone.utc).isoformat(),
+                "creditsDeducted": True,  # No-op for text; prevents the voice path from double-charging if user re-runs
+            })).eq("id", session_id).execute()
+
+        # Fire correction
+        from tasks.correction import trigger_correction
+        task_id = trigger_correction(
+            exam_id=session_id,
+            qp_id=qp_id,
+            user_id=user_id,
+            thread_id=thread_id,
+        )
+
+        return {
+            "success": True,
+            "session_id": session_id,
+            "correction_task_id": task_id,
+            "message": "Exam submitted. Correction report is being generated.",
+        }
+
+    except Exception as e:
+        print(f"❌ Error submitting text exam: {e}")
+        import traceback
+        traceback.print_exc()
+        return {"error": f"Failed to submit text exam: {str(e)}"}
+
+
 @app.post("/create-qp")
 async def create_question_paper(qp_input: QPInputState, user: dict = Depends(verify_token)):
     """
@@ -1250,10 +1678,16 @@ async def create_question_paper(qp_input: QPInputState, user: dict = Depends(ver
             if not doc_check.data:
                 raise HTTPException(status_code=403, detail="Document not found or access denied")
 
+        # Plumb the authenticated user_id into workflow state so the planner
+        # can read this user's mastery graph and bias selection toward their
+        # weak concepts (Track 3). Trusting the JWT, not anything from the body.
+        qp_input.user_id = user_id
+
         print(f"\n{'='*60}")
         print(f"📝 Generating Question Paper")
         print(f"QP ID: {qp_input.qp_id}")
         print(f"Document: {qp_input.document_id}")
+        print(f"User: {user_id}")
         print(f"Questions: {qp_input.num_questions}")
         print(f"Duration: {qp_input.duration} mins")
         print(f"{'='*60}\n")
@@ -1351,10 +1785,10 @@ async def start_clat_beta_exam(request_data: CLATBetaExamRequest, user: dict = D
         if not CLAT_BETA_QP_ID or not CLAT_BETA_DOC_ID:
             return {"error": "CLAT beta not configured. Set CLAT_BETA_QP_ID and CLAT_BETA_DOC_ID env vars."}
 
-        # Step 0: Check voice minutes (15 min needed)
+        # Step 0: Check voice minutes (15 min needed) — CLAT entitlement
         from credits import check_voice_minutes
 
-        has_credits, remaining_minutes = check_voice_minutes(user_id)
+        has_credits, remaining_minutes = check_voice_minutes(user_id, "CLAT")
         if not has_credits:
             return {"error": "You have no voice minutes remaining. Please purchase more credits."}
 
@@ -1428,6 +1862,7 @@ async def start_clat_beta_exam(request_data: CLATBetaExamRequest, user: dict = D
             "mode": "EXAM",
             "status": "IN_PROGRESS",
             "language": language,
+            "product": "CLAT",
             "startedAt": datetime.now(timezone.utc).isoformat(),
             "updatedAt": datetime.now(timezone.utc).isoformat(),
             "userId": user_id,
@@ -1456,6 +1891,7 @@ async def start_clat_beta_exam(request_data: CLATBetaExamRequest, user: dict = D
                 user_id=user_id,
                 language=language,
                 exam_type="clat_legal_reasoning",
+                product="CLAT",
             )
         )
         _background_tasks.add(task)
@@ -1531,7 +1967,7 @@ async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_tok
 
         # Step 1: Fetch session to check idempotency flags
         session_data = supabase.table("ExamSession").select(
-            "totalConnectedSeconds, lastConnectedAt, creditsDeducted, status, userId"
+            "totalConnectedSeconds, lastConnectedAt, creditsDeducted, status, userId, product"
         ).eq("id", session_id).single().execute()
 
         if not session_data.data:
@@ -1540,6 +1976,8 @@ async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_tok
         # SECURITY: Verify session belongs to this user
         if session_data.data.get("userId") != user_id:
             return {"error": "Access denied"}
+
+        session_product = session_data.data.get("product") or "WORKSPACE"
 
         # Step 2: Deduct credits (idempotent - skip if already done)
         minutes_to_deduct = 0
@@ -1558,8 +1996,8 @@ async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_tok
             minutes_to_deduct = calculate_session_minutes(total_seconds)
 
             if minutes_to_deduct > 0:
-                deduct_voice_minutes(user_id, minutes_to_deduct)
-                print(f"💳 Deducted {minutes_to_deduct} voice minutes (from {total_seconds} seconds connected)")
+                deduct_voice_minutes(user_id, minutes_to_deduct, session_product)
+                print(f"💳 Deducted {minutes_to_deduct} voice minutes ({session_product}) from {total_seconds}s connected")
 
             # Mark credits as deducted and update session
             from lib.supabase_client import with_updated_at
@@ -1880,72 +2318,116 @@ async def start_learn_session(request_data: LearnSessionRequest, user: dict = De
 
 class ChatStreamRequest(BaseModel):
     message: str
-    doc_id: Optional[str] = None
+    thread_id: Optional[str] = None  # Resume an existing thread
+    doc_id: Optional[str] = None     # Used only when creating a new thread
 
 
 @app.post("/chat/stream")
 async def chat_stream(request: Request):
-    """Stream chat via SSE using LangGraph astream_events."""
+    """Stream chat via SSE. Multi-thread: thread_id selects the conversation;
+    if absent, a new ChatThread row is created. Postgres is source of truth;
+    Redis (LangGraph checkpointer) is a 24h TTL cache rehydrated on miss."""
+    from services import chat_thread_service as cts
+    from agents.chat_agent import generate_thread_title
+    from langgraph.checkpoint.redis.aio import AsyncRedisSaver
+
     user = getattr(request.state, "user", None)
     if not user:
         return JSONResponse(status_code=401, content={"error": "Unauthorized"})
 
     body = await request.json()
     message = body.get("message", "")
+    requested_thread_id = body.get("thread_id")
     doc_id = body.get("doc_id")
 
     if not message:
         return JSONResponse(status_code=400, content={"error": "message is required"})
 
     user_id = user.get("sub")
-    thread_id = f"chat-{user_id}" if not doc_id else f"chat-{user_id}-{doc_id}"
+
+    # Resolve thread row — create one on the fly if missing.
+    if requested_thread_id:
+        thread = await cts.get_thread_for_user(requested_thread_id, user_id)
+        if not thread:
+            return JSONResponse(status_code=404, content={"error": "thread not found"})
+    else:
+        thread = await cts.create_thread(user_id, document_id=doc_id)
+
+    thread_pk = thread["id"]
+    thread_doc_id = thread.get("documentId")
+    is_first_turn = (thread.get("title") in (None, "New chat")) and not (thread.get("summary") or thread.get("workingContext"))
+
+    lg_thread_id = f"chat-{thread_pk}"
+    config = {
+        "configurable": {
+            "thread_id": lg_thread_id,
+            "user_id": user_id,
+            "doc_id": thread_doc_id,
+        }
+    }
 
     print(f"\n{'='*60}")
-    print(f"💬 Chat stream started")
-    print(f"User: {user_id}")
-    print(f"Thread: {thread_id}")
-    print(f"Doc: {doc_id or 'none'}")
-    print(f"Message: {message[:50]}...")
+    print(f"💬 Chat stream — thread={thread_pk} doc={thread_doc_id or 'none'} user={user_id}")
+    print(f"   first_turn={is_first_turn} message={message[:50]!r}")
     print(f"{'='*60}\n")
 
+    # Construct user message with a stable id we can persist later.
+    user_msg = HumanMessage(content=message, id=str(uuid.uuid4()))
+
+    # Build the input dict — cold rehydrate if Redis evicted, else just the new msg.
+    # NOTE: The graph is compiled with its own checkpointer (AsyncRedisSaver). We
+    # check Redis directly to decide whether to seed the input with prior messages.
     chat_graph = get_chat_graph()
-    config = {"configurable": {"thread_id": thread_id}}
+    REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379")
+
+    needs_hydration = False
+    async with AsyncRedisSaver.from_conn_string(REDIS_URI) as probe:
+        cached = await probe.aget_tuple(config)
+        if cached is None or not cached.checkpoint:
+            # Redis evicted (or brand-new thread). Hydrate iff Postgres has rows.
+            if not is_first_turn or await cts.thread_has_messages(thread_pk):
+                needs_hydration = True
+
+    if needs_hydration:
+        rows = await cts.list_messages(thread_pk)
+        prior = [cts.row_to_base_message(r) for r in rows]
+        input_state = {
+            "messages": prior + [user_msg],
+            "conversation_summary": thread.get("summary") or "",
+            "summary_message_index": thread.get("summaryMessageIndex") or 0,
+            "working_context": thread.get("workingContext") or "",
+        }
+        print(f"   ↺ rehydrated {len(prior)} prior messages from Postgres")
+    else:
+        input_state = {"messages": [user_msg]}
 
     async def event_generator():
-        # Track emitted tool call IDs to avoid duplicates
         emitted_tool_calls = set()
-        # Only stream from these nodes (the actual response generators)
-        # Unified agent architecture - only "agent" node generates responses
         GENERATOR_NODES = {"agent"}
+        # Send thread_id back to the client so the frontend can update its URL
+        # for newly-created threads.
+        yield f"data: {json.dumps({'type': 'thread', 'id': thread_pk})}\n\n"
 
         try:
             async for event in chat_graph.astream_events(
-                {"messages": [HumanMessage(content=message)]},
-                config=config,
-                version="v2"
+                input_state, config=config, version="v2"
             ):
                 event_type = event.get("event")
-                # Get the node that produced this event
                 node_name = event.get("metadata", {}).get("langgraph_node", "")
 
-                # Stream tokens ONLY from generator nodes (not summarization, router, etc.)
                 if event_type == "on_chat_model_stream":
                     if node_name not in GENERATOR_NODES:
-                        continue  # Skip tokens from internal nodes
-
+                        continue
                     chunk = event.get("data", {}).get("chunk")
                     if chunk:
                         content = getattr(chunk, "content", None)
                         if content:
                             yield f"data: {json.dumps({'type': 'token', 'content': content})}\n\n"
 
-                # Emit tool calls ONLY from generator node completions
                 elif event_type == "on_chain_end":
-                    # Check node name - skip non-generator nodes
                     event_name = event.get("name", "")
                     if event_name not in GENERATOR_NODES:
                         continue
-
                     output = event.get("data", {}).get("output")
                     if isinstance(output, dict):
                         messages = output.get("messages", [])
@@ -1958,7 +2440,51 @@ async def chat_stream(request: Request):
                                     yield f"data: {json.dumps({'type': 'tool_call', 'id': tc_id, 'name': tc.get('name', ''), 'args': tc.get('args', {})})}\n\n"
 
             yield f"data: {json.dumps({'type': 'done'})}\n\n"
-            print(f"✅ Chat stream completed for thread: {thread_id}")
+
+            # Persist the turn to Postgres (best-effort; doesn't affect the streamed reply).
+            try:
+                async with AsyncRedisSaver.from_conn_string(REDIS_URI) as cp:
+                    final = await cp.aget_tuple(config)
+                if final and final.checkpoint:
+                    cv = final.checkpoint.get("channel_values", {})
+                    all_msgs = cv.get("messages", [])
+
+                    # Find the last AIMessage with content — that's the response we just generated.
+                    assistant_msg = None
+                    for m in reversed(all_msgs):
+                        if isinstance(m, AIMessage) and m.content:
+                            assistant_msg = m
+                            break
+
+                    if assistant_msg is not None:
+                        await cts.persist_turn(
+                            thread_id=thread_pk,
+                            user_message=user_msg,
+                            assistant_message=assistant_msg,
+                            new_summary=cv.get("conversation_summary"),
+                            new_working_context=cv.get("working_context"),
+                            new_summary_message_index=cv.get("summary_message_index"),
+                            prev_summary=thread.get("summary"),
+                            prev_working_context=thread.get("workingContext"),
+                            prev_summary_message_index=thread.get("summaryMessageIndex"),
+                        )
+
+                        # Fire-and-forget title gen on the first turn.
+                        if is_first_turn:
+                            async def _title_task():
+                                try:
+                                    title = await generate_thread_title(message, assistant_msg.content)
+                                    await cts.update_thread_title(thread_pk, title)
+                                    print(f"   ✎ thread {thread_pk} titled: {title!r}")
+                                except Exception as e:
+                                    print(f"[title-gen task] {e}")
+                            asyncio.create_task(_title_task())
+            except Exception as e:
+                print(f"⚠️ persist_turn failed: {e}")
+                import traceback
+                traceback.print_exc()
+
+            print(f"✅ Chat stream completed: thread={thread_pk}")
 
         except Exception as e:
             print(f"❌ Chat stream error: {e}")
@@ -1972,135 +2498,108 @@ async def chat_stream(request: Request):
         headers={
             "Cache-Control": "no-cache",
             "Connection": "keep-alive",
-            "X-Accel-Buffering": "no"
-        }
+            "X-Accel-Buffering": "no",
+        },
     )
 
 
 # ============================================================
-# CHAT HISTORY ENDPOINTS (for persistence across refresh/login)
+# CHAT THREAD ENDPOINTS (multi-thread, Postgres-backed)
 # ============================================================
 
-@app.get("/chat/history")
-async def get_chat_history(request: Request, doc_id: Optional[str] = None):
-    """
-    Fetch chat messages from Redis checkpoint.
-    Used by frontend to restore chat state after refresh/login.
+@app.get("/chat/threads")
+async def list_chat_threads(request: Request):
+    """List the current user's chat threads, newest first by lastMessageAt."""
+    from services import chat_thread_service as cts
 
-    Args:
-        doc_id: Optional document ID for document-specific chat history.
-                If provided, fetches from thread "chat-{user_id}-{doc_id}".
-                If not, fetches from general chat thread "chat-{user_id}".
-    """
     user = getattr(request.state, "user", None)
     if not user:
         return JSONResponse(status_code=401, content={"error": "Unauthorized"})
 
     user_id = user.get("sub")
-    # Match the thread_id format used by /chat/stream endpoint
-    thread_id = f"chat-{user_id}" if not doc_id else f"chat-{user_id}-{doc_id}"
-    REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379")
-
-    try:
-        from langgraph.checkpoint.redis.aio import AsyncRedisSaver
-
-        async with AsyncRedisSaver.from_conn_string(REDIS_URI) as checkpointer:
-            config = {"configurable": {"thread_id": thread_id}}
-            checkpoint_tuple = await checkpointer.aget_tuple(config)
-
-            if not checkpoint_tuple or not checkpoint_tuple.checkpoint:
-                return {"messages": [], "thread_id": thread_id}
-
-            raw_messages = checkpoint_tuple.checkpoint.get("channel_values", {}).get("messages", [])
-            messages = []
-
-            for msg in raw_messages:
-                if not hasattr(msg, "content") or not hasattr(msg, "id"):
-                    continue
-
-                class_name = msg.__class__.__name__
-
-                # Skip ToolMessage - these are raw tool outputs, not for display
-                if class_name == "ToolMessage":
-                    continue
-
-                # Skip AIMessage with empty content (tool call placeholders)
-                if class_name == "AIMessage" and not msg.content:
-                    continue
-
-                role = "user" if class_name == "HumanMessage" else "assistant"
-                msg_data = {
-                    "id": msg.id,
-                    "role": role,
-                    "content": msg.content,
-                }
-                # Extract tool_calls if present (for UI tools like request_upload_ui)
-                # This ensures tool UIs are restored after page refresh
-                if hasattr(msg, "tool_calls") and msg.tool_calls:
-                    msg_data["toolCalls"] = [
-                        {
-                            "id": tc.get("id", ""),
-                            "name": tc.get("name", ""),
-                            "args": tc.get("args", {})
-                        }
-                        for tc in msg.tool_calls
-                    ]
-                messages.append(msg_data)
-
-            return {"messages": messages, "thread_id": thread_id}
-
-    except Exception as e:
-        print(f"Error fetching chat history: {e}")
-        return {"messages": [], "thread_id": thread_id, "error": str(e)}
+    threads = await cts.list_threads(user_id, limit=100)
+    return {"threads": threads}
 
 
-@app.delete("/chat/history")
-async def clear_chat_history(request: Request):
-    """
-    Clear chat checkpoint from Redis.
-    Called when user clicks "New Conversation" button.
+@app.post("/chat/threads")
+async def create_chat_thread(request: Request):
+    """Create a new chat thread. Optional doc_id scopes it to a document."""
+    from services import chat_thread_service as cts
 
-    Request body (optional):
-        doc_id: Document ID for document-specific chat history.
-                If provided, clears thread "chat-{user_id}-{doc_id}".
-                If not, clears general chat thread "chat-{user_id}".
-    """
     user = getattr(request.state, "user", None)
     if not user:
         return JSONResponse(status_code=401, content={"error": "Unauthorized"})
 
-    # Parse optional doc_id from request body
-    doc_id = None
+    user_id = user.get("sub")
+    body = {}
     try:
         body = await request.json()
-        doc_id = body.get("doc_id")
     except Exception:
-        pass  # No body or invalid JSON is fine
+        pass
+    doc_id = body.get("doc_id") if isinstance(body, dict) else None
+
+    thread = await cts.create_thread(user_id, document_id=doc_id)
+    return {"thread": thread}
+
+
+@app.delete("/chat/threads/{thread_id}")
+async def delete_chat_thread(thread_id: str, request: Request):
+    """Hard-delete a chat thread (cascades to messages). Auth-scoped to owner.
+    Also clears the matching Redis checkpoint so the cache doesn't serve stale state."""
+    from services import chat_thread_service as cts
+
+    user = getattr(request.state, "user", None)
+    if not user:
+        return JSONResponse(status_code=401, content={"error": "Unauthorized"})
 
     user_id = user.get("sub")
-    # Match the thread_id format used by /chat/stream endpoint
-    thread_id = f"chat-{user_id}" if not doc_id else f"chat-{user_id}-{doc_id}"
-    REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379")
+    deleted = await cts.delete_thread(thread_id, user_id)
+    if not deleted:
+        return JSONResponse(status_code=404, content={"error": "thread not found"})
 
+    # Best-effort Redis cleanup (TTL would also handle it within 24h).
     try:
         import redis.asyncio as aioredis
+        REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379")
         client = aioredis.from_url(REDIS_URI)
-
-        # Delete all checkpoint keys for this thread
-        pattern = f"*{thread_id}*"
         keys = []
-        async for key in client.scan_iter(match=pattern):
+        async for key in client.scan_iter(match=f"*chat-{thread_id}*"):
             keys.append(key)
-
         if keys:
             await client.delete(*keys)
-
         await client.aclose()
-        return {"status": "cleared", "thread_id": thread_id, "keys_deleted": len(keys)}
-
     except Exception as e:
-        print(f"Error clearing chat history: {e}")
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        print(f"⚠️ Redis cleanup for deleted thread failed: {e}")
+
+    return {"status": "deleted", "thread_id": thread_id}
+
+
+@app.get("/chat/threads/{thread_id}/messages")
+async def list_chat_thread_messages(thread_id: str, request: Request):
+    """Read messages for a thread from Postgres (the source of truth)."""
+    from services import chat_thread_service as cts
+
+    user = getattr(request.state, "user", None)
+    if not user:
+        return JSONResponse(status_code=401, content={"error": "Unauthorized"})
+
+    user_id = user.get("sub")
+    thread = await cts.get_thread_for_user(thread_id, user_id)
+    if not thread:
+        return JSONResponse(status_code=404, content={"error": "thread not found"})
+
+    rows = await cts.list_messages(thread_id)
+    # Shape matches what useChatStream expects: {id, role, content, toolCalls?}
+    messages = [
+        {
+            "id": r["id"],
+            "role": r["role"],
+            "content": r["content"],
+            **({"toolCalls": r["toolCalls"]} if r.get("toolCalls") else {}),
+        }
+        for r in rows
+    ]
+    return {"thread": thread, "messages": messages}
 
 
 # ============================================================
@@ -2234,6 +2733,11 @@ async def get_daily_gk_nuggets(
 
             result = session.run(query, **params)
             nuggets = [dict(record) for record in result]
+
+            # Attach pre-rendered card image URLs (Remotion → R2)
+            for i, nugget in enumerate(nuggets):
+                idx = str(i + 1).zfill(2)
+                nugget["card_url"] = f"/gk-cards/{date}/post_{idx}.png"
 
         driver.close()
         return {"success": True, "date": date, "nuggets": nuggets, "count": len(nuggets)}

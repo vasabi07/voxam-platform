@@ -179,6 +179,14 @@ def ingest_document(
         except Exception as status_error:
             print(f"⚠️ Failed to update document status to READY: {status_error}")
 
+        # Bust the chat agent's per-user docs cache so the new document shows
+        # up on the next chat turn instead of waiting for the 60s TTL.
+        try:
+            from agents.chat_agent import invalidate_user_documents_cache
+            invalidate_user_documents_cache(user_id)
+        except Exception as cache_error:
+            print(f"⚠️ Failed to invalidate user docs cache: {cache_error}")
+
         # Clean up temp file
         try:
             os.remove(file_path)

@@ -10,7 +10,6 @@ export type CreateDocumentParams = {
     fileName: string;
     fileSize: number;
     mimeType: string;
-    userId: string;
 };
 
 /**
@@ -99,7 +98,7 @@ export async function deleteDocument(documentId: string) {
             where: { id: documentId },
         });
 
-        revalidatePath("/authenticated/documents");
+        revalidatePath("/workspace/documents");
         return { success: true };
     } catch (error) {
         console.error("Failed to delete document:", error);
@@ -112,11 +111,31 @@ export async function deleteDocument(documentId: string) {
  */
 export async function updateDocumentStatus(documentId: string, status: "FAILED" | "PENDING") {
     try {
+        const supabase = await createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+
+        if (!user) {
+            return { success: false, error: "Not authenticated" };
+        }
+
+        const document = await db.document.findUnique({
+            where: { id: documentId },
+            select: { userId: true },
+        });
+
+        if (!document) {
+            return { success: false, error: "Document not found" };
+        }
+
+        if (document.userId !== user.id) {
+            return { success: false, error: "Unauthorized" };
+        }
+
         await db.document.update({
             where: { id: documentId },
             data: { status },
         });
-        revalidatePath("/authenticated/documents");
+        revalidatePath("/workspace/documents");
         return { success: true };
     } catch (error) {
         console.error("Failed to update document status:", error);
@@ -126,6 +145,13 @@ export async function updateDocumentStatus(documentId: string, status: "FAILED" 
 
 export async function createDocumentRecord(params: CreateDocumentParams) {
     try {
+        const supabase = await createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+
+        if (!user) {
+            return { success: false, error: "Not authenticated" };
+        }
+
         const doc = await db.document.create({
             data: {
                 title: params.title,
@@ -133,12 +159,12 @@ export async function createDocumentRecord(params: CreateDocumentParams) {
                 fileName: params.fileName,
                 fileSize: params.fileSize,
                 mimeType: params.mimeType,
-                userId: params.userId,
+                userId: user.id,
                 status: "PENDING",
             },
         });
 
-        revalidatePath("/authenticated/documents");
+        revalidatePath("/workspace/documents");
         return { success: true, docId: doc.id };
     } catch (error) {
         console.error("Failed to create Document record:", error);
@@ -272,7 +298,7 @@ export async function retryDocument(documentId: string) {
             return { success: false, error: result.error || "Failed to retry" };
         }
 
-        revalidatePath("/authenticated/documents");
+        revalidatePath("/workspace/documents");
         return { success: true, taskId: result.task_id };
     } catch (error) {
         console.error("Failed to retry document:", error);
@@ -310,7 +336,7 @@ export async function archiveDocument(documentId: string) {
             data: { archivedAt: new Date() },
         });
 
-        revalidatePath("/authenticated/documents");
+        revalidatePath("/workspace/documents");
         return { success: true };
     } catch (error) {
         console.error("Failed to archive document:", error);
@@ -352,7 +378,7 @@ export async function restoreDocument(documentId: string) {
             data: { archivedAt: null },
         });
 
-        revalidatePath("/authenticated/documents");
+        revalidatePath("/workspace/documents");
         return { success: true };
     } catch (error) {
         console.error("Failed to restore document:", error);

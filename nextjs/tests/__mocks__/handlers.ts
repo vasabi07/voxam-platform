@@ -100,68 +100,68 @@ export const handlers = [
     })
   }),
 
-  // Payment Create Order API
+  // Payment Create Order API — accepts { product, planCode }
   http.post(`${API_BASE}/api/payment/create-order`, async ({ request }) => {
     const authHeader = request.headers.get('Authorization')
     if (!authHeader && !handlerState.authenticated) {
-      return HttpResponse.json(
-        { error: 'Not authenticated' },
-        { status: 401 }
-      )
+      return HttpResponse.json({ error: 'Not authenticated' }, { status: 401 })
     }
 
-    const body = await request.json() as { planName?: string }
+    const body = await request.json() as { product?: string; planCode?: string }
 
-    if (!body.planName) {
-      return HttpResponse.json(
-        { error: 'planName is required' },
-        { status: 400 }
-      )
+    if (!body.planCode) {
+      return HttpResponse.json({ error: 'planCode is required' }, { status: 400 })
+    }
+    if (body.product !== 'CLAT' && body.product !== 'WORKSPACE') {
+      return HttpResponse.json({ error: 'product must be CLAT or WORKSPACE' }, { status: 400 })
     }
 
-    // Validate plan names based on region
-    const indiaPlans = ['starter', 'standard', 'achiever', 'topup']
-    const globalPlans = ['standard', 'pro', 'topup']
-    const validPlans = handlerState.userRegion === 'india' ? indiaPlans : globalPlans
-
-    if (!validPlans.includes(body.planName)) {
-      return HttpResponse.json(
-        { error: 'Invalid plan name' },
-        { status: 400 }
-      )
+    // Mirror prisma/seed.ts. Keep amounts in paise / cents.
+    const catalog: Record<string, Record<string, Record<string, { id: string; amount: number; currency: string; displayName: string }>>> = {
+      CLAT: {
+        universal: {
+          'clat-2027':  { id: 'clat-2027',  amount: 499900, currency: 'INR', displayName: 'CLAT 2027 Full Access' },
+          'free-trial': { id: 'clat-trial', amount: 0,      currency: 'INR', displayName: 'CLAT Free Trial' },
+        },
+      },
+      WORKSPACE: {
+        india: {
+          starter:  { id: 'workspace-starter-in',  amount: 39900,  currency: 'INR', displayName: 'Starter' },
+          standard: { id: 'workspace-standard-in', amount: 69900,  currency: 'INR', displayName: 'Standard' },
+          achiever: { id: 'workspace-achiever-in', amount: 129900, currency: 'INR', displayName: 'Achiever' },
+          topup:    { id: 'workspace-topup-in',    amount: 19900,  currency: 'INR', displayName: 'Top-Up' },
+        },
+        global: {
+          starter:  { id: 'workspace-starter-global',  amount: 999,  currency: 'USD', displayName: 'Starter' },
+          standard: { id: 'workspace-standard-global', amount: 1999, currency: 'USD', displayName: 'Standard' },
+          achiever: { id: 'workspace-achiever-global', amount: 2999, currency: 'USD', displayName: 'Achiever' },
+          topup:    { id: 'workspace-topup-global',    amount: 599,  currency: 'USD', displayName: 'Top-Up' },
+        },
+      },
     }
 
+    const productCatalog = catalog[body.product]
+    // CLAT plans are universal; Workspace plans are region-scoped.
+    const regionKey = body.product === 'CLAT' ? 'universal' : handlerState.userRegion
+    const plan = productCatalog?.[regionKey]?.[body.planCode]
+
+    if (!plan) {
+      return HttpResponse.json({ error: 'Invalid plan' }, { status: 400 })
+    }
+    if (plan.amount === 0) {
+      return HttpResponse.json({ error: 'Free plans do not require payment' }, { status: 400 })
+    }
     if (handlerState.razorpayOrderFails) {
-      return HttpResponse.json(
-        { error: 'Failed to create order' },
-        { status: 500 }
-      )
+      return HttpResponse.json({ error: 'Failed to create order' }, { status: 500 })
     }
-
-    // Plan pricing
-    const pricing: Record<string, Record<string, { amount: number; minutes: number; pages: number }>> = {
-      india: {
-        starter: { amount: 29900, minutes: 90, pages: 50 },
-        standard: { amount: 59900, minutes: 250, pages: 200 },
-        achiever: { amount: 109900, minutes: 500, pages: 500 },
-        topup: { amount: 19900, minutes: 60, pages: 0 },
-      },
-      global: {
-        standard: { amount: 999, minutes: 120, pages: 100 },
-        pro: { amount: 1999, minutes: 300, pages: 300 },
-        topup: { amount: 599, minutes: 60, pages: 0 },
-      },
-    }
-
-    const plan = pricing[handlerState.userRegion][body.planName]
 
     return HttpResponse.json({
       success: true,
       orderId: 'order_mock123456789',
       amount: plan.amount,
-      currency: handlerState.userRegion === 'india' ? 'INR' : 'USD',
-      planName: body.planName,
-      minutes: plan.minutes,
+      currency: plan.currency,
+      planId: plan.id,
+      planName: plan.displayName,
       keyId: 'rzp_test_mock123',
     })
   }),

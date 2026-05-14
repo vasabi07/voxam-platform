@@ -53,7 +53,7 @@ export async function createQuestionPaper(params: CreateQPParams) {
             },
         });
 
-        revalidatePath("/authenticated/exam");
+        revalidatePath("/exam");
         return { success: true, qpId: qp.id };
     } catch (error) {
         console.error("Failed to create QP record:", error);

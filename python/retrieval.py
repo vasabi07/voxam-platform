@@ -2,13 +2,125 @@
 Hybrid Search retrieval for chat agent.
 Uses Neo4j vector indexes + Fulltext indexes with Reciprocal Rank Fusion (RRF).
 Supports user-scoped retrieval for document isolation.
+
+Optional Cohere reranking on top-K candidates is gated behind RAG_RERANK_ENABLED.
 """
 
+import os
+import time
+import logging
 from typing import List, Dict, Any, Optional
 from dotenv import load_dotenv
 from ingestion_workflow import embed_text, get_neo4j_driver
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
+
+# Conditional phase-timing for RAG pipeline. Off by default. Set RAG_TIMING=1
+# to print per-phase ms breakdowns to stderr — useful for hunting slow steps.
+_RAG_TIMING = os.getenv("RAG_TIMING") == "1"
+
+
+def _phase_timer():
+    """Return (mark_fn, summary_fn). mark_fn(name) records a phase time;
+    summary_fn() prints the breakdown if RAG_TIMING is on."""
+    t0 = time.time()
+    last = t0
+    phases: list[tuple[str, float]] = []
+
+    def mark(name: str) -> None:
+        nonlocal last
+        now = time.time()
+        phases.append((name, (now - last) * 1000))
+        last = now
+
+    def summary(label: str = "retrieval") -> None:
+        if not _RAG_TIMING:
+            return
+        total_ms = (time.time() - t0) * 1000
+        parts = "  ".join(f"{n}={int(ms)}ms" for n, ms in phases)
+        print(f"⏱️  {label}: total={int(total_ms)}ms  {parts}")
+
+    return mark, summary
+
+
+# ---- Optional reranker -------------------------------------------------------
+
+_COHERE_CLIENT = None  # Module-level so we don't pay TLS handshake per call.
+_COHERE_DOC_CHARS = 1500  # Trim long combined_context — rerank quality plateaus quickly.
+
+
+def _get_cohere_client():
+    global _COHERE_CLIENT
+    if _COHERE_CLIENT is not None:
+        return _COHERE_CLIENT
+    api_key = os.getenv("COHERE_API_KEY")
+    if not api_key:
+        return None
+    import cohere
+    _COHERE_CLIENT = cohere.ClientV2(api_key=api_key)
+    return _COHERE_CLIENT
+
+
+def _rerank_candidates(query: str, items: List[Dict[str, Any]], top_n: int = 8) -> List[Dict[str, Any]]:
+    """Re-score RRF candidates using Cohere Rerank v3.5.
+
+    Returns top_n items in the new order. Falls back to the original RRF order
+    if rerank is disabled, the API key is missing, or the API call fails — so
+    callers can wire this in without changing their error handling.
+
+    On 429 (free-tier rate limit) we retry with exponential backoff up to
+    RAG_RERANK_MAX_RETRIES (default 3). Total wait is bounded so we don't hang
+    the chat path; we'd rather degrade to RRF order than block on Cohere.
+
+    Gated by env var RAG_RERANK_ENABLED (default off). Requires COHERE_API_KEY.
+    """
+    import time as _time
+
+    if not items:
+        return items
+    if os.getenv("RAG_RERANK_ENABLED", "0") != "1":
+        return items[:top_n]
+
+    co = _get_cohere_client()
+    if co is None:
+        logger.warning("RAG_RERANK_ENABLED=1 but COHERE_API_KEY is not set; skipping rerank")
+        return items[:top_n]
+
+    docs: List[str] = []
+    for it in items:
+        node = it.get("node") or {}
+        text = node.get("combined_context") or node.get("text_content") or ""
+        docs.append(text[:_COHERE_DOC_CHARS])
+
+    max_retries = int(os.getenv("RAG_RERANK_MAX_RETRIES", "3"))
+    for attempt in range(max_retries + 1):
+        try:
+            res = co.rerank(
+                model="rerank-v3.5",
+                query=query,
+                documents=docs,
+                top_n=min(top_n, len(docs)),
+            )
+            reordered = []
+            for r in res.results:
+                picked = items[r.index]
+                picked = {**picked, "rerank_score": getattr(r, "relevance_score", None)}
+                reordered.append(picked)
+            return reordered
+        except Exception as e:
+            status = getattr(e, "status_code", None)
+            is_429 = status == 429 or "TooManyRequests" in type(e).__name__
+            if is_429 and attempt < max_retries:
+                # Free tier is ~10 RPM → wait ~7s on first 429, then 14s, then 21s
+                wait_s = 7 * (attempt + 1)
+                logger.info(f"Cohere 429 — backoff {wait_s}s (attempt {attempt+1}/{max_retries})")
+                _time.sleep(wait_s)
+                continue
+            logger.warning(f"Cohere rerank failed (status={status}); falling back to RRF order: {type(e).__name__}")
+            return items[:top_n]
+    return items[:top_n]
 
 # USER-FILTERED HYBRID SEARCH QUERY (Vector + Keyword + RRF Fusion)
 # Pre-fetches user's ContentBlocks, then runs vector/keyword search within that set
@@ -151,7 +263,9 @@ def retrieve_context_with_sources(
     k: int = 8,
     min_score: float = 0.018,
     min_vector_score: float = 0.60,
-    max_chars: int = 12000
+    max_chars: int = 12000,
+    expand_via_concepts: bool = False,
+    concept_expansion_limit: int = 4,
 ) -> tuple[str, List[Dict[str, Any]]]:
     """
     Retrieve context with optional hierarchy filtering and return both formatted context and sources.
@@ -173,8 +287,11 @@ def retrieve_context_with_sources(
         Tuple of (context_string, sources_list)
         sources_list contains dicts with: page, title, excerpt, doc_id, chapter, section, content_type
     """
+    mark, _summary = _phase_timer()
     driver = get_neo4j_driver()
+    mark("driver")
     qvec = embed_text(query_text)
+    mark("embed")
 
     if not qvec:
         return "", []
@@ -220,6 +337,65 @@ def retrieve_context_with_sources(
         except Exception as e:
             print(f"❌ Neo4j query failed: {e}")
             return "", []
+    mark("vector+fulltext+RRF")
+
+    # Optional rerank step (gated by RAG_RERANK_ENABLED env). Reorders/truncates
+    # to top-k BEFORE section expansion so we expand around the best chunks
+    # rather than wasting expansion quota on low-quality candidates.
+    items = _rerank_candidates(query_text, items, top_n=k)
+    mark("rerank")
+
+    # Optional concept-expansion (GraphRAG-lite): for each top retrieved block,
+    # find concepts it teaches, then surface OTHER blocks teaching those same
+    # concepts within the same doc. Fills in topical siblings the vector search
+    # missed (e.g., query "voluntary actions" hits one block, but the concept
+    # "Voluntary Action" is also taught in 2 other blocks — those get pulled
+    # in here). Scoped to within-doc only — never cross-doc for user uploads.
+    if expand_via_concepts and items:
+        try:
+            existing_block_ids = {it["node"].get("block_id") for it in items}
+            top_block_ids = [it["node"].get("block_id") for it in items[:3] if it["node"].get("block_id")]
+            if top_block_ids:
+                with driver.session() as concept_session:
+                    expansion = concept_session.run(
+                        """
+                        // Find concepts taught by top retrieval hits
+                        MATCH (top:ContentBlock)-[:TEACHES]->(c:Concept)
+                        WHERE top.block_id IN $top_block_ids
+                        WITH collect(DISTINCT c) AS concepts, $existing_ids AS existing
+                        UNWIND concepts AS concept
+                        // Find sibling blocks teaching the same concept (same user/doc scope)
+                        MATCH (sibling:ContentBlock)-[:TEACHES]->(concept)
+                        WHERE NOT sibling.block_id IN existing
+                        // Restrict to same document(s) the top hits came from
+                        MATCH (d:Document)-[:HAS_CONTENT_BLOCK]->(sibling)
+                        WHERE d.documentId IN $sibling_doc_ids
+                        WITH sibling, d, count(DISTINCT concept) AS shared_concepts
+                        ORDER BY shared_concepts DESC
+                        RETURN sibling, d.documentId AS doc_id, d.title AS doc_title, shared_concepts
+                        LIMIT $limit
+                        """,
+                        top_block_ids=top_block_ids,
+                        existing_ids=list(existing_block_ids),
+                        sibling_doc_ids=list({it.get("doc_id") for it in items[:3] if it.get("doc_id")}),
+                        limit=concept_expansion_limit,
+                    )
+                    for record in expansion:
+                        # Score expanded items as 0.6× the median RRF score so they
+                        # rank below direct hits but above section siblings.
+                        median_score = items[len(items) // 2]["score"] if items else 0.02
+                        items.append({
+                            "node": dict(record["sibling"]),
+                            "score": median_score * 0.6,
+                            "doc_id": record["doc_id"],
+                            "doc_title": record["doc_title"] or "Document",
+                            "expansion_source": "concept",
+                            "shared_concepts": record["shared_concepts"],
+                        })
+                    print(f"🧠 Concept-expansion added {len(items) - len(existing_block_ids)} blocks")
+        except Exception as e:
+            print(f"⚠️ Concept expansion failed (non-fatal): {e}")
+    mark("concept-expand")
 
     # Expand matched chunks to include section siblings for richer context
     # Group matched items by (doc_id, section_title) so we fetch each section once
@@ -247,6 +423,7 @@ def retrieve_context_with_sources(
                         section_context_cache[(sid_doc, sid_section)] = "\n\n".join(sibling_texts)
         except Exception as e:
             print(f"⚠️ Section sibling expansion failed (non-fatal): {e}")
+    mark("section-expand")
 
     seen_block_ids = set()
     seen_sections = set()  # Track sections already included (for dedup)
@@ -319,6 +496,8 @@ def retrieve_context_with_sources(
 
     context = "\n\n---\n\n".join(context_parts)
     print(f"📄 Built context: {len(context_parts)} blocks, {total_chars} chars, {len(sources)} sources")
+    mark("format")
+    _summary("retrieval")
 
     return context, sources
 
