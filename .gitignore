@@ -36,3 +36,31 @@ python/python.egg-info/
 # Generated diagrams
 exam_agent_architecture.html
 python/certs/
+
+# Binary artifacts — out of band of the codebase
+portfolio/
+screenshots/
+scripts/
+
+# Marketing outputs (generated content, large)
+marketing/output/
+
+# OCR pipeline outputs (regenerated per run)
+python/scripts/mistral_ocr_out/
+python/scripts/vision_ocr_out/
+
+# Test/eval generated outputs
+python/tests/eval/
+python/tests/gk_audit/
+python/tests/exam_session_reports/
+python/tests/.last_correction_thread
+python/test_q1_transcript.txt
+
+# Reference PDFs / business docs / archives that shouldn't bloat git
+docs/exampage.zip
+docs/files.zip
+docs/Technology-Services-Reimagination-Ahead.pdf
+docs/CLAT/clat 1 to 193.pdf
+nextjs/public/Job Description - Report Generation.pdf
+python/VOXAM_CLAT_Blueprint.docx
+python/scripts/testbatch_analysis.pdf
