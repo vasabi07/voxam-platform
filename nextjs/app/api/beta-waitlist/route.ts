@@ -1,5 +1,4 @@
 import { db } from "@/lib/prisma"
-import { Prisma } from "@/app/generated/prisma"
 import { NextRequest, NextResponse } from "next/server"
 
 // In-memory rate limit: max 5 requests per IP per 15 minutes
@@ -41,7 +40,7 @@ export async function POST(request: NextRequest) {
       },
     })
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    if (error && typeof error === "object" && "code" in error && (error as { code: unknown }).code === "P2002") {
       return NextResponse.json({ error: "You're already on the list!" }, { status: 409 })
     }
     console.error("beta_waitlist insert error:", error)
