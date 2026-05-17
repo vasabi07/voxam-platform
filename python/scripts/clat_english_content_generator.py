@@ -214,9 +214,10 @@ def embed_text(text: str) -> list[float]:
 def generate_embeddings(batch: dict) -> dict:
     embeddings = {"blocks": {}, "concepts": {}}
     tasks = []
+    batch_num = batch["metadata"]["batch"]
 
     for passage in batch["passages"]:
-        block_id = f"{DOC_ID}::block::{passage['id']}"
+        block_id = f"{DOC_ID}::block::b{batch_num}::{passage['id']}"
         tasks.append(("block", block_id, passage["passage"]))
         for concept_name in passage["concepts_taught"]:
             concept_key = concept_name.lower().replace(" ", "_").replace("'", "").replace("-", "_")
@@ -278,7 +279,7 @@ def persist_to_neo4j(batch: dict, embeddings: dict):
         print(f"  Document: {DOC_ID}")
 
         for passage in batch["passages"]:
-            block_id = f"{DOC_ID}::block::{passage['id']}"
+            block_id = f"{DOC_ID}::block::b{batch_num}::{passage['id']}"
             block_embedding = embeddings["blocks"].get(block_id, [])
             wc = count_words(passage["passage"])
 
@@ -308,6 +309,7 @@ def persist_to_neo4j(batch: dict, embeddings: dict):
                     cb.topics = $topics,
                     cb.word_count = $word_count
                 MERGE (d)-[:HAS_CONTENT_BLOCK]->(cb)
+                SET cb.stt_keyterms = $stt_keyterms
                 """,
                 doc_id=DOC_ID,
                 block_id=block_id,
@@ -320,6 +322,7 @@ def persist_to_neo4j(batch: dict, embeddings: dict):
                 genre=passage.get("genre", ""),
                 topics=passage.get("topics", []),
                 word_count=wc,
+                stt_keyterms=passage.get("stt_keyterms", []),
             )
 
             # 3. Chapter + Section

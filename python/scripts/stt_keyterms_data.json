@@ -1,0 +1,1556 @@
+{
+  "_comment": "STT keyterms per CLAT passage. Top-level key is the batch filename stem (e.g. clat_legal_reasoning_batch1), value maps passage id -> list of STT-hard terms. Heuristic: case names, Latin/legal jargon, statute abbreviations, character/place names in scenarios (Indian/Sanskrit-origin names mis-heard by Flux), domain-specific phrases. Skip article numbers (number-formatting issue, not vocab) and common English. Max 15 terms per passage; well under Deepgram's 500-token budget. English/LR/QT are sparse on purpose — most abstract/numerical passages legitimately have no STT-hard vocab; the backfill script skips empty arrays so a missing field is fine at runtime.",
+  "clat_legal_reasoning_batch1": {
+    "P01": [
+      "Anwar Ali Sarkar",
+      "intelligible differentia",
+      "rational nexus",
+      "E.P. Royappa",
+      "Devgarh",
+      "Rahul"
+    ],
+    "P02": [
+      "Shreya Singhal",
+      "Section 66A",
+      "S. Rangarajan",
+      "P. Jagjivan Ram",
+      "Kavita",
+      "Nandpur"
+    ],
+    "P03": [
+      "Maneka Gandhi",
+      "K.S. Puttaswamy",
+      "Puttaswamy",
+      "Vidharbh",
+      "Amravati",
+      "Meera",
+      "informational privacy",
+      "bodily autonomy",
+      "decisional autonomy",
+      "proportionality"
+    ],
+    "P04": [
+      "Donoghue v Stevenson",
+      "neighbour principle",
+      "duty of care",
+      "Priya",
+      "Kasauli",
+      "MegaMills"
+    ],
+    "P05": [
+      "Rylands v Fletcher",
+      "M.C. Mehta",
+      "Oleum Gas Leak",
+      "absolute liability",
+      "ChemTech",
+      "Bharatpur",
+      "Mahi river"
+    ],
+    "P06": [
+      "Lalman Shukla",
+      "Gauri Dutt",
+      "Allahabad High Court",
+      "Arjun",
+      "Nalini",
+      "Premchand",
+      "Godan",
+      "Lucknow"
+    ],
+    "P07": [
+      "Bharatiya Nyaya Sanhita",
+      "coercion",
+      "undue influence",
+      "Dr. Sengupta",
+      "Bhaskar",
+      "Kolkata"
+    ],
+    "P08": [
+      "Bharatiya Nyaya Sanhita",
+      "BNS",
+      "culpable homicide",
+      "mens rea",
+      "actus reus",
+      "Rakesh",
+      "Sudhir",
+      "Bhopal"
+    ],
+    "P09": [
+      "Bharatiya Nyaya Sanhita",
+      "BNS",
+      "Deepa",
+      "Mandla",
+      "Farooque",
+      "Irfan",
+      "private defence"
+    ],
+    "P10": [
+      "Vellore Citizens Welfare Forum",
+      "precautionary principle",
+      "polluter pays principle",
+      "M.C. Mehta",
+      "GreenValley Estates",
+      "Uttarakhand",
+      "Kumaon"
+    ]
+  },
+  "clat_legal_reasoning_batch2": {
+    "P11": [
+      "Article 12",
+      "state action",
+      "fundamental rights",
+      "Article 32",
+      "Article 226"
+    ],
+    "P12": [
+      "Lakshmindra Thirtha Swamiar",
+      "Bijoe Emmanuel",
+      "Jehovah's Witnesses",
+      "essential religious practices",
+      "Sundarpur"
+    ],
+    "P13": [
+      "Dr. B.R. Ambedkar",
+      "S.P. Gupta",
+      "Bandhua Mukti Morcha",
+      "locus standi",
+      "Public Interest Litigation",
+      "PIL"
+    ],
+    "P14": [
+      "People's Union for Democratic Rights",
+      "Bandhua Mukti Morcha",
+      "begar",
+      "bonded labour",
+      "Bharatpura",
+      "Asian Games"
+    ],
+    "P15": [
+      "Mohini Jain",
+      "Unni Krishnan",
+      "capitation fees",
+      "Article 21A",
+      "RTE Act",
+      "Vidya Vidyalaya"
+    ],
+    "P16": [
+      "Champakam Dorairajan",
+      "Kesavananda Bharati",
+      "Minerva Mills",
+      "Directive Principles",
+      "DPSP",
+      "Mahalakshmi"
+    ],
+    "P17": [
+      "Kesavananda Bharati",
+      "basic structure",
+      "judicial review",
+      "delegated legislation"
+    ],
+    "P18": [
+      "Vishaka v State of Rajasthan",
+      "judicial activism",
+      "judicial restraint",
+      "separation of powers",
+      "PIL"
+    ]
+  },
+  "clat_legal_reasoning_batch3": {
+    "P19": [
+      "injuria sine damnum",
+      "damnum sine injuria",
+      "Gloucester Grammar School",
+      "Adhikari",
+      "Pradhan"
+    ],
+    "P20": [
+      "Re Polemis",
+      "Overseas Tankship",
+      "Wagon Mound",
+      "but-for test",
+      "Iyer",
+      "Bose"
+    ],
+    "P21": [
+      "T.O. Anthony v Karvarnan",
+      "composite negligence",
+      "contributory negligence",
+      "Banerjee",
+      "Choudhury",
+      "Dharma"
+    ],
+    "P22": [
+      "vicarious liability",
+      "course of employment",
+      "Delta Logistics",
+      "Nakamura",
+      "Saxena"
+    ],
+    "P23": [
+      "Bolam v Friern Hospital",
+      "Jacob Mathew v State of Punjab",
+      "Bolam test",
+      "Sundaram",
+      "Iyer"
+    ],
+    "P24": [
+      "defamation",
+      "libel",
+      "slander",
+      "justification",
+      "fair comment",
+      "qualified privilege",
+      "Ms. Gupta"
+    ],
+    "P25": [
+      "private nuisance",
+      "public nuisance",
+      "coming to the nuisance"
+    ],
+    "P26": [
+      "trespass to person",
+      "false imprisonment",
+      "trespass to land",
+      "Reddy",
+      "Patil"
+    ]
+  },
+  "clat_legal_reasoning_batch4": {
+    "P27": [
+      "Balfour v Balfour",
+      "intention to create legal relations",
+      "Pillai",
+      "Joshi"
+    ],
+    "P28": [
+      "Chinnayya v Ramayya",
+      "consideration",
+      "privity of consideration",
+      "Mathur",
+      "Lal",
+      "Ms. Roy"
+    ],
+    "P29": [
+      "Hyde v Wrench",
+      "Adams v Lindsell",
+      "postal rule",
+      "counter-offer",
+      "Khanna",
+      "Reddy",
+      "Bengaluru"
+    ],
+    "P30": [
+      "misrepresentation",
+      "fraud",
+      "Section 17",
+      "Section 18",
+      "Section 19",
+      "Section 20",
+      "Sharma",
+      "Banerjee"
+    ],
+    "P31": [
+      "Mohori Bibee v Dharmodas Ghose",
+      "void ab initio",
+      "minor's contract",
+      "Ms. Mehta"
+    ],
+    "P32": [
+      "public policy",
+      "restraint of trade",
+      "Section 27",
+      "Pillai",
+      "NovaTech"
+    ],
+    "P33": [
+      "Satyabrata Ghose v Mugneeram Bangur",
+      "frustration",
+      "Section 56",
+      "Iyer",
+      "Mukherjee"
+    ],
+    "P34": [
+      "Hochster v De La Tour",
+      "Hadley v Baxendale",
+      "anticipatory breach",
+      "Section 73",
+      "Tiwari",
+      "NorthStar"
+    ]
+  },
+  "clat_legal_reasoning_batch5": {
+    "P35": [
+      "Bharatiya Nyaya Sanhita",
+      "BNS",
+      "actus reus",
+      "mens rea",
+      "Banerjee",
+      "Sharma",
+      "Reddy"
+    ],
+    "P36": [
+      "Virsa Singh v State of Punjab",
+      "Section 101 BNS",
+      "Section 300 IPC",
+      "Iqbal"
+    ],
+    "P37": [
+      "ignorantia juris non excusat",
+      "Section 19 BNS",
+      "mistake of fact",
+      "Pradhan"
+    ],
+    "P38": [
+      "Section 34 BNS",
+      "Section 38 BNS",
+      "private defence",
+      "Lakhani",
+      "Verma"
+    ],
+    "P39": [
+      "K.M. Nanavati v State of Maharashtra",
+      "grave and sudden provocation",
+      "Mehta"
+    ],
+    "P40": [
+      "sudden fight",
+      "Exception 4",
+      "Khan",
+      "Lal"
+    ],
+    "P41": [
+      "Pyare Lal Bhargava v State of Rajasthan",
+      "Section 303 BNS",
+      "dishonest intention",
+      "Joshi",
+      "Banerjee",
+      "Sharma"
+    ],
+    "P42": [
+      "Section 316 BNS",
+      "Section 318 BNS",
+      "criminal breach of trust",
+      "cheating",
+      "Patel",
+      "Sharma",
+      "Reddy",
+      "Iyer"
+    ]
+  },
+  "clat_legal_reasoning_batch6": {
+    "P43": [
+      "Bharatiya Nagarik Suraksha Sanhita",
+      "BNSS",
+      "Section 173 BNSS",
+      "cognizable",
+      "non-cognizable",
+      "FIR",
+      "Iyer"
+    ],
+    "P44": [
+      "Section 180 BNSS",
+      "Section 187 BNSS",
+      "charge sheet",
+      "default bail",
+      "Vasudevan"
+    ],
+    "P45": [
+      "Arnesh Kumar v State of Bihar",
+      "Section 35 BNSS",
+      "Pillai"
+    ],
+    "P46": [
+      "Section 478 BNSS",
+      "anticipatory bail",
+      "bailable offences",
+      "non-bailable offences",
+      "Khan"
+    ],
+    "P47": [
+      "plea bargaining",
+      "Section 290 BNSS",
+      "Section 337 BNSS",
+      "Sharma",
+      "Vasudevan"
+    ],
+    "P48": [
+      "Bharatiya Sakshya Adhiniyam",
+      "BSA",
+      "Section 104 BSA",
+      "burden of proof",
+      "Reddy",
+      "Iyer"
+    ],
+    "P49": [
+      "Section 63 BSA",
+      "Section 65B IEA",
+      "electronic evidence",
+      "Banerjee",
+      "Iyer"
+    ],
+    "P50": [
+      "Pulukuri Kotayya v King-Emperor",
+      "Selvi v State of Karnataka",
+      "narco-analysis",
+      "polygraph",
+      "Choudhury",
+      "Roy"
+    ]
+  },
+  "clat_legal_reasoning_batch7": {
+    "P51": [
+      "Digital Personal Data Protection Act",
+      "DPDPA",
+      "data principal",
+      "data fiduciary",
+      "data processor",
+      "QuickFit Health"
+    ],
+    "P52": [
+      "Significant Data Fiduciary",
+      "SDF",
+      "FairCommerce",
+      "SkyConnect"
+    ],
+    "P53": [
+      "Section 11 DPDPA",
+      "Section 12 DPDPA",
+      "FlexLearn",
+      "Khanna",
+      "right to erasure"
+    ],
+    "P54": [
+      "Data Protection Board",
+      "DPB",
+      "GlobalDataCorp",
+      "Section 33 DPDPA"
+    ],
+    "P55": [
+      "Juvenile Justice Act",
+      "JJ Act",
+      "child in conflict with law",
+      "Juvenile Justice Board",
+      "Master K"
+    ],
+    "P56": [
+      "heinous offences",
+      "preliminary assessment",
+      "ossification test",
+      "Master R"
+    ],
+    "P57": [
+      "POCSO",
+      "Protection of Children from Sexual Offences",
+      "penetrative sexual assault",
+      "Sundarpur Residential School"
+    ],
+    "P58": [
+      "Section 19 POCSO",
+      "Section 23 POCSO",
+      "mandatory reporting",
+      "Dr. Pillai"
+    ]
+  },
+  "clat_legal_reasoning_batch8": {
+    "P59": [
+      "Patents Act",
+      "Section 3 Patents Act",
+      "evergreening",
+      "NoVita Pharma"
+    ],
+    "P60": [
+      "Copyright Act",
+      "Section 13",
+      "Section 14",
+      "Section 17",
+      "Bhattacharya",
+      "Mr. Lal",
+      "Reddy"
+    ],
+    "P61": [
+      "Trade Marks Act",
+      "Section 9",
+      "Section 11",
+      "DeshLite",
+      "ZetaMark"
+    ],
+    "P62": [
+      "Hindu Marriage Act",
+      "HMA",
+      "bigamy",
+      "sapinda relationship",
+      "Section 5"
+    ],
+    "P63": [
+      "Section 13 HMA",
+      "Section 13B HMA",
+      "mental cruelty",
+      "mutual consent divorce"
+    ],
+    "P64": [
+      "Sarla Mudgal v Union of India",
+      "Shayara Bano v Union of India",
+      "triple talaq",
+      "talaq-e-biddat",
+      "Section 82 BNS"
+    ],
+    "P65": [
+      "Mohd. Ahmed Khan v Shah Bano Begum",
+      "Section 144 BNSS",
+      "Section 125 CrPC",
+      "iddat period"
+    ],
+    "P66": [
+      "Vellore Citizens Welfare Forum",
+      "precautionary principle",
+      "National Green Tribunal",
+      "NGT",
+      "Vidharbh",
+      "sustainable development"
+    ]
+  },
+  "clat_legal_reasoning_batch9": {
+    "P67": [
+      "Kesavananda Bharati",
+      "Minerva Mills",
+      "basic structure",
+      "42nd Amendment",
+      "Article 368"
+    ],
+    "P68": [
+      "S.R. Bommai v Union of India",
+      "pith and substance",
+      "Article 356",
+      "Marudhar",
+      "President's Rule"
+    ],
+    "P69": [
+      "ADM Jabalpur v Shivkant Shukla",
+      "Article 352",
+      "Article 359",
+      "Proclamation of Emergency"
+    ],
+    "P70": [
+      "Indra Sawhney v Union of India",
+      "M. Nagaraj v Union of India",
+      "creamy layer",
+      "Vikrampura",
+      "Other Backward Classes"
+    ],
+    "P71": [
+      "Kedar Nath Singh",
+      "Section 152 BNS",
+      "Section 124A IPC",
+      "sedition",
+      "Contempt of Courts Act",
+      "Sharma"
+    ],
+    "P72": [
+      "K.S. Puttaswamy",
+      "Puttaswamy I",
+      "Puttaswamy II",
+      "Aadhaar",
+      "proportionality test",
+      "Cyberon"
+    ],
+    "P73": [
+      "NALSA v Union of India",
+      "Navtej Singh Johar",
+      "Section 377",
+      "Anvarya",
+      "transgender persons"
+    ],
+    "P74": [
+      "habeas corpus",
+      "mandamus",
+      "certiorari",
+      "quo warranto",
+      "prohibition",
+      "Mr. Pal",
+      "Joshi"
+    ],
+    "P75": [
+      "Article 300A",
+      "44th Amendment",
+      "Article 19(1)(f)",
+      "Sengupta",
+      "Ms. Roy"
+    ],
+    "P76": [
+      "Section 196 BNS",
+      "hate speech",
+      "Shreya Singhal",
+      "S. Rangarajan",
+      "Section 153A IPC",
+      "Section 295A IPC"
+    ],
+    "P77": [
+      "occupier's liability",
+      "invitee",
+      "licensee",
+      "trespasser",
+      "Pillai"
+    ],
+    "P78": [
+      "joint tortfeasors",
+      "joint and several liability",
+      "Gupta",
+      "Joshi",
+      "Khan"
+    ],
+    "P79": [
+      "Section 124",
+      "Section 126",
+      "indemnity",
+      "guarantee",
+      "NoFire Insurance",
+      "LakeBank",
+      "Sengupta",
+      "FairCredit"
+    ],
+    "P80": [
+      "actual authority",
+      "apparent authority",
+      "ostensible authority",
+      "Sky Apparels",
+      "Verma"
+    ]
+  },
+  "clat_english_batch1": {
+    "P01": [
+      "Maya"
+    ],
+    "P02": [
+      "Professor Iyer",
+      "deodar"
+    ],
+    "P03": [
+      "empty nest",
+      "parenting"
+    ],
+    "P04": [
+      "reading aloud",
+      "subvocalisation"
+    ],
+    "P05": [
+      "constitutional bench",
+      "live-stream proceedings"
+    ],
+    "P06": [
+      "AI companions",
+      "loneliness epidemic"
+    ],
+    "P07": [
+      "competence-based education",
+      "uncertain world"
+    ],
+    "P08": [
+      "collective memory",
+      "archival view"
+    ]
+  },
+  "clat_english_batch2": {
+    "P01": [
+      "Mukundpur",
+      "Karthika",
+      "Telugu",
+      "Lakshmi"
+    ],
+    "P02": [
+      "Sub-Inspector Naresh",
+      "Sironj",
+      "Imran",
+      "Kabir Memorial High School"
+    ],
+    "P03": [
+      "Anjali"
+    ],
+    "P04": [
+      "Bengali",
+      "novella"
+    ],
+    "P05": [
+      "monsoon sky",
+      "air quality"
+    ],
+    "P06": [
+      "album listening",
+      "attention economy"
+    ],
+    "P07": [
+      "vaccine hesitancy",
+      "primary health centres"
+    ],
+    "P08": [
+      "remote work",
+      "corporate retreat"
+    ]
+  },
+  "clat_english_batch3": {
+    "P01": [
+      "LIC",
+      "NEET",
+      "JEE",
+      "UPSC",
+      "NLU",
+      "Bareilly"
+    ],
+    "P02": [
+      "free speech",
+      "legal versus moral"
+    ],
+    "P03": [
+      "climate announcements",
+      "implementation gap"
+    ],
+    "P04": [
+      "surveillance programme",
+      "chilling effect"
+    ],
+    "P05": [
+      "online misinformation",
+      "fact-checking"
+    ],
+    "P06": [
+      "road widening",
+      "hill town"
+    ],
+    "P07": [
+      "late-period acting",
+      "film festivals"
+    ],
+    "P08": [
+      "humanities",
+      "employability"
+    ]
+  },
+  "clat_english_batch4": {
+    "P01": [
+      "fortnightly phone call",
+      "long friendships"
+    ],
+    "P02": [
+      "rereading",
+      "literary lists"
+    ],
+    "P03": [
+      "recovery",
+      "model mismatch"
+    ],
+    "P04": [
+      "writing process",
+      "load-bearing sentences"
+    ],
+    "P05": [
+      "Lahore",
+      "sweet limes"
+    ],
+    "P06": [
+      "high court reform",
+      "case backlog"
+    ],
+    "P07": [
+      "virtue ethics",
+      "moral situations"
+    ],
+    "P08": [
+      "democratic insulation",
+      "expert deliberation"
+    ]
+  },
+  "clat_english_batch5": {
+    "P01": [
+      "time perception",
+      "subjective duration"
+    ],
+    "P02": [
+      "forgiveness",
+      "moral debt"
+    ],
+    "P03": [
+      "follow your passion",
+      "career advice"
+    ],
+    "P04": [
+      "expert deference",
+      "epistemic trust"
+    ],
+    "P05": [
+      "bougainvillea"
+    ],
+    "P06": [
+      "top-five tennis",
+      "marginal skill"
+    ],
+    "P07": [
+      "Kavya",
+      "Bilaspur",
+      "Pandeyji"
+    ],
+    "P08": [
+      "urban housing",
+      "floor space ratio"
+    ]
+  },
+  "clat_english_batch6": {
+    "P01": [
+      "Bengaluru"
+    ],
+    "P02": [
+      "e-rickshaw"
+    ],
+    "P03": [
+      "Mangalore"
+    ],
+    "P04": [
+      "Indian English"
+    ],
+    "P05": [
+      "meen kuzhambu",
+      "Tamil Nadu",
+      "litti chokha",
+      "dosa"
+    ],
+    "P06": [
+      "Diwali",
+      "Holi",
+      "Ganesh Chaturthi",
+      "pandals"
+    ],
+    "P07": [
+      "Prakash Singh"
+    ],
+    "P08": [
+      "labour codes",
+      "informal workforce"
+    ]
+  },
+  "clat_english_batch7": {
+    "P01": [
+      "G.K. Gokhale",
+      "Servants of India Society",
+      "Mohandas Gandhi",
+      "South Africa"
+    ],
+    "P02": [
+      "C.V. Raman",
+      "Raman effect",
+      "Nobel Prize",
+      "Calcutta",
+      "S. Krishnan",
+      "Indian Association for the Cultivation of Science"
+    ],
+    "P03": [
+      "Tata Institute of Social Sciences",
+      "Bombay",
+      "Sir Dorabji Tata"
+    ],
+    "P04": [
+      "Bengal famine",
+      "Amartya Sen"
+    ],
+    "P05": [
+      "James Webb Space Telescope",
+      "Big Bang"
+    ],
+    "P06": [
+      "plant-pollinator",
+      "co-evolution"
+    ],
+    "P07": [
+      "episodic memory",
+      "reconstruction"
+    ],
+    "P08": [
+      "language models",
+      "fluency versus accuracy"
+    ]
+  },
+  "clat_english_batch8": {
+    "P01": [
+      "Hindustani classical",
+      "Bhopal Bharat Bhavan",
+      "Bombay Shanmukhananda",
+      "Delhi Kamani"
+    ],
+    "P02": [
+      "female empowerment",
+      "fashion marketing"
+    ],
+    "P03": [
+      "Jharkhand"
+    ],
+    "P04": [
+      "slum redevelopment",
+      "informal settlement"
+    ],
+    "P05": [
+      "Bombay"
+    ],
+    "P06": [
+      "Tamil",
+      "Bengali"
+    ],
+    "P07": [
+      "Seventh Schedule",
+      "Union List",
+      "State List",
+      "Concurrent List"
+    ],
+    "P08": [
+      "secularism"
+    ]
+  },
+  "clat_english_batch9": {
+    "P01": [
+      "Iqbal"
+    ],
+    "P02": [
+      "sleep advice",
+      "daytime habits"
+    ],
+    "P03": [
+      "drug policy",
+      "harm reduction"
+    ],
+    "P04": [
+      "river allocation",
+      "interstate tribunals"
+    ],
+    "P05": [
+      "aesthetic judgment",
+      "soft relativism"
+    ],
+    "P06": [
+      "Bombay textile mills"
+    ],
+    "P07": [
+      "urs",
+      "dargah",
+      "qawwali",
+      "langar"
+    ],
+    "P08": [
+      "regional-language film",
+      "crossover"
+    ]
+  },
+  "clat_english_batch10": {
+    "P01": [
+      "Aarti",
+      "Mr Sahasrabuddhe"
+    ],
+    "P02": [
+      "unplanned cat",
+      "redirection"
+    ],
+    "P03": [
+      "school reform",
+      "instructional time"
+    ],
+    "P04": [
+      "non-governmental sector",
+      "regulatory burden"
+    ],
+    "P05": [
+      "fair distribution",
+      "proportional reward"
+    ],
+    "P06": [
+      "Marathwada"
+    ],
+    "P07": [
+      "balance-of-payments"
+    ],
+    "P08": [
+      "intimate communication",
+      "medium choice"
+    ]
+  },
+  "clat_lr_batch1": {
+    "P01": [
+      "climate mitigation",
+      "adaptation funding"
+    ],
+    "P02": [
+      "AI regulation",
+      "regulatory analogy"
+    ],
+    "P03": [
+      "vaccine hesitancy",
+      "trust building"
+    ],
+    "P04": [
+      "board examinations",
+      "exam reform"
+    ],
+    "P05": [
+      "content moderation",
+      "platform infrastructure"
+    ],
+    "P06": [
+      "animal moral standing",
+      "rational capacities"
+    ],
+    "P07": [
+      "minimum wage",
+      "formal-sector employment"
+    ],
+    "P08": [
+      "state surveillance",
+      "disclosure regime"
+    ]
+  },
+  "clat_lr_batch2": {
+    "P01": [
+      "green hydrogen",
+      "production-linked incentives"
+    ],
+    "P02": [
+      "AI diagnostic tools",
+      "radiology"
+    ],
+    "P03": [
+      "Sundarbans",
+      "mangrove"
+    ],
+    "P04": [
+      "rooftop solar"
+    ],
+    "P05": [
+      "recommendation algorithms",
+      "revealed preference"
+    ],
+    "P06": [
+      "platform gig work",
+      "independent contractor"
+    ],
+    "P07": [
+      "electric two-wheelers",
+      "winter air quality"
+    ],
+    "P08": [
+      "foundation models",
+      "open-source AI"
+    ]
+  },
+  "clat_lr_batch3": {
+    "P01": [
+      "antibiotic resistance",
+      "over-the-counter sale"
+    ],
+    "P02": [
+      "preventive care",
+      "curative spending"
+    ],
+    "P03": [
+      "National Education Policy",
+      "anganwadi"
+    ],
+    "P04": [
+      "central university funding",
+      "performance metrics"
+    ],
+    "P05": [
+      "Mental Healthcare Act"
+    ],
+    "P06": [
+      "academic tracking",
+      "curricular streams"
+    ],
+    "P07": [
+      "childhood respiratory disease",
+      "epidemiology"
+    ],
+    "P08": [
+      "Kota"
+    ]
+  },
+  "clat_lr_batch4": {
+    "P01": [
+      "equality versus equity",
+      "fair treatment"
+    ],
+    "P02": [
+      "utilitarian"
+    ],
+    "P03": [
+      "Puttaswamy"
+    ],
+    "P04": [
+      "strategic autonomy"
+    ],
+    "P05": [
+      "practical wisdom",
+      "particular situations"
+    ],
+    "P06": [
+      "secularism"
+    ],
+    "P07": [
+      "open data",
+      "research reproducibility"
+    ],
+    "P08": [
+      "proportionality test"
+    ]
+  },
+  "clat_lr_batch5": {
+    "P01": [
+      "total fertility rate"
+    ],
+    "P02": [
+      "UPI"
+    ],
+    "P03": [
+      "remote work productivity",
+      "IT services"
+    ],
+    "P04": [
+      "metro-rail"
+    ],
+    "P05": [
+      "Jan Dhan"
+    ],
+    "P06": [
+      "Old Pension Scheme",
+      "New Pension System",
+      "OPS",
+      "NPS"
+    ],
+    "P07": [
+      "universal basic income",
+      "UBI"
+    ],
+    "P08": [
+      "household finance paradox",
+      "aspirational consumption"
+    ]
+  },
+  "clat_lr_batch6": {
+    "P01": [
+      "death penalty",
+      "deterrence argument"
+    ],
+    "P02": [
+      "caste quotas",
+      "historical exclusion"
+    ],
+    "P03": [
+      "Doordarshan",
+      "All India Radio"
+    ],
+    "P04": [
+      "religious belief",
+      "public office"
+    ],
+    "P05": [
+      "land acquisition",
+      "public purpose"
+    ],
+    "P06": [
+      "speech restriction",
+      "proximate harm"
+    ],
+    "P07": [
+      "knowledge worker hours",
+      "output paradox"
+    ],
+    "P08": [
+      "climate finance",
+      "negotiating posture"
+    ]
+  },
+  "clat_lr_batch7": {
+    "P01": [
+      "religious practice",
+      "regulation principle"
+    ],
+    "P02": [
+      "medical research consent",
+      "substantive understanding"
+    ],
+    "P03": [
+      "anti-corruption interventions",
+      "corruption mechanism"
+    ],
+    "P04": [
+      "scientific literacy",
+      "evolution and germ theory"
+    ],
+    "P05": [
+      "free press",
+      "press freedom"
+    ],
+    "P06": [
+      "vaccine confidence paradox",
+      "uptake mechanism"
+    ],
+    "P07": [
+      "data localisation"
+    ],
+    "P08": [
+      "women in tech roles",
+      "unstructured technical work"
+    ]
+  },
+  "clat_lr_batch8": {
+    "P01": [
+      "habit formation",
+      "twenty-one days"
+    ],
+    "P02": [
+      "urbanisation",
+      "circular migration"
+    ],
+    "P03": [
+      "road capacity",
+      "induced demand"
+    ],
+    "P04": [
+      "language preservation"
+    ],
+    "P05": [
+      "Traditional Knowledge Digital Library"
+    ],
+    "P06": [
+      "climate adaptation funding",
+      "international transfers"
+    ],
+    "P07": [
+      "whistleblower"
+    ],
+    "P08": [
+      "tax-rate changes",
+      "compliance variable"
+    ]
+  },
+  "clat_lr_batch9": {
+    "P01": [
+      "sports doping",
+      "unfair advantage"
+    ],
+    "P02": [
+      "drowsy driving",
+      "moral luck"
+    ],
+    "P03": [
+      "flexible work policies",
+      "mid-career attrition"
+    ],
+    "P04": [
+      "sports broadcasting",
+      "cricket licensing"
+    ],
+    "P05": [
+      "SEBI",
+      "TRAI",
+      "RBI",
+      "CCI"
+    ],
+    "P06": [
+      "disability accommodation",
+      "cross-disability"
+    ],
+    "P07": [
+      "election finance",
+      "mandatory disclosure"
+    ],
+    "P08": [
+      "HTTP",
+      "TCP",
+      "IETF"
+    ]
+  },
+  "clat_lr_batch10": {
+    "P01": [
+      "internet governance",
+      "layer decomposition"
+    ],
+    "P02": [
+      "mental health workforce",
+      "psychiatry seats"
+    ],
+    "P03": [
+      "rural connectivity",
+      "binary metric"
+    ],
+    "P04": [
+      "trade agreements",
+      "value chain"
+    ],
+    "P05": [
+      "tiger reserves",
+      "anti-poaching"
+    ],
+    "P06": [
+      "UN Refugee Convention",
+      "Sri Lankan Tamil"
+    ],
+    "P07": [
+      "civic tech",
+      "digitisation"
+    ],
+    "P08": [
+      "education and income",
+      "cross-cohort"
+    ]
+  },
+  "clat_qt_batch1": {
+    "P01": [
+      "ratio decomposition",
+      "percentage share"
+    ],
+    "P02": [
+      "enrolment distribution",
+      "boys-to-girls ratio"
+    ],
+    "P03": [
+      "voter turnout",
+      "registered voters"
+    ],
+    "P04": [
+      "household income survey",
+      "metropolitan"
+    ],
+    "P05": [
+      "Pune",
+      "Hyderabad"
+    ],
+    "P06": [
+      "budget allocation",
+      "department share"
+    ]
+  },
+  "clat_qt_batch2": {
+    "P01": [
+      "vaccination coverage",
+      "target population"
+    ],
+    "P02": [
+      "Maharashtra",
+      "Tamil Nadu",
+      "GSDP"
+    ],
+    "P03": [
+      "share-price movement",
+      "quarter-on-quarter"
+    ],
+    "P04": [
+      "subscriber numbers",
+      "telecom operators"
+    ],
+    "P05": [
+      "retail sales",
+      "product categories"
+    ],
+    "P06": [
+      "kharif"
+    ]
+  },
+  "clat_qt_batch3": {
+    "P01": [
+      "salary structure",
+      "junior-mid-senior ratio"
+    ],
+    "P02": [
+      "library collection",
+      "genre distribution"
+    ],
+    "P03": [
+      "clinical staff",
+      "doctor-nurse-technician ratio"
+    ],
+    "P04": [
+      "manufacturing output",
+      "plant-wise contribution"
+    ],
+    "P05": [
+      "asset allocation",
+      "portfolio review"
+    ],
+    "P06": [
+      "examination results",
+      "pass-to-fail ratio"
+    ]
+  },
+  "clat_qt_batch4": {
+    "P01": [
+      "batting statistics",
+      "five-match series"
+    ],
+    "P02": [
+      "daily rainfall",
+      "monsoon week"
+    ],
+    "P03": [
+      "score band distribution",
+      "weighted average"
+    ],
+    "P04": [
+      "Goa"
+    ],
+    "P05": [
+      "fabric production",
+      "factory units"
+    ],
+    "P06": [
+      "salary band distribution",
+      "weighted mean"
+    ]
+  },
+  "clat_qt_batch5": {
+    "P01": [
+      "GST"
+    ],
+    "P02": [
+      "marked price",
+      "flat discount"
+    ],
+    "P03": [
+      "manufacturer to retailer",
+      "markup chain"
+    ],
+    "P04": [
+      "Diwali"
+    ],
+    "P05": [
+      "menu economics",
+      "ingredient cost"
+    ],
+    "P06": [
+      "SKU"
+    ]
+  },
+  "clat_qt_batch6": {
+    "P01": [
+      "Anil",
+      "Bina",
+      "Chirag",
+      "Diya",
+      "Esha"
+    ],
+    "P02": [
+      "personal loan",
+      "simple interest"
+    ],
+    "P03": [
+      "fixed deposit",
+      "tenure"
+    ],
+    "P04": [
+      "microfinance",
+      "loan tiers"
+    ],
+    "P05": [
+      "bond options",
+      "annual coupon"
+    ],
+    "P06": [
+      "simple versus compound",
+      "interest comparison"
+    ]
+  },
+  "clat_qt_batch7": {
+    "P01": [
+      "railway timetable",
+      "distance and time"
+    ],
+    "P02": [
+      "delivery routes",
+      "average speed"
+    ],
+    "P03": [
+      "marathon finish times",
+      "average pace"
+    ],
+    "P04": [
+      "worker-days",
+      "crew composition"
+    ],
+    "P05": [
+      "inlet and outlet",
+      "fill rate"
+    ],
+    "P06": [
+      "Hyderabad",
+      "Bengaluru"
+    ]
+  },
+  "clat_qt_batch8": {
+    "P01": [
+      "land survey",
+      "plot area"
+    ],
+    "P02": [
+      "floor plan",
+      "room area"
+    ],
+    "P03": [
+      "garden layout",
+      "flower bed area"
+    ],
+    "P04": [
+      "water storage",
+      "tank volume"
+    ],
+    "P05": [
+      "highway resurfacing",
+      "kilometre stretch"
+    ],
+    "P06": [
+      "carpet and tile",
+      "room flooring"
+    ]
+  },
+  "clat_qt_batch9": {
+    "P01": [
+      "Mumbai",
+      "Delhi"
+    ],
+    "P02": [
+      "portfolio rebalancing",
+      "asset weights"
+    ],
+    "P03": [
+      "income tax slabs",
+      "marginal rates"
+    ],
+    "P04": [
+      "supply chain",
+      "cost build-up"
+    ],
+    "P05": [
+      "T20"
+    ],
+    "P06": [
+      "revenue projection",
+      "year-on-year growth"
+    ]
+  },
+  "clat_qt_batch10": {
+    "P01": [
+      "temperature and rainfall",
+      "annual climate"
+    ],
+    "P02": [
+      "transport mode",
+      "tourist survey"
+    ],
+    "P03": [
+      "labour force participation",
+      "employment rate"
+    ],
+    "P04": [
+      "e-governance usage",
+      "citizen portal"
+    ],
+    "P05": [
+      "satisfaction rating",
+      "Likert scale"
+    ],
+    "P06": [
+      "consumer survey",
+      "regional preference"
+    ]
+  }
+}

@@ -15,7 +15,11 @@
       "section": "Climate and Environment",
       "difficulty": "foundation",
       "genre": "newspaper editorial",
-      "topics": ["climate", "adaptation", "policy"],
+      "topics": [
+        "climate",
+        "adaptation",
+        "policy"
+      ],
       "concepts_taught": [
         "Identify the Conclusion",
         "Identify the Premise",
@@ -24,11 +28,21 @@
         "Weaken the Argument"
       ],
       "concepts_prerequisites": {
-        "Identify the Conclusion": ["Argument Anatomy"],
-        "Identify the Premise": ["Argument Anatomy"],
-        "Necessary Assumption": ["Assumption Analysis"],
-        "Strengthen the Argument": ["Argument Evaluation"],
-        "Weaken the Argument": ["Argument Evaluation"]
+        "Identify the Conclusion": [
+          "Argument Anatomy"
+        ],
+        "Identify the Premise": [
+          "Argument Anatomy"
+        ],
+        "Necessary Assumption": [
+          "Assumption Analysis"
+        ],
+        "Strengthen the Argument": [
+          "Argument Evaluation"
+        ],
+        "Weaken the Argument": [
+          "Argument Evaluation"
+        ]
       },
       "passage": "Most public discussion of climate policy in India remains anchored to the question of mitigation — how to reduce emissions, by how much, and on what timeline. Mitigation is necessary. It is also, given the path of warming already locked in, no longer sufficient. The country must invest, with similar seriousness, in adaptation: the systems and infrastructure that determine how well, or how badly, ordinary citizens can absorb the climate that is already arriving.\n\nThe argument for adaptation is straightforward. Even an aggressive global mitigation effort starting tomorrow would not prevent the warming that the next twenty years will bring. The disruptions of the next two decades — heat waves, irregular monsoons, salinity intrusion in delta agriculture, urban flooding — are, on the available science, already in the pipeline. A country whose policy budget treats them as a future-tense problem will, predictably, be unprepared when they arrive in the present tense.\n\nThe political resistance to adaptation spending is, on close reading, not a disagreement about the science. It is a worry that adaptation talk gives the polluting countries an excuse to slow their own mitigation. The worry is real. The conclusion drawn from it — that India should therefore underfund domestic adaptation — does not follow. India can adapt domestically while continuing to argue, internationally, for the mitigation it is owed. The two stances are independent. Treating them as a single dial is what produces the current shortfall.\n\nThe practical consequence of this shortfall is visible in any monsoon season. The cities that flood are the cities whose drainage was not redesigned. The farmers who lose their crop are the farmers whose embankments were not raised. The hospitals that overflow are the hospitals whose heat-stroke protocols were not updated. None of these failures is unforeseeable. Each is the predictable result of a policy regime that has not yet committed to adaptation as a primary, not a residual, line item.\n\nA serious climate policy for India would treat mitigation and adaptation as a paired project, with separate budgets, separate timelines, and separate review processes. Linking the two has produced a politics in which neither receives the attention it requires. Decoupling them is not a concession. It is the precondition for funding both at the level the next two decades will demand.",
       "questions": [
@@ -49,7 +63,10 @@
             "Final paragraph names the paired-project framing as the explicit conclusion",
             "Distractor A is one part of the picture; distractor B inverts; distractor D is the position the passage rejects"
           ],
-          "tested_concepts": ["Identify the Conclusion", "Main Point of Passage"]
+          "tested_concepts": [
+            "Identify the Conclusion",
+            "Main Point of Passage"
+          ]
         },
         {
           "id": "P01-Q2",
@@ -69,7 +86,9 @@
             "Distractor B is what the worried-counterargument fears, not a premise the author endorses",
             "Distractor C inverts the actual claim about flooding"
           ],
-          "tested_concepts": ["Identify the Premise"]
+          "tested_concepts": [
+            "Identify the Premise"
+          ]
         },
         {
           "id": "P01-Q3",
@@ -88,7 +107,9 @@
             "Author's argument requires that the two stances 'are independent' and can be 'decoupled' — without this, the conclusion does not follow",
             "Distractor A introduces a cost claim the passage does not make; distractor C inverts the science premise"
           ],
-          "tested_concepts": ["Necessary Assumption"]
+          "tested_concepts": [
+            "Necessary Assumption"
+          ]
         },
         {
           "id": "P01-Q4",
@@ -107,7 +128,9 @@
             "A directly supports the central claim that decoupling produces better domestic outcomes without trading off international advocacy",
             "Distractor B weakens (cost-benefit against adaptation); distractor C is a fact that supports the worry the author dismisses"
           ],
-          "tested_concepts": ["Strengthen the Argument"]
+          "tested_concepts": [
+            "Strengthen the Argument"
+          ]
         },
         {
           "id": "P01-Q5",
@@ -127,8 +150,14 @@
             "Distractor B is consistent with the author's argument (some progress); distractor C is a premise the author already endorses",
             "Distractor D weakens implementation but not the structural argument for decoupling"
           ],
-          "tested_concepts": ["Weaken the Argument"]
+          "tested_concepts": [
+            "Weaken the Argument"
+          ]
         }
+      ],
+      "stt_keyterms": [
+        "climate mitigation",
+        "adaptation funding"
       ]
     },
     {
@@ -137,7 +166,11 @@
       "section": "AI and Technology",
       "difficulty": "foundation",
       "genre": "newspaper editorial",
-      "topics": ["ai", "technology", "regulation"],
+      "topics": [
+        "ai",
+        "technology",
+        "regulation"
+      ],
       "concepts_taught": [
         "Main Point of Passage",
         "Single-Step Inference",
@@ -146,11 +179,21 @@
         "Multi-Step Inference"
       ],
       "concepts_prerequisites": {
-        "Main Point of Passage": ["Identify the Conclusion"],
-        "Single-Step Inference": ["Inference Drawing"],
-        "Multi-Step Inference": ["Single-Step Inference"],
-        "Strengthen the Argument": ["Argument Evaluation"],
-        "Necessary Assumption": ["Assumption Analysis"]
+        "Main Point of Passage": [
+          "Identify the Conclusion"
+        ],
+        "Single-Step Inference": [
+          "Inference Drawing"
+        ],
+        "Multi-Step Inference": [
+          "Single-Step Inference"
+        ],
+        "Strengthen the Argument": [
+          "Argument Evaluation"
+        ],
+        "Necessary Assumption": [
+          "Assumption Analysis"
+        ]
       },
       "passage": "The current Indian regulatory conversation about artificial intelligence has been organised around the wrong question. The question being asked is whether AI systems should be regulated. The question that should be asked is whether AI systems should be regulated as products or as services. The two answers produce, in practice, almost entirely different regulatory regimes, and the choice between them has been quietly made by default rather than by deliberation.\n\nA product framework treats an AI model as analogous to a car or a piece of medical equipment. The manufacturer is responsible for the model's behaviour, conformance to safety standards, and disclosed limitations. Liability runs through clear contractual chains. Recall, audit, and certification follow established law. The regime is mature and the analogues are well understood.\n\nA service framework treats the AI model as analogous to a doctor's consultation or a lawyer's advice. The user receives, in real time, an output that depends on the situation, on prompts, and on context that the provider cannot fully anticipate. Liability is harder to assign because the same model produces different outputs in different conversations. The provider's role is closer to a regulated profession than to a manufacturer.\n\nIndian regulation has, by default, been drifting toward the service framework — perhaps because most consumer-facing AI is delivered through chat interfaces that feel conversational. The drift is not, on careful reading, the right choice for most current systems. Today's large language models are products in their core architecture: they are trained, frozen, and deployed; their behaviour is determined by training data and weights set before any user arrives; their failures are, in most cases, traceable to manufacturing-time decisions rather than runtime context. Treating them as services obscures this and pushes liability toward end users in ways the actual technology does not warrant.\n\nA serious AI regulatory regime for India would default to the product framework for foundation-model providers, with carve-outs for specific high-context applications where the service framework genuinely applies. The default direction matters. If we allow the default to drift toward services, the entire downstream conversation — about audit, about disclosure, about who bears the cost when the system causes harm — will be conducted on the wrong analogy.",
       "questions": [
@@ -171,7 +214,10 @@
             "Final paragraph names this exactly",
             "Distractor C is the drift the author opposes; distractors A and D are positions the passage does not advance"
           ],
-          "tested_concepts": ["Main Point of Passage", "Identify the Conclusion"]
+          "tested_concepts": [
+            "Main Point of Passage",
+            "Identify the Conclusion"
+          ]
         },
         {
           "id": "P02-Q2",
@@ -190,7 +236,9 @@
             "Direct quote of the fourth paragraph",
             "Distractor C inverts the 'by default rather than by deliberation' claim"
           ],
-          "tested_concepts": ["Single-Step Inference"]
+          "tested_concepts": [
+            "Single-Step Inference"
+          ]
         },
         {
           "id": "P02-Q3",
@@ -209,7 +257,9 @@
             "A directly supports the author's specific claim that failures are traceable to manufacturing-time decisions, the load-bearing reason for treating models as products",
             "Distractor B supports the drift the author opposes; distractor C supports the carve-out, not the default"
           ],
-          "tested_concepts": ["Strengthen the Argument"]
+          "tested_concepts": [
+            "Strengthen the Argument"
+          ]
         },
         {
           "id": "P02-Q4",
@@ -228,7 +278,9 @@
             "The argument's whole logic — 'the default direction matters' — assumes downstream consequences flow from the default",
             "Distractor A is a stronger claim than the passage requires; distractor C imposes a market structure absent from the text"
           ],
-          "tested_concepts": ["Necessary Assumption"]
+          "tested_concepts": [
+            "Necessary Assumption"
+          ]
         },
         {
           "id": "P02-Q5",
@@ -247,8 +299,14 @@
             "Multi-step: combine 'by default rather than by deliberation' + 'final paragraph's call to make the default explicit' + the timing implication ('before the downstream conversation crystallises')",
             "Distractor A inverts; distractor C is a determinism the passage does not advance"
           ],
-          "tested_concepts": ["Multi-Step Inference"]
+          "tested_concepts": [
+            "Multi-Step Inference"
+          ]
         }
+      ],
+      "stt_keyterms": [
+        "AI regulation",
+        "regulatory analogy"
       ]
     },
     {
@@ -257,7 +315,11 @@
       "section": "Public Health",
       "difficulty": "intermediate",
       "genre": "policy commentary",
-      "topics": ["public health", "vaccination", "trust"],
+      "topics": [
+        "public health",
+        "vaccination",
+        "trust"
+      ],
       "concepts_taught": [
         "Identify the Conclusion",
         "Author's Viewpoint",
@@ -266,10 +328,18 @@
         "Cannot-Be-Inferred"
       ],
       "concepts_prerequisites": {
-        "Identify the Conclusion": ["Argument Anatomy"],
-        "Author's Viewpoint": ["Author's Stance"],
-        "Identify Unstated Premise": ["Necessary Assumption"],
-        "Cannot-Be-Inferred": ["Single-Step Inference"]
+        "Identify the Conclusion": [
+          "Argument Anatomy"
+        ],
+        "Author's Viewpoint": [
+          "Author's Stance"
+        ],
+        "Identify Unstated Premise": [
+          "Necessary Assumption"
+        ],
+        "Cannot-Be-Inferred": [
+          "Single-Step Inference"
+        ]
       },
       "passage": "Public health responses to vaccine hesitancy in Indian districts have, for at least two decades, been built around a transmission model: identify the misinformation, correct it through awareness campaigns, repeat. The model is intuitive. It also has, on the available evidence, a poor record of moving uptake numbers in the districts where uptake has fallen most.\n\nThe poor record is not, on close inspection, evidence that awareness campaigns are useless. It is evidence that the transmission model has misidentified what reduced uptake is responding to. In most districts where uptake has fallen, the underlying issue is not that residents have encountered specific false claims about a specific vaccine. The issue is that residents have, in living memory, experienced state health programmes whose conduct gave them reason to be cautious — a sterilisation drive whose consent was thin, a polio campaign whose volunteers were rude, a clinic that closed for six months. The new vaccine arrives at the door of someone whose prior interactions with the same delivery apparatus have produced a generalised wariness. The vaccine is, technically, a different programme. To the resident at the door, it is the same hand returning.\n\nThis is why correction-style campaigns underperform. The campaigns answer a question — 'is this specific claim true?' — that the resident is not, in most cases, asking. The resident is asking 'should I trust this apparatus today?', a question to which more accurate information about the vaccine does not directly respond. Pamphlets reach the resident, and the resident treats them with the same wariness she has been treating other communications from the apparatus.\n\nA more effective response would address the apparatus question rather than the information question. It would acknowledge, in district-specific terms, the prior incidents that produced the wariness. It would deliver the new programme through visibly different personnel, with visibly different conduct, and with a feedback channel that residents can use without penalty. It would accept that trust rebuilds at the speed of trust — slower than budget cycles, slower than political attention, slower than the awareness campaign would prefer. There is no shortcut.",
       "questions": [
@@ -290,7 +360,9 @@
             "Final paragraph carries this exactly",
             "Distractor A overshoots; distractors C and D are positions the passage rejects"
           ],
-          "tested_concepts": ["Identify the Conclusion"]
+          "tested_concepts": [
+            "Identify the Conclusion"
+          ]
         },
         {
           "id": "P03-Q2",
@@ -309,7 +381,9 @@
             "Author centres the residents' experience and treats their wariness as 'reasonable' given prior incidents",
             "Distractor A is the position the passage rejects; distractor D overshoots into endorsement"
           ],
-          "tested_concepts": ["Author's Viewpoint"]
+          "tested_concepts": [
+            "Author's Viewpoint"
+          ]
         },
         {
           "id": "P03-Q3",
@@ -328,7 +402,9 @@
             "The recommendation to acknowledge prior conduct presupposes that residents' wariness is reasonable enough to warrant institutional response — without this, mere correction would suffice",
             "Distractor C imposes a cost claim absent from the text; distractor D contradicts the public health framing"
           ],
-          "tested_concepts": ["Identify Unstated Premise"]
+          "tested_concepts": [
+            "Identify Unstated Premise"
+          ]
         },
         {
           "id": "P03-Q4",
@@ -347,7 +423,9 @@
             "If the recommendation is institutionally infeasible, the conclusion's prescription cannot be implemented and the argument loses its force",
             "Distractor B overstates the author's claim; distractor C overshoots into uniform uselessness"
           ],
-          "tested_concepts": ["Necessary Assumption"]
+          "tested_concepts": [
+            "Necessary Assumption"
+          ]
         },
         {
           "id": "P03-Q5",
@@ -366,8 +444,14 @@
             "A, B, D are all directly supported in the text",
             "C inverts the explicit framing — the author calls for 'district-specific' acknowledgement of 'prior incidents'"
           ],
-          "tested_concepts": ["Cannot-Be-Inferred"]
+          "tested_concepts": [
+            "Cannot-Be-Inferred"
+          ]
         }
+      ],
+      "stt_keyterms": [
+        "vaccine hesitancy",
+        "trust building"
       ]
     },
     {
@@ -376,7 +460,11 @@
       "section": "Education",
       "difficulty": "intermediate",
       "genre": "newspaper editorial",
-      "topics": ["education", "examinations", "schools"],
+      "topics": [
+        "education",
+        "examinations",
+        "schools"
+      ],
       "concepts_taught": [
         "Main Point of Passage",
         "Single-Step Inference",
@@ -385,10 +473,18 @@
         "Method of Reasoning"
       ],
       "concepts_prerequisites": {
-        "Main Point of Passage": ["Identify the Conclusion"],
-        "Method of Reasoning": ["Argument Structure and Parallel Reasoning"],
-        "Necessary Assumption": ["Assumption Analysis"],
-        "Weaken the Argument": ["Argument Evaluation"]
+        "Main Point of Passage": [
+          "Identify the Conclusion"
+        ],
+        "Method of Reasoning": [
+          "Argument Structure and Parallel Reasoning"
+        ],
+        "Necessary Assumption": [
+          "Assumption Analysis"
+        ],
+        "Weaken the Argument": [
+          "Argument Evaluation"
+        ]
       },
       "passage": "Indian school examination reform has, for nearly two decades, been organised around the question of how to reduce the stress that high-stakes board examinations produce in adolescents. Successive policy committees have proposed adjustments — open-book formats, second attempts, modular paper structures, internal continuous assessment as a partial replacement. The proposals are not without merit. They have also, on the available outcomes data, produced negligible reductions in adolescent examination stress.\n\nThe negligible reduction is not a failure of the proposals themselves. It is evidence that examination stress is not, in most cases, produced by the format of the examination. It is produced by the consequences attached to the examination. A student facing a board examination whose result determines university admission, family standing, and three years of subsequent perceived prospects is not stressed because the paper is closed-book or because there is only one attempt. She is stressed because, regardless of format, the consequences of the result are large and concentrated in a single moment.\n\nFormat reforms address the symptom. They do not, on careful examination, touch the underlying mechanism. A modular paper with internal continuous assessment, attached to the same downstream consequences, transmits the same stress through a different surface. The stress moves from a single examination day to a sustained year-long surveillance. Some students experience this redistribution as relief; others, on the available counselling data, experience it as a longer pressure cycle.\n\nA serious reduction of adolescent examination stress would therefore have to address the consequences architecture, not the examination format. It would broaden the range of pathways from school to university and to professional life such that any single result became one input among several. It would require admitting institutions to weight applications across multiple signals, and require employers to weight school performance against later evidence. The work is harder, slower, and politically less photogenic than format reform. It is, on the underlying mechanism, what would actually move outcomes.",
       "questions": [
@@ -409,7 +505,9 @@
             "Author's central thesis runs across all paragraphs",
             "Distractor A overshoots; distractors C and D contradict the passage's claim about format reform"
           ],
-          "tested_concepts": ["Main Point of Passage"]
+          "tested_concepts": [
+            "Main Point of Passage"
+          ]
         },
         {
           "id": "P04-Q2",
@@ -428,7 +526,9 @@
             "Direct quote of the third paragraph",
             "Distractors A, C, D each invert the redistribution claim"
           ],
-          "tested_concepts": ["Single-Step Inference"]
+          "tested_concepts": [
+            "Single-Step Inference"
+          ]
         },
         {
           "id": "P04-Q3",
@@ -447,7 +547,9 @@
             "If the consequences architecture cannot be institutionally reformed, the author's prescription is not actionable and the argument's recommendation collapses",
             "Distractor B contradicts the author's whole project; distractor C imposes a technical claim absent from the text"
           ],
-          "tested_concepts": ["Necessary Assumption"]
+          "tested_concepts": [
+            "Necessary Assumption"
+          ]
         },
         {
           "id": "P04-Q4",
@@ -466,7 +568,9 @@
             "A directly contradicts the author's mechanism claim — if format alone produces a substantial stress reduction with consequences held constant, then format is doing more work than the author allows",
             "Distractors B, C, D are all consistent with the author's argument"
           ],
-          "tested_concepts": ["Weaken the Argument"]
+          "tested_concepts": [
+            "Weaken the Argument"
+          ]
         },
         {
           "id": "P04-Q5",
@@ -485,8 +589,14 @@
             "Author's argument follows exactly this structure: observe outcome, propose mechanism, stress-test against alternative, draw conclusion",
             "Distractors A, C, D each describe argumentative methods the passage does not use"
           ],
-          "tested_concepts": ["Method of Reasoning"]
+          "tested_concepts": [
+            "Method of Reasoning"
+          ]
         }
+      ],
+      "stt_keyterms": [
+        "board examinations",
+        "exam reform"
       ]
     },
     {
@@ -495,7 +605,11 @@
       "section": "Free Speech and Civil Society",
       "difficulty": "intermediate",
       "genre": "argumentative essay",
-      "topics": ["free speech", "platforms", "moderation"],
+      "topics": [
+        "free speech",
+        "platforms",
+        "moderation"
+      ],
       "concepts_taught": [
         "Compare Two Viewpoints",
         "Author's Viewpoint",
@@ -504,11 +618,21 @@
         "Multi-Step Inference"
       ],
       "concepts_prerequisites": {
-        "Compare Two Viewpoints": ["Author's Viewpoint"],
-        "Author's Viewpoint": ["Author's Stance"],
-        "Strengthen the Argument": ["Argument Evaluation"],
-        "Weaken the Argument": ["Argument Evaluation"],
-        "Multi-Step Inference": ["Single-Step Inference"]
+        "Compare Two Viewpoints": [
+          "Author's Viewpoint"
+        ],
+        "Author's Viewpoint": [
+          "Author's Stance"
+        ],
+        "Strengthen the Argument": [
+          "Argument Evaluation"
+        ],
+        "Weaken the Argument": [
+          "Argument Evaluation"
+        ],
+        "Multi-Step Inference": [
+          "Single-Step Inference"
+        ]
       },
       "passage": "Two positions on platform content moderation contend in current public discussion. The first holds that platforms are infrastructure: their reach is so wide and their function so central that they should be required to host all lawful speech, with moderation limited to what the law mandates. The second holds that platforms are publishers: their algorithms shape what users see, their decisions amplify some voices and demote others, and they should accept the editorial responsibility that goes with that shaping.\n\nNeither position survives close examination in its strong form. The infrastructure view depends on a model in which platforms passively transmit speech, like a phone company. Modern platforms do not, in fact, passively transmit; they actively rank, recommend, and surface, and the rank-and-recommend layer is where most of the visible speech outcomes get decided. The publisher view, conversely, depends on a model in which platforms make case-by-case editorial decisions about each item, like a newspaper. They do not, in fact, make case-by-case decisions; they set algorithmic rules at scale and apply them to billions of items, and the case-by-case publisher analogy breaks down at that volume.\n\nA more accurate position treats platforms as a third category — call it amplification systems — for which neither the phone-company model nor the newspaper model fits. An amplification system has obligations that are real but distinct from both. It cannot, like a phone company, claim total neutrality, since its ranking layer is not neutral. It cannot, like a newspaper, claim full editorial responsibility, since it does not make item-by-item decisions. The obligations specific to amplification systems — disclosure of ranking criteria, audit of differential reach, due process for removed content — are starting to be articulated in regulation, and have not yet stabilised into a settled body of law.\n\nThe practical implication is that the public debate, conducted as a two-position debate between infrastructure and publisher, has been conducted on the wrong choice of categories. The category that fits the present technology is the one neither side has been arguing for, and the regulatory architecture that actually emerges will, predictably, be a compromise in which obligations from both familiar categories are imported piecemeal — producing a regime that fits neither the technology nor the underlying intuitions of either original position.",
       "questions": [
@@ -529,7 +653,10 @@
             "Direct quote of the second and third paragraphs",
             "Distractors A and C each pick one position the passage refuses; distractor D denies the author's specific third-category proposal"
           ],
-          "tested_concepts": ["Compare Two Viewpoints", "Author's Viewpoint"]
+          "tested_concepts": [
+            "Compare Two Viewpoints",
+            "Author's Viewpoint"
+          ]
         },
         {
           "id": "P05-Q2",
@@ -548,7 +675,9 @@
             "Direct quote of the fourth paragraph",
             "Distractor A overshoots; distractor D imposes an institutional claim absent from the text"
           ],
-          "tested_concepts": ["Author's Viewpoint"]
+          "tested_concepts": [
+            "Author's Viewpoint"
+          ]
         },
         {
           "id": "P05-Q3",
@@ -567,7 +696,9 @@
             "A directly supports the author's core claim that the rank-and-recommend layer determines most visible speech outcomes — undercutting the passive-transmission analogy",
             "Distractor B is irrelevant to the structural analogy; distractor C strengthens the publisher view, not the third-category view"
           ],
-          "tested_concepts": ["Strengthen the Argument"]
+          "tested_concepts": [
+            "Strengthen the Argument"
+          ]
         },
         {
           "id": "P05-Q4",
@@ -586,7 +717,9 @@
             "A directly undermines the central claim — if ranking has no measurable amplification effect, the case for treating platforms as amplification systems collapses and the infrastructure view's analogy holds",
             "Distractors B, C, D are consistent with or peripheral to the author's framing"
           ],
-          "tested_concepts": ["Weaken the Argument"]
+          "tested_concepts": [
+            "Weaken the Argument"
+          ]
         },
         {
           "id": "P05-Q5",
@@ -605,8 +738,14 @@
             "Multi-step: combine 'two-position debate' framing + 'piecemeal compromise' prediction + 'fits neither the technology nor the underlying intuitions'",
             "Distractor A inverts the author's pessimism; distractor D contradicts the predicted regulatory path"
           ],
-          "tested_concepts": ["Multi-Step Inference"]
+          "tested_concepts": [
+            "Multi-Step Inference"
+          ]
         }
+      ],
+      "stt_keyterms": [
+        "content moderation",
+        "platform infrastructure"
       ]
     },
     {
@@ -615,7 +754,11 @@
       "section": "Ethics and Society",
       "difficulty": "advanced",
       "genre": "philosophical argument",
-      "topics": ["ethics", "animals", "moral standing"],
+      "topics": [
+        "ethics",
+        "animals",
+        "moral standing"
+      ],
       "concepts_taught": [
         "Identify the Conclusion",
         "Single-Step Inference",
@@ -624,10 +767,18 @@
         "Strengthen the Argument"
       ],
       "concepts_prerequisites": {
-        "Apply Principle to New Scenario": ["Application and Transfer"],
-        "Identify the Flaw": ["Flaw Detection"],
-        "Identify the Conclusion": ["Argument Anatomy"],
-        "Strengthen the Argument": ["Argument Evaluation"]
+        "Apply Principle to New Scenario": [
+          "Application and Transfer"
+        ],
+        "Identify the Flaw": [
+          "Flaw Detection"
+        ],
+        "Identify the Conclusion": [
+          "Argument Anatomy"
+        ],
+        "Strengthen the Argument": [
+          "Argument Evaluation"
+        ]
       },
       "passage": "Two arguments contend in the public discussion of animal moral standing. The first argument runs: animals lack the rational capacities of human beings; only beings with rational capacities are owed moral consideration; therefore animals are not owed moral consideration in any strong sense, and human treatment of them is governed by prudential rather than moral constraints. The second argument runs: animals possess the capacity to suffer; the capacity to suffer is sufficient for being owed moral consideration; therefore animals are owed moral consideration, and human treatment of them must answer to moral constraints, not merely prudential ones.\n\nEach argument, considered carefully, has trouble.\n\nThe first argument's trouble is that the rationality criterion, applied consistently, excludes some humans whom no one in the debate is willing to exclude. Newborn infants do not possess the rational capacities the argument names; severely cognitively disabled adults do not; humans in deep coma do not. If rationality is the criterion for moral consideration, the argument's defenders cannot stop at the species line. They must either accept that some humans are also outside moral consideration — which they uniformly do not — or they must abandon rationality as the criterion. The second branch is the one the argument typically takes, with rationality replaced, often without acknowledgement, by 'belonging to a kind of being that typically has rational capacities'. The replacement is not innocent. It changes the underlying logic from individual capacity to kind-membership, which is a different argument and one that requires its own defence.\n\nThe second argument's trouble is that the suffering criterion, applied consistently, has implications most of its defenders do not in fact accept. If suffering is sufficient for moral consideration, and many invertebrates exhibit indicators of suffering on the available evidence, then the criterion extends much further than the typical defender's position implies. Most defenders of the suffering criterion stop, in practice, at vertebrates. The stopping point is not generated by the criterion itself; it is imposed from outside, again without full acknowledgement.\n\nThe symmetry between the two arguments is the useful observation. Each names a criterion. Each then quietly modifies the criterion when its strong form would lead to a conclusion the defender does not want. The honest debate would proceed by either adopting the strong form of the criterion (with its consequences) or by acknowledging that the modification is doing the actual work — and naming, in each case, what principle the modification rests on.",
       "questions": [
@@ -648,7 +799,9 @@
             "Final paragraph names the symmetry observation as the load-bearing conclusion",
             "Distractor A is one of the positions the passage critiques; distractor C overshoots into a stronger position than the passage advances"
           ],
-          "tested_concepts": ["Identify the Conclusion"]
+          "tested_concepts": [
+            "Identify the Conclusion"
+          ]
         },
         {
           "id": "P06-Q2",
@@ -667,7 +820,9 @@
             "Direct quote of the third paragraph",
             "Distractor A is the consistent extension that the argument's defenders 'uniformly do not' make"
           ],
-          "tested_concepts": ["Single-Step Inference"]
+          "tested_concepts": [
+            "Single-Step Inference"
+          ]
         },
         {
           "id": "P06-Q3",
@@ -686,7 +841,9 @@
             "A directly supports the symmetry observation — that both arguments quietly import an external modification, here for the suffering side",
             "Distractors B, C, D are peripheral to the central claim"
           ],
-          "tested_concepts": ["Strengthen the Argument"]
+          "tested_concepts": [
+            "Strengthen the Argument"
+          ]
         },
         {
           "id": "P06-Q4",
@@ -705,7 +862,9 @@
             "Author's symmetry observation pinpoints exactly this structural pattern",
             "Distractors A, C, D each name a different fallacy that the passage does not attribute to the arguments"
           ],
-          "tested_concepts": ["Identify the Flaw"]
+          "tested_concepts": [
+            "Identify the Flaw"
+          ]
         },
         {
           "id": "P06-Q5",
@@ -725,8 +884,14 @@
             "Author would then require defence of the new criterion on its own terms",
             "Distractor A misses the author's symmetry observation; distractor D overshoots into incoherence claim"
           ],
-          "tested_concepts": ["Apply Principle to New Scenario"]
+          "tested_concepts": [
+            "Apply Principle to New Scenario"
+          ]
         }
+      ],
+      "stt_keyterms": [
+        "animal moral standing",
+        "rational capacities"
       ]
     },
     {
@@ -735,7 +900,11 @@
       "section": "Economy and Labour",
       "difficulty": "intermediate",
       "genre": "economic commentary",
-      "topics": ["economy", "minimum wage", "employment"],
+      "topics": [
+        "economy",
+        "minimum wage",
+        "employment"
+      ],
       "concepts_taught": [
         "Identify Causal Claim",
         "Identify the Premise",
@@ -744,10 +913,18 @@
         "Correlation vs Causation"
       ],
       "concepts_prerequisites": {
-        "Identify Causal Claim": ["Cause and Effect"],
-        "Correlation vs Causation": ["Identify the Flaw"],
-        "Weaken the Argument": ["Argument Evaluation"],
-        "Strengthen the Argument": ["Argument Evaluation"]
+        "Identify Causal Claim": [
+          "Cause and Effect"
+        ],
+        "Correlation vs Causation": [
+          "Identify the Flaw"
+        ],
+        "Weaken the Argument": [
+          "Argument Evaluation"
+        ],
+        "Strengthen the Argument": [
+          "Argument Evaluation"
+        ]
       },
       "passage": "A recent commentary in a national daily has argued that minimum-wage increases in three Indian states between 2019 and 2023 caused measurable reductions in formal-sector employment among low-skilled workers in those states. The argument cited a state-level dataset showing that the three states which raised minimum wages by between 12% and 18% over the period saw formal-sector employment among low-skilled workers fall by between 4% and 7%, while comparable states that held minimum wages constant saw employment rise by between 1% and 3%. The commentary concluded that the wage increases were the cause of the employment fall and that further increases would be unwise.\n\nThe correlation in the dataset is real. The causal conclusion drawn from it is, on careful reading, weaker than the commentary suggests. Several alternative explanations for the same correlation are not addressed in the commentary, and the strength of the conclusion depends on whether they can be ruled out.\n\nThe first alternative is reverse causation. The three states that raised minimum wages did so against a backdrop of rising informalisation in their low-skilled sectors. It is at least possible that the rising informalisation — already underway before the wage increase — is what caused both the policy intervention (in response to worsening conditions) and the subsequent fall in formal-sector employment numbers (as more work moved to informal arrangements that would have moved regardless). The wage increase, on this account, is not the cause of the employment fall but a co-effect of a deeper trend.\n\nThe second alternative is selection. The three states that chose to raise minimum wages may differ systematically from the comparison states in ways that independently affect formal-sector employment — labour-law enforcement intensity, urbanisation rates, sectoral mix. If the three states were already on a different employment trajectory than the comparison states, the difference observed in 2019-2023 may reflect the pre-existing trajectories, not the policy.\n\nThe third alternative is measurement. Formal-sector employment is reported through enterprise-level filings whose accuracy depends on enforcement. A state that raised minimum wages may also have intensified its formal-sector enforcement, which could detect previously informal arrangements as 'falling out of formal sector' even when the underlying employment situation has not actually deteriorated.\n\nNone of these alternatives, on its own, demonstrates that the wage increase did not cause the employment fall. Each, however, must be ruled out before the causal claim can be sustained. The commentary did not engage with any of them, and so the conclusion it reached is at present a hypothesis consistent with the data, not a finding established by it.",
       "questions": [
@@ -768,7 +945,9 @@
             "Direct quote of the first paragraph",
             "Distractors B, C, D each propose alternative claims not made in the commentary"
           ],
-          "tested_concepts": ["Identify Causal Claim"]
+          "tested_concepts": [
+            "Identify Causal Claim"
+          ]
         },
         {
           "id": "P07-Q2",
@@ -787,7 +966,9 @@
             "Direct quote of the first paragraph — this is the data the commentary uses",
             "Distractors B, C, D introduce claims not premised in the commentary"
           ],
-          "tested_concepts": ["Identify the Premise"]
+          "tested_concepts": [
+            "Identify the Premise"
+          ]
         },
         {
           "id": "P07-Q3",
@@ -806,7 +987,10 @@
             "A directly establishes the selection alternative — pre-existing trajectories — which makes the causal attribution to the wage increase implausible",
             "Distractors B, C, D are peripheral to the causal mechanism"
           ],
-          "tested_concepts": ["Weaken the Argument", "Strengthen or Weaken Causal Claim"]
+          "tested_concepts": [
+            "Weaken the Argument",
+            "Strengthen or Weaken Causal Claim"
+          ]
         },
         {
           "id": "P07-Q4",
@@ -825,7 +1009,10 @@
             "A controls for the selection, reverse-causation, and measurement alternatives by holding everything else constant within state — making the causal attribution to the wage increase substantially more credible",
             "Distractors B, C, D are peripheral to the causal mechanism"
           ],
-          "tested_concepts": ["Strengthen the Argument", "Strengthen or Weaken Causal Claim"]
+          "tested_concepts": [
+            "Strengthen the Argument",
+            "Strengthen or Weaken Causal Claim"
+          ]
         },
         {
           "id": "P07-Q5",
@@ -844,8 +1031,15 @@
             "Author's whole structure — naming three alternative explanations — is the textbook correlation-vs-causation critique",
             "Distractors A, C, D each name fallacies the passage does not attribute to the commentary"
           ],
-          "tested_concepts": ["Correlation vs Causation", "Identify the Flaw"]
+          "tested_concepts": [
+            "Correlation vs Causation",
+            "Identify the Flaw"
+          ]
         }
+      ],
+      "stt_keyterms": [
+        "minimum wage",
+        "formal-sector employment"
       ]
     },
     {
@@ -854,7 +1048,11 @@
       "section": "Governance and Rights",
       "difficulty": "advanced",
       "genre": "policy commentary",
-      "topics": ["surveillance", "consent", "governance"],
+      "topics": [
+        "surveillance",
+        "consent",
+        "governance"
+      ],
       "concepts_taught": [
         "Identify the Conclusion",
         "Identify the Premise",
@@ -863,10 +1061,18 @@
         "Apply Principle to New Scenario"
       ],
       "concepts_prerequisites": {
-        "Apply Principle to New Scenario": ["Application and Transfer"],
-        "Necessary Assumption": ["Assumption Analysis"],
-        "Identify the Conclusion": ["Argument Anatomy"],
-        "Identify the Premise": ["Argument Anatomy"]
+        "Apply Principle to New Scenario": [
+          "Application and Transfer"
+        ],
+        "Necessary Assumption": [
+          "Assumption Analysis"
+        ],
+        "Identify the Conclusion": [
+          "Argument Anatomy"
+        ],
+        "Identify the Premise": [
+          "Argument Anatomy"
+        ]
       },
       "passage": "A defensible principle for state surveillance in a democracy may be stated as follows: a surveillance programme is legitimate only if its scope, duration, and access controls have been disclosed in advance to the citizens it surveils, and only if those citizens retain a meaningful institutional pathway to challenge its conduct. Call this the disclosure-and-recourse principle.\n\nThe principle is not a counsel of refusal. A democracy can legitimately conduct surveillance for crime prevention, for tax enforcement, and for public health; the principle does not deny this. What it requires is that any specific programme satisfy two conditions: the citizen must know, at the time of being surveilled, what is happening and on what basis; and the citizen must have, in the same legal system, a route through which the programme's conduct can be challenged.\n\nConsider three programmes against this principle.\n\nThe first is a tax-authority data-matching programme that compares income declarations against bank-reporting and high-value-purchase records, with disclosure published in the relevant rules and an established appellate route through the tax tribunals. This programme satisfies both conditions, on the principle's terms.\n\nThe second is a public-health surveillance programme that tracks the spread of a notifiable disease through anonymised hospital reports, with the existence of the programme publicly disclosed but the methods of anonymisation not subject to citizen audit. This programme satisfies the disclosure condition but the recourse condition is, at best, partially satisfied — citizens cannot meaningfully challenge methods they cannot inspect.\n\nThe third is a covert intelligence programme whose existence is itself classified, with no publicly disclosed scope and no citizen recourse mechanism that operates without the citizen first knowing she has been affected. This programme fails both conditions, on the principle's terms, regardless of whether its underlying purpose is judged worthy.\n\nThe principle does not, by itself, settle whether covert intelligence programmes should be permitted in a democracy. It does establish that they cannot be defended as falling within the disclosure-and-recourse legitimacy framework — they require a separate justification, on different grounds, which their defenders must articulate rather than presuppose.",
       "questions": [
@@ -887,7 +1093,9 @@
             "Direct quote of the opening paragraph",
             "Distractors A, C, D propose principles the passage does not endorse"
           ],
-          "tested_concepts": ["Identify the Conclusion"]
+          "tested_concepts": [
+            "Identify the Conclusion"
+          ]
         },
         {
           "id": "P08-Q2",
@@ -906,7 +1114,9 @@
             "Direct quote of the public-health paragraph — disclosure is satisfied; recourse is partially satisfied",
             "Distractor B inverts; distractor C contradicts the explicit description"
           ],
-          "tested_concepts": ["Identify the Premise"]
+          "tested_concepts": [
+            "Identify the Premise"
+          ]
         },
         {
           "id": "P08-Q3",
@@ -925,7 +1135,9 @@
             "If citizens lack practical capacity to use the recourse mechanism, the recourse condition is satisfied only nominally — the principle's force depends on meaningful capacity",
             "Distractor A overshoots; distractor C imposes a comparative claim absent from the text"
           ],
-          "tested_concepts": ["Necessary Assumption"]
+          "tested_concepts": [
+            "Necessary Assumption"
+          ]
         },
         {
           "id": "P08-Q4",
@@ -944,7 +1156,9 @@
             "A directly supports the substantive role of the two conditions — that without them accountability fails — strengthening the application",
             "Distractor B is a defence of covert programmes; distractors C and D are peripheral"
           ],
-          "tested_concepts": ["Strengthen the Argument"]
+          "tested_concepts": [
+            "Strengthen the Argument"
+          ]
         },
         {
           "id": "P08-Q5",
@@ -963,8 +1177,14 @@
             "Application maps onto the public-health structural pattern — disclosure satisfied, recourse partially failed",
             "Distractor A misses the recourse failure; distractor D overshoots into scope exclusion the passage does not invoke"
           ],
-          "tested_concepts": ["Apply Principle to New Scenario"]
+          "tested_concepts": [
+            "Apply Principle to New Scenario"
+          ]
         }
+      ],
+      "stt_keyterms": [
+        "state surveillance",
+        "disclosure regime"
       ]
     }
   ]

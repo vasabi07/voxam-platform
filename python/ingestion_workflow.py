@@ -1614,6 +1614,12 @@ class ContentBlock:
         # Concepts extracted for student memory graph
         self.concepts: List[dict] = []  # [{"name": ..., "type": ..., "description": ..., "difficulty_level": ..., "prerequisites": [...]}]
 
+        # STT keyterms — proper nouns, jargon, foreign terms — to boost
+        # Deepgram Flux during voice exams. Co-extracted with concepts in
+        # the same LLM call; consumed at exam runtime via
+        # services.exam_keyterms.keyterms_for_question (passage-level source).
+        self.stt_keyterms: List[str] = []
+
         # Contextual Retrieval (Anthropic): a 2-3 sentence LLM-generated hint
         # that situates this chunk inside the larger document. Prepended to
         # combined_context before embedding so retrieval can match paraphrased
@@ -2682,20 +2688,22 @@ class IngestionPipeline:
 
             def extract_for_block(block_idx: int) -> tuple:
                 block = content_blocks[block_idx]
-                concepts = self._extract_concepts(block)
-                print(f"   ✅ Block {block_idx + 1}: {len(concepts)} concepts")
-                return block_idx, concepts
+                concepts, stt_keyterms = self._extract_concepts(block)
+                print(f"   ✅ Block {block_idx + 1}: {len(concepts)} concepts, {len(stt_keyterms)} stt_keyterms")
+                return block_idx, concepts, stt_keyterms
 
             if parallel_questions:
                 with ThreadPoolExecutor(max_workers=max_workers) as executor:
                     futures = [executor.submit(extract_for_block, i) for i in range(len(content_blocks))]
                     for future in as_completed(futures):
-                        idx, concepts = future.result()
+                        idx, concepts, stt_keyterms = future.result()
                         content_blocks[idx].concepts = concepts
+                        content_blocks[idx].stt_keyterms = stt_keyterms
             else:
                 for i in range(len(content_blocks)):
-                    _, concepts = extract_for_block(i)
+                    _, concepts, stt_keyterms = extract_for_block(i)
                     content_blocks[i].concepts = concepts
+                    content_blocks[i].stt_keyterms = stt_keyterms
 
             print(f"   ✅ All concepts extracted in {time.time() - concept_start:.2f}s")
         else:
@@ -2881,11 +2889,19 @@ Output ONLY the hint, no preamble, no markdown, no quotes."""
                 if done % 10 == 0:
                     print(f"   ...{done}/{len(blocks)} prefixes generated")
 
-    def _extract_concepts(self, block: ContentBlock, max_retries: int = 1) -> List[dict]:
+    def _extract_concepts(self, block: ContentBlock, max_retries: int = 1) -> tuple[List[dict], List[str]]:
         """
-        Extract atomic knowledge concepts from a content block.
-        Uses the same Cerebras endpoint as question generation.
-        Returns list of concept dicts: {name, type, description, difficulty_level, prerequisites}.
+        Extract atomic knowledge concepts AND STT keyterms from a content block
+        in a single LLM call.
+
+        Returns:
+            (concepts, stt_keyterms)
+              - concepts: [{name, type, description, difficulty_level, prerequisites}]
+              - stt_keyterms: list of proper nouns / jargon / foreign terms to
+                boost Deepgram Flux during voice exams. Heuristic: things a
+                speech-to-text engine would mis-transcribe (people's names,
+                place names, Latin/Sanskrit terms, technical jargon,
+                abbreviations). Skip common English.
         """
         import httpx
 
@@ -2895,13 +2911,17 @@ Output ONLY the hint, no preamble, no markdown, no quotes."""
             if block.chapter_title:
                 topic_info += f" (from {block.chapter_title})"
 
-        prompt = f"""Extract 3-8 atomic knowledge concepts from this educational content.
+        prompt = f"""Extract two things from this educational content in ONE response:
+  (a) atomic knowledge concepts, and
+  (b) STT keyterms — proper nouns / jargon a speech-to-text engine would
+      mis-transcribe (people, places, foreign/Latin terms, technical
+      abbreviations). SKIP common English words.
 
 {topic_info}
 CONTENT:
 {block.combined_context[:6000]}
 
-Each concept should be:
+(a) CONCEPTS — extract 3-8. Each concept should be:
 - Atomic: One testable idea, not a whole chapter
 - Named clearly: A student would recognize the term
 - Typed: definition | theorem | procedure | formula | principle | term
@@ -2916,8 +2936,16 @@ Aim for roughly 30% basic, 50% intermediate, 20% advanced distribution.
 For each concept, identify prerequisites (other concepts a student must know first).
 Prerequisites should be concept names that appear in this same document (or foundational knowledge).
 
-Output ONLY valid JSON:
-{{"concepts": [{{"name": "...", "type": "definition|theorem|procedure|formula|principle|term", "description": "1-2 sentence summary", "difficulty_level": "basic|intermediate|advanced", "prerequisites": ["concept name", ...]}}]}}"""
+(b) STT KEYTERMS — 0 to 15 short terms (under 95 chars each). Examples of GOOD keyterms:
+  scientist/author names ("Heisenberg", "Boltzmann"), place/region names
+  ("Andamans", "Coromandel"), Latin/Sanskrit/foreign terms ("res ipsa loquitur",
+  "ahimsa"), domain abbreviations ("DPSP", "ATP"), technical compound nouns
+  not in general English ("citric acid cycle"). DO NOT include: common
+  English words, numbers, article references (e.g. "Article 21"), or
+  sentence-length phrases.
+
+Output ONLY valid JSON with both keys:
+{{"concepts": [{{"name": "...", "type": "definition|theorem|procedure|formula|principle|term", "description": "1-2 sentence summary", "difficulty_level": "basic|intermediate|advanced", "prerequisites": ["concept name", ...]}}], "stt_keyterms": ["term1", "term2"]}}"""
 
         # Concept extraction is on the ingestion-critical path (downstream
         # retrieval depends on Concept + TEACHES). Use OpenAI gpt-4.1-mini as
@@ -3000,7 +3028,26 @@ Output ONLY valid JSON:
                             "difficulty_level": c.get("difficulty_level", "intermediate").lower() if c.get("difficulty_level", "").lower() in valid_difficulties else "intermediate",
                             "prerequisites": [p.strip() for p in c.get("prerequisites", []) if isinstance(p, str) and p.strip()]
                         })
-                    return result
+
+                    # STT keyterms — dedupe, trim, cap at 15 and 95 chars each
+                    raw_terms = data.get("stt_keyterms") or []
+                    seen: set[str] = set()
+                    keyterms: list[str] = []
+                    for t in raw_terms:
+                        if not isinstance(t, str):
+                            continue
+                        cleaned = " ".join(t.split())
+                        if not cleaned or len(cleaned) > 95:
+                            continue
+                        k = cleaned.lower()
+                        if k in seen:
+                            continue
+                        seen.add(k)
+                        keyterms.append(cleaned)
+                        if len(keyterms) >= 15:
+                            break
+
+                    return result, keyterms
 
             except Exception as e:
                 if attempt < max_retries:
@@ -3009,7 +3056,7 @@ Output ONLY valid JSON:
                     continue
                 print(f"   ❌ Concept extraction failed after {max_retries+1} attempts: {e}")
 
-        return []
+        return [], []
 
     def _generate_questions(self, block: ContentBlock, max_retries: int = 2, concept_names: List[str] = None) -> List[Question]:
         """
@@ -3561,6 +3608,7 @@ DESCRIPTION: [your description]"""
                 cb.equations = $equations,
                 cb.code_blocks = $code_blocks,
                 cb.tables = $tables,
+                cb.stt_keyterms = $stt_keyterms,
                 cb.created_at = datetime()
             ON MATCH SET
                 cb.text_content = $text_content,
@@ -3571,6 +3619,7 @@ DESCRIPTION: [your description]"""
                 cb.section_title = $section_title,
                 cb.heading_level = $heading_level,
                 cb.content_type = $content_type,
+                cb.stt_keyterms = $stt_keyterms,
                 cb.updated_at = datetime()
             MERGE (d)-[:HAS_CONTENT_BLOCK]->(cb)
             """,
@@ -3880,6 +3929,7 @@ DESCRIPTION: [your description]"""
                     "equations": json.dumps(getattr(block, 'equations', [])),
                     "code_blocks": json.dumps(getattr(block, 'code_blocks', [])),
                     "tables": json.dumps(getattr(block, 'tables', [])),
+                    "stt_keyterms": getattr(block, 'stt_keyterms', []) or [],
                 }
                 
                 session.execute_write(self._create_content_block, payload)

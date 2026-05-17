@@ -180,7 +180,8 @@ def get_selected_questions_with_content(input_state: QPInputState):
             q.figure_ref as figure_ref,
             coalesce(cb.combined_context, '') as context_content,
             coalesce(cb.chunk_index, 0) as chunk_index,
-            cb.block_id as chunk_id
+            cb.block_id as chunk_id,
+            coalesce(cb.stt_keyterms, []) as stt_keyterms
         ORDER BY cb.chunk_index
         """
 
@@ -212,6 +213,7 @@ def get_selected_questions_with_content(input_state: QPInputState):
                     "image_key": record.get("image_key"),
                     "image_description": record.get("image_description"),
                     "figure_ref": record.get("figure_ref"),
+                    "stt_keyterms": record.get("stt_keyterms") or [],
                 })
             except Exception as e:
                 print(f"⚠️ Error processing record: {e}")
@@ -553,6 +555,9 @@ def group_questions_by_context(state: QPInputState) -> QPInputState:
             'image_url': None,
             'image_description': question.get('image_description'),
             'figure_ref': question.get('figure_ref'),
+            # Passage-level STT keyterms (denormalised from ContentBlock) so
+            # realtime_exam.py can push them to Flux without a runtime DB hop.
+            'stt_keyterms': question.get('stt_keyterms', []),
         }
 
         context_groups[chunk_id]['questions'].append(question_data)
@@ -580,6 +585,8 @@ def group_questions_by_context(state: QPInputState) -> QPInputState:
                 'image_url': question.get('image_url'),  # None here; signed at session start
                 'image_description': question.get('image_description'),
                 'figure_ref': question.get('figure_ref'),
+                # Passage-level STT keyterms — same for every question in a chunk
+                'stt_keyterms': question.get('stt_keyterms', []),
             })
     
     # Store as grouped questions

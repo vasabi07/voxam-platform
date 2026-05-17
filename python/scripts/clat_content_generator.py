@@ -278,6 +278,7 @@ def persist_to_neo4j(batch: dict, embeddings: dict):
                     cb.code_blocks = '[]',
                     cb.tables = '[]'
                 MERGE (d)-[:HAS_CONTENT_BLOCK]->(cb)
+                SET cb.stt_keyterms = $stt_keyterms
                 """,
                 doc_id=doc_id,
                 block_id=block_id,
@@ -287,6 +288,7 @@ def persist_to_neo4j(batch: dict, embeddings: dict):
                 embedding=block_embedding,
                 chapter_title=passage["chapter"],
                 section_title=passage["section"],
+                stt_keyterms=passage.get("stt_keyterms", []),
             )
 
             # Create Chapter + Section hierarchy
