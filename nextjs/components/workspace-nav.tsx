@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { cn } from "@/lib/utils"
 import { LogOut } from "lucide-react"
 import { createClient } from '@/lib/supabase/client'
+import { CreditWidget } from '@/components/CreditWidget'
 
 // Dark navy "Track Q" chrome (matches voxam.in homepage + chat workspace design).
 // Paths use mono labels (/chat, /study, /exams, /analytics) for the engineering
@@ -21,7 +22,6 @@ const PRIMARY_NAV: NavItem[] = [
 ]
 
 const SECONDARY_NAV: NavItem[] = [
-    { label: 'credits', href: '/workspace/pricing', key: 'pricing', tourId: 'credits' },
     { label: 'settings', href: '/workspace/settings', key: 'settings', tourId: 'settings' },
 ]
 
@@ -105,6 +105,10 @@ export function WorkspaceNavbar() {
                     <span className="hidden lg:inline">p50 = 312ms</span>
 
                     <span className="hidden md:block" style={{ width: 1, height: 14, background: '#22242a' }} />
+
+                    <div data-tour="credits" className="hidden md:block">
+                        <CreditWidget />
+                    </div>
 
                     <nav className="hidden md:flex items-center gap-1">
                         {SECONDARY_NAV.map((item) => {

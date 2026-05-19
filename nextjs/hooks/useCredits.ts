@@ -15,8 +15,11 @@ export interface Credits {
   pages: CreditBalance;
 }
 
+export type PlanState = "trial" | "paid";
+
 interface UseCreditsReturn {
   credits: Credits | null;
+  planState: PlanState | null;
   loading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
@@ -28,6 +31,7 @@ interface UseCreditsReturn {
  */
 export function useCredits(autoRefreshMs: number = 60000): UseCreditsReturn {
   const [credits, setCredits] = useState<Credits | null>(null);
+  const [planState, setPlanState] = useState<PlanState | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,12 +59,15 @@ export function useCredits(autoRefreshMs: number = 60000): UseCreditsReturn {
 
       const data = await response.json();
 
-      // API returns { success: true, credits: {...} } or { error: "..." }
+      // API returns { success: true, credits: {...}, planState } or { error: "..." }
       if (data.error) {
         throw new Error(data.error);
       }
 
       setCredits(data.credits || data);  // Handle both wrapped and unwrapped response
+      if (data.planState === "trial" || data.planState === "paid") {
+        setPlanState(data.planState);
+      }
       setError(null);
     } catch (err) {
       console.error("Error fetching credits:", err);
@@ -82,6 +89,7 @@ export function useCredits(autoRefreshMs: number = 60000): UseCreditsReturn {
 
   return {
     credits,
+    planState,
     loading,
     error,
     refetch: fetchCredits,

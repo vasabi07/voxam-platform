@@ -8,8 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
-import Link from "next/link"
-import { ChevronLeft, ChevronRight, Check, FileText, Settings2, Sparkles, GraduationCap, Clock, BookOpen, Globe, PenLine } from "lucide-react"
+import { ChevronLeft, ChevronRight, Check, FileText, Settings2, Sparkles, GraduationCap, Clock, BookOpen, Globe } from "lucide-react"
 import {
   createQuestionPaper,
   updateQuestionPaperStatus,
@@ -40,7 +39,6 @@ type Exam = {
   status: string
   mode: string
   language?: string
-  interface?: string // VOICE | TEXT — distinguishes runner type for resume/start
 }
 
 // Wizard steps configuration
@@ -282,13 +280,6 @@ export default function ExamListPage() {
       return
     }
 
-    // Text mocks skip the LiveKit boot — jump straight to the runner, which
-    // calls /text-exam/start on mount and flips the session to IN_PROGRESS.
-    if (exam.interface === "TEXT") {
-      window.location.href = `/workspace/text-exam/${exam.id}?qp=${exam.questionPaperId}&thread=${exam.threadId}`
-      return
-    }
-
     setIsStarting(exam.id)
 
     try {
@@ -360,14 +351,6 @@ export default function ExamListPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Link
-            href="/workspace/text-exam/setup"
-            className="flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
-          >
-            <PenLine className="w-4 h-4" />
-            New text mock
-          </Link>
-
           {/* Create New Exam Dialog */}
           <Dialog open={open} onOpenChange={(isOpen) => {
             setOpen(isOpen)

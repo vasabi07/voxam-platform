@@ -8,6 +8,8 @@ import { LearnPackForm } from '@/components/copilot/LearnPackForm'
 import { cn } from '@/lib/utils'
 import { Send, Loader2, AlertCircle, Paperclip, Mic } from 'lucide-react'
 import { MarkdownContent, ParsedSource } from '@/components/MarkdownContent'
+import { useCredits } from '@/hooks/useCredits'
+import { QuotaExhaustedModal } from '@/components/QuotaExhaustedModal'
 
 type ChatVariant = 'general' | 'study'
 
@@ -271,9 +273,24 @@ export function Chat({
   pageSuggestions,
 }: ChatProps) {
   const { messages, isStreaming, error, sendMessage, loadHistory } = useChatStream(threadId, docId)
+  const { credits, planState, refetch: refetchCredits } = useCredits()
   const [input, setInput] = useState('')
+  const [quotaModalOpen, setQuotaModalOpen] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+
+  // Pre-flight: returns true if user has chat credit and the send should proceed.
+  // Unlimited (-1) always passes; otherwise blocks at 0 remaining.
+  const guardChatCredit = useCallback((): boolean => {
+    if (!credits) return true // optimistic — backend will still gate
+    const chat = credits.chatMessages
+    if (chat.limit === -1) return true
+    if (chat.limit - chat.used <= 0) {
+      setQuotaModalOpen(true)
+      return false
+    }
+    return true
+  }, [credits])
 
   useEffect(() => {
     const load = async () => {
@@ -301,21 +318,30 @@ export function Chat({
 
   useEffect(() => {
     if (pendingMessage && !isStreaming) {
+      if (!guardChatCredit()) {
+        onMessageSent?.()
+        return
+      }
       sendMessage(pendingMessage, onThreadCreated)
       onMessageSent?.()
     }
-  }, [pendingMessage, isStreaming, sendMessage, onMessageSent, onThreadCreated])
+  }, [pendingMessage, isStreaming, sendMessage, onMessageSent, onThreadCreated, guardChatCredit])
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     if (!input.trim() || isStreaming) return
+    if (!guardChatCredit()) return
     sendMessage(input, onThreadCreated)
     setInput('')
+    // Optimistic: refetch shortly after to update the navbar chip post-deduction.
+    setTimeout(() => refetchCredits(), 1500)
   }
 
   const handleChip = (chip: string) => {
     if (isStreaming) return
+    if (!guardChatCredit()) return
     sendMessage(chip, onThreadCreated)
+    setTimeout(() => refetchCredits(), 1500)
   }
 
   const composerHint =
@@ -552,6 +578,12 @@ export function Chat({
           </div>
         </div>
       </div>
+      <QuotaExhaustedModal
+        open={quotaModalOpen}
+        onClose={() => setQuotaModalOpen(false)}
+        planState={planState}
+        quota="chat"
+      />
     </div>
   )
 }

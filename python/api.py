@@ -733,8 +733,10 @@ async def get_credits(user: dict = Depends(verify_token)):
     """
     Get user's current credit balance.
     Returns voice minutes, chat messages, and pages - each with used, limit, and remaining.
+    `planState` is "paid" if the user has any SUCCESS Transaction for product=WORKSPACE,
+    else "trial". Drives upsell-vs-restock copy on the chat exhaustion modal.
     """
-    from credits import get_user_credits
+    from credits import get_user_credits, get_supabase_client
 
     user_id = user.get("sub")
     credits = get_user_credits(user_id)
@@ -742,9 +744,22 @@ async def get_credits(user: dict = Depends(verify_token)):
     if not credits:
         return {"error": "User not found"}
 
+    sb = get_supabase_client()
+    tx = (
+        sb.table("Transaction")
+        .select("id")
+        .eq("userId", user_id)
+        .eq("product", "WORKSPACE")
+        .eq("status", "SUCCESS")
+        .limit(1)
+        .execute()
+    )
+    plan_state = "paid" if tx.data else "trial"
+
     return {
         "success": True,
-        "credits": credits
+        "credits": credits,
+        "planState": plan_state,
     }
 
 

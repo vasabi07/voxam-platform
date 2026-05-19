@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useCredits } from "@/hooks/useCredits"
-import { Clock, MessageSquare, FileText, BarChart3, Upload, GraduationCap, Settings } from "lucide-react"
+import { Clock, MessageSquare, FileText, Upload, GraduationCap, Settings } from "lucide-react"
 
 export default function DashboardPage() {
   const { credits, loading } = useCredits()
@@ -87,56 +87,41 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-card rounded-xl p-6 border border-border">
-          <h3 className="text-foreground text-lg font-bold mb-4">Recent Activity</h3>
-          <div className="flex flex-col items-center justify-center py-12">
-            <BarChart3 className="h-10 w-10 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground text-sm text-center">
-              No recent activity yet
-            </p>
-            <p className="text-muted-foreground text-xs text-center mt-2">
-              Upload documents and create exams to see your activity here
-            </p>
-          </div>
-        </div>
+      <div className="bg-card rounded-xl p-6 border border-border max-w-2xl">
+        <h3 className="text-foreground text-lg font-bold mb-4">Quick Actions</h3>
+        <div className="space-y-3">
+          <Link
+            href="/workspace/documents"
+            className="w-full flex items-center gap-3 p-3 bg-secondary hover:bg-secondary/80 rounded-lg transition-colors"
+          >
+            <Upload className="h-5 w-5 text-primary" />
+            <div>
+              <p className="text-foreground text-sm font-medium">Upload Document</p>
+              <p className="text-muted-foreground text-xs">Add a new document for exam creation</p>
+            </div>
+          </Link>
 
-        <div className="bg-card rounded-xl p-6 border border-border">
-          <h3 className="text-foreground text-lg font-bold mb-4">Quick Actions</h3>
-          <div className="space-y-3">
-            <Link
-              href="/workspace/documents"
-              className="w-full flex items-center gap-3 p-3 bg-secondary hover:bg-secondary/80 rounded-lg transition-colors"
-            >
-              <Upload className="h-5 w-5 text-primary" />
-              <div>
-                <p className="text-foreground text-sm font-medium">Upload Document</p>
-                <p className="text-muted-foreground text-xs">Add a new document for exam creation</p>
-              </div>
-            </Link>
+          <Link
+            href="/workspace/examlist"
+            className="w-full flex items-center gap-3 p-3 bg-secondary hover:bg-secondary/80 rounded-lg transition-colors"
+          >
+            <GraduationCap className="h-5 w-5 text-primary" />
+            <div>
+              <p className="text-foreground text-sm font-medium">Start Voice Exam</p>
+              <p className="text-muted-foreground text-xs">Begin a new voice examination session</p>
+            </div>
+          </Link>
 
-            <Link
-              href="/workspace/examlist"
-              className="w-full flex items-center gap-3 p-3 bg-secondary hover:bg-secondary/80 rounded-lg transition-colors"
-            >
-              <GraduationCap className="h-5 w-5 text-primary" />
-              <div>
-                <p className="text-foreground text-sm font-medium">Start Voice Exam</p>
-                <p className="text-muted-foreground text-xs">Begin a new voice examination session</p>
-              </div>
-            </Link>
-
-            <Link
-              href="/workspace/settings"
-              className="w-full flex items-center gap-3 p-3 bg-secondary hover:bg-secondary/80 rounded-lg transition-colors"
-            >
-              <Settings className="h-5 w-5 text-primary" />
-              <div>
-                <p className="text-foreground text-sm font-medium">View Settings</p>
-                <p className="text-muted-foreground text-xs">Configure your account preferences</p>
-              </div>
-            </Link>
-          </div>
+          <Link
+            href="/workspace/settings"
+            className="w-full flex items-center gap-3 p-3 bg-secondary hover:bg-secondary/80 rounded-lg transition-colors"
+          >
+            <Settings className="h-5 w-5 text-primary" />
+            <div>
+              <p className="text-foreground text-sm font-medium">View Settings</p>
+              <p className="text-muted-foreground text-xs">Configure your account preferences</p>
+            </div>
+          </Link>
         </div>
       </div>
     </div>
