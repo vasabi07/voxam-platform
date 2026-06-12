@@ -32,19 +32,61 @@ function detectRegion(request: NextRequest): string {
   return country ? 'global' : 'india'
 }
 
-export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request,
-  })
+const REGION_COOKIE_OPTS = {
+  httpOnly: false, // Allow JS to read it
+  sameSite: 'lax',
+  maxAge: 60 * 60 * 24 * 30, // 30 days
+} as const
 
-  // Detect region and set cookie
+// Vercel kills middleware at ~25s; cap Supabase auth checks well under that
+// so a slow/unreachable auth server never 504s a gated page. On timeout we
+// fail-closed: treat as unauthenticated and redirect to /login.
+const CLAIMS_TIMEOUT_MS = 4000
+
+export async function updateSession(request: NextRequest) {
   const region = detectRegion(request)
-  supabaseResponse.cookies.set('region', region, {
-    httpOnly: false, // Allow JS to read it
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 30, // 30 days
-  })
+  const pathname = request.nextUrl.pathname
+  const hostname = request.headers.get('host') || ''
+  const isClatSubdomain = hostname.startsWith('clat.voxam.in')
+  const isProd = process.env.NODE_ENV === 'production'
+
+  const setRegionCookie = (res: NextResponse) => {
+    res.cookies.set('region', region, { ...REGION_COOKIE_OPTS, secure: isProd })
+  }
+
+  // Marketing surfaces stay public; everything else under product trees needs auth.
+  const isPublicMarketing =
+    pathname === '/clat' ||
+    pathname.startsWith('/clat/lawyer-review')
+  const requiresAuth =
+    pathname.startsWith('/workspace/') ||
+    pathname.startsWith('/exam/') ||
+    pathname === '/exam' ||
+    (pathname.startsWith('/clat/') && !isPublicMarketing)
+
+  // Fast path: routes that don't authorize on the user object skip Supabase
+  // entirely. No round-trip on the landing page, marketing pages, /login,
+  // /api/*, etc. A logged-in user's access token is refreshed on the next
+  // gated navigation instead of on every page view — fine for our shape of
+  // app and means a Supabase outage can't 504 the public site.
+  if (!requiresAuth) {
+    if (isClatSubdomain && pathname === '/') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/clat'
+      const rewrite = NextResponse.rewrite(url, { request })
+      setRegionCookie(rewrite)
+      return rewrite
+    }
+    const res = NextResponse.next({ request })
+    setRegionCookie(res)
+    return res
+  }
+
+  // Gated routes need verified claims. From here we pay the Supabase call,
+  // but with a hard timeout so an auth-server hiccup degrades to a /login
+  // redirect rather than a middleware timeout.
+  let supabaseResponse = NextResponse.next({ request })
+  setRegionCookie(supabaseResponse)
 
   // With Fluid compute, don't put this client in a global environment
   // variable. Always create a new one on each request.
@@ -58,48 +100,30 @@ export async function updateSession(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({
-            request,
-          })
-          // Re-add region cookie after creating new response
-          supabaseResponse.cookies.set('region', region, {
-            httpOnly: false,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            maxAge: 60 * 60 * 24 * 30,
-          })
+          supabaseResponse = NextResponse.next({ request })
+          setRegionCookie(supabaseResponse)
           cookiesToSet.forEach(({ name, value, options }) => supabaseResponse.cookies.set(name, value, options))
         },
       },
     }
   )
 
-  // Do not run code between createServerClient and
-  // supabase.auth.getClaims(). A simple mistake could make it very hard to debug
-  // issues with users being randomly logged out.
+  // Do not run code between createServerClient and supabase.auth.getClaims().
+  type ClaimsResult = Awaited<ReturnType<typeof supabase.auth.getClaims>>
+  let user: NonNullable<ClaimsResult['data']>['claims'] | null = null
+  try {
+    const result = await Promise.race<ClaimsResult>([
+      supabase.auth.getClaims(),
+      new Promise<ClaimsResult>((_, reject) =>
+        setTimeout(() => reject(new Error('supabase.auth.getClaims timeout')), CLAIMS_TIMEOUT_MS),
+      ),
+    ])
+    user = result.data?.claims ?? null
+  } catch (err) {
+    console.error('[middleware] getClaims failed, treating request as unauthenticated:', err)
+    user = null
+  }
 
-  // IMPORTANT: If you remove getClaims() and you use server-side rendering
-  // with the Supabase client, your users may be randomly logged out.
-  const { data } = await supabase.auth.getClaims()
-
-  const user = data?.claims
-
-  const hostname = request.headers.get('host') || ''
-  const isClatSubdomain = hostname.startsWith('clat.voxam.in')
-  const pathname = request.nextUrl.pathname
-
-  // Marketing surfaces stay public; everything else under product trees needs auth.
-  const isPublicMarketing =
-    pathname === '/clat' ||
-    pathname.startsWith('/clat/lawyer-review')
-  const requiresAuth =
-    pathname.startsWith('/workspace/') ||
-    pathname.startsWith('/exam/') ||
-    pathname === '/exam' ||
-    (pathname.startsWith('/clat/') && !isPublicMarketing)
-
-  // Workspace launch gate. CLAT is live; the general workspace product hides
-  // behind /coming-soon until NEXT_PUBLIC_WORKSPACE_LIVE=true.
   const workspaceLive = process.env.NEXT_PUBLIC_WORKSPACE_LIVE === 'true'
   const isLiveProduct =
     pathname.startsWith('/clat/') ||
@@ -107,15 +131,17 @@ export async function updateSession(request: NextRequest) {
     pathname === '/exam' ||
     (pathname.startsWith('/workspace/') && workspaceLive)
 
-  // Not logged in + auth-required path → kick to landing
-  if (!user && requiresAuth) {
+  // Not logged in (or claims timed out) → /login, preserving the original
+  // destination on the `next` param.
+  if (!user) {
     const url = request.nextUrl.clone()
-    url.pathname = '/'
+    url.pathname = '/login'
+    url.searchParams.set('next', pathname)
     return NextResponse.redirect(url)
   }
 
   // Logged in but landing on a not-yet-live product → coming-soon
-  if (user && pathname.startsWith('/workspace/') && !isLiveProduct) {
+  if (pathname.startsWith('/workspace/') && !isLiveProduct) {
     const url = request.nextUrl.clone()
     url.pathname = '/coming-soon'
     const redirectResponse = NextResponse.redirect(url)
@@ -124,29 +150,6 @@ export async function updateSession(request: NextRequest) {
     })
     return redirectResponse
   }
-
-  // CLAT subdomain: rewrite root to /clat
-  if (isClatSubdomain && pathname === '/') {
-    const url = request.nextUrl.clone()
-    url.pathname = '/clat'
-    return NextResponse.rewrite(url, {
-      request,
-      headers: supabaseResponse.headers,
-    })
-  }
-
-  // IMPORTANT: You *must* return the supabaseResponse object as it is. If you're
-  // creating a new response object with NextResponse.next() make sure to:
-  // 1. Pass the request in it, like so:
-  //    const myNewResponse = NextResponse.next({ request })
-  // 2. Copy over the cookies, like so:
-  //    myNewResponse.cookies.setAll(supabaseResponse.cookies.getAll())
-  // 3. Change the myNewResponse object to fit your needs, but avoid changing
-  //    the cookies!
-  // 4. Finally:
-  //    return myNewResponse
-  // If this is not done, you may be causing the browser and server to go out
-  // of sync and terminate the user's session prematurely!
 
   return supabaseResponse
 }
