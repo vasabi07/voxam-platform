@@ -19,10 +19,9 @@ from datasets import load_dataset
 from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
-    TrainingArguments,
 )
 from peft import LoraConfig, get_peft_model, TaskType
-from trl import SFTTrainer
+from trl import SFTTrainer, SFTConfig
 
 # ---------------------------------------------------------------------------
 # CONFIG
@@ -135,7 +134,7 @@ if sample_tokens > MAX_SEQ_LENGTH:
 
 print("Configuring trainer...")
 
-training_args = TrainingArguments(
+training_args = SFTConfig(
     output_dir="./proctor_lora_checkpoints",
     per_device_train_batch_size=BATCH_SIZE,
     gradient_accumulation_steps=GRAD_ACCUM,
@@ -157,7 +156,10 @@ training_args = TrainingArguments(
     report_to="none",
     dataloader_num_workers=0,
     gradient_checkpointing=True,
-    gradient_checkpointing_kwargs={"use_reentrant": False},  # required for PEFT + grad checkpointing in transformers 5.x
+    gradient_checkpointing_kwargs={"use_reentrant": False},
+    # SFT-specific fields (moved from SFTTrainer args in TRL 0.13+)
+    dataset_text_field="text",
+    max_seq_length=MAX_SEQ_LENGTH,
 )
 
 trainer = SFTTrainer(
@@ -165,8 +167,6 @@ trainer = SFTTrainer(
     processing_class=tokenizer,
     train_dataset=train_ds,
     eval_dataset=eval_ds,
-    dataset_text_field="text",
-    max_seq_length=MAX_SEQ_LENGTH,
     args=training_args,
 )
 
