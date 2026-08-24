@@ -31,7 +31,7 @@ from trl import SFTTrainer
 # CONFIG
 # ---------------------------------------------------------------------------
 
-MODEL_ID = "google/gemma-4-12B-it"
+MODEL_ID = "google/gemma-4-12B"
 TRAIN_FILE = "finetuning/training_data.jsonl"
 EVAL_FILE = "finetuning/eval_data.jsonl"
 OUTPUT_ADAPTER = "./proctor_lora_adapter"
