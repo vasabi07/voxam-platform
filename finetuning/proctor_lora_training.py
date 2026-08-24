@@ -123,7 +123,7 @@ eval_ds = eval_ds.map(format_example, remove_columns=eval_ds.column_names)
 
 # Quick token length check
 sample_tokens = tokenizer(train_ds[0]["text"], return_tensors="pt")["input_ids"].shape[1]
-print(f"  Sample token count: {sample_tokens} (max_seq_length={MAX_SEQ_LENGTH})")
+print(f"  Sample token count: {sample_tokens} (max_length={MAX_SEQ_LENGTH})")
 if sample_tokens > MAX_SEQ_LENGTH:
     print("  WARNING: Sample exceeds max_seq_length — consider reducing passage lengths")
 
@@ -159,7 +159,7 @@ training_args = SFTConfig(
     gradient_checkpointing_kwargs={"use_reentrant": False},
     # SFT-specific fields (moved from SFTTrainer args in TRL 0.13+)
     dataset_text_field="text",
-    max_seq_length=MAX_SEQ_LENGTH,
+    max_length=MAX_SEQ_LENGTH,
 )
 
 trainer = SFTTrainer(
