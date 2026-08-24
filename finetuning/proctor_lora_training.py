@@ -1,19 +1,16 @@
 """
-LoRA fine-tuning script for the VOXAM Socratic exam proctor on Gemma 4-12B.
+LoRA fine-tuning script for the VOXAM Socratic exam proctor on Qwen2.5-14B-Instruct.
 
-Uses standard HuggingFace PEFT + TRL (no Unsloth — Gemma 4 requires unsloth 2026.x
-which conflicts with pod dependencies; standard PEFT works fine on A100 80GB).
+Switched from Gemma 4-12B (multimodal Gemma4UnifiedProcessor — too complex for text SFT)
+to Qwen2.5-14B-Instruct which has native tool calling and a clean text tokenizer.
 
 Run on RunPod A100 80GB:
-    pip install "git+https://github.com/huggingface/transformers" unsloth trl datasets accelerate peft bitsandbytes
-    huggingface-cli login   # accept Gemma 4 license at hf.co/google/gemma-4-12B-it first
-    git clone https://github.com/vasabi07/voxam.git && cd voxam
-    python finetuning/generate_proctor_training_data.py
+    export HF_HOME=/workspace/.cache/huggingface
     python finetuning/proctor_lora_training.py
 
 Output:
-    ./proctor_lora_adapter/   — LoRA adapter weights only (~250MB)
-    ./proctor_merged/         — Full merged model in bf16 (~25GB)
+    ./proctor_lora_adapter/   — LoRA adapter weights only (~300MB)
+    ./proctor_merged/         — Full merged model in bf16 (~28GB)
 """
 
 import os
@@ -31,7 +28,7 @@ from trl import SFTTrainer
 # CONFIG
 # ---------------------------------------------------------------------------
 
-MODEL_ID = "google/gemma-4-12B"
+MODEL_ID = "Qwen/Qwen2.5-14B-Instruct"
 TRAIN_FILE = "finetuning/training_data.jsonl"
 EVAL_FILE = "finetuning/eval_data.jsonl"
 OUTPUT_ADAPTER = "./proctor_lora_adapter"
@@ -61,7 +58,7 @@ model = AutoModelForCausalLM.from_pretrained(
     MODEL_ID,
     torch_dtype=torch.bfloat16,
     device_map="auto",       # spreads across GPU(s) automatically
-    attn_implementation="eager",   # use eager attention (flash_attention_2 needs extra install)
+    attn_implementation="sdpa",    # scaled dot product attention — built into PyTorch 2.x
 )
 
 print(f"Model loaded. Parameters: {model.num_parameters():,}")
