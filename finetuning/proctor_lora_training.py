@@ -43,7 +43,7 @@ BATCH_SIZE = 8           # 80GB A100 — doubled from 40GB plan
 GRAD_ACCUM = 4           # effective batch = 32
 EPOCHS = 3
 LR = 2e-4
-WARMUP_RATIO = 0.05
+WARMUP_STEPS = 10       # ~5% of 180 total steps (1944 examples / batch 32 / 3 epochs)
 
 
 # ---------------------------------------------------------------------------
@@ -140,7 +140,7 @@ training_args = TrainingArguments(
     per_device_train_batch_size=BATCH_SIZE,
     gradient_accumulation_steps=GRAD_ACCUM,
     num_train_epochs=EPOCHS,
-    warmup_ratio=WARMUP_RATIO,
+    warmup_steps=WARMUP_STEPS,
     learning_rate=LR,
     bf16=True,
     fp16=False,
