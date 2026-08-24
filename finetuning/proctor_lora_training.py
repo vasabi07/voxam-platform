@@ -93,7 +93,7 @@ model.print_trainable_parameters()
 # ---------------------------------------------------------------------------
 # STEP 3: Load and tokenise datasets
 # ---------------------------------------------------------------------------
-# apply_chat_template converts the OpenAI messages format into Gemma 4's
+# apply_chat_template converts the OpenAI messages format into Qwen's
 # token format. Loss is computed ONLY on assistant turns — user/system/tool
 # turns are masked automatically by SFTTrainer's data collator.
 
@@ -107,7 +107,7 @@ print(f"  Eval:  {len(eval_ds):,} examples")
 
 
 def format_example(example):
-    """Apply Gemma 4 chat template with tool definitions."""
+    """Apply Qwen2.5 chat template with tool definitions."""
     return {
         "text": tokenizer.apply_chat_template(
             example["messages"],
@@ -156,7 +156,8 @@ training_args = TrainingArguments(
     optim="adamw_8bit",
     report_to="none",
     dataloader_num_workers=0,
-    gradient_checkpointing=True,      # saves ~8GB VRAM on 12B model
+    gradient_checkpointing=True,
+    gradient_checkpointing_kwargs={"use_reentrant": False},  # required for PEFT + grad checkpointing in transformers 5.x
 )
 
 trainer = SFTTrainer(
