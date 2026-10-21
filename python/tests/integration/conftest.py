@@ -11,22 +11,33 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-# Stop all patches from the main conftest.py to get real connections
-patch.stopall()
-
-# Force reload of environment from .env file
-# This is needed because the main conftest.py may have already loaded env vars
-env_path = Path(__file__).parent.parent.parent / ".env"
-if env_path.exists():
-    from dotenv import load_dotenv
-    load_dotenv(env_path, override=True)
-else:
-    print(f"Warning: .env file not found at {env_path}")
-
-# Reimport redis module after stopping patches to get the real module
-import importlib
 import redis as redis_module
-importlib.reload(redis_module)
+
+
+def pytest_configure(config):
+    """Switch to real services, only when integration tests were asked for.
+
+    This used to run at import time, so merely collecting this directory
+    during a plain unit run stopped the root conftest's Redis mocks for the
+    whole session and loaded real API keys from .env over the test values.
+    """
+    if not config.getoption("--run-integration", default=False):
+        return
+
+    # Stop all patches from the main conftest.py to get real connections
+    patch.stopall()
+
+    # Force reload of environment from .env file
+    env_path = Path(__file__).parent.parent.parent / ".env"
+    if env_path.exists():
+        from dotenv import load_dotenv
+        load_dotenv(env_path, override=True)
+    else:
+        print(f"Warning: .env file not found at {env_path}")
+
+    # Reimport redis module after stopping patches to get the real module
+    import importlib
+    importlib.reload(redis_module)
 
 
 # ============================================================

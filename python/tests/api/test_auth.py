@@ -172,38 +172,6 @@ class TestJWKSClient:
             security._jwks_client = None
 
 
-class TestCopilotKitMiddleware:
-    """Tests for the CopilotKit authentication middleware."""
-
-    def test_copilotkit_requires_authentication(self, client):
-        """Test that /copilotkit/* endpoints require authentication."""
-        # Note: The actual copilotkit endpoint is registered at startup
-        # This tests the middleware behavior
-        response = client.post("/copilotkit/test")
-        # Should return 401 or 404 (endpoint may not exist in test)
-        assert response.status_code in [401, 404]
-
-    def test_copilotkit_rejects_invalid_bearer_scheme(self, client):
-        """Test that non-Bearer auth schemes are rejected."""
-        response = client.post(
-            "/copilotkit/test",
-            headers={"Authorization": "Basic dXNlcjpwYXNz"}
-        )
-        assert response.status_code in [401, 404]
-
-    def test_copilotkit_middleware_validates_thread_ownership(self, client):
-        """Test that thread_id ownership is validated in resume endpoint."""
-        # This tests the /copilotkit/resume/{thread_id} endpoint
-        # which should validate that thread_id belongs to authenticated user
-
-        # Without proper auth, should fail
-        response = client.post(
-            "/copilotkit/resume/chat-other-user-123",
-            json={"approved": True}
-        )
-        assert response.status_code == 401
-
-
 class TestAlgorithmVerification:
     """Tests for JWT algorithm verification."""
 

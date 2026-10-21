@@ -137,26 +137,34 @@ def test_neo4j_delete_correct_relationships():
 
 
 # -----------------------------------------------------------------------
-# Test 5: describe_image uses httpx (no NameError)
+# Test 5: describe_image goes through the google-genai SDK wrapper
 # -----------------------------------------------------------------------
-def test_describe_image_imports_httpx():
-    """describe_image() must use httpx without raising NameError."""
-    import httpx
+def test_describe_image_uses_gemini_sdk():
+    """describe_image() returns the model text via _get_gemini_model()."""
+    from io import BytesIO
+    from PIL import Image
+    import ingestion_workflow
 
-    mock_response = MagicMock()
-    mock_response.status_code = 200
-    mock_response.json.return_value = {
-        "candidates": [{"content": {"parts": [{"text": "A diagram of a cell"}]}}]
-    }
+    buf = BytesIO()
+    Image.new("RGB", (4, 4), "white").save(buf, format="PNG")
 
-    with patch.object(httpx, "post", return_value=mock_response) as mock_post:
-        from ingestion_workflow import describe_image
+    fake_model = MagicMock()
+    fake_model.generate_content.return_value = MagicMock(text="A diagram of a cell")
 
-        result = describe_image(b"\x89PNG\r\n\x1a\n" + b"\x00" * 100)
+    with patch.object(ingestion_workflow, "_get_gemini_model", return_value=fake_model):
+        result = ingestion_workflow.describe_image(buf.getvalue())
 
-    assert isinstance(result, str)
-    assert len(result) > 0
-    mock_post.assert_called()
+    assert result == "A diagram of a cell"
+    fake_model.generate_content.assert_called_once()
+
+
+def test_gemini_wrapper_calls_genai_client():
+    """_GeminiModel forwards to client.models.generate_content with the model name."""
+    from ingestion_workflow import _GeminiModel
+
+    client = MagicMock()
+    _GeminiModel(client, "gemini-test").generate_content(["prompt"])
+    client.models.generate_content.assert_called_once_with(model="gemini-test", contents=["prompt"])
 
 
 # -----------------------------------------------------------------------

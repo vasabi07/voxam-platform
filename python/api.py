@@ -165,62 +165,6 @@ llm = init_chat_model(model="gpt-4.1", temperature=0)
 qp_workflow = create_qp_workflow()
 
 
-# ============================================================
-# CUSTOM HITL ENDPOINTS
-# ============================================================
-# These bypass AG-UI's buggy useLangGraphInterrupt
-
-class ResumeRequest(BaseModel):
-    approved: bool
-
-@app.post("/copilotkit/resume/{thread_id}")
-async def resume_interrupted_graph(thread_id: str, body: ResumeRequest, request: Request):
-    """
-    Resume an interrupted LangGraph with user's decision.
-    Called by frontend when user responds to HITL prompt.
-    """
-    from langgraph.types import Command
-
-    # SECURITY: Validate ownership - thread must belong to authenticated user
-    user = getattr(request.state, "user", None)
-    if not user:
-        return JSONResponse(status_code=401, content={"error": "Authentication required"})
-
-    user_id = user.get("sub")
-
-    # Thread IDs follow patterns: "chat-{user_id}" or "chat-{user_id}-{doc_id}" or "{user_id}:{doc_id}"
-    valid_prefixes = [f"chat-{user_id}", f"{user_id}:"]
-    if not any(thread_id.startswith(prefix) for prefix in valid_prefixes):
-        return JSONResponse(
-            status_code=403,
-            content={"error": "Unauthorized access to thread"}
-        )
-
-    chat_graph = get_chat_graph()
-    config = {"configurable": {"thread_id": thread_id}}
-
-    try:
-        # Resume the graph with user's response
-        result = await chat_graph.ainvoke(
-            Command(resume={"approved": body.approved}),
-            config=config
-        )
-        
-        # Return the last message from the result
-        messages = result.get("messages", [])
-        if messages:
-            last_msg = messages[-1]
-            return {
-                "success": True,
-                "message": last_msg.content if hasattr(last_msg, 'content') else str(last_msg)
-            }
-        return {"success": True, "message": "Graph resumed successfully"}
-        
-    except Exception as e:
-        print(f"❌ Error resuming graph: {e}")
-        return {"success": False, "error": str(e)}
-
-
 class PresignRequest(BaseModel):
     filename: str
     content_type: str

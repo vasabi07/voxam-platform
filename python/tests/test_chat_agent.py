@@ -239,20 +239,28 @@ class TestMessageFiltering:
 # ============================================================
 
 class TestUserContextExtraction:
-    """Tests for get_user_context_from_config()."""
+    """Tests for get_user_context_from_config(). Since the ChatThread
+    refactor, thread_id is `chat-{thread_uuid}` and carries no scope; the
+    /chat/stream handler passes user_id and doc_id in configurable."""
 
     def test_extract_user_id_only(self):
-        """Extract user_id from 'chat-{user_id}' format with UUID."""
-        # UUID format: 36 chars (8-4-4-4-12)
-        config = {"configurable": {"thread_id": "chat-a1b2c3d4-e5f6-7890-abcd-ef1234567890"}}
+        """user_id comes from config["configurable"], not the thread_id."""
+        config = {"configurable": {
+            "thread_id": "chat-11111111-2222-3333-4444-555555555555",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        }}
         user_id, doc_id = get_user_context_from_config(config)
 
         assert user_id == "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         assert doc_id is None
 
     def test_extract_user_and_doc_id(self):
-        """Extract both from 'chat-{user_id}-{doc_id}' format."""
-        config = {"configurable": {"thread_id": "chat-a1b2c3d4-e5f6-7890-abcd-ef1234567890-doc123"}}
+        """Both user_id and doc_id are read from configurable keys."""
+        config = {"configurable": {
+            "thread_id": "chat-11111111-2222-3333-4444-555555555555",
+            "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "doc_id": "doc123",
+        }}
         user_id, doc_id = get_user_context_from_config(config)
 
         assert user_id == "a1b2c3d4-e5f6-7890-abcd-ef1234567890"

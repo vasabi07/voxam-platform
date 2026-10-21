@@ -362,3 +362,52 @@ def mock_async_supabase():
         client.table.return_value.select.return_value.eq.return_value.single.return_value.execute = _mock_execute
         mock.return_value = client
         yield client
+
+
+# ============================================================
+# Test tiers (see docs/engineering_standards.md, "Tests")
+# ============================================================
+# Plain `pytest` runs unit tests only: no network, no services. Tests that
+# need the docker stack or spend money on LLM calls are skipped unless
+# asked for explicitly.
+
+# Path fragments (relative to python/) that need the local stack.
+_INTEGRATION_PATHS = (
+    "tests/integration/",
+    "tests/behavior/test_rag_quality.py",
+    "tests/test_guardrail_state_sync.py::test_aupdate_state_replaces_message",
+)
+# Path fragments that call real LLM / speech APIs.
+_LIVE_PATHS = (
+    "tests/behavior/test_chat_agent_live.py",
+    "tests/behavior/test_llm_quality.py",
+)
+
+
+def pytest_addoption(parser):
+    parser.addoption("--run-integration", action="store_true",
+                     help="run tests that need Neo4j / Supabase / Redis (docker stack)")
+    parser.addoption("--run-live", action="store_true",
+                     help="run tests that call real LLM APIs (costs money)")
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "integration: needs the local docker stack")
+    config.addinivalue_line("markers", "live_llm: calls real LLM APIs")
+
+
+def pytest_collection_modifyitems(config, items):
+    run_integration = config.getoption("--run-integration")
+    run_live = config.getoption("--run-live")
+    skip_integration = pytest.mark.skip(reason="needs docker stack; use --run-integration")
+    skip_live = pytest.mark.skip(reason="calls real LLM APIs; use --run-live")
+    for item in items:
+        nodeid = item.nodeid
+        if any(p in nodeid for p in _INTEGRATION_PATHS):
+            item.add_marker(pytest.mark.integration)
+        if any(p in nodeid for p in _LIVE_PATHS):
+            item.add_marker(pytest.mark.live_llm)
+        if "integration" in item.keywords and not run_integration:
+            item.add_marker(skip_integration)
+        if "live_llm" in item.keywords and not run_live:
+            item.add_marker(skip_live)

@@ -54,25 +54,36 @@ GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
 
 # Vision model used for OCR + image classification + image captioning. The
 # raw httpx ?key=... auth path stopped working on :generateContent in 2026
-# ("Method doesn't allow unregistered callers"); switched to the official
-# google.generativeai SDK which handles auth correctly.
+# ("Method doesn't allow unregistered callers"), so calls go through the
+# official google-genai SDK (the `google-genai` dependency; the older
+# `google.generativeai` package is not installed).
 GEMINI_VISION_MODEL = os.getenv("GEMINI_VISION_MODEL", "gemini-2.5-flash")
 
-_GEMINI_SDK_CONFIGURED = False
+_GEMINI_CLIENT = None
+
+
+class _GeminiModel:
+    """Keeps the old `model.generate_content([prompt, image])` call shape
+    used below, backed by a shared google-genai client."""
+
+    def __init__(self, client, model_name: str):
+        self._client = client
+        self._model_name = model_name
+
+    def generate_content(self, contents):
+        return self._client.models.generate_content(model=self._model_name, contents=contents)
 
 
 def _get_gemini_model(model_name: str = None):
-    """Return a configured google.generativeai GenerativeModel instance.
-    Caches the SDK configuration step. Raises ImportError if the SDK is not
-    installed; raises ValueError if GOOGLE_API_KEY is missing."""
-    global _GEMINI_SDK_CONFIGURED
+    """Return a Gemini model wrapper with `generate_content(contents)`.
+    Raises ValueError if GOOGLE_API_KEY is missing."""
+    global _GEMINI_CLIENT
     if not GOOGLE_API_KEY:
         raise ValueError("GOOGLE_API_KEY not set")
-    import google.generativeai as genai
-    if not _GEMINI_SDK_CONFIGURED:
-        genai.configure(api_key=GOOGLE_API_KEY)
-        _GEMINI_SDK_CONFIGURED = True
-    return genai.GenerativeModel(model_name or GEMINI_VISION_MODEL)
+    if _GEMINI_CLIENT is None:
+        from google import genai
+        _GEMINI_CLIENT = genai.Client(api_key=GOOGLE_API_KEY)
+    return _GeminiModel(_GEMINI_CLIENT, model_name or GEMINI_VISION_MODEL)
 
 
 # ============================================================

@@ -321,7 +321,7 @@ class TestImageChunkMatching:
         }
         image_index = {"page_3_img_0": "https://r2.example.com/img.jpg"}
 
-        result = match_images_to_chunks([chunk], images_by_page, image_index)
+        result, _failed = match_images_to_chunks([chunk], images_by_page, image_index)
 
         assert len(result[0].image_urls) == 1
         assert result[0].figure_map[1]["url"] == "https://r2.example.com/img.jpg"
@@ -342,7 +342,7 @@ class TestImageChunkMatching:
             "page_3_img_0": "url_b",
         }
 
-        result = match_images_to_chunks([chunk], images_by_page, image_index)
+        result, _failed = match_images_to_chunks([chunk], images_by_page, image_index)
 
         assert len(result[0].image_urls) == 2
         assert 1 in result[0].figure_map
@@ -358,7 +358,7 @@ class TestImageChunkMatching:
         images_by_page = {1: [{"index": 0}]}  # Images on different page
         image_index = {"page_1_img_0": "url"}
 
-        result = match_images_to_chunks([chunk], images_by_page, image_index)
+        result, _failed = match_images_to_chunks([chunk], images_by_page, image_index)
 
         assert len(result[0].image_urls) == 0
         assert len(result[0].figure_map) == 0

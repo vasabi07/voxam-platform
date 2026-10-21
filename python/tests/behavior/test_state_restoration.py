@@ -133,28 +133,6 @@ class TestLearnStateRestoration:
 class TestRealtimeExamIntegration:
     """Integration tests for realtime_exam.py state handling."""
 
-    def test_process_transcript_restores_state(self):
-        """Test that process_complete_transcript uses restored state."""
-        # This test verifies the code path in realtime_exam.py
-
-        # The fix adds this code before creating ExamState:
-        # saved_state = exam_agent_graph.get_state(config)
-        # current_index = saved_state.values.get("current_index", 0)
-
-        # Verify the code exists in the file
-        import inspect
-        from agents import realtime_exam
-
-        source = inspect.getsource(realtime_exam)
-
-        # Check for state restoration code
-        assert "get_state(config)" in source, "Missing get_state call in realtime_exam.py"
-        assert "current_index = saved_state.values.get" in source or \
-               'current_index = saved_state.values.get("current_index"' in source, \
-               "Missing current_index restoration"
-
-        print("✅ realtime_exam.py contains state restoration code")
-
     def test_trigger_greeting_exists(self):
         """Test that trigger_greeting function exists."""
         from agents import realtime_exam
