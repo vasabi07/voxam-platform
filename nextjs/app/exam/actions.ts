@@ -31,6 +31,13 @@ export async function getExamReport(sessionId: string) {
         })
 
         if (!report) {
+            const session = await db.examSession.findFirst({
+                where: { id: sessionId, userId: user.id },
+                select: { correctionStatus: true },
+            })
+            if (session?.correctionStatus === "FAILED") {
+                return { success: false, failed: true, error: "Report generation failed" }
+            }
             return { success: false, error: "Report not found" }
         }
 

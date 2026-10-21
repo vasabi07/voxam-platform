@@ -37,6 +37,27 @@ def update_progress(task_id: str, progress: int, status: str, message: str = "")
     r.expire(f"task:{task_id}", 3600)  # 1 hour TTL
 
 
+MAX_RETRIES = 2
+
+
+def set_correction_status(exam_id: str, status: str, error: str | None = None) -> None:
+    """Record correction progress on ExamSession (PENDING/RUNNING/DONE/FAILED).
+    Best effort: a failure here must not mask the real task outcome."""
+    try:
+        from supabase import create_client
+        from lib.supabase_client import with_updated_at
+        sb = create_client(
+            os.getenv("NEXT_PUBLIC_SUPABASE_URL"),
+            os.getenv("SUPABASE_SERVICE_ROLE_KEY"),
+        )
+        sb.table("ExamSession").update(with_updated_at({
+            "correctionStatus": status,
+            "correctionError": error[:1000] if error else None,
+        })).eq("id", exam_id).execute()
+    except Exception as e:
+        print(f"⚠️ Could not set correctionStatus={status} for {exam_id}: {e}")
+
+
 @celery_app.task(bind=True, name="tasks.correction.run_correction")
 def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str):
     """
@@ -53,7 +74,8 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
     """
     task_id = self.request.id
     start_time = time.time()
-    
+    set_correction_status(exam_id, "RUNNING")
+
     try:
         from agents.correction_agent import (
             generate_correction_report,
@@ -220,8 +242,13 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
                 print(f"✅ Report already exists for session {exam_id}, skipping insert")
 
         except Exception as e:
+            # Re-raise so the task retries. Swallowing this used to let the
+            # cleanup below delete the QP and payload, so the report was
+            # lost with nothing left to retry from.
             print(f"❌ Failed to save report to Postgres: {e}")
-            # Don't fail the task — report was generated successfully
+            raise
+
+        set_correction_status(exam_id, "DONE")
 
         update_progress(task_id, 90, "cleanup", "Cleaning up...")
 
@@ -245,8 +272,11 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
         
     except Exception as e:
         update_progress(task_id, -1, "error", str(e))
-        print(f"❌ Correction failed: {e}")
-        raise self.retry(exc=e, countdown=30, max_retries=2)
+        print(f"❌ Correction failed (attempt {self.request.retries + 1}): {e}")
+        if self.request.retries >= MAX_RETRIES:
+            set_correction_status(exam_id, "FAILED", str(e))
+            raise
+        raise self.retry(exc=e, countdown=30, max_retries=MAX_RETRIES)
 
 
 # ============ Helper to trigger from exam agent ============

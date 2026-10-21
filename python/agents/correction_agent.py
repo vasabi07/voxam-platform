@@ -8,7 +8,7 @@ This agent:
 4. Generates detailed feedback and recommendations
 """
 from langchain_openai import ChatOpenAI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from typing import Optional
 from datetime import datetime
 import json
@@ -25,6 +25,12 @@ llm = ChatOpenAI(
     temperature=0.3,
     max_tokens=8000,
 )
+
+
+class CorrectionGenerationError(Exception):
+    """The LLM response could not be turned into a report. Raised instead of
+    returning a placeholder report, so the Celery task retries and, if it
+    keeps failing, marks the session FAILED rather than saving a fake 0%."""
 
 
 # ============ Schemas ============
@@ -967,23 +973,10 @@ def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
 
         return report
         
-    except json.JSONDecodeError as e:
+    except (json.JSONDecodeError, ValidationError) as e:
         print(f"❌ Failed to parse Kimi response: {e}")
         print(f"   Raw response: {response.content[:500]}...")
-        
-        # Return a fallback report
-        return CorrectionReport(
-            exam_id=input_data.exam_id,
-            user_id=input_data.user_id,
-            total_score=0.0,
-            questions_attempted=0,
-            questions_correct=0,
-            bloom_breakdown=BloomBreakdown(),
-            overall_feedback="Failed to generate report. Please try again.",
-            strengths=["Report generation failed"],
-            weaknesses=["Unable to analyze responses"],
-            study_recommendations=["Retake the exam for analysis"],
-        )
+        raise CorrectionGenerationError(f"unparseable correction response: {e}") from e
 
 
 # ============ Test ============

@@ -149,6 +149,11 @@ model ExamSession {
   lastDisconnectedAt    DateTime? // When user last disconnected
   creditsDeducted       Boolean   @default(false) // Prevents double credit deduction
 
+  // Correction pipeline state. Written by python/tasks/correction.py; the
+  // results page stops polling on FAILED instead of timing out.
+  correctionStatus CorrectionStatus @default(PENDING)
+  correctionError  String?
+
   // Relations
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -308,6 +313,13 @@ enum ExamStatus {
   IN_PROGRESS // Exam ongoing
   COMPLETED // Exam finished
   ABANDONED // User left without finishing
+}
+
+enum CorrectionStatus {
+  PENDING // Not started (exam not finished, or correction not triggered yet)
+  RUNNING // Celery task picked it up
+  DONE // CorrectionReport row written
+  FAILED // Gave up after retries; see correctionError
 }
 
 enum TransactionStatus {

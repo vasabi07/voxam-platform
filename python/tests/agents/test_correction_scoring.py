@@ -179,3 +179,17 @@ class TestPromptQuestions:
         with patch.object(ca, "llm", _stub_llm({})):
             report = ca.generate_correction_report(inp)
         assert [qr.section for qr in report.question_results] == ["english", "english", "legal_reasoning", "quant"]
+
+
+class TestVoiceParseFailure:
+    def test_unparseable_response_raises(self):
+        import pytest
+        llm = MagicMock()
+        llm.bind.return_value = llm
+        llm.invoke.return_value = MagicMock(content="not json at all")
+        inp = CorrectionInput(
+            exam_id="e1", qp_id="qp1", user_id="u1", thread_id="t1",
+            questions=[], messages=[], total_questions=0,
+        )
+        with patch.object(ca, "llm", llm), pytest.raises(ca.CorrectionGenerationError):
+            ca.generate_correction_report(inp)

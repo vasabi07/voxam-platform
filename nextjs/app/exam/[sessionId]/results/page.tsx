@@ -551,6 +551,13 @@ function ResultsContent() {
                     }
                     return
                 }
+                if ("failed" in result && result.failed) {
+                    if (!cancelled) {
+                        setError("We couldn't generate this report. Your answers are saved; please try again in a few minutes.")
+                        setLoading(false)
+                    }
+                    return
+                }
                 attempts++
                 await new Promise(r => setTimeout(r, 5000))
             }
