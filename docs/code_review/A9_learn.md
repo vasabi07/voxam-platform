@@ -1,4 +1,4 @@
-# A9 - `agents/learn_agent.py` (about 1,290) + `agents/realtime_learn_streaming.py` (about 470)
+# A9 - `agents/learn_agent.py` (1,329) + `agents/realtime_learn_streaming.py` (473)
 
 Reviewed 2026-10-21. Workspace learn mode: a conversational voice tutor
 that greets, lets the student pick a document and topic, teaches from the
