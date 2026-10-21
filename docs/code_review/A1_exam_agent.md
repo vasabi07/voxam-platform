@@ -42,7 +42,7 @@ hallucination source. Prompt ordering is deliberately cache-friendly.
 | 18 | bug-ish | `:1703` | "Bare option" is `len(last_human) <= 30`, so "B because the passage says so" (30 chars) counts as bare. | Use the `[Student selected option X]` prefix and an option-only regex. |
 | 19 | risk | `:1835-1860` | `cleanup_exam` creates a Supabase client and does sync HTTP inside the graph. That's fine in a thread, but it's the only DB write in the agent and it swallows failures. | Move to the realtime session's end hook, next to `/end-exam`. |
 
-| 20 | bug | `:1059-1090` | **Time warnings never fire, and the limit is soft.** `check_time_warnings` (5/2/1-minute warnings) is never called, and the matching `warned_flags` in `realtime_exam.py:710` are never read. The limit is enforced only at the end of a turn (`realtime_exam.py:1211-1221`), so a silent student is never stopped. | A timer task beside the credit monitor that speaks the warnings and ends the session at 0. |
+| 20 | stale (corrected 2026-10-22) | `:1059-1090` | `check_time_warnings` and `realtime_exam.py`'s `warned_flags` are dead code, **on purpose**: on 2026-04-07 the spoken time warnings were removed because they talked over students mid-answer (`545f933`), and the CLAT timer became a count-up with no pressure (`cdfa0e2`). The limit is enforced only at the end of a turn (`realtime_exam.py:1211-1221`), so a silent student isn't stopped. | Delete the dead warning code. Keep the soft limit, or add a silent end at the limit (no speech over the student). |
 
 ## Brain-related observations (input for D1)
 - The persona is read once (`:1363-1380`) and only names weak and strong
@@ -55,5 +55,5 @@ hallucination source. Prompt ordering is deliberately cache-friendly.
   pre-built paper. Targeting happens in QP selection (D2), not here.
 
 ## Priority
-Fix soon: **1** (timing unit), **20** (no warnings, soft limit), **2** (garble), **6** (dead tool costs latency).
+Fix soon: **1** (timing unit), **2** (garble), **6** (dead tool costs latency). #20 was a deliberate product decision, see the entry.
 With the refactor (D3): **5**, **9**, **14**, **15**.

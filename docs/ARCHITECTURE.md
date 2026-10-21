@@ -5,6 +5,8 @@ A map for getting back into the codebase. Read this first, then follow the
 How to run everything locally is in `docs/local_setup.md`.
 Why things are built this way (options tried, numbers, trade-offs):
 `docs/decisions/`.
+How each agent got here (v0, what broke, what was measured):
+`docs/evolution/`.
 
 VOXAM is an exam platform with two products on one codebase:
 - **CLAT** (law entrance prep): a **voice exam**, where an AI examiner reads

@@ -16,6 +16,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 > add a record from `docs/decisions/TEMPLATE.md` with the options and the
 > evidence, and add it to the index. Never rewrite an accepted record;
 > supersede it with a new one.
+> Agent histories (v0 → now, incidents, measured progress) live in
+> `docs/evolution/`; extend the relevant one when an agent changes materially.
 
 VOXAM is an AI-powered educational examination platform that enables students to upload study materials, automatically generate question papers, take interactive voice-based exams with AI proctoring, and receive instant AI-driven feedback.
 
