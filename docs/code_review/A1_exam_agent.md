@@ -42,7 +42,7 @@ hallucination source. Prompt ordering is deliberately cache-friendly.
 | 18 | bug-ish | `:1703` | "Bare option" is `len(last_human) <= 30`, so "B because the passage says so" (30 chars) counts as bare. | Use the `[Student selected option X]` prefix and an option-only regex. |
 | 19 | risk | `:1835-1860` | `cleanup_exam` creates a Supabase client and does sync HTTP inside the graph. That's fine in a thread, but it's the only DB write in the agent and it swallows failures. | Move to the realtime session's end hook, next to `/end-exam`. |
 
-| 20 | bug | `:1059-1090` | **The voice exam has no time limit.** `check_time_warnings` (5/2/1-minute warnings) is never called, and nothing ends the exam when `duration_minutes` runs out. Only running out of voice *credits* ends a session (`realtime_exam.py:260-300`). The greeting still says "this exam has N minutes". | Call it from the realtime session's turn loop (or a timer task like the credit monitor), speak the warning, and end at 0. |
+| 20 | bug | `:1059-1090` | **Time warnings never fire, and the limit is soft.** `check_time_warnings` (5/2/1-minute warnings) is never called, and the matching `warned_flags` in `realtime_exam.py:710` are never read. The limit is enforced only at the end of a turn (`realtime_exam.py:1211-1221`), so a silent student is never stopped. | A timer task beside the credit monitor that speaks the warnings and ends the session at 0. |
 
 ## Brain-related observations (input for D1)
 - The persona is read once (`:1363-1380`) and only names weak and strong
@@ -55,5 +55,5 @@ hallucination source. Prompt ordering is deliberately cache-friendly.
   pre-built paper. Targeting happens in QP selection (D2), not here.
 
 ## Priority
-Fix soon: **1** (timing unit), **20** (no time limit), **2** (garble), **6** (dead tool costs latency).
+Fix soon: **1** (timing unit), **20** (no warnings, soft limit), **2** (garble), **6** (dead tool costs latency).
 With the refactor (D3): **5**, **9**, **14**, **15**.
