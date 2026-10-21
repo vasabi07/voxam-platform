@@ -38,6 +38,11 @@ def setup_indexes():
         "CREATE INDEX concept_doc_idx IF NOT EXISTS FOR (c:Concept) ON (c.doc_id)",
         "CREATE INDEX question_doc_idx IF NOT EXISTS FOR (q:Question) ON (q.doc_id)",
         "CREATE INDEX question_block_idx IF NOT EXISTS FOR (q:Question) ON (q.block_id)",
+        # Question -> passage is a property join (q.block_id = cb.block_id), used
+        # by mock_qp_agent and retrieval; without this the ContentBlock side scans.
+        "CREATE INDEX contentblock_block_idx IF NOT EXISTS FOR (cb:ContentBlock) ON (cb.block_id)",
+        "CREATE INDEX document_id_idx IF NOT EXISTS FOR (d:Document) ON (d.documentId)",
+        "CREATE INDEX user_id_idx IF NOT EXISTS FOR (u:User) ON (u.id)",
     ]
 
     with driver.session() as session:
