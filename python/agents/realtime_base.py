@@ -47,6 +47,18 @@ if not DEEPGRAM_API_KEY:
 # Initialize TTS clients
 dg_tts_client = AsyncDeepgramClient(api_key=DEEPGRAM_API_KEY)
 
+# Strong references to fire-and-forget turn tasks. asyncio only keeps weak
+# references, so an unreferenced task can be garbage-collected mid-turn.
+_turn_tasks: set[asyncio.Task] = set()
+
+
+def _spawn(coro) -> asyncio.Task:
+    task = asyncio.create_task(coro)
+    _turn_tasks.add(task)
+    task.add_done_callback(_turn_tasks.discard)
+    return task
+
+
 async def open_tts_ws() -> tuple[AsyncV1SocketClient, "Callable[[], Awaitable[None]]"]:
     """Open persistent Deepgram TTS WebSocket. Returns (ws, cleanup_fn)."""
     client = AsyncDeepgramClient(api_key=DEEPGRAM_API_KEY)
@@ -637,7 +649,7 @@ async def create_stt_handler(
                             transcript_buffer = []
 
                             print(f"📝 Complete transcript: '{full_transcript}'")
-                            asyncio.create_task(on_end_of_turn(full_transcript))
+                            _spawn(on_end_of_turn(full_transcript))
 
             def on_error(error) -> None:
                 print(f"❌ Deepgram Flux error: {error}")
@@ -834,7 +846,7 @@ async def create_stt_handler_with_prosody(
                             had_eager_eot = False
                             had_turn_resumed = False
 
-                            asyncio.create_task(on_end_of_turn(full_transcript, metadata))
+                            _spawn(on_end_of_turn(full_transcript, metadata))
 
             def on_error(error) -> None:
                 print(f"❌ Deepgram Flux error: {error}")
