@@ -17,7 +17,7 @@ Rules:
 | [01](01-exam-agent-and-voice.md) | Voice exam agent + LiveKit pipeline | Written 2026-10-22 |
 | [02](02-correction-agent.md) | Correction agent | Written 2026-10-22 |
 | [03](03-chat-rag.md) | Chat / RAG | Written 2026-10-22 |
-| 04 | Document ingestion | Planned |
+| [04](04-document-ingestion.md) | Document ingestion | Written 2026-10-22 |
 | 05 | Harnesses and evals | Planned (exam part is in 01 §5) |
 | 06 | Phone agent | Planned |
 | 07 | QP generators, learn agent, GK scraper | Planned (thin history) |
