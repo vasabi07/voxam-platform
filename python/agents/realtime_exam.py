@@ -703,6 +703,12 @@ async def start_exam_agent(
     last_processed = {"text": "", "time": 0.0}
     greeting_sent = False  # Track if greeting has been sent
     greeting_lock = asyncio.Lock()  # Prevent race between connect and first speech
+    # One turn at a time. Each STT EndOfTurn (and each option click) spawns a
+    # task; without this, two quick turns ran the graph concurrently on the
+    # same thread (overlapping replies, racing checkpoint writes). Barge-in
+    # still works: on_partial_speech stops TTS outside the lock, which lets
+    # the running turn finish and release it.
+    turn_lock = asyncio.Lock()
 
     # Local time warning state (avoids Redis get_state() after every turn)
     exam_start_ts = None  # Set when greeting completes
@@ -878,6 +884,11 @@ async def start_exam_agent(
         await process_complete_transcript_with_prosody(full_transcript, default_metadata)
 
     async def process_complete_transcript_with_prosody(full_transcript: str, metadata: TurnMetadata):
+        """Serialize turns; see turn_lock."""
+        async with turn_lock:
+            await _process_turn(full_transcript, metadata)
+
+    async def _process_turn(full_transcript: str, metadata: TurnMetadata):
         """
         Process complete user utterance with the exam agent using streaming.
         """
