@@ -107,6 +107,9 @@ type Report = {
         question_results?: QuestionResult[]
         questions_attempted?: number
         questions_correct?: number
+        marks_obtained?: number | null
+        max_marks?: number | null
+        questions_wrong?: number | null
         section_breakdown?: SectionBreakdown[]
         top_line_insight?: string
         passage_patterns?: Record<string, string>
@@ -151,6 +154,8 @@ function ClatResults({ report }: { report: Report }) {
     const total = report.reportJson?.questions_attempted ?? questions.length
     const pct = total > 0 ? Math.round((correct / total) * 100) : 0
     const duration = report.examSession.questionPaper.duration
+    const marks = report.reportJson?.marks_obtained ?? null
+    const maxMarks = report.reportJson?.max_marks ?? null
     const durationStr = duration >= 60 ? `${Math.floor(duration / 60)} min` : `${duration} s`
 
     const sections = useMemo(() => deriveSections(questions, report.reportJson?.section_breakdown), [questions, report.reportJson?.section_breakdown])
@@ -208,7 +213,9 @@ function ClatResults({ report }: { report: Report }) {
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-8">
                     {[
                         ["Correct", `${correct} / ${total}`, pct >= 60 ? "#34d399" : "#fbbf24"],
-                        ["Duration", durationStr, "#fbbf24"],
+                        marks != null && maxMarks != null
+                            ? ["Marks (-0.25)", `${marks} / ${maxMarks}`, marks > 0 ? "#fbbf24" : "#f87171"]
+                            : ["Duration", durationStr, "#fbbf24"],
                         ["Strongest", strongest?.section || "-", "#34d399"],
                         ["Weakest", weakest?.section || "-", "#f87171"],
                         ["Grade", report.grade, "#fbbf24"],

@@ -104,6 +104,12 @@ class CorrectionReport(BaseModel):
     passage_breakdowns: list[PassageBreakdown] = []
     concept_results: list[ConceptResult] = []
 
+    # CLAT marking scheme (+1 correct, -0.25 wrong, 0 skipped). Only set for
+    # CLAT text mocks, where correctness is computed server-side.
+    marks_obtained: Optional[float] = None
+    max_marks: Optional[float] = None
+    questions_wrong: Optional[int] = None
+
     # Meta
     generated_at: datetime = Field(default_factory=datetime.utcnow)
     model_used: str = "Kimi-K2-Thinking"
@@ -451,6 +457,35 @@ Return ONLY valid JSON matching this schema (no markdown code blocks):
 """
 
 
+# CLAT UG marking scheme.
+CLAT_MARKS_CORRECT = 1.0
+CLAT_MARKS_WRONG = -0.25
+
+# User-doc questions are labelled basic/intermediate/advanced; the curated
+# CLAT pool uses foundation instead of basic. Both map to `basic_score`.
+_DIFFICULTY_BUCKETS = {
+    "basic": "basic_score",
+    "foundation": "basic_score",
+    "intermediate": "intermediate_score",
+    "advanced": "advanced_score",
+}
+
+
+def _difficulty_scores(pairs: list[tuple[str, float]]) -> dict[str, Optional[float]]:
+    """Average (difficulty, score in 0-1) pairs into the report's three
+    difficulty fields, as percentages. Untested buckets are None so the UI
+    shows "Not tested" rather than 0%."""
+    buckets: dict[str, list[float]] = {}
+    for label, score in pairs:
+        field = _DIFFICULTY_BUCKETS.get((label or "").strip().lower())
+        if field:
+            buckets.setdefault(field, []).append(score)
+    return {
+        field: (round(sum(buckets[field]) / len(buckets[field]) * 100, 1) if field in buckets else None)
+        for field in ("basic_score", "intermediate_score", "advanced_score")
+    }
+
+
 def format_conversation(messages: list[dict]) -> str:
     """Format messages for the prompt."""
     lines = []
@@ -576,7 +611,7 @@ def _seed_text_report_from_attempts(
     qmap = {q.get("question_id"): q for q in input_data.questions}
     qres: list[dict] = []
     bloom_scores: dict[str, list[float]] = {}
-    diff_scores: dict[str, list[float]] = {}
+    diff_pairs: list[tuple[str, float]] = []
     concept_scores: dict[str, list[float]] = {}
 
     for att in scored_attempts:
@@ -600,9 +635,7 @@ def _seed_text_report_from_attempts(
         bl = (q.get("bloom_level") or "").lower()
         if bl:
             bloom_scores.setdefault(bl, []).append(att.score)
-        df = (q.get("difficulty") or "").lower()
-        if df:
-            diff_scores.setdefault(df, []).append(att.score)
+        diff_pairs.append((q.get("difficulty") or "", att.score))
         for c in q.get("tested_concepts") or []:
             concept_scores.setdefault(c, []).append(att.score)
 
@@ -617,16 +650,16 @@ def _seed_text_report_from_attempts(
         else:
             bloom[level] = None
 
-    diff_map = {}
-    for key in ("foundation", "intermediate", "advanced"):
-        if key in diff_scores:
-            diff_map[key] = round(sum(diff_scores[key]) / len(diff_scores[key]) * 100, 1)
-        else:
-            diff_map[key] = None
-    # Schema names "basic_score" for foundation
-    basic_score = diff_map.get("foundation") if "foundation" in diff_scores else (
-        diff_map.get("basic") if "basic" in diff_scores else None
-    )
+    difficulty = _difficulty_scores(diff_pairs)
+
+    marks: dict = {}
+    if input_data.exam_type.startswith("clat"):
+        n_wrong = sum(1 for a in scored_attempts if a.is_correct is False)
+        marks = {
+            "marks_obtained": round(n_correct * CLAT_MARKS_CORRECT + n_wrong * CLAT_MARKS_WRONG, 2),
+            "max_marks": len(scored_attempts) * CLAT_MARKS_CORRECT,
+            "questions_wrong": n_wrong,
+        }
 
     concept_results = [
         {
@@ -646,9 +679,8 @@ def _seed_text_report_from_attempts(
         "questions_attempted": attempted,
         "questions_correct": n_correct,
         "bloom_breakdown": bloom,
-        "basic_score": basic_score,
-        "intermediate_score": diff_map.get("intermediate"),
-        "advanced_score": diff_map.get("advanced"),
+        **difficulty,
+        **marks,
         "question_results": qres,
         "passage_breakdowns": [],  # LLM fills for CLAT
         "concept_results": concept_results,
@@ -853,35 +885,18 @@ def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
                     avg = sum(bloom_scores[level]) / len(bloom_scores[level]) * 100
                     setattr(report.bloom_breakdown, level, round(avg, 1))
 
-            # Recalculate difficulty breakdown
-            diff_scores: dict[str, list[float]] = {}
-            for qr in report.question_results:
-                diff_scores.setdefault(qr.difficulty.lower(), []).append(qr.score)
-            for key, attr in [("foundation", "basic_score"), ("intermediate", "intermediate_score"), ("advanced", "advanced_score")]:
-                if key in diff_scores:
-                    avg = sum(diff_scores[key]) / len(diff_scores[key]) * 100
-                    setattr(report, attr, round(avg, 1))
+        # Recalculate difficulty breakdown (untested levels come back None)
+        for attr, value in _difficulty_scores(
+            [(qr.difficulty, qr.score) for qr in report.question_results]
+        ).items():
+            setattr(report, attr, value)
 
-        # Post-process: null out untested bloom levels and difficulty scores
-        # so they show "Not tested" instead of a misleading 0%
-        tested_blooms = set()
-        tested_difficulties = set()
-        for qr in report.question_results:
-            if qr.bloom_level:
-                tested_blooms.add(qr.bloom_level.lower())
-            if qr.difficulty:
-                tested_difficulties.add(qr.difficulty.lower())
-
+        # Post-process: null out untested bloom levels so they show
+        # "Not tested" instead of a misleading 0%
+        tested_blooms = {qr.bloom_level.lower() for qr in report.question_results if qr.bloom_level}
         for level in ("remember", "understand", "apply", "analyze", "evaluate", "create"):
             if level not in tested_blooms:
                 setattr(report.bloom_breakdown, level, None)
-
-        if "basic" not in tested_difficulties:
-            report.basic_score = None
-        if "intermediate" not in tested_difficulties:
-            report.intermediate_score = None
-        if "advanced" not in tested_difficulties:
-            report.advanced_score = None
 
         return report
         
