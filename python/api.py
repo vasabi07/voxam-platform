@@ -3005,10 +3005,13 @@ def trigger_gk_scrape(
     user: dict = Depends(verify_token),
 ):
     """Manually trigger the GK scraper. Admin only."""
+    # Fail closed: with ADMIN_USER_ID unset, nobody is admin. (It used to be
+    # `if admin_id and ...`, which let every signed-in user trigger the
+    # paid scrape whenever the variable was missing.)
     admin_id = os.getenv("ADMIN_USER_ID")
     user_id = user.get("sub")
-    if admin_id and user_id != admin_id:
-        return {"success": False, "error": "Admin access required"}
+    if not admin_id or user_id != admin_id:
+        raise HTTPException(status_code=403, detail="Admin access required")
 
     try:
         from tasks.gk_scraper import run_daily_gk_scrape

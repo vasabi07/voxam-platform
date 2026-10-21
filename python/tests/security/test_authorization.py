@@ -211,3 +211,29 @@ class TestAuthenticationRequired:
         """Test that GET /topics requires authentication."""
         response = client.get("/topics?doc_id=doc-123")
         assert response.status_code == 403
+
+
+class TestAdminEndpoints:
+    """POST /admin/trigger-gk-scrape must fail closed."""
+
+    def test_rejects_when_admin_unset(self, authenticated_client, monkeypatch):
+        monkeypatch.delenv("ADMIN_USER_ID", raising=False)
+        with patch("tasks.gk_scraper.run_daily_gk_scrape") as task:
+            response = authenticated_client.post("/admin/trigger-gk-scrape")
+        assert response.status_code == 403
+        task.delay.assert_not_called()
+
+    def test_rejects_non_admin(self, authenticated_client, monkeypatch):
+        monkeypatch.setenv("ADMIN_USER_ID", "someone-else")
+        with patch("tasks.gk_scraper.run_daily_gk_scrape") as task:
+            response = authenticated_client.post("/admin/trigger-gk-scrape")
+        assert response.status_code == 403
+        task.delay.assert_not_called()
+
+    def test_allows_admin(self, authenticated_client, test_user_id, monkeypatch):
+        monkeypatch.setenv("ADMIN_USER_ID", test_user_id)
+        with patch("tasks.gk_scraper.run_daily_gk_scrape") as task:
+            task.delay.return_value = MagicMock(id="task-1")
+            response = authenticated_client.post("/admin/trigger-gk-scrape")
+        assert response.status_code == 200
+        assert response.json()["task_id"] == "task-1"
