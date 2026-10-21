@@ -852,6 +852,7 @@ async def ingest_local(request_data: IngestLocalRequest):
         supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
         
         if supabase_url and supabase_key:
+            from datetime import datetime, timezone
             from supabase import create_client
             from lib.supabase_client import with_updated_at
             supabase = create_client(supabase_url, supabase_key)
@@ -2786,7 +2787,8 @@ def get_daily_gk_nuggets(
         with driver.session() as session:
             # Resolve date
             if not date:
-                r = redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379/0"))
+                from redis import Redis
+                r = Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379/0"))
                 date = r.get("gk:latest_date")
                 if date:
                     date = date.decode() if isinstance(date, bytes) else date

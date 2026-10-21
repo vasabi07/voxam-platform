@@ -584,7 +584,7 @@ async def start_exam_agent(
                         deduct_voice_minutes(user_id, minutes, product)
                         print(f"💳 Deducted {minutes} minutes for abandoned session ({product})")
 
-                    supabase.table("ExamSession").update(with_updated_at({
+                    supabase.table("ExamSession").update(_with_updated_at2({
                         "creditsDeducted": True,
                     })).eq("id", session_id).execute()
                 else:
@@ -885,6 +885,12 @@ async def start_exam_agent(
 
         speech_active = False  # End-of-turn: speech is done
 
+        # Defined before any use: the interruption branch below reads state
+        # with it. It used to be assigned further down, which made `config`
+        # a local referenced before assignment, so an acknowledgment during
+        # TTS raised UnboundLocalError and the turn was silently dropped.
+        config = {"configurable": {"thread_id": thread_id}}
+
         try:
             if not full_transcript.strip():
                 print("⚠️ Empty transcript, skipping")
@@ -963,9 +969,6 @@ async def start_exam_agent(
                 else:
                     print(f"⚠️ Failed to preload questions for QP: {qp_id}")
                 first_invocation = False
-
-            # Configuration for checkpointer
-            config = {"configurable": {"thread_id": thread_id}}
 
             # Capture previous index before running the graph
             t_state_start = time_module.time()
