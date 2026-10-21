@@ -64,3 +64,11 @@ docs/CLAT/clat 1 to 193.pdf
 nextjs/public/Job Description - Report Generation.pdf
 python/VOXAM_CLAT_Blueprint.docx
 python/scripts/testbatch_analysis.pdf
+
+
+# Fine-tuning generated files
+finetuning/*.jsonl
+finetuning/proctor_lora_checkpoints/
+finetuning/proctor_lora_adapter/
+finetuning/proctor_merged/
+finetuning/proctor_gguf/
