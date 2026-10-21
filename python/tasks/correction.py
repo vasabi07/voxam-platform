@@ -255,7 +255,7 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
         # 6. Cleanup QP from Redis (after correction is done)
         r.delete(f"qp:{qp_id}:questions")
         r.delete(f"text_exam:{thread_id}:payload")
-        r.delete(f"text_exam:{thread_id}:progress")
+        r.delete(f"text_exam:{exam_id}:progress")  # progress is keyed by session id (= exam_id)
         print(f"✅ Cleaned up QP: {qp_id}")
 
         # 7. Update student mastery graph (after report saved + cleanup)
