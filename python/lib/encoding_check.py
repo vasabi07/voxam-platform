@@ -13,8 +13,11 @@ Features:
 """
 
 import re
-from typing import Dict, List, Optional
+from typing import TYPE_CHECKING, Dict, List, Optional
 import fitz
+
+if TYPE_CHECKING:  # only for the "httpx.AsyncClient" annotation below
+    import httpx
 
 
 # =============================================================================

@@ -188,7 +188,7 @@ bootstrap scripts. Everything else is in §6.
 | Correction | `agents/correction_agent.py`, `tasks/correction.py` | Report generation (Celery) |
 | Student graph | `services/mastery_service.py` | Mastery writes after correction; persona reads for the examiner and QP |
 | Chat | `agents/chat_agent.py`, `agents/chat_tools.py`, `retrieval.py`, `services/chat_thread_service.py` | Agentic RAG; hybrid vector + keyword search; thread persistence |
-| Ingestion | `ingestion_workflow.py` (4,600), `tasks/ingestion.py`, `r2.py`, `lib/content_detector.py`, `lib/encoding_check.py`, `lib/text_chunker.py` | Upload → Neo4j pipeline. **`ingest_document_fast` is the real path**; `ingest_document` is legacy |
+| Ingestion | `ingestion_workflow.py` (4,130), `tasks/ingestion.py`, `r2.py`, `lib/content_detector.py`, `lib/encoding_check.py`, `lib/text_chunker.py` | Upload → Neo4j pipeline via `IngestionPipeline.ingest_document_fast` (the legacy Unstructured path was archived) |
 | CLAT GK | `agents/gk_scraper_agent.py`, `tasks/gk_scraper.py`, `scripts/seed_gk_curriculum.py` | Daily current-affairs scrape (Celery beat) |
 | CLAT content | `scripts/clat_*_content_generator.py` + `scripts/clat_*_batch*.json`, `scripts/verify_clat_content.py` | Hand-curated passages → Neo4j (legal, english, logical, quant, GK) |
 | Setup | `scripts/setup_neo4j_indexes.py`, `setup_vector_index.py`, `scripts/seed_clat_beta.py` | Indexes; the CLAT beta voice paper |
@@ -287,26 +287,31 @@ flowchart TB
 
 ---
 
-## 6. Not on the live path (safe to ignore)
+## 6. Archived code (`python/archive/`)
 
-Nothing below is imported by the API, the Celery workers or the bootstrap
-scripts. **Recommendation: move it all to `python/archive/` in one commit**
-(nothing to rewrite; git history keeps it). Not done yet. Your call.
+On 2026-10-22 everything not on the live path was moved to
+`python/archive/` (88 files plus 8 dead definitions cut from
+`ingestion_workflow.py`), keeping relative paths. `python/archive/README.md`
+lists what each group was and how the cut was verified. Two tests keep it
+that way:
+- `tests/test_live_imports.py`: every live module imports, and nothing
+  outside `archive/` imports from it.
+- `tests/test_static_scope.py`: no function reads a local before
+  assigning it.
 
-| Group | Files | Why it's stale |
-|---|---|---|
-| Old ingestion pipelines | `gemini_ingestion.py`, `llama_ingestion.py`, `tasks/gemini_ingestion.py`, and in `ingestion_workflow.py` the methods `ingest_document` / `_extract_pdf_legacy` plus two unused functions | Experiments before the Mistral fast path; the Celery task calls `ingest_document_fast` |
-| Old learn voice agent | `agents/realtime_learn.py` | Replaced by `realtime_learn_streaming.py` |
-| Old chat agent | `agents/chat_agent_backup_copilotkit.py` | CopilotKit era; the chat is now `/chat/stream` |
-| Unused service | `services/sarvam.py` | Sarvam is called via the `sarvamai` SDK in `realtime_base.py` |
-| Root-level probes | `python/test_*.py` (about 30 files: TTS/LLM/OCR latency and quality probes), `verify_*.py` | One-off provider benchmarks, not pytest tests |
-| Agent-folder probes | `agents/test_*.py` (6 files) | Older harnesses; real tests are in `python/tests/` |
-| Model evaluations | `python/evaluation/` | OCR and LLM provider comparisons |
-| One-off scripts | `scripts/{audit_*,backfill_*,bench_*,probe_*,smoke_*,test_*,*_poc}.py`, `scripts/expand_clat_reference_db.py`, `scripts/rerun_beta_correction.py` | Migrations, audits and benchmarks already run |
-| Stale docs | `python/COPILOTKIT_CORRECT_SETUP.md`, `GRAPHRAG_IMPLEMENTATION.md`, `INGESTION_REMAINING_ISSUES.md`, `ISSUES.md`, `SCHEMA_REFERENCE.md`, `agents/*_ARCHITECTURE.md` | Written before later changes; this file and `CLAUDE.md` supersede them for orientation |
-| Stray files | `python/chapter1*`, `*.pdf`, `test_*.wav`, `tts_samples/`, `beta_correction_rerun.json` | Test inputs and outputs (mostly gitignored) |
+The main groups:
+- old ingestion pipelines (`gemini_ingestion.py`, `llama_ingestion.py`,
+  `tasks/gemini_ingestion.py`, and the legacy `ingest_document` path);
+- `agents/realtime_learn.py` and the CopilotKit-era chat agent;
+- `services/sarvam.py`;
+- about 30 root-level `test_*.py` provider probes, the `agents/test_*.py`
+  harnesses and `evaluation/`;
+- one-off scripts.
 
----
+Still in place but outdated: `python/COPILOTKIT_CORRECT_SETUP.md`,
+`GRAPHRAG_IMPLEMENTATION.md`, `INGESTION_REMAINING_ISSUES.md`, `ISSUES.md`,
+`SCHEMA_REFERENCE.md` and `agents/*_ARCHITECTURE.md`. This file and
+`CLAUDE.md` supersede them for orientation.
 
 ## 7. Running and testing
 - Local stack: `docs/local_setup.md` (Docker services + local Supabase +

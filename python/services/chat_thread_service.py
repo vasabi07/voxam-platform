@@ -12,7 +12,7 @@ The flow on every chat turn:
   5. If first turn, fire-and-forget LLM title gen.
 
 Invariant: ChatMessage.id == BaseMessage.id. Without this, every cold
-reopen duplicates history (validated by scripts/test_chat_rehydration.py).
+reopen duplicates history (validated by archive/scripts/test_chat_rehydration.py).
 """
 
 from __future__ import annotations

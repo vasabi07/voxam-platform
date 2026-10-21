@@ -29,3 +29,6 @@ voxam-*.json
 certs/
 content/
 *.pdf
+
+# Archived legacy code and experiments (not part of the app)
+archive/

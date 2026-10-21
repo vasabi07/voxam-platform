@@ -23,8 +23,8 @@ python/test_audio.wav
 python/test_*.wav
 
 # Test scripts (local experiments)
-python/test_sarvam_streaming.py
-python/test_together_orpheus.py
+python/archive/test_sarvam_streaming.py
+python/archive/test_together_orpheus.py
 
 # Test PDFs and extracted content
 python/*.pdf

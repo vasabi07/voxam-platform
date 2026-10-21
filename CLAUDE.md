@@ -7,6 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 > **Start with `docs/ARCHITECTURE.md`**: system diagram, the four main flows,
 > where the live code is, and which files are stale. Current status and plan:
 > `docs/task_board_2026-10.md`. Local stack: `docs/local_setup.md`.
+> Legacy and experimental code lives in `python/archive/` (not on the live
+> path, not imported; see its README). Don't build on it.
 
 VOXAM is an AI-powered educational examination platform that enables students to upload study materials, automatically generate question papers, take interactive voice-based exams with AI proctoring, and receive instant AI-driven feedback.
 
@@ -78,7 +80,7 @@ voxam/
     its TTFT marketing claims
   - gpt-4.1-mini hits 3.1s/4.5s/4.8s TTFB across summary/conceptual/factoid
     with 3/3 correct routing
-  See `python/scripts/probe_chat_tool_calling.py` for routing smoke test.
+  See `python/archive/scripts/probe_chat_tool_calling.py` for routing smoke test (archived 2026-10-22).
 - `correction_agent.py` - Post-exam evaluation and report generation
 
 ### Key Python Modules
@@ -96,7 +98,7 @@ voxam/
   Cold path (no user_id, or no prior history) preserves the original
   content-coverage-only selection. `/create-qp` plumbs `user_id` from the
   verified JWT into the state before invoking the workflow. Smoke test:
-  `scripts/smoke_qp_mastery_bias.py`.
+  `archive/scripts/smoke_qp_mastery_bias.py` (archived).
 - `services/mastery_service.py` - Per-user mastery graph. `HAS_MASTERY.last_seen`
   is stored as **date-only `YYYY-MM-DD`** (read paths pass it through Neo4j's
   `date()` function which rejects full ISO timestamps). All read-path Cypher
