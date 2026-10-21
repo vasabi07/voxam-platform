@@ -129,5 +129,5 @@ cat <<EOF
   MinIO console   http://localhost:9001 (minioadmin / minioadmin)
 
   Still needed in $PY_ENV: OPENAI_API_KEY, DEEPINFRA_API_KEY, DEEPGRAM_API_KEY
-  (plus GOOGLE_APPLICATION_CREDENTIALS for India TTS, MISTRAL_API_KEY for uploads).
+  (plus MISTRAL_API_KEY for uploads, SARVAM_API_KEY for Tamil/Hindi voice).
 EOF

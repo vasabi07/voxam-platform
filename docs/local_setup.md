@@ -16,7 +16,7 @@ run end to end**. The first boot is the test, and the steps marked
 | MinIO (stands in for R2) | `docker-compose.dev.yml` | S3 `localhost:9000`, console `:9001` |
 | FastAPI + voice agents, Celery workers (correction, ingestion), beat | host, `scripts/dev_processes.sh` | `localhost:8000` |
 | Next.js | host, `pnpm dev` | `localhost:3000` |
-| OpenAI, DeepInfra, Deepgram, Google TTS, Mistral | cloud | your keys |
+| OpenAI, DeepInfra, Deepgram, Mistral (Sarvam for Indic voice) | cloud | your keys |
 
 **Why the backend isn't in Docker:** the voice agent runs inside the API
 process and does WebRTC with LiveKit. LiveKit advertises `127.0.0.1`, and

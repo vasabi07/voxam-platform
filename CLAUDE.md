@@ -9,6 +9,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 > `docs/task_board_2026-10.md`. Local stack: `docs/local_setup.md`.
 > Legacy and experimental code lives in `python/archive/` (not on the live
 > path, not imported; see its README). Don't build on it.
+>
+> **Decisions are recorded in `docs/decisions/`** (one file per decision,
+> index in its README). Whenever a technical or product decision is made
+> (a model or provider picked, an approach rejected, a design accepted),
+> add a record from `docs/decisions/TEMPLATE.md` with the options and the
+> evidence, and add it to the index. Never rewrite an accepted record;
+> supersede it with a new one.
 
 VOXAM is an AI-powered educational examination platform that enables students to upload study materials, automatically generate question papers, take interactive voice-based exams with AI proctoring, and receive instant AI-driven feedback.
 
@@ -65,7 +72,7 @@ voxam/
 - **R2 (Cloudflare)**: Document file storage
 
 ### Python Agents (`python/agents/`)
-- `realtime.py` - LiveKit voice agent (Deepgram STT, Google/Deepgram TTS)
+- `realtime_exam.py` / `realtime_base.py` - LiveKit voice agent (Deepgram Flux STT + Aura TTS for English, Sarvam for Indic; see docs/decisions/0006)
 - `exam_agent.py` - LangGraph exam proctor (EXAM mode strict, LEARN mode interactive)
 - `chat_agent.py` - Agentic RAG with query rewriting and hybrid search. LLM is
   swappable via `CHAT_LLM_PROVIDER` env (presets: `openai-mini` (default),
@@ -234,7 +241,7 @@ redis-server          # Redis for caching and Celery
 ### Python (`python/.env`)
 - `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` - LiveKit credentials
 - `DEEPGRAM_API_KEY` - Speech-to-text
-- `GOOGLE_APPLICATION_CREDENTIALS` - Google Cloud TTS
+- `GOOGLE_APPLICATION_CREDENTIALS` - not used by the live voice path (Google TTS was removed 2026-02-17); only `tests/test_intermediate_livekit.py` needs it
 - `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` - Graph database
 - `REDIS_URI` - Redis connection
 - `OPENAI_API_KEY` - Embeddings and LLM
@@ -262,9 +269,8 @@ redis-server          # Redis for caching and Celery
 - `EXAM` - Strict proctoring, no hints, timed
 - `LEARN` - Interactive, hints allowed, exploratory
 
-### TTS Region Support
-- `india` - Google Cloud TTS (Neural2 voices)
-- `global` - Deepgram Aura (faster for international users)
+### TTS routing
+TTS is routed by **language**, not region: English uses Deepgram Aura (WebSocket, REST fallback); Tamil/Hindi/Telugu use Sarvam Bulbul. The `region` argument is kept for backward compatibility only. See `docs/decisions/0006-speech-stack.md`.
 
 ## Prisma Schema Notes
 

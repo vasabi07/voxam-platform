@@ -3,6 +3,8 @@
 A map for getting back into the codebase. Read this first, then follow the
 "start reading here" list. Updated 2026-10-21 on `portfolio/backend-fixes`.
 How to run everything locally is in `docs/local_setup.md`.
+Why things are built this way (options tried, numbers, trade-offs):
+`docs/decisions/`.
 
 VOXAM is an exam platform with two products on one codebase:
 - **CLAT** (law entrance prep): a **voice exam**, where an AI examiner reads
@@ -45,7 +47,7 @@ flowchart LR
     RD[("Redis Stack<br/>QP cache · checkpoints · Celery")]
     S3[("MinIO / R2<br/>uploaded files, figures")]
     LK["LiveKit<br/>WebRTC audio"]
-    AI["AI APIs<br/>OpenAI · DeepInfra (Kimi) · Deepgram<br/>Google TTS · Mistral OCR · Sarvam"]
+    AI["AI APIs<br/>OpenAI · DeepInfra (Kimi) · Deepgram<br/>Mistral OCR · Sarvam"]
 
     UI --> SA --> PG
     UI -->|"JWT (Supabase, ES256)"| EP
@@ -182,7 +184,7 @@ bootstrap scripts. Everything else is in §6.
 | API | `api.py` (3,060) | All REST endpoints, auth dependency, agent spawning |
 | Auth / money | `security.py`, `credits.py` | ES256 JWT via JWKS; per-product entitlements and deductions |
 | Voice exam | `agents/realtime_exam.py`, `agents/exam_agent.py`, `agents/guardrails.py`, `services/exam_keyterms.py` | Live session; LangGraph examiner; output guardrails; STT keyterm boosting per question |
-| Voice plumbing | `agents/realtime_base.py`, `lib/tts_queue.py`, `lib/math_to_speech.py`, `lib/voice_optimizer.py` | Deepgram/Sarvam STT, Deepgram/Google/Sarvam TTS, LiveKit helpers, interruption handling |
+| Voice plumbing | `agents/realtime_base.py`, `lib/tts_queue.py`, `lib/math_to_speech.py`, `lib/voice_optimizer.py` | Deepgram Flux / Sarvam STT, Deepgram Aura / Sarvam TTS, LiveKit helpers, interruption handling |
 | Learn (voice tutor) | `agents/realtime_learn_streaming.py`, `agents/learn_agent.py`, `agents/learn_session_summary.py`, `lp_agent.py` | Conversational tutor over your documents; session summary |
 | Question papers | `mock_qp_agent.py` (CLAT mock), `qp_agent.py` (workspace/voice) | Two separate generators on purpose |
 | Correction | `agents/correction_agent.py`, `tasks/correction.py` | Report generation (Celery) |
