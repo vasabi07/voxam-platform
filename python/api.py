@@ -1627,8 +1627,10 @@ async def text_exam_submit(request_data: TextExamSubmitRequest, user: dict = Dep
 
         # Determine exam_type. CLAT mock papers carry passage_id on every
         # question (set by mock_qp_agent and curated content). Anything
-        # else is treated as "general" (workspace text exams).
-        exam_type = "clat_legal_reasoning" if any(q.get("passage_id") for q in questions) else "general"
+        # else is treated as "general" (workspace text exams). Mocks span
+        # all sections, so they are not "clat_legal_reasoning"; each
+        # question carries its own `section`.
+        exam_type = "clat_mock" if any(q.get("passage_id") for q in questions) else "general"
 
         # Write the structured payload that
         # `tasks.correction.run_correction` reads before the LangGraph

@@ -130,11 +130,23 @@ const BLOOM_LEVELS = [
     { key: "create", label: "Create", description: "Produce new or original work" },
 ]
 
+const SECTION_LABELS: Record<string, string> = {
+    english_language: "English",
+    current_affairs_gk: "Current Affairs & GK",
+    legal_reasoning: "Legal Reasoning",
+    logical_reasoning: "Logical Reasoning",
+    quantitative: "Quantitative Techniques",
+}
+
+function sectionLabel(key: string): string {
+    return SECTION_LABELS[key] ?? key
+}
+
 function deriveSections(questions: QuestionResult[], provided?: SectionBreakdown[]): SectionBreakdown[] {
     if (provided && provided.length > 0) return provided
     const map = new Map<string, { correct: number; total: number }>()
     for (const q of questions) {
-        const sec = q.section ?? "General"
+        const sec = sectionLabel(q.section ?? "legal_reasoning")
         if (!map.has(sec)) map.set(sec, { correct: 0, total: 0 })
         const s = map.get(sec)!
         s.total++
@@ -196,7 +208,7 @@ function ClatResults({ report }: { report: Report }) {
                             {new Date().toLocaleDateString("en-IN", { month: "short", day: "numeric" })} · {durationStr}
                         </span>
                         <h1 className="text-[28px] md:text-[40px] font-semibold tracking-tight leading-tight mt-1.5" style={clash}>
-                            Legal Reasoning <span className="text-amber-400">· debrief</span>
+                            {sections.length > 1 ? "CLAT Mock" : (sections[0]?.section ?? "Legal Reasoning")} <span className="text-amber-400">· debrief</span>
                         </h1>
                     </div>
                     <div className="text-right mt-4 md:mt-0">

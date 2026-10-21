@@ -155,3 +155,27 @@ class TestMasteryScoreMap:
         questions = [{"question_id": "a"}, {"question_id": "b"}]
         m = build_score_map(questions, [{"score": 0.5}, {"question_index": 9, "score": 1.0}])
         assert m["a"]["score"] == 0.5 and m["b"]["score"] == 1.0
+
+
+class TestPromptQuestions:
+    def test_passage_sent_once(self):
+        passage = "A long passage. " * 50
+        qs = [
+            {**_mcq(f"q{i}", "A", "foundation"), "section": "english",
+             "passage_id": "p1", "passage_text": passage, "context": passage}
+            for i in range(5)
+        ]
+        out = ca._questions_json_for_prompt(qs)
+        assert out.count("A long passage.") == 50  # one copy, not ten
+        data = json.loads(out)
+        assert list(data["passages"]) == ["p1"]
+        assert [q["question_index"] for q in data["questions"]] == [0, 1, 2, 3, 4]
+        assert "passage_text" not in data["questions"][0]
+
+    def test_section_copied_to_results(self):
+        inp = TestTextCorrectionMarks()._input("clat_mock")
+        for q, sec in zip(inp.questions, ["english", "english", "legal_reasoning", "quant"]):
+            q["section"] = sec
+        with patch.object(ca, "llm", _stub_llm({})):
+            report = ca.generate_correction_report(inp)
+        assert [qr.section for qr in report.question_results] == ["english", "english", "legal_reasoning", "quant"]

@@ -41,6 +41,7 @@ class BloomBreakdown(BaseModel):
 class QuestionResult(BaseModel):
     question_index: int = Field(description="0-based position in the questions list (Question 1 is 0)")
     question_text: str
+    section: Optional[str] = None  # CLAT mock section (english, legal_reasoning, ...); set server-side
     bloom_level: str
     difficulty: str
     user_answer_summary: str
@@ -153,7 +154,7 @@ class CorrectionInput(BaseModel):
     user_id: str
     thread_id: str
     mode: str = "exam"
-    exam_type: str = "general"  # "general" or "clat_legal_reasoning"
+    exam_type: str = "general"  # "general", "clat_legal_reasoning" (voice) or "clat_mock" (text)
     interface: str = "voice"   # "voice" or "text" — drives prompt selection + grading path
     questions: list[dict]  # From QP in Redis
     messages: list[dict] = []   # From conversation — voice path only
@@ -341,6 +342,8 @@ is qualitative: explain, cluster, and recommend.
 {student_profile}
 
 ## EXAM QUESTIONS (with correct answers + key_points)
+Passages (if any) appear once under `passages`, keyed by `passage_id`.
+`question_index` is 0-based and is the index to use in `question_results`.
 ```json
 {questions_json}
 ```
@@ -404,6 +407,9 @@ Each question's metadata includes `section`, `passage_id`,
 `difficulty`, and `correct_answer`.
 
 ## EXAM QUESTIONS
+`passages` holds each passage once, keyed by `passage_id`; each entry in
+`questions` points at its passage by `passage_id`. `question_index` is
+0-based and is the index to use in `question_results`.
 ```json
 {questions_json}
 ```
@@ -609,6 +615,37 @@ def _compute_text_attempt_scores(
     return out
 
 
+_PASSAGE_FIELDS = ("context", "passage_text", "image_key", "image_url")
+
+
+def _questions_json_for_prompt(questions: list[dict]) -> str:
+    """Questions for the text-mode prompt, with each passage sent once.
+
+    Mock questions repeat their passage in both `context` and
+    `passage_text`, so a 120-question mock would send every passage about
+    ten times. Here passages go in a separate map keyed by `passage_id`
+    and questions keep only the id, plus an explicit 0-based
+    `question_index`.
+    """
+    passages: dict[str, dict] = {}
+    slim: list[dict] = []
+    for i, q in enumerate(questions):
+        pid = q.get("passage_id")
+        if pid and pid not in passages:
+            passages[pid] = {
+                "section": q.get("section"),
+                "chapter": q.get("passage_chapter"),
+                "title": q.get("passage_section"),
+                "text": q.get("passage_text") or q.get("context") or "",
+            }
+        item = {k: v for k, v in q.items() if k not in _PASSAGE_FIELDS}
+        if not pid and q.get("context"):
+            item["context"] = q["context"]
+        item["question_index"] = i
+        slim.append(item)
+    return json.dumps({"passages": passages, "questions": slim}, indent=2, default=str)
+
+
 def _format_text_attempts(attempts: list[TextAttempt]) -> str:
     """Compact JSON dump of attempts for the LLM prompt. We drop None
     fields so behavioural-signal columns the runner didn't fill in
@@ -642,6 +679,7 @@ def _seed_text_report_from_attempts(
         qres.append({
             "question_index": att.question_index,
             "question_text": q.get("text", ""),
+            "section": q.get("section"),
             "bloom_level": q.get("bloom_level", ""),
             "difficulty": q.get("difficulty", ""),
             "user_answer_summary": (
@@ -742,7 +780,7 @@ def _generate_text_correction(input_data: CorrectionInput) -> CorrectionReport:
 
     prompt = prompt_template.format(
         student_profile=student_profile,
-        questions_json=json.dumps(input_data.questions, indent=2, default=str),
+        questions_json=_questions_json_for_prompt(input_data.questions),
         attempts_json=_format_text_attempts(scored),
         output_schema=json.dumps(output_schema, indent=2),
     )
