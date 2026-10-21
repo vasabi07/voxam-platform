@@ -1127,6 +1127,22 @@ async def start_exam_agent(
                     )
                     logger.info("Guardrail patched AI message in state")
 
+                # Speech-only fallback: if LLM detected the option from voice,
+                # strip the [DETECTED: X] prefix and send answer_registered to frontend.
+                # Runs before the passage-transition branch below, which speaks
+                # final_response and returns early; otherwise the prefix was
+                # read aloud ("detected B").
+                import re as _re
+                if final_response:
+                    _det_match = _re.match(r'\[DETECTED:\s*([A-D])\]\s*', final_response)
+                    if _det_match:
+                        _detected_opt = _det_match.group(1)
+                        final_response = _re.sub(r'\[DETECTED:\s*[A-D]\]\s*', '', final_response)
+                        _q_num = prev_state.values.get("current_index", 0) + 1 if prev_state and prev_state.values else 0
+                        await send_data_message(room, "answer_registered", "",
+                            selected_option=_detected_opt, question_number=_q_num)
+                        print(f"🖱️ LLM detected option {_detected_opt} from voice — sent to frontend")
+
                 # Send pending question data now that LLM response is ready
                 # (syncs frontend question card with agent speech)
                 if pending_question_data:
@@ -1164,19 +1180,6 @@ async def start_exam_agent(
                     else:
                         # Same passage or no passage — send question data immediately
                         await send_question_data(room, q, idx, total)
-
-                # Speech-only fallback: if LLM detected the option from voice,
-                # strip the [DETECTED: X] prefix and send answer_registered to frontend
-                import re as _re
-                if final_response:
-                    _det_match = _re.match(r'\[DETECTED:\s*([A-D])\]\s*', final_response)
-                    if _det_match:
-                        _detected_opt = _det_match.group(1)
-                        final_response = _re.sub(r'\[DETECTED:\s*[A-D]\]\s*', '', final_response)
-                        _q_num = prev_state.values.get("current_index", 0) + 1 if prev_state and prev_state.values else 0
-                        await send_data_message(room, "answer_registered", "",
-                            selected_option=_detected_opt, question_number=_q_num)
-                        print(f"🖱️ LLM detected option {_detected_opt} from voice — sent to frontend")
 
                 # Send probe text to frontend for subtitle display
                 # (probe = agent response that's not a question presentation)
