@@ -1195,9 +1195,16 @@ def cleanup_session(state: LearnState) -> LearnState:
             from supabase import create_client
 
             supabase = create_client(supabase_url, supabase_key)
-            supabase.table("LearnSession").insert({
+            # id and lpId are NOT NULL with no database default (Prisma fills
+            # @default(uuid()) client-side), and the conversational flow has
+            # no Learn Pack, so both must be set here or the insert fails.
+            import uuid
+            from datetime import datetime, timezone
+            supabase.table("LearnSession").upsert({
+                "id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"learn-session:{thread_id}")),  # stable across reruns
                 "threadId": thread_id,
-                "lpId": lp_id,
+                "lpId": lp_id or "conversational",
+                "completedAt": datetime.now(timezone.utc).isoformat(),
                 "documentId": doc_id,
                 "userId": user_id,
                 "title": summary.session_title,
@@ -1211,7 +1218,7 @@ def cleanup_session(state: LearnState) -> LearnState:
                 "messageCount": summary.message_count,
                 "summaryJson": summary.model_dump_json(),
                 "status": "COMPLETED",
-            }).execute()
+            }, on_conflict="threadId").execute()
             print(f"LearnSession saved to Postgres: {thread_id}")
 
     except Exception as e:
