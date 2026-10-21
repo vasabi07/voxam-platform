@@ -1,0 +1,80 @@
+{
+  "_about": "Golden retrieval queries for the freshly-ingested Class 10 Biology Ch.6 'Control and Coordination' (doc_id=biology-ch6-controlcoord, 7 chunks). Tests whether the LLM-generated context prefix helps on paraphrased / synonym / cross-section queries that don't lexically match the chunk text. Uses user-scoped retrieval to filter to just this one doc.",
+  "corpus": {
+    "doc_id": "biology-ch6-controlcoord",
+    "title": "Class 10 Biology Chapter 6 — Control and Coordination",
+    "user_id": "harness-test-user"
+  },
+  "queries": [
+    {
+      "id": "b01_reflex_direct",
+      "query": "How does the reflex arc work and what is its pathway?",
+      "must_contain_keywords": ["reflex", "spinal cord"],
+      "must_cite_sections": ["reflex"],
+      "topic": "Direct lexical match — easy baseline"
+    },
+    {
+      "id": "b02_plant_hormones_direct",
+      "query": "Which plant hormones control growth?",
+      "must_contain_keywords": ["auxin", "gibberellin"],
+      "must_cite_sections": ["plant"],
+      "topic": "Direct match (auxin/gibberellin in text)"
+    },
+    {
+      "id": "b03_sensitive_plant_direct",
+      "query": "How do sensitive plants move when touched?",
+      "must_contain_keywords": ["leaves", "touch"],
+      "must_cite_sections": ["plant"],
+      "topic": "Direct match"
+    },
+    {
+      "id": "b04_paraphrased_quick_withdrawal",
+      "query": "Mechanism behind quick automatic withdrawal of hand from a hot object",
+      "must_contain_keywords": ["reflex", "flame"],
+      "must_cite_sections": ["reflex"],
+      "topic": "Paraphrased — query says 'hot object' but text says 'flame'/'fire'"
+    },
+    {
+      "id": "b05_paraphrased_endocrine",
+      "query": "Disorders caused by abnormal hormone secretion in humans",
+      "must_contain_keywords": ["goitre"],
+      "must_cite_sections": [],
+      "topic": "Paraphrased — query says 'disorders' / 'abnormal secretion', text uses 'goitre' / 'dwarfism' / 'iodine deficiency'. Prefix says 'conditions like goitre, dwarfism' — semantic bridge."
+    },
+    {
+      "id": "b06_paraphrased_phytohormones",
+      "query": "Phytochemicals that regulate elongation and bending in plants",
+      "must_contain_keywords": ["auxin"],
+      "must_cite_sections": ["plant"],
+      "topic": "Paraphrased — 'phytochemicals' is more technical synonym for plant hormones; prefix mentions 'hormones like auxin and gibberellin'"
+    },
+    {
+      "id": "b07_paraphrased_involuntary",
+      "query": "Body functions that happen without conscious thought",
+      "must_contain_keywords": ["involuntary"],
+      "must_cite_sections": ["reflex"],
+      "topic": "Paraphrased — 'without conscious thought' for 'involuntary'; prefix mentions 'involuntary actions'"
+    },
+    {
+      "id": "b08_paraphrased_brainstem",
+      "query": "Which part of the brain regulates heartbeat and breathing?",
+      "must_contain_keywords": ["medulla"],
+      "must_cite_sections": ["reflex"],
+      "topic": "Paraphrased — query says 'regulates heartbeat'; chunk text says 'salivation, heartbeat... controlled automatically by mid-brain and hind-brain, particularly the medulla'"
+    },
+    {
+      "id": "b09_paraphrased_chemical_signaling",
+      "query": "How do plants communicate internally without a nervous system?",
+      "must_contain_keywords": ["chemical", "hormones"],
+      "must_cite_sections": ["plant"],
+      "topic": "Paraphrased — 'communicate internally' for 'chemical communication'; prefix says 'use chemical signals... for internal communication and coordination'"
+    },
+    {
+      "id": "b10_paraphrased_growth_proportion",
+      "query": "Why does the human body maintain proportions during childhood growth?",
+      "must_contain_keywords": ["growth"],
+      "must_cite_sections": [],
+      "topic": "Paraphrased — query asks about 'maintaining proportions'; chunk 5 has 'we do not grow fingers on our faces' — vivid phrasing the prefix surfaces as 'regulate growth and development'"
+    }
+  ]
+}

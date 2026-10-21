@@ -18,7 +18,7 @@ and couldn't catch. Per-agent results are in `01`-`04` and `06`.
   That made agent behaviour testable in seconds instead of a live call.
 - Two failures of process: a harness that flagged a regression on Apr 20
   wasn't gating anything, and most of the eval code and reports were
-  **gitignored**, so the evidence wasn't in the repo.
+  **gitignored**, so the evidence wasn't in the repo (fixed 2026-10-22).
 
 ## 1. Timeline
 Dates are commit dates; for the gitignored `tests/eval/` files they're file
@@ -71,9 +71,11 @@ swept in:
 - the **golden query sets**;
 - every report cited by the chat and exam docs.
 
-Being fixed alongside this doc: track the harness code and golden sets,
-plus the specific reports the decision and evolution docs cite, after a
-secret scan.
+**Fixed 2026-10-22:** the harness code and golden sets are tracked; new
+reports stay ignored by default, and the runs cited in `docs/decisions/`
+and `docs/evolution/` are let through (8 TTFB runs, the latest retrieval
+A/B, 3 chat-agent runs, the model comparison, and all 87 exam session
+reports). All 114 files were secret-scanned first (no hits).
 
 ## 4. What's missing
 - **A gate.** Run the CLAT and replay harnesses (text-only, about a minute

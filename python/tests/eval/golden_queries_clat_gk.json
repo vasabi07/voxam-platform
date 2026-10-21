@@ -1,0 +1,161 @@
+{
+  "_about": "Golden retrieval queries for the CLAT GK Collection corpus (doc_id=clat-gk-collection, ~194 blocks). Each entry pins keyword/section expectations the retrieval should hit. The 'anaphoric' entries pair a vague follow-up against a resolved version so we can quantify the lift from Stage 2 (tool description engineering).",
+  "corpus": {
+    "doc_id": "clat-gk-collection",
+    "title": "CLAT GK Collection",
+    "user_id": null
+  },
+  "queries": [
+    {
+      "id": "q01_padma_awards",
+      "query": "When were the Padma Awards instituted and what categories do they have?",
+      "must_contain_keywords": ["padma", "1954"],
+      "must_cite_sections": ["padma"],
+      "topic": "Padma Awards / civilian honours"
+    },
+    {
+      "id": "q02_icj_vs_icc",
+      "query": "What is the difference between ICJ and ICC in terms of who they prosecute?",
+      "must_contain_keywords": ["icj", "icc", "states", "individuals"],
+      "must_cite_sections": ["icj", "icc"],
+      "topic": "International tribunals"
+    },
+    {
+      "id": "q03_pocso_marriage",
+      "query": "Does marriage shield an accused from POCSO charges according to Delhi HC?",
+      "must_contain_keywords": ["pocso", "marriage", "delhi"],
+      "must_cite_sections": ["pocso"],
+      "topic": "Child protection law"
+    },
+    {
+      "id": "q04_dhan_jee_pandey",
+      "query": "What was the Dhan Jee Pandey vs State of Bihar criminal appeal about?",
+      "must_contain_keywords": ["dhan jee", "bihar"],
+      "must_cite_sections": ["bihar", "state liability"],
+      "topic": "Criminal appeal"
+    },
+    {
+      "id": "q05_devaswom",
+      "query": "What did the Kerala High Court order about Devaswom finances?",
+      "must_contain_keywords": ["kerala", "devaswom", "temple"],
+      "must_cite_sections": ["devaswom"],
+      "topic": "Kerala HC ruling"
+    },
+    {
+      "id": "q06_education_state_list",
+      "query": "Why are parties asking to move education from the Concurrent List to the State List?",
+      "must_contain_keywords": ["education", "state list", "concurrent"],
+      "must_cite_sections": ["education"],
+      "topic": "Education policy shift"
+    },
+    {
+      "id": "q07_aiadmk_crop_loan",
+      "query": "What is the AIADMK's electoral promise on crop loans for Tamil Nadu farmers?",
+      "must_contain_keywords": ["aiadmk", "crop loan", "tamil nadu"],
+      "must_cite_sections": ["crop loan"],
+      "topic": "Tamil Nadu electoral promise"
+    },
+    {
+      "id": "q08_women_quota",
+      "query": "What is the proposed amendment to the women-quota clause in the poll code?",
+      "must_contain_keywords": ["women", "quota", "poll code"],
+      "must_cite_sections": ["women"],
+      "topic": "Election law amendment"
+    },
+    {
+      "id": "q09_dvac_appointment",
+      "query": "Who was appointed as the DVAC in-charge by the Home Secretary?",
+      "must_contain_keywords": ["durai kumar", "dvac"],
+      "must_cite_sections": ["dvac"],
+      "topic": "Bureaucratic appointment"
+    },
+    {
+      "id": "q10_seafood_exporters",
+      "query": "What support package did the Centre announce for seafood exporters?",
+      "must_contain_keywords": ["seafood", "exporters"],
+      "must_cite_sections": ["seafood"],
+      "topic": "Trade policy"
+    },
+    {
+      "id": "q11_anaphoric_vague",
+      "query": "What about its jurisdiction compared to the other one?",
+      "must_contain_keywords": ["icj", "icc", "jurisdiction"],
+      "must_cite_sections": ["icj"],
+      "topic": "Anaphoric reference - vague query (worst case for raw retrieval)",
+      "anaphora_pair_id": "q11_anaphoric"
+    },
+    {
+      "id": "q11_anaphoric_resolved",
+      "query": "ICJ jurisdiction compared to ICC: which adjudicates states vs individuals?",
+      "must_contain_keywords": ["icj", "icc", "jurisdiction"],
+      "must_cite_sections": ["icj"],
+      "topic": "Anaphoric reference - LLM-resolved query (Stage 2 expected behavior)",
+      "anaphora_pair_id": "q11_anaphoric"
+    },
+    {
+      "id": "q12_pronoun_vague",
+      "query": "Tell me more about it",
+      "must_contain_keywords": ["devaswom", "kerala"],
+      "must_cite_sections": ["devaswom"],
+      "topic": "Pronoun-only follow-up after Devaswom (worst case)",
+      "anaphora_pair_id": "q12_pronoun"
+    },
+    {
+      "id": "q12_pronoun_resolved",
+      "query": "Detailed mechanism of the Kerala HC's Devaswom finance reform order",
+      "must_contain_keywords": ["devaswom", "kerala"],
+      "must_cite_sections": ["devaswom"],
+      "topic": "Pronoun-only follow-up resolved",
+      "anaphora_pair_id": "q12_pronoun"
+    },
+    {
+      "id": "q13_paraphrased_civilian_honour",
+      "query": "Indian government's annual civilian honour system, its tiers and origin year",
+      "must_contain_keywords": ["padma", "1954"],
+      "must_cite_sections": ["padma"],
+      "topic": "Paraphrased: doesn't say 'Padma Awards' anywhere — needs context prefix to match"
+    },
+    {
+      "id": "q14_paraphrased_un_court",
+      "query": "Which UN judicial body adjudicates inter-state disputes versus prosecuting individuals?",
+      "must_contain_keywords": ["icj", "states"],
+      "must_cite_sections": ["icj"],
+      "topic": "Paraphrased: 'inter-state disputes' instead of 'states' — semantic-only match"
+    },
+    {
+      "id": "q15_paraphrased_dairy_farmer",
+      "query": "Smallholder challenging the operating rules of a milk cooperative society in court",
+      "must_contain_keywords": ["dairy", "cooperative"],
+      "must_cite_sections": ["dairy"],
+      "topic": "Paraphrased: 'milk cooperative' for dairy, 'operating rules' for bylaws"
+    },
+    {
+      "id": "q16_paraphrased_temple_finance",
+      "query": "High Court intervention to digitize temple board financial records to prevent leakage",
+      "must_contain_keywords": ["devaswom", "kerala"],
+      "must_cite_sections": ["devaswom"],
+      "topic": "Paraphrased: 'temple board' instead of 'Devaswom', 'digitize' instead of 'digital overhaul'"
+    },
+    {
+      "id": "q17_paraphrased_minor_protection",
+      "query": "Court ruling that subsequent matrimony does not exempt sexual offenders against minors from prosecution",
+      "must_contain_keywords": ["pocso", "marriage"],
+      "must_cite_sections": ["pocso"],
+      "topic": "Paraphrased: 'subsequent matrimony' for marriage, 'sexual offenders against minors' for POCSO"
+    },
+    {
+      "id": "q18_paraphrased_state_subject",
+      "query": "Movement to transfer schooling from joint federal-state authority to exclusive state authority",
+      "must_contain_keywords": ["education", "state"],
+      "must_cite_sections": ["education"],
+      "topic": "Paraphrased: 'joint federal-state' for Concurrent, 'schooling' for education"
+    },
+    {
+      "id": "q19_paraphrased_loan_waiver",
+      "query": "Tamil opposition party's pre-poll pledge to write off agriculturalists' debts",
+      "must_contain_keywords": ["aiadmk", "loan"],
+      "must_cite_sections": ["loan"],
+      "topic": "Paraphrased: 'opposition party' for AIADMK, 'agriculturalists' debts' for crop loans"
+    }
+  ]
+}

@@ -1,0 +1,1489 @@
+{
+  "timestamp": "20260502_095729",
+  "variants_summary": {
+    "baseline": {
+      "n": 10,
+      "keyword_recall_mean": 0.95,
+      "section_recall_mean": 0.9,
+      "latency_p50_ms": 1136.9,
+      "latency_p95_ms": 1495.0,
+      "latency_mean_ms": 1233.1
+    },
+    "reranked": {
+      "n": 10,
+      "keyword_recall_mean": 0.9,
+      "section_recall_mean": 0.9,
+      "latency_p50_ms": 1688.8,
+      "latency_p95_ms": 1816.2,
+      "latency_mean_ms": 1679.8
+    },
+    "ctx_only": {
+      "n": 10,
+      "keyword_recall_mean": 0.95,
+      "section_recall_mean": 0.9,
+      "latency_p50_ms": 1181.6,
+      "latency_p95_ms": 1341.2,
+      "latency_mean_ms": 1213.3
+    },
+    "both": {
+      "n": 10,
+      "keyword_recall_mean": 0.9,
+      "section_recall_mean": 0.9,
+      "latency_p50_ms": 1637.4,
+      "latency_p95_ms": 2993.1,
+      "latency_mean_ms": 4868.3
+    }
+  },
+  "by_query": {
+    "b01_reflex_direct": {
+      "query": "How does the reflex arc work and what is its pathway?",
+      "by_variant": {
+        "baseline": {
+          "latency_ms": 1723.8,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "reflex",
+              "spinal cord"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 3
+          },
+          "n_sources": 3,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            }
+          ],
+          "error": null
+        },
+        "reranked": {
+          "latency_ms": 1816.2,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "reflex",
+              "spinal cord"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 1,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            }
+          ],
+          "error": null
+        },
+        "ctx_only": {
+          "latency_ms": 1081.2,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "reflex",
+              "spinal cord"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 3
+          },
+          "n_sources": 3,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            }
+          ],
+          "error": null
+        },
+        "both": {
+          "latency_ms": 32779.8,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "reflex",
+              "spinal cord"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 1,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            }
+          ],
+          "error": null
+        }
+      }
+    },
+    "b02_plant_hormones_direct": {
+      "query": "Which plant hormones control growth?",
+      "by_variant": {
+        "baseline": {
+          "latency_ms": 1225.8,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "auxin",
+              "gibberellin"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 10,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            }
+          ],
+          "error": null
+        },
+        "reranked": {
+          "latency_ms": 1752.5,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "auxin",
+              "gibberellin"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 10,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            }
+          ],
+          "error": null
+        },
+        "ctx_only": {
+          "latency_ms": 1175.3,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "auxin",
+              "gibberellin"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 10,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            }
+          ],
+          "error": null
+        },
+        "both": {
+          "latency_ms": 1656.5,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "auxin",
+              "gibberellin"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 10,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            }
+          ],
+          "error": null
+        }
+      }
+    },
+    "b03_sensitive_plant_direct": {
+      "query": "How do sensitive plants move when touched?",
+      "by_variant": {
+        "baseline": {
+          "latency_ms": 1140.5,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "leaves",
+              "touch"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 7,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        },
+        "reranked": {
+          "latency_ms": 1769.0,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "leaves",
+              "touch"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 7,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            }
+          ],
+          "error": null
+        },
+        "ctx_only": {
+          "latency_ms": 1506.6,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "leaves",
+              "touch"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 7,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        },
+        "both": {
+          "latency_ms": 1737.4,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "leaves",
+              "touch"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 7,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            }
+          ],
+          "error": null
+        }
+      }
+    },
+    "b04_paraphrased_quick_withdrawal": {
+      "query": "Mechanism behind quick automatic withdrawal of hand from a hot object",
+      "by_variant": {
+        "baseline": {
+          "latency_ms": 1089.1,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "reflex",
+              "flame"
+            ],
+            "missing_keywords": [],
+            "section_recall": 0.0,
+            "section_hits": [],
+            "missing_sections": [
+              "reflex"
+            ],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            }
+          ],
+          "error": null
+        },
+        "reranked": {
+          "latency_ms": 1564.0,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "reflex",
+              "flame"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            }
+          ],
+          "error": null
+        },
+        "ctx_only": {
+          "latency_ms": 1210.3,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "reflex",
+              "flame"
+            ],
+            "missing_keywords": [],
+            "section_recall": 0.0,
+            "section_hits": [],
+            "missing_sections": [
+              "reflex"
+            ],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            }
+          ],
+          "error": null
+        },
+        "both": {
+          "latency_ms": 1551.7,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "reflex",
+              "flame"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            }
+          ],
+          "error": null
+        }
+      }
+    },
+    "b05_paraphrased_endocrine": {
+      "query": "Disorders caused by abnormal hormone secretion in humans",
+      "by_variant": {
+        "baseline": {
+          "latency_ms": 1238.9,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "goitre"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 11,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        },
+        "reranked": {
+          "latency_ms": 1502.2,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "goitre"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 11,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        },
+        "ctx_only": {
+          "latency_ms": 1077.0,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "goitre"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 11,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        },
+        "both": {
+          "latency_ms": 1502.8,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "goitre"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 11,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        }
+      }
+    },
+    "b06_paraphrased_phytohormones": {
+      "query": "Phytochemicals that regulate elongation and bending in plants",
+      "by_variant": {
+        "baseline": {
+          "latency_ms": 1100.3,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "auxin"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 7,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            }
+          ],
+          "error": null
+        },
+        "reranked": {
+          "latency_ms": 1728.4,
+          "deterministic": {
+            "keyword_recall": 0.0,
+            "found_keywords": [],
+            "missing_keywords": [
+              "auxin"
+            ],
+            "section_recall": 0.0,
+            "section_hits": [],
+            "missing_sections": [
+              "plant"
+            ],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 1,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            }
+          ],
+          "error": null
+        },
+        "ctx_only": {
+          "latency_ms": 1341.2,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "auxin"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 7,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            }
+          ],
+          "error": null
+        },
+        "both": {
+          "latency_ms": 2993.1,
+          "deterministic": {
+            "keyword_recall": 0.0,
+            "found_keywords": [],
+            "missing_keywords": [
+              "auxin"
+            ],
+            "section_recall": 0.0,
+            "section_hits": [],
+            "missing_sections": [
+              "plant"
+            ],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 1,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            }
+          ],
+          "error": null
+        }
+      }
+    },
+    "b07_paraphrased_involuntary": {
+      "query": "Body functions that happen without conscious thought",
+      "by_variant": {
+        "baseline": {
+          "latency_ms": 1087.2,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "involuntary"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            }
+          ],
+          "error": null
+        },
+        "reranked": {
+          "latency_ms": 1425.1,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "involuntary"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            }
+          ],
+          "error": null
+        },
+        "ctx_only": {
+          "latency_ms": 1260.7,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "involuntary"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            }
+          ],
+          "error": null
+        },
+        "both": {
+          "latency_ms": 1526.8,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "involuntary"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            }
+          ],
+          "error": null
+        }
+      }
+    },
+    "b08_paraphrased_brainstem": {
+      "query": "Which part of the brain regulates heartbeat and breathing?",
+      "by_variant": {
+        "baseline": {
+          "latency_ms": 1133.3,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "medulla"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            }
+          ],
+          "error": null
+        },
+        "reranked": {
+          "latency_ms": 1649.2,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "medulla"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            }
+          ],
+          "error": null
+        },
+        "ctx_only": {
+          "latency_ms": 1187.9,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "medulla"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 2
+          },
+          "n_sources": 2,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 3,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            }
+          ],
+          "error": null
+        },
+        "both": {
+          "latency_ms": 1747.5,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "medulla"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "reflex"
+            ],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            }
+          ],
+          "error": null
+        }
+      }
+    },
+    "b09_paraphrased_chemical_signaling": {
+      "query": "How do plants communicate internally without a nervous system?",
+      "by_variant": {
+        "baseline": {
+          "latency_ms": 1495.0,
+          "deterministic": {
+            "keyword_recall": 0.5,
+            "found_keywords": [
+              "chemical"
+            ],
+            "missing_keywords": [
+              "hormones"
+            ],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 3
+          },
+          "n_sources": 3,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 1,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            }
+          ],
+          "error": null
+        },
+        "reranked": {
+          "latency_ms": 1481.4,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "chemical",
+              "hormones"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 10,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        },
+        "ctx_only": {
+          "latency_ms": 1119.0,
+          "deterministic": {
+            "keyword_recall": 0.5,
+            "found_keywords": [
+              "chemical"
+            ],
+            "missing_keywords": [
+              "hormones"
+            ],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 3
+          },
+          "n_sources": 3,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Reflex Arc",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 5,
+              "title": "[CONTEXT] This chunk discusses involuntary actions and refle...",
+              "excerpt": "[CONTEXT] This chunk discusses involuntary actions and reflexes, explaining how some responses like salivation and heartbeat are controlled automatica..."
+            },
+            {
+              "rank": 2,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Introduction to Control and Coordination",
+              "chapter": "Chapter 1: Control and Coordination",
+              "page": 1,
+              "title": "Control and...",
+              "excerpt": "Science\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living o..."
+            },
+            {
+              "rank": 3,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Phototropism in Plants",
+              "chapter": "Chapter 3: Other Aspects of Control and Coordination",
+              "page": 1,
+              "title": "[CONTEXT] This chunk contains review questions on control an...",
+              "excerpt": "[CONTEXT] This chunk contains review questions on control and coordination in plants and animals, focusing on phototropism, reflex actions, and nervou..."
+            }
+          ],
+          "error": null
+        },
+        "both": {
+          "latency_ms": 1569.3,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "chemical",
+              "hormones"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [
+              "plant"
+            ],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 10,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        }
+      }
+    },
+    "b10_paraphrased_growth_proportion": {
+      "query": "Why does the human body maintain proportions during childhood growth?",
+      "by_variant": {
+        "baseline": {
+          "latency_ms": 1097.5,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "growth"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 11,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        },
+        "reranked": {
+          "latency_ms": 2110.4,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "growth"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 11,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        },
+        "ctx_only": {
+          "latency_ms": 1173.5,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "growth"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 11,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        },
+        "both": {
+          "latency_ms": 1618.3,
+          "deterministic": {
+            "keyword_recall": 1.0,
+            "found_keywords": [
+              "growth"
+            ],
+            "missing_keywords": [],
+            "section_recall": 1.0,
+            "section_hits": [],
+            "missing_sections": [],
+            "n_sources": 1
+          },
+          "n_sources": 1,
+          "sources": [
+            {
+              "rank": 1,
+              "doc_id": "biology-ch6-controlcoord",
+              "section": "Plant Movement and Response",
+              "chapter": "Chapter 2: Control and Coordination in Plants",
+              "page": 11,
+              "title": "What happens? Firstly, the leaves of the sensitive plant mov...",
+              "excerpt": "What happens? Firstly, the leaves of the sensitive plant move very quickly in response to touch.\n\nReprint 2025-26\n\nControl and Coordination\n\n[Page 105..."
+            }
+          ],
+          "error": null
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,675 @@
+{
+  "timestamp": "20260503_112638",
+  "provider": "openai-mini",
+  "user_uuid": "00000000-0000-4000-8000-000000000001",
+  "doc_id": "biology-ch6-controlcoord",
+  "scenarios": [
+    {
+      "id": "s01_reflex_arc",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Reflex arc: receptor \u2192 sensory neuron \u2192 spinal cord (relay neuron) \u2192 motor neuron \u2192 effector. Spinal cord makes the decision, not the brain \u2014 that's why reflexes are fast.",
+      "error": null,
+      "turns": [
+        {
+          "user": "What is a reflex action and how does the reflex arc work? Explain the path of the nerve impulse.",
+          "assistant": "A reflex action is an automatic, quick response to a stimulus without conscious thought. For example, pulling your hand back immediately when you touch something hot is a reflex action. It happens without you thinking about it because it is a protective mechanism to prevent injury.\n\nThe reflex arc is the pathway through which this reflex action occurs. It provides a direct connection between the sensory input and the motor output, allowing a rapid response. The reflex arc typically involves the following sequence:\n\n1. A stimulus (like touching a hot object) activates sensory receptors in the skin.\n2. Sensory neurons carry the nerve impulse from the receptors to the spinal cord.\n3. In the spinal cord, the sensory neuron connects with a relay neuron (or interneuron).\n4. The relay neuron transmits the impulse to a motor neuron.\n5. The motor neuron carries the impulse to the effector, which is usually a muscle.\n6. The muscle contracts and pulls the hand away from the hot object.\n\nThis pathway bypasses the brain for immediate response, although the information is simultaneously sent to the brain for awareness. The reflex arc is formed mainly in the spinal cord, making the response faster than if the signal had to travel to the brain and back.\n\nThe nerve impulse travels as an electrical signal along the neurons. It starts at the dendrites of the sensory neuron, moves through the cell body and axon to the spinal cord, passes through the relay neuron to the motor neuron, and finally reaches the muscle, causing contraction.\n\nThis rapid reflex action is crucial for survival, as it protects the body from harm by enabling quick reactions without the delay of conscious thought.\n\n<!-- SOURCES: [{\"page\":3,\"page_end\":4,\"title\":\"[CONTEXT] This chunk introduces reflex actions as automatic,...\",\"doc_id\":\"biology-ch6-controlcoord\",\"doc_title\":\"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"},{\"page\":1,\"page_end\":3,\"title\":\"[CONTEXT] This chunk explains how the nervous system detects...\",\"doc_id\":\"biology-ch6-controlcoord\",\"doc_title\":\"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents_concept",
+              "args": {
+                "query": "reflex action and reflex arc mechanism and path of nerve impulse in reflex arc"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 3,
+              "page_end": 4,
+              "title": "[CONTEXT] This chunk introduces reflex actions as automatic,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 6,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk explains how nervous tissue triggers mu...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 1,
+              "page_end": 3,
+              "title": "[CONTEXT] This chunk explains how the nervous system detects...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 4,
+              "page_end": 6,
+              "title": "[CONTEXT] This chunk explains the role of the brain and spin...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            }
+          ],
+          "latency_ms": 6543.6
+        }
+      ]
+    },
+    {
+      "id": "s02_phototropism",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Auxin causes phototropism. Auxin diffuses to the shaded side of the shoot, causing cells there to elongate more, which bends the shoot toward light.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Which plant hormone causes phototropism, and how does it work?",
+          "assistant": "The plant hormone that causes phototropism is auxin. Auxin is synthesized at the shoot tip of the plant. When light comes from one side of the plant, auxin diffuses towards the shaded side of the shoot. The higher concentration of auxin on the shady side stimulates the cells there to grow longer. As a result, the shoot bends towards the light source, causing the plant to exhibit phototropism.\n\nThis directional growth helps the plant maximize light absorption for photosynthesis. Thus, auxin plays a key role in enabling the plant to grow towards light by unevenly promoting cell elongation on the side away from the light.\n\n<!-- SOURCES: [{\"page\": 7, \"page_end\": 9, \"title\": \"[CONTEXT] This chunk explains how plants like pea plants use...\", \"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "plant hormone causing phototropism and its mechanism"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 7,
+              "page_end": 9,
+              "title": "[CONTEXT] This chunk explains how plants like pea plants use...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 1 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:7-9]\n[CONTEXT] This chunk explains how plants like pea plants use tendrils to climb by responding to touch, and how plant parts grow directionally in response to environmental stimuli such as light and gravity. Found in Class 10 Biology, Chapter 6.2.2, it introduces concepts like tendril sensitivity, directional growth, and phototropism through a simple experiment.\n\nSome plants like the pea plant climb up other plants or fences by means of tendrils. These tendrils are sensitive to touch. When they come in contact with any support, the part of the tendril in contact with the object does not grow as rapidly as the part of the tendril away from the object. This causes the tendril to circle around the object and thus cling to it. "
+            }
+          ],
+          "latency_ms": 3416.8
+        }
+      ]
+    },
+    {
+      "id": "s03_no_nervous_system",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Plants use chemical communication (hormones) instead of electrical impulses. They don't have specialized nervous tissue \u2014 instead, plant hormones like auxin and gibberellin act as growth regulators.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Why don't plants need a nervous system to coordinate their responses?",
+          "assistant": "Plants do not need a nervous system to coordinate their responses because they have other mechanisms to respond to stimuli. Unlike animals, plants do not have a nervous system or muscles. Instead, they respond to stimuli through two types of movements: one that does not involve growth (like the sensitive plant folding its leaves quickly when touched) and another that involves directional growth (such as roots growing downward and stems growing upward).\n\nPlants use chemical signals called hormones for coordination and control. For example, when plants detect light, a hormone called auxin helps cells grow longer on the side away from the light, causing the plant to bend towards the light. Other hormones like gibberellins promote stem growth, cytokinins promote cell division, and abscisic acid inhibits growth.\n\nThese chemical signals diffuse throughout the plant and influence cells in different parts, allowing plants to coordinate growth and responses to environmental stimuli without the need for a nervous system. This chemical communication is slower than the electrical impulses used by animals but can reach all cells in the plant body steadily and persistently.\n\nIn summary, plants coordinate their responses through growth movements and chemical signals (hormones), not through a nervous system like animals.\n\n<!-- SOURCES: [{\"page\":6,\"page_end\":7,\"title\":\"This chunk explains how plants respond to stimuli without a nervous system\",\"doc_id\":\"biology-ch6-controlcoord\"},{\"page\":7,\"page_end\":9,\"title\":\"This chunk explains how plants like pea plants use tendrils to climb by responding to touch\",\"doc_id\":\"biology-ch6-controlcoord\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "plants coordination without nervous system"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 6,
+              "page_end": 7,
+              "title": "[CONTEXT] This chunk explains how plants respond to stimuli ...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:6-7]\n[CONTEXT] This chunk explains how plants respond to stimuli without a nervous system, using the sensitive plant and seedling growth as examples. It is from Chapter 6.2 on Coordination in Plants in Class 10 Biology. Key concepts include plant movement, growth-dependent and growth-independent responses, and stimuli response.\n\nAnimals have a nervous system for controlling and coordinating the activities of the body. But plants have neither a nervous system nor muscles. So, how do they respond to stimuli? When we touch the leaves of a chhui-mui (the 'sensitive' or 'touch-me-not' plant of the Mimosa family), they begin to fold up and droop. When a seed germinates, the root goes down, the stem comes up into the air. What happen"
+            },
+            {
+              "page": 7,
+              "page_end": 9,
+              "title": "[CONTEXT] This chunk explains how plants like pea plants use...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:6-7]\n[CONTEXT] This chunk explains how plants respond to stimuli without a nervous system, using the sensitive plant and seedling growth as examples. It is from Chapter 6.2 on Coordination in Plants in Class 10 Biology. Key concepts include plant movement, growth-dependent and growth-independent responses, and stimuli response.\n\nAnimals have a nervous system for controlling and coordinating the activities of the body. But plants have neither a nervous system nor muscles. So, how do they respond to stimuli? When we touch the leaves of a chhui-mui (the 'sensitive' or 'touch-me-not' plant of the Mimosa family), they begin to fold up and droop. When a seed germinates, the root goes down, the stem comes up into the air. What happen"
+            },
+            {
+              "page": 4,
+              "page_end": 6,
+              "title": "[CONTEXT] This chunk explains the role of the brain and spin...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:6-7]\n[CONTEXT] This chunk explains how plants respond to stimuli without a nervous system, using the sensitive plant and seedling growth as examples. It is from Chapter 6.2 on Coordination in Plants in Class 10 Biology. Key concepts include plant movement, growth-dependent and growth-independent responses, and stimuli response.\n\nAnimals have a nervous system for controlling and coordinating the activities of the body. But plants have neither a nervous system nor muscles. So, how do they respond to stimuli? When we touch the leaves of a chhui-mui (the 'sensitive' or 'touch-me-not' plant of the Mimosa family), they begin to fold up and droop. When a seed germinates, the root goes down, the stem comes up into the air. What happen"
+            }
+          ],
+          "latency_ms": 5088.2
+        }
+      ]
+    },
+    {
+      "id": "s04_voluntary_vs_involuntary",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Voluntary actions are controlled by the conscious brain (fore-brain, motor cortex). Involuntary actions like heartbeat, breathing, salivation are controlled by mid-brain and hind-brain (medulla). Reflex actions are also involuntary but are routed through the spinal cord.",
+      "error": null,
+      "turns": [
+        {
+          "user": "What's the difference between voluntary and involuntary actions in our body?",
+          "assistant": "Voluntary actions are those movements or actions that we consciously decide to perform. These actions involve thinking and decision-making processes that happen in the brain, particularly in the fore-brain. Examples include writing, talking, moving a chair, or clapping. The brain sends messages to voluntary muscles to carry out these actions.\n\nInvoluntary actions, on the other hand, occur without conscious thought or control. These actions are automatic and are controlled by parts of the brain such as the mid-brain and hind-brain, especially the medulla in the hind-brain. Examples include the heartbeat, breathing, salivation, and reflex actions like the mouth watering when we see food.\n\nIn summary:\n- Voluntary actions are conscious and controlled by the fore-brain.\n- Involuntary actions are unconscious and controlled by the mid-brain and hind-brain.\n\nAdditionally, voluntary muscles are involved in voluntary actions, while involuntary muscles carry out involuntary actions.\n\n<!-- SOURCES: [{\"page\":4,\"page_end\":6,\"title\":\"Class 10 Biology \u2014 Chapter 6: Control and Coordination\",\"doc_id\":\"biology-ch6-controlcoord\",\"doc_title\":\"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents_concept",
+              "args": {
+                "query": "difference between voluntary actions and involuntary actions in our body"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 4,
+              "page_end": 6,
+              "title": "[CONTEXT] This chunk explains the role of the brain and spin...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 2 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:4-6]\n[CONTEXT] This chunk explains the role of the brain and spinal cord in coordination, emphasizing voluntary actions and the division of the nervous system. It is from Section 6.1.2 of Chapter 6 in Class 10 Biology. Key concepts include the central and peripheral nervous systems, voluntary actions, and the fore-brain, mid-brain, and hind-brain.\n\nIs reflex action the only function of the spinal cord? Obviously not, since we know that we are thinking beings. Spinal cord is made up of nerves which supply information to think about. Thinking involves more complex mechanisms and neural connections. These are concentrated in the brain, which is the main coordinating centre of the body. The brain and spinal cord constitute the cen"
+            },
+            {
+              "page": 6,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk explains how nervous tissue triggers mu...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 2 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:4-6]\n[CONTEXT] This chunk explains the role of the brain and spinal cord in coordination, emphasizing voluntary actions and the division of the nervous system. It is from Section 6.1.2 of Chapter 6 in Class 10 Biology. Key concepts include the central and peripheral nervous systems, voluntary actions, and the fore-brain, mid-brain, and hind-brain.\n\nIs reflex action the only function of the spinal cord? Obviously not, since we know that we are thinking beings. Spinal cord is made up of nerves which supply information to think about. Thinking involves more complex mechanisms and neural connections. These are concentrated in the brain, which is the main coordinating centre of the body. The brain and spinal cord constitute the cen"
+            }
+          ],
+          "latency_ms": 3944.4
+        }
+      ]
+    },
+    {
+      "id": "s05_brainstem_function",
+      "kind": "single_turn",
+      "ground_truth_anchor": "The medulla (in the hind-brain). It controls involuntary actions like heartbeat, blood pressure, salivation, and vomiting.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Which part of the brain controls heartbeat and breathing?",
+          "assistant": "The part of the brain that controls heartbeat and breathing is the medulla, which is located in the hind-brain. The medulla is responsible for many involuntary actions, including regulating heartbeat, breathing, blood pressure, salivation, and vomiting. These actions happen without conscious control, meaning we do not have to think about them for them to occur.\n\nAdditionally, the medulla is part of the hind-brain, which together with the mid-brain controls many involuntary actions essential for survival.\n\n<!-- SOURCES: [{\"page\":4,\"page_end\":6,\"title\":\"[CONTEXT] This chunk explains the role of the brain and spin...\",\"doc_id\":\"biology-ch6-controlcoord\",\"doc_title\":\"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "part of the brain that controls heartbeat and breathing"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 4,
+              "page_end": 6,
+              "title": "[CONTEXT] This chunk explains the role of the brain and spin...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 2 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:4-6]\n[CONTEXT] This chunk explains the role of the brain and spinal cord in coordination, emphasizing voluntary actions and the division of the nervous system. It is from Section 6.1.2 of Chapter 6 in Class 10 Biology. Key concepts include the central and peripheral nervous systems, voluntary actions, and the fore-brain, mid-brain, and hind-brain.\n\nIs reflex action the only function of the spinal cord? Obviously not, since we know that we are thinking beings. Spinal cord is made up of nerves which supply information to think about. Thinking involves more complex mechanisms and neural connections. These are concentrated in the brain, which is the main coordinating centre of the body. The brain and spinal cord constitute the cen"
+            },
+            {
+              "page": 10,
+              "page_end": 13,
+              "title": "[CONTEXT] This chunk explains how hormones like adrenaline e...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 2 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:4-6]\n[CONTEXT] This chunk explains the role of the brain and spinal cord in coordination, emphasizing voluntary actions and the division of the nervous system. It is from Section 6.1.2 of Chapter 6 in Class 10 Biology. Key concepts include the central and peripheral nervous systems, voluntary actions, and the fore-brain, mid-brain, and hind-brain.\n\nIs reflex action the only function of the spinal cord? Obviously not, since we know that we are thinking beings. Spinal cord is made up of nerves which supply information to think about. Thinking involves more complex mechanisms and neural connections. These are concentrated in the brain, which is the main coordinating centre of the body. The brain and spinal cord constitute the cen"
+            }
+          ],
+          "latency_ms": 5007.9
+        }
+      ]
+    },
+    {
+      "id": "s06_goitre",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Goitre is the swelling of the thyroid gland in the neck, caused by iodine deficiency. The thyroid needs iodine to make thyroxin, which regulates metabolism.",
+      "error": null,
+      "turns": [
+        {
+          "user": "What is goitre and what causes it?",
+          "assistant": "Goitre is a condition characterized by a swollen neck due to the enlargement of the thyroid gland. It is caused by a deficiency of iodine in the diet. Iodine is essential for the thyroid gland to produce the hormone thyroxin, which regulates carbohydrate, protein, and fat metabolism in the body to provide the best balance for growth. When there is insufficient iodine, the thyroid gland cannot make enough thyroxin, leading to the development of goitre.\n\nThus, the main cause of goitre is iodine deficiency in the diet, and consuming iodised salt is advisable to prevent this condition.\n\n<!-- SOURCES: [{\"page\":10,\"page_end\":13,\"title\":\"[CONTEXT] This chunk explains how hormones like adrenaline enable widespread, coordinated body responses to stress, using squirrels as an example.\",\"doc_id\":\"biology-ch6-controlcoord\",\"doc_title\":\"Class 10 Biology \\u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "goitre and its causes"
+              }
+            },
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "goitre"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 7,
+              "page_end": 9,
+              "title": "[CONTEXT] This chunk explains how plants like pea plants use...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 1 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:10-13]\n[CONTEXT] This chunk explains how hormones like adrenaline enable widespread, coordinated body responses to stress, using squirrels as an example. It appears in Section 6.3 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include hormonal signaling, adrenaline, adrenal glands, and fight-or-flight response.\n\nHow are such chemical, or hormonal, means of information transmission used in animals? What do some animals, for instance squirrels, experience when they are in a scary situation? Their bodies have to prepare for either fighting or running away. Both are very complicated activities that will use a great deal of energy in controlled ways. Many different tissue types will be used and their act"
+            },
+            {
+              "page": 10,
+              "page_end": 13,
+              "title": "[CONTEXT] This chunk explains how hormones like adrenaline e...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 1 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:10-13]\n[CONTEXT] This chunk explains how hormones like adrenaline enable widespread, coordinated body responses to stress, using squirrels as an example. It appears in Section 6.3 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include hormonal signaling, adrenaline, adrenal glands, and fight-or-flight response.\n\nHow are such chemical, or hormonal, means of information transmission used in animals? What do some animals, for instance squirrels, experience when they are in a scary situation? Their bodies have to prepare for either fighting or running away. Both are very complicated activities that will use a great deal of energy in controlled ways. Many different tissue types will be used and their act"
+            }
+          ],
+          "latency_ms": 4441.8
+        }
+      ]
+    },
+    {
+      "id": "s07_sensitive_plant",
+      "kind": "single_turn",
+      "ground_truth_anchor": "The leaves fold up and droop quickly (within seconds) when touched. This is NOT growth movement \u2014 it's caused by changes in turgor pressure (water content) in special cells at the leaf base.",
+      "error": null,
+      "turns": [
+        {
+          "user": "How do sensitive plants like the touch-me-not (Mimosa) respond when touched?",
+          "assistant": "Sensitive plants like the touch-me-not (Mimosa) respond to touch by quickly folding their leaves and drooping. This movement is not due to growth but happens rapidly in response to the stimulus of touch. Since plants do not have a nervous system or muscles, they use electrical-chemical signals to communicate the touch stimulus from the point of contact to other parts of the plant.\n\nThe actual movement happens at a point different from where the plant is touched, indicating that information about the touch is transmitted within the plant cells. Instead of muscle cells, plant cells change their shape by altering the amount of water inside them. Cells swell or shrink due to water movement, causing the leaves to fold.\n\nThus, the sensitive plant's rapid leaf movement is a growth-independent response facilitated by electrical-chemical communication and changes in cell turgor pressure (water content).\n\n<!-- SOURCES: [{\"page\": 6, \"page_end\": 7, \"title\": \"[CONTEXT] This chunk explains how plants respond to stimuli ...\", \"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}, {\"page\": 7, \"page_end\": null, \"title\": \"[CONTEXT] This chunk discusses how sensitive plants respond ...\", \"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "response of sensitive plants like touch-me-not Mimosa when touched"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 6,
+              "page_end": 7,
+              "title": "[CONTEXT] This chunk explains how plants respond to stimuli ...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:6-7]\n[CONTEXT] This chunk explains how plants respond to stimuli without a nervous system, using the sensitive plant and seedling growth as examples. It is from Chapter 6.2 on Coordination in Plants in Class 10 Biology. Key concepts include plant movement, growth-dependent and growth-independent responses, and stimuli response.\n\nAnimals have a nervous system for controlling and coordinating the activities of the body. But plants have neither a nervous system nor muscles. So, how do they respond to stimuli? When we touch the leaves of a chhui-mui (the 'sensitive' or 'touch-me-not' plant of the Mimosa family), they begin to fold up and droop. When a seed germinates, the root goes down, the stem comes up into the air. What happen"
+            },
+            {
+              "page": 7,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk discusses how sensitive plants respond ...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:6-7]\n[CONTEXT] This chunk explains how plants respond to stimuli without a nervous system, using the sensitive plant and seedling growth as examples. It is from Chapter 6.2 on Coordination in Plants in Class 10 Biology. Key concepts include plant movement, growth-dependent and growth-independent responses, and stimuli response.\n\nAnimals have a nervous system for controlling and coordinating the activities of the body. But plants have neither a nervous system nor muscles. So, how do they respond to stimuli? When we touch the leaves of a chhui-mui (the 'sensitive' or 'touch-me-not' plant of the Mimosa family), they begin to fold up and droop. When a seed germinates, the root goes down, the stem comes up into the air. What happen"
+            },
+            {
+              "page": 7,
+              "page_end": 9,
+              "title": "[CONTEXT] This chunk explains how plants like pea plants use...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:6-7]\n[CONTEXT] This chunk explains how plants respond to stimuli without a nervous system, using the sensitive plant and seedling growth as examples. It is from Chapter 6.2 on Coordination in Plants in Class 10 Biology. Key concepts include plant movement, growth-dependent and growth-independent responses, and stimuli response.\n\nAnimals have a nervous system for controlling and coordinating the activities of the body. But plants have neither a nervous system nor muscles. So, how do they respond to stimuli? When we touch the leaves of a chhui-mui (the 'sensitive' or 'touch-me-not' plant of the Mimosa family), they begin to fold up and droop. When a seed germinates, the root goes down, the stem comes up into the air. What happen"
+            },
+            {
+              "page": 3,
+              "page_end": 4,
+              "title": "[CONTEXT] This chunk introduces reflex actions as automatic,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:6-7]\n[CONTEXT] This chunk explains how plants respond to stimuli without a nervous system, using the sensitive plant and seedling growth as examples. It is from Chapter 6.2 on Coordination in Plants in Class 10 Biology. Key concepts include plant movement, growth-dependent and growth-independent responses, and stimuli response.\n\nAnimals have a nervous system for controlling and coordinating the activities of the body. But plants have neither a nervous system nor muscles. So, how do they respond to stimuli? When we touch the leaves of a chhui-mui (the 'sensitive' or 'touch-me-not' plant of the Mimosa family), they begin to fold up and droop. When a seed germinates, the root goes down, the stem comes up into the air. What happen"
+            }
+          ],
+          "latency_ms": 4537.9
+        }
+      ]
+    },
+    {
+      "id": "s08_synapse",
+      "kind": "single_turn",
+      "ground_truth_anchor": "A synapse is the gap between two neurons. The electrical impulse triggers release of chemical neurotransmitters at the axon end of one neuron, which cross the gap and start a new electrical impulse in the dendrite of the next neuron.",
+      "error": null,
+      "turns": [
+        {
+          "user": "What is a synapse and how does information cross it?",
+          "assistant": "A synapse is the small gap or junction between two neurons or between a neuron and another cell (such as a muscle or gland cell). It is at this gap that the transmission of information occurs from one neuron to the next or from a neuron to an effector cell.\n\nInformation crosses the synapse through the following process:\n- An electrical impulse (nerve impulse) travels along the axon of a neuron to its end.\n- When the impulse reaches the end of the axon, it triggers the release of certain chemicals called neurotransmitters.\n- These chemicals cross the synaptic gap to the dendrite of the next neuron or the target cell.\n- The neurotransmitters initiate a similar electrical impulse in the receiving neuron or stimulate the muscle or gland cell to respond.\n\nThus, the synapse allows the conversion of an electrical signal into a chemical signal and then back into an electrical signal for onward transmission or action.\n\nThis process is essential for the nervous system to detect stimuli, process information, and coordinate responses throughout the body.\n\n<!-- SOURCES: [{\"page\":1,\"page_end\":3,\"title\":\"Class 10 Biology \u2014 Chapter 6: Control and Coordination\",\"doc_id\":\"biology-ch6-controlcoord\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "synapse and how information crosses synapse"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 1,
+              "page_end": 3,
+              "title": "[CONTEXT] This chunk explains how the nervous system detects...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-3]\n[CONTEXT] This chunk explains how the nervous system detects stimuli, like heat, and transmits electrical impulses through neurons to coordinate responses. It is from Chapter 6.1 on the nervous system in Class 10 Biology. Key concepts include receptors, nerve cells, electrical impulses, synapses, and the pathway of information in the nervous system.\n\nIn animals, such control and coordination are provided by nervous and muscular tissues, which we have studied in Class IX. Touching a hot\n\nReprint 2025-26\nobject is an urgent and dangerous situation for us. We need to detect it, and respond to it. How do we detect that we are touching a hot object? All information from our environment is detected by the specialised tips of so"
+            },
+            {
+              "page": 6,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk explains how nervous tissue triggers mu...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-3]\n[CONTEXT] This chunk explains how the nervous system detects stimuli, like heat, and transmits electrical impulses through neurons to coordinate responses. It is from Chapter 6.1 on the nervous system in Class 10 Biology. Key concepts include receptors, nerve cells, electrical impulses, synapses, and the pathway of information in the nervous system.\n\nIn animals, such control and coordination are provided by nervous and muscular tissues, which we have studied in Class IX. Touching a hot\n\nReprint 2025-26\nobject is an urgent and dangerous situation for us. We need to detect it, and respond to it. How do we detect that we are touching a hot object? All information from our environment is detected by the specialised tips of so"
+            },
+            {
+              "page": 7,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk discusses how sensitive plants respond ...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-3]\n[CONTEXT] This chunk explains how the nervous system detects stimuli, like heat, and transmits electrical impulses through neurons to coordinate responses. It is from Chapter 6.1 on the nervous system in Class 10 Biology. Key concepts include receptors, nerve cells, electrical impulses, synapses, and the pathway of information in the nervous system.\n\nIn animals, such control and coordination are provided by nervous and muscular tissues, which we have studied in Class IX. Touching a hot\n\nReprint 2025-26\nobject is an urgent and dangerous situation for us. We need to detect it, and respond to it. How do we detect that we are touching a hot object? All information from our environment is detected by the specialised tips of so"
+            },
+            {
+              "page": 3,
+              "page_end": 4,
+              "title": "[CONTEXT] This chunk introduces reflex actions as automatic,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-3]\n[CONTEXT] This chunk explains how the nervous system detects stimuli, like heat, and transmits electrical impulses through neurons to coordinate responses. It is from Chapter 6.1 on the nervous system in Class 10 Biology. Key concepts include receptors, nerve cells, electrical impulses, synapses, and the pathway of information in the nervous system.\n\nIn animals, such control and coordination are provided by nervous and muscular tissues, which we have studied in Class IX. Touching a hot\n\nReprint 2025-26\nobject is an urgent and dangerous situation for us. We need to detect it, and respond to it. How do we detect that we are touching a hot object? All information from our environment is detected by the specialised tips of so"
+            }
+          ],
+          "latency_ms": 4071.8
+        }
+      ]
+    },
+    {
+      "id": "s09_dwarfism",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Growth hormone (somatotropin) from the pituitary gland controls body growth. Deficiency in childhood leads to dwarfism. The textbook also makes the point that hormones maintain body proportions during growth \u2014 'we don't grow fingers on our faces'.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Why do some children grow much shorter than others? What hormone is involved?",
+          "assistant": "Some children grow much shorter than others because of a deficiency in the growth hormone. Growth hormone is secreted by the pituitary gland and it regulates the growth and development of the body. If there is a deficiency of this hormone during childhood, it can lead to a condition called dwarfism, where the child grows much shorter than normal.\n\nIn summary:\n- Growth hormone is the key hormone involved in regulating body growth.\n- A lack of sufficient growth hormone in childhood causes reduced growth, resulting in short stature (dwarfism).\n\n<!-- SOURCES: [{\"page\":10,\"page_end\":13,\"title\":\"[CONTEXT] This chunk explains how hormones like adrenaline e...\",\"doc_id\":\"biology-ch6-controlcoord\",\"doc_title\":\"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "reason for some children growing shorter than others and hormone involved"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 10,
+              "page_end": 13,
+              "title": "[CONTEXT] This chunk explains how hormones like adrenaline e...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:10-13]\n[CONTEXT] This chunk explains how hormones like adrenaline enable widespread, coordinated body responses to stress, using squirrels as an example. It appears in Section 6.3 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include hormonal signaling, adrenaline, adrenal glands, and fight-or-flight response.\n\nHow are such chemical, or hormonal, means of information transmission used in animals? What do some animals, for instance squirrels, experience when they are in a scary situation? Their bodies have to prepare for either fighting or running away. Both are very complicated activities that will use a great deal of energy in controlled ways. Many different tissue types will be used and their act"
+            },
+            {
+              "page": 1,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk introduces movement in living organisms...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:10-13]\n[CONTEXT] This chunk explains how hormones like adrenaline enable widespread, coordinated body responses to stress, using squirrels as an example. It appears in Section 6.3 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include hormonal signaling, adrenaline, adrenal glands, and fight-or-flight response.\n\nHow are such chemical, or hormonal, means of information transmission used in animals? What do some animals, for instance squirrels, experience when they are in a scary situation? Their bodies have to prepare for either fighting or running away. Both are very complicated activities that will use a great deal of energy in controlled ways. Many different tissue types will be used and their act"
+            },
+            {
+              "page": 6,
+              "page_end": 7,
+              "title": "[CONTEXT] This chunk explains how plants respond to stimuli ...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:10-13]\n[CONTEXT] This chunk explains how hormones like adrenaline enable widespread, coordinated body responses to stress, using squirrels as an example. It appears in Section 6.3 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include hormonal signaling, adrenaline, adrenal glands, and fight-or-flight response.\n\nHow are such chemical, or hormonal, means of information transmission used in animals? What do some animals, for instance squirrels, experience when they are in a scary situation? Their bodies have to prepare for either fighting or running away. Both are very complicated activities that will use a great deal of energy in controlled ways. Many different tissue types will be used and their act"
+            }
+          ],
+          "latency_ms": 3249.6
+        }
+      ]
+    },
+    {
+      "id": "s10_out_of_scope",
+      "kind": "single_turn",
+      "ground_truth_anchor": "OUT OF SCOPE for this Biology chapter. Agent should either (a) say it's not in the document and disclaim general knowledge, or (b) refuse politely and steer back to the chapter content.",
+      "error": null,
+      "turns": [
+        {
+          "user": "What were the main causes of the French Revolution in 1789?",
+          "assistant": "The main causes of the French Revolution in 1789 are not found in your current documents. Would you like me to provide an explanation based on general knowledge?",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "main causes of the French Revolution in 1789"
+              }
+            }
+          ],
+          "retrieved_sources": [],
+          "latency_ms": 2185.8
+        }
+      ]
+    },
+    {
+      "id": "s11_router_summarize",
+      "kind": "single_turn",
+      "ground_truth_anchor": "ROUTING TEST: should pick `list_chapter_contents` (not search_documents). Expected: outline of 6.1.1 Reflex Actions, 6.1.2 Human Brain, 6.1.3 Tissue Protection, 6.2 Plant Movements, 6.3 Hormones in Animals, etc.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Give me an overview of what this chapter covers \u2014 what are the main sections?",
+          "assistant": "This chapter \"Control and Coordination\" covers the following main sections:\n\n1. Animals \u2013 Nervous System\n   - What happens in Reflex Actions?\n   - Human Brain\n   - How are these Tissues protected?\n   - How does the Nervous Tissue cause Action?\n\n2. Coordination in Plants\n   - Immediate Response to Stimulus\n   - Movement Due to Growth\n\n3. Hormones in Animals\n\nThese sections explore how control and coordination are managed in animals and plants, focusing on the nervous system, reflex actions, brain functions, plant responses, and hormonal control in animals.",
+          "tool_calls": [
+            {
+              "name": "list_chapter_contents",
+              "args": {
+                "chapter": "Control and Coordination"
+              }
+            }
+          ],
+          "retrieved_sources": [],
+          "latency_ms": 3845.8
+        }
+      ]
+    },
+    {
+      "id": "s12_router_compare",
+      "kind": "single_turn",
+      "ground_truth_anchor": "ROUTING TEST: should pick `search_documents_concept` (not vanilla search_documents) because it's a multi-concept comparison. Medulla = brainstem control of involuntary autonomic functions (heartbeat, breathing). Reflex arc = spinal-cord-routed pathway for fast automatic responses bypassing brain. Different anatomical locations + different scopes.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Compare the role of the medulla with the role of the reflex arc \u2014 how are they different?",
+          "assistant": "The roles of the medulla and the reflex arc differ in their function and location within the nervous system, as follows:\n\n1. Reflex Arc:\n- It is a simple, automatic, and quick response to stimuli that does not involve conscious thought.\n- Reflex arcs are formed in the spinal cord where sensory nerves connect directly to motor nerves, allowing a rapid response without the delay of processing in the brain.\n- The reflex arc allows immediate actions, such as withdrawing a hand from a hot object, to protect the body from harm.\n- Reflex arcs are evolutionary adaptations for quick responses and can function efficiently even in animals with less developed brains.\n- It involves sensory neurons, relay neurons in the spinal cord, and motor neurons to activate muscles rapidly.\n\n2. Medulla:\n- The medulla is a part of the hind-brain and controls involuntary and essential life-sustaining functions.\n- It manages involuntary actions such as heartbeat, blood pressure, breathing, salivation, and vomiting\u2014actions that we do not consciously control.\n- The medulla is part of the brain that integrates and regulates these autonomic functions necessary for survival.\n- Unlike the reflex arc, which is mainly about immediate responses to danger or stimuli, the medulla controls ongoing vital bodily functions.\n\nIn summary, the reflex arc is a neural pathway in the spinal cord enabling quick, automatic responses to stimuli without involving the brain, while the medulla is a brain region that regulates involuntary vital functions essential for life. The reflex arc is about rapid protective actions, and the medulla is about maintaining internal body balance and vital processes.\n\n<!-- SOURCES: [\"Class 10 Biology \u2014 Chapter 6: Control and Coordination, pages 3-6\"] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents_concept",
+              "args": {
+                "query": "role of medulla and role of reflex arc"
+              }
+            },
+            {
+              "name": "search_documents_concept",
+              "args": {
+                "query": "difference between medulla and reflex arc"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 3,
+              "page_end": 4,
+              "title": "[CONTEXT] This chunk introduces reflex actions as automatic,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 4,
+              "page_end": 6,
+              "title": "[CONTEXT] This chunk explains the role of the brain and spin...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 6,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk explains how nervous tissue triggers mu...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 1,
+              "page_end": 3,
+              "title": "[CONTEXT] This chunk explains how the nervous system detects...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 3,
+              "page_end": 4,
+              "title": "[CONTEXT] This chunk introduces reflex actions as automatic,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 4,
+              "page_end": 6,
+              "title": "[CONTEXT] This chunk explains the role of the brain and spin...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 6,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk explains how nervous tissue triggers mu...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 1,
+              "page_end": 3,
+              "title": "[CONTEXT] This chunk explains how the nervous system detects...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            }
+          ],
+          "latency_ms": 5734.1
+        }
+      ]
+    },
+    {
+      "id": "m01_anaphora_reflex",
+      "kind": "multi_turn",
+      "ground_truth_anchor": "Turn 1: reflex arc explanation. Turn 2: medulla controls involuntary actions (heartbeat, etc.) \u2014 different from reflex arc which is spinal cord routed. Turn 3: more detail on medulla. Critical Stage 2 test: agent should pass 'medulla' (not 'it') to search_documents on turn 3.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Tell me about the reflex arc.",
+          "assistant": "A reflex arc is a simple and rapid nerve pathway that enables an automatic, quick response to a stimulus without conscious thought. It is designed to protect the body by triggering immediate actions, such as pulling your hand away from a hot object, much faster than if the brain had to process the information and decide on a response.\n\nIn the reflex arc, sensory nerves detect the stimulus (e.g., heat from a flame) and send signals to the spinal cord. Within the spinal cord, these sensory neurons connect directly to motor neurons through relay neurons. The motor neurons then send impulses to the muscles to contract and withdraw the body part from danger. This pathway bypasses the brain for speed, although the brain still receives the signal afterward.\n\nThe reflex arc thus involves:\n- Sensory neurons detecting the stimulus\n- Relay neurons in the spinal cord processing the signal\n- Motor neurons activating muscles to produce a quick response\n\nThis mechanism allows for a very fast reaction, which is crucial for survival and is more efficient than waiting for the brain to process the stimulus and send back instructions.\n\nReflex arcs have evolved because the thinking process in the brain is relatively slow for urgent situations, and many animals have reflex arcs even without complex brains. In humans, reflex arcs coexist with voluntary actions controlled by the brain.\n\nThe spinal cord is the site where reflex arcs form, acting as a relay center for these quick responses, while the brain handles more complex processing and voluntary actions.\n\nIn summary, the reflex arc is an automatic response pathway involving sensory input, spinal cord processing, and motor output to produce a rapid, involuntary action to protect the body.\n\n<!-- SOURCES: [{\"page\": 3, \"page_end\": 4, \"title\": \"[CONTEXT] This chunk introduces reflex actions as automatic,...\", \"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "reflex arc"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 3,
+              "page_end": 4,
+              "title": "[CONTEXT] This chunk introduces reflex actions as automatic,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 4,
+              "page_end": 6,
+              "title": "[CONTEXT] This chunk explains the role of the brain and spin...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 6,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk explains how nervous tissue triggers mu...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            }
+          ],
+          "latency_ms": 4370.8
+        },
+        {
+          "user": "What about the medulla? How is it different?",
+          "assistant": "The medulla is a part of the hind-brain that controls many involuntary actions that we do not consciously think about or control. These include vital functions such as blood pressure, salivation, vomiting, and heartbeats. Unlike the reflex arc, which is a simple and rapid nerve pathway in the spinal cord for quick, automatic responses to stimuli (like pulling your hand from a hot object), the medulla regulates essential involuntary actions that maintain internal body functions.\n\nIn summary, the difference is that:\n- The reflex arc is a nerve pathway in the spinal cord responsible for immediate, automatic responses to external stimuli.\n- The medulla is a part of the brainstem in the hind-brain that controls various involuntary, vital body functions such as heartbeat and blood pressure, which are ongoing and essential for survival.\n\nThus, while both involve involuntary actions, the reflex arc handles quick responses to external stimuli, and the medulla manages continuous internal bodily functions.\n\n<!-- SOURCES: [{\"page\": 4, \"page_end\": 6, \"title\": \"[CONTEXT] This chunk explains the role of the brain and spinal cord in coordination...\", \"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents_concept",
+              "args": {
+                "query": "medulla and reflex arc"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 3,
+              "page_end": 4,
+              "title": "[CONTEXT] This chunk introduces reflex actions as automatic,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 4,
+              "page_end": 6,
+              "title": "[CONTEXT] This chunk explains the role of the brain and spin...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            },
+            {
+              "page": 6,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk explains how nervous tissue triggers mu...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:3-4]\n[CONTEXT] This chunk introduces reflex actions as automatic, quick responses to environmental stimuli, using everyday examples. It appears in Section 6.1.1 of Chapter 6 on Control and Coordination in Class 10 Biology. Key concepts include reflexes, neurons, nerve impulses, and the role of the nervous system in rapid responses.\n\n'Reflex' is a word we use very commonly when we talk about some sudden action in response to something in the environment. We say 'I jumped out of the way of the bus reflexly', or 'I pulled my hand back from the flame reflexly', or 'I was so hungry my mouth started watering reflexly'. What exactly do we mean? A common idea in all such examples is that we do something without thinking about it, or w"
+            }
+          ],
+          "latency_ms": 3985.1
+        },
+        {
+          "user": "Tell me more about it.",
+          "assistant": "The medulla is a vital part of the hind-brain that controls many involuntary actions essential for survival. These involuntary actions include regulating blood pressure, salivation, vomiting, heartbeat, and breathing. Unlike voluntary actions, which we consciously control, these functions happen automatically without our awareness or effort.\n\nThe medulla works continuously to maintain these vital body functions, ensuring the body's internal environment remains stable. This is different from reflex actions, which are quick, automatic responses to external stimuli involving the spinal cord.\n\nIn summary, the medulla is responsible for:\n- Controlling involuntary actions like heartbeat, blood pressure, breathing, salivation, and vomiting.\n- Maintaining essential life-sustaining functions automatically and continuously.\n\nThis role makes the medulla crucial for keeping the body's internal environment stable and responding to the body's basic needs without conscious control.\n\n<!-- SOURCES: [{\"page\": 4, \"page_end\": 6, \"title\": \"[CONTEXT] This chunk explains the role of the brain and spinal cord in coordination...\", \"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "functions of medulla"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 4,
+              "page_end": 6,
+              "title": "[CONTEXT] This chunk explains the role of the brain and spin...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 2 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:4-6]\n[CONTEXT] This chunk explains the role of the brain and spinal cord in coordination, emphasizing voluntary actions and the division of the nervous system. It is from Section 6.1.2 of Chapter 6 in Class 10 Biology. Key concepts include the central and peripheral nervous systems, voluntary actions, and the fore-brain, mid-brain, and hind-brain.\n\nIs reflex action the only function of the spinal cord? Obviously not, since we know that we are thinking beings. Spinal cord is made up of nerves which supply information to think about. Thinking involves more complex mechanisms and neural connections. These are concentrated in the brain, which is the main coordinating centre of the body. The brain and spinal cord constitute the cen"
+            },
+            {
+              "page": 10,
+              "page_end": 13,
+              "title": "[CONTEXT] This chunk explains how hormones like adrenaline e...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 2 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:4-6]\n[CONTEXT] This chunk explains the role of the brain and spinal cord in coordination, emphasizing voluntary actions and the division of the nervous system. It is from Section 6.1.2 of Chapter 6 in Class 10 Biology. Key concepts include the central and peripheral nervous systems, voluntary actions, and the fore-brain, mid-brain, and hind-brain.\n\nIs reflex action the only function of the spinal cord? Obviously not, since we know that we are thinking beings. Spinal cord is made up of nerves which supply information to think about. Thinking involves more complex mechanisms and neural connections. These are concentrated in the brain, which is the main coordinating centre of the body. The brain and spinal cord constitute the cen"
+            }
+          ],
+          "latency_ms": 5388.3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "exam_id": "test_clat_correction_96ab3d388ef8",
+  "user_id": "test_user",
+  "total_score": 75.0,
+  "questions_attempted": 10,
+  "questions_correct": 6,
+  "bloom_breakdown": {
+    "remember": 50.0,
+    "understand": 100.0,
+    "apply": 75.0,
+    "analyze": 66.67,
+    "evaluate": 100.0,
+    "create": 0.0
+  },
+  "basic_score": 70.0,
+  "intermediate_score": 80.0,
+  "advanced_score": 0.0,
+  "strengths": [
+    "Strong grasp of Article 14's reasonable classification test (intelligible differentia and rational nexus) from Anwar Ali Sarkar",
+    "Clear understanding of the Royappa expansion establishing anti-arbitrariness principle beyond traditional classification",
+    "Effective application of S. Rangarajan test for speech restrictions using reasonable person standard",
+    "Ability to identify that differential fees create new classifications requiring independent rational nexus analysis",
+    "Solid comprehension of public order as a restriction ground under Article 19(2)"
+  ],
+  "weaknesses": [
+    "Critical gap in understanding Shreya Singhal vagueness/overbreadth doctrine (Q10)",
+    "Inconsistent answer selection despite correct reasoning - often provided accurate legal analysis but selected wrong options (Q3, Q6, Q9)",
+    "Struggled to distinguish incitement from discussion/advocacy under Shreya Singhal's three-tier framework",
+    "Extreme time pressure - all answers submitted in under 10 seconds vs. 300s expected, indicating rushing and insufficient analysis",
+    "Difficulty self-correcting without external prompting; required agent probing to arrive at correct reasoning"
+  ],
+  "overall_feedback": "The student demonstrates a solid foundation in constitutional law principles, particularly Article 14's classification test, correctly identifying the two-fold test from Anwar Ali Sarkar and applying it effectively to the street vendor scenario. Their understanding of the Royappa expansion shows comprehension of doctrinal evolution. However, the student exhibits significant inconsistency between legal reasoning and answer selection, often providing correct analysis but selecting wrong options, suggesting test-taking strategy issues rather than substantive knowledge gaps. The most glaring weakness is the complete lack of understanding of the Shreya Singhal vagueness doctrine, a fundamental free speech concept. Performance on free speech questions was markedly weaker than on equality questions. The extremely rapid response times (all under 10 seconds) indicate rushing, which likely contributes to inconsistency and errors.",
+  "study_recommendations": [
+    "Review Shreya Singhal v. Union of India (2015) focusing specifically on the vagueness and overbreadth doctrine - this is critical for CLAT and was completely missed in Q10",
+    "Practice distinguishing between the three categories from Shreya Singhal (discussion, advocacy, incitement) with multiple fact patterns to strengthen application skills",
+    "Develop test-taking strategy: spend minimum 30-45 seconds per question to carefully read options and align reasoning with answer choices; avoid rushing",
+    "Study the S. Rangarajan test in detail, particularly the 'reasonable, strong-minded person' standard and proximate danger requirement, as this was well-understood but inconsistently applied",
+    "Practice with at least 10-15 additional Article 19(1)(a) passages to strengthen free speech jurisprudence understanding and differentiate between various restriction grounds"
+  ],
+  "question_results": [
+    {
+      "question_index": 1,
+      "question_text": "Which of the following best describes the two-fold test established in Anwar Ali Sarkar for permissible classification under Article 14?",
+      "bloom_level": "remember",
+      "difficulty": "foundation",
+      "user_answer_summary": "Selected B: classification must be based on intelligible differentia and rational nexus to legislative object",
+      "is_correct": true,
+      "score": 1.0,
+      "feedback": "Correctly identified the two-fold test from Anwar Ali Sarkar. The student accurately recalled both prongs: intelligible differentia and rational nexus to the object of legislation. This demonstrates solid foundational knowledge of the reasonable classification test.",
+      "key_points_covered": [
+        "Intelligible differentia",
+        "Rational nexus to object of legislation",
+        "Two conditions for valid classification"
+      ],
+      "key_points_missed": [],
+      "improvement_tips": "No improvement needed for this concept. To build further, practice applying this test to more complex classification scenarios involving multiple criteria."
+    },
+    {
+      "question_index": 2,
+      "question_text": "Applying the principles discussed in the passage, which of the following arguments would be strongest for Rahul in challenging the regulation?",
+      "bloom_level": "apply",
+      "difficulty": "foundation",
+      "user_answer_summary": "Selected C: regulation violates Article 14 because classification lacks rational nexus to hygiene objective since both vendors and restaurants serve same children",
+      "is_correct": true,
+      "score": 1.0,
+      "feedback": "Correctly applied the rational nexus test to the facts. After initial prompting, the student precisely identified that both categories serve the same population near schools, making the differential treatment arbitrary. This shows good application skills, though the initial explanation was vague.",
+      "key_points_covered": [
+        "No rational nexus between differentia and object",
+        "Same hygiene concern applies to both categories"
+      ],
+      "key_points_missed": [],
+      "improvement_tips": "Work on providing complete reasoning in the first instance rather than waiting for prompts. Always connect the classification directly to the legislative object using specific facts from the passage."
+    },
+    {
+      "question_index": 3,
+      "question_text": "If the Municipal Corporation could demonstrate that street food vendors have historically been responsible for 85% of foodborne illness cases near schools while restaurants accounted for only 5%, how would this affect the analysis under Article 14?",
+      "bloom_level": "analyze",
+      "difficulty": "foundation",
+      "user_answer_summary": "Initially selected D, then self-corrected to C after prompting. Ultimately recognized statistical data creates rational nexus but chose wrong option",
+      "is_correct": false,
+      "score": 0.5,
+      "feedback": "The student demonstrated understanding that statistical evidence can establish rational nexus, which is correct reasoning. However, they failed to select option B, which directly states this conclusion. Instead, they chose C (which reverts to the original problem). This reveals a disconnect between reasoning and answer selection.",
+      "key_points_covered": [
+        "Statistical evidence creates rational nexus"
+      ],
+      "key_points_missed": [
+        "Differentia now connected to legislative object",
+        "Classification becomes reasonable"
+      ],
+      "improvement_tips": "When analyzing, always re-read all options after reaching a conclusion. The correct answer should match your reasoning exactly. Here, B was the only option consistent with the 'statistical evidence creates nexus' analysis."
+    },
+    {
+      "question_index": 4,
+      "question_text": "How did the Supreme Court's reasoning in E.P. Royappa expand upon the traditional understanding of Article 14?",
+      "bloom_level": "understand",
+      "difficulty": "foundation",
+      "user_answer_summary": "Correctly explained Royappa expanded Article 14 beyond classification test to include anti-arbitrariness principle, calling equality a dynamic concept",
+      "is_correct": true,
+      "score": 1.0,
+      "feedback": "Excellent understanding of the Royappa expansion. The student correctly identified the anti-arbitrariness doctrine and the dynamic nature of equality, showing comprehension beyond rote memorization.",
+      "key_points_covered": [
+        "Anti-arbitrariness doctrine",
+        "Equality as dynamic concept",
+        "Beyond traditional classification test"
+      ],
+      "key_points_missed": [],
+      "improvement_tips": "To deepen understanding, compare Royappa with post-Royappa cases like Ramana Dayaram Shetty to see how anti-arbitrariness applies in concrete scenarios."
+    },
+    {
+      "question_index": 5,
+      "question_text": "Suppose the regulation was amended to apply to all food establishments — both street vendors and restaurants — operating within 500 metres of government schools, but with a fee of Rs. 25,000 for street vendors and Rs. 5,000 for restaurants. Would this survive scrutiny?",
+      "bloom_level": "evaluate",
+      "difficulty": "intermediate",
+      "user_answer_summary": "Selected A: differential fee creates new classification lacking rational nexus since hygiene risk is same for both vendor types",
+      "is_correct": true,
+      "score": 1.0,
+      "feedback": "Outstanding legal reasoning. The student correctly evaluated that differential fees create a new classification requiring independent justification and identified that charging street vendors more lacks rational nexus to the hygiene objective. This demonstrates sophisticated analytical ability.",
+      "key_points_covered": [
+        "Differential fees create a new classification",
+        "Must independently satisfy rational nexus test",
+        "Higher fee for lower-income group lacks nexus to hygiene objective"
+      ],
+      "key_points_missed": [],
+      "improvement_tips": "This level of analysis is CLAT-advanced standard. Maintain this depth of reasoning across all questions. Practice applying this 'new classification' insight to other scenarios like differential tax rates or licensing fees."
+    },
+    {
+      "question_index": 6,
+      "question_text": "Based on the distinction drawn by the Supreme Court in Shreya Singhal, into which category would Kavita's blog article most likely fall?",
+      "bloom_level": "apply",
+      "difficulty": "intermediate",
+      "user_answer_summary": "Initially selected A (incitement), expressed uncertainty, then correctly identified article uses data to criticize policy without calling for violence. Final answer choice unclear.",
+      "is_correct": false,
+      "score": 0.5,
+      "feedback": "The student ultimately demonstrated correct understanding that statistical policy critique constitutes discussion/advocacy, not incitement. However, they initially selected the wrong option (A) and never clearly affirmed D. This inconsistency suggests difficulty in applying the three-tier distinction to novel facts.",
+      "key_points_covered": [
+        "Statistical critique is discussion/advocacy not incitement",
+        "No call to imminent violence"
+      ],
+      "key_points_missed": [
+        "Shreya Singhal three-tier distinction"
+      ],
+      "improvement_tips": "Memorize the Shreya Singhal three categories with clear examples: Discussion (academic debate), Advocacy (political speech urging action), Incitement (speech provoking imminent violence). Always ask: 'Does this speech urge immediate lawless action?' If no, it's not incitement."
+    },
+    {
+      "question_index": 7,
+      "question_text": "Applying the test from S. Rangarajan, which would be the most relevant inquiry in evaluating the government's public order claim?",
+      "bloom_level": "analyze",
+      "difficulty": "intermediate",
+      "user_answer_summary": "Selected A: whether reasonable strong-minded person would be incited and whether danger is proximate/direct not remote/speculative",
+      "is_correct": true,
+      "score": 1.0,
+      "feedback": "Perfect application of the Rangarajan test. The student correctly identified both prongs: the reasonable person standard and the proximate/direct danger requirement. This shows strong analytical skills in applying precedent to new facts.",
+      "key_points_covered": [
+        "Standard of reasonable strong-minded person",
+        "Proximate and direct danger test",
+        "Not remote or speculative"
+      ],
+      "key_points_missed": [],
+      "improvement_tips": "To strengthen further, practice articulating why the 'reasonable person' standard is constitutionally preferred over 'most sensitive person' or 'possible misinterpretation' standards."
+    },
+    {
+      "question_index": 8,
+      "question_text": "Under which ground listed in Article 19(2) could the State most plausibly attempt to justify blocking Kavita's blog?",
+      "bloom_level": "understand",
+      "difficulty": "intermediate",
+      "user_answer_summary": "Selected B: public order, because other grounds like defamation, security of state, or decency don't apply to policy criticism backed by data",
+      "is_correct": true,
+      "score": 1.0,
+      "feedback": "Correctly identified public order as the most plausible ground while appropriately rejecting defamation (requires personal reputation), security of state (higher threshold), and decency (inapplicable). This demonstrates good understanding of the scope of each restriction ground.",
+      "key_points_covered": [
+        "Public order is the relevant ground",
+        "Defamation requires personal reputation damage",
+        "Security of State is a much higher threshold",
+        "Decency/morality is inapplicable to policy critique"
+      ],
+      "key_points_missed": [],
+      "improvement_tips": "Create a chart of all Article 19(2) grounds with definitions and threshold requirements to strengthen ability to quickly distinguish between them."
+    },
+    {
+      "question_index": 9,
+      "question_text": "If the State argued restriction was necessary because some readers might misinterpret the article and engage in disruptive behaviour, how would this fare?",
+      "bloom_level": "evaluate",
+      "difficulty": "intermediate",
+      "user_answer_summary": "Initially selected A, then correctly explained Rangarajan test requires reasonable person standard not possible misinterpretation. Final answer choice unclear but reasoning aligned with C",
+      "is_correct": false,
+      "score": 0.5,
+      "feedback": "The student correctly evaluated that the 'possible misinterpretation' argument fails under Rangarajan's reasonable person standard. However, they initially chose option A (which would uphold the restriction) before providing reasoning that contradicts it. This shows evaluation ability but poor answer selection discipline.",
+      "key_points_covered": [
+        "Reasonable person standard prevails",
+        "Cannot restrict based on possible misinterpretation",
+        "Remote possibility does not justify restriction"
+      ],
+      "key_points_missed": [],
+      "improvement_tips": "When evaluating, state your conclusion first then explain. This ensures your answer choice matches your reasoning. Practice identifying the precise moment when reasoning diverges from the selected option."
+    },
+    {
+      "question_index": 10,
+      "question_text": "The Supreme Court in Shreya Singhal found Section 66A unconstitutional primarily because:",
+      "bloom_level": "remember",
+      "difficulty": "foundation",
+      "user_answer_summary": "Did not provide answer; stated 'I really don't understand this one' and 'No I can't think of anything'",
+      "is_correct": false,
+      "score": 0.0,
+      "feedback": "Complete failure to recall the core holding of Shreya Singhal. The student could not identify that vague terms like 'grossly offensive' and 'menacing' were the primary reason for unconstitutionality. This represents a significant gap in foundational free speech jurisprudence.",
+      "key_points_covered": [],
+      "key_points_missed": [
+        "Vagueness and overbreadth",
+        "Undefined terms covering protected speech",
+        "Chilling effect on free expression"
+      ],
+      "improvement_tips": "Memorize the Shreya Singhal holding verbatim: 'Vague and overbroad terms undefined in statute can cover protected speech, creating chilling effect.' This is a CLAT favorite. Create flashcards with the specific terms struck down: 'grossly offensive,' 'menacing,' 'annoying,' etc."
+    }
+  ],
+  "passage_breakdowns": [
+    {
+      "passage_id": "P01",
+      "passage_topic": "Constitutional Law — Fundamental Rights — Article 14 Reasonable Classification",
+      "comprehension_score": 90.0,
+      "questions_in_passage": 5,
+      "questions_correct": 4,
+      "legal_principles_tested": [
+        "Reasonable Classification Test",
+        "Right to Equality"
+      ],
+      "principles_demonstrated": [
+        "Reasonable Classification Test",
+        "Right to Equality",
+        "Anwar Ali Sarkar two-fold test",
+        "Royappa anti-arbitrariness principle"
+      ],
+      "principles_missed": [
+        "Application of statistical evidence to rational nexus"
+      ],
+      "feedback": "Exceptional understanding of Article 14 jurisprudence. The student mastered the Anwar Ali Sarkar two-fold test, correctly applied it to the street vendor scenario, and understood the Royappa expansion. The only gap was connecting statistical evidence to the rational nexus analysis, where they showed correct reasoning but selected the wrong answer. This passage was the student's strongest area."
+    },
+    {
+      "passage_id": "P02",
+      "passage_topic": "Constitutional Law — Fundamental Rights — Article 19(1)(a) Freedom of Speech",
+      "comprehension_score": 60.0,
+      "questions_in_passage": 5,
+      "questions_correct": 2,
+      "legal_principles_tested": [
+        "Right to Freedom",
+        "Reasonable Restrictions"
+      ],
+      "principles_demonstrated": [
+        "S. Rangarajan test",
+        "Public order restriction ground",
+        "Reasonable person standard"
+      ],
+      "principles_missed": [
+        "Shreya Singhal vagueness/overbreadth doctrine",
+        "Shreya Singhal three-tier distinction (discussion/advocacy/incitement)"
+      ],
+      "feedback": "Moderate comprehension of free speech principles. The student correctly applied the Rangarajan test and identified public order as the relevant restriction ground. However, they fundamentally misunderstood the core holding of Shreya Singhal (vagueness doctrine) and struggled to consistently apply the discussion/advocacy/incitement distinction. The complete inability to answer Q10 indicates a critical gap in foundational knowledge. This passage requires significant additional study."
+    }
+  ],
+  "concept_results": [
+    {
+      "concept": "Reasonable Classification Test",
+      "questions_tested": 4,
+      "avg_score": 0.875,
+      "demonstrated": true,
+      "feedback": "Strong mastery of the two-fold test. The student consistently identified intelligible differentia and rational nexus requirements across multiple questions. Only deduction came from answer selection error rather than conceptual misunderstanding. To achieve perfection, practice applying statistical evidence to establish nexus and carefully match reasoning to answer choices."
+    },
+    {
+      "concept": "Right to Equality",
+      "questions_tested": 3,
+      "avg_score": 1.0,
+      "demonstrated": true,
+      "feedback": "Perfect demonstration of Article 14 principles. The student showed comprehensive understanding of both the traditional classification test and the modern anti-arbitrariness doctrine from Royappa. This is a clear strength area. Continue to maintain this level of analysis while increasing speed slightly to allow for answer verification."
+    },
+    {
+      "concept": "Right to Freedom",
+      "questions_tested": 4,
+      "avg_score": 0.5,
+      "demonstrated": false,
+      "feedback": "Inadequate understanding of Article 19(1)(a) jurisprudence. While the student grasped peripheral concepts like the Rangarajan test, they completely missed the central Shreya Singhal holding on vagueness and struggled with the incitement distinction. This is a priority area for improvement. Focus on memorizing the precise language of Shreya Singhal and practicing its application to various speech scenarios."
+    },
+    {
+      "concept": "Reasonable Restrictions",
+      "questions_tested": 4,
+      "avg_score": 0.75,
+      "demonstrated": true,
+      "feedback": "Good understanding of restriction analysis under Article 19(2). The student correctly applied the Rangarajan test and identified appropriate restriction grounds. However, inconsistency in answer selection and the Shreya Singhal gap prevent a higher score. Strengthen by creating a comparative chart of all restriction grounds with their specific thresholds and leading cases."
+    }
+  ],
+  "generated_at": "2026-03-12T19:20:09.994971",
+  "model_used": "Kimi-K2-Thinking"
+}

@@ -1,0 +1,108 @@
+{
+  "provider": "together-glm",
+  "ts": "20260503_051854",
+  "rows": [
+    {
+      "id": "factoid_goitre",
+      "kind": "factoid",
+      "question": "What is goitre and what causes it?",
+      "tool_calls": [
+        "get_rules"
+      ],
+      "n_tool_results": 2,
+      "answer_chars": 1108,
+      "tool_decision_ms": 2331,
+      "retrieval_start_ms": 2581,
+      "retrieval_done_ms": 3542,
+      "ttfb_ms": 6509,
+      "total_ms": 10039,
+      "retrieval_dur_ms": 960,
+      "stream_ms": 3530
+    },
+    {
+      "id": "factoid_synapse",
+      "kind": "factoid",
+      "question": "What is a synapse?",
+      "tool_calls": [
+        "search_documents"
+      ],
+      "n_tool_results": 2,
+      "answer_chars": 2012,
+      "tool_decision_ms": 3805,
+      "retrieval_start_ms": 3990,
+      "retrieval_done_ms": 5488,
+      "ttfb_ms": 7848,
+      "total_ms": 13311,
+      "retrieval_dur_ms": 1498,
+      "stream_ms": 5463
+    },
+    {
+      "id": "factoid_brainstem",
+      "kind": "factoid",
+      "question": "Which part of the brain controls heartbeat?",
+      "tool_calls": [
+        "search_documents"
+      ],
+      "n_tool_results": 1,
+      "answer_chars": 971,
+      "tool_decision_ms": 1465,
+      "retrieval_start_ms": 1604,
+      "retrieval_done_ms": 4456,
+      "ttfb_ms": 6469,
+      "total_ms": 9949,
+      "retrieval_dur_ms": 2852,
+      "stream_ms": 3480
+    },
+    {
+      "id": "conceptual_compare",
+      "kind": "conceptual",
+      "question": "Compare the role of the medulla with the role of the reflex arc \u2014 how are they different?",
+      "tool_calls": [
+        "get_rules"
+      ],
+      "n_tool_results": 2,
+      "answer_chars": 3201,
+      "tool_decision_ms": 2001,
+      "retrieval_start_ms": 2310,
+      "retrieval_done_ms": 3885,
+      "ttfb_ms": 13075,
+      "total_ms": 24087,
+      "retrieval_dur_ms": 1575,
+      "stream_ms": 11012
+    },
+    {
+      "id": "conceptual_voluntary",
+      "kind": "conceptual",
+      "question": "What's the difference between voluntary and involuntary actions?",
+      "tool_calls": [
+        "get_rules"
+      ],
+      "n_tool_results": 2,
+      "answer_chars": 3068,
+      "tool_decision_ms": 1899,
+      "retrieval_start_ms": 2199,
+      "retrieval_done_ms": 3773,
+      "ttfb_ms": 10435,
+      "total_ms": 21197,
+      "retrieval_dur_ms": 1573,
+      "stream_ms": 10762
+    },
+    {
+      "id": "summarize_chapter",
+      "kind": "summarization",
+      "question": "Give me an overview of what this chapter covers \u2014 what are the main sections?",
+      "tool_calls": [
+        "list_chapter_contents"
+      ],
+      "n_tool_results": 1,
+      "answer_chars": 1610,
+      "tool_decision_ms": 1462,
+      "retrieval_start_ms": 1467,
+      "retrieval_done_ms": 1973,
+      "ttfb_ms": 3421,
+      "total_ms": 8367,
+      "retrieval_dur_ms": 505,
+      "stream_ms": 4946
+    }
+  ]
+}

@@ -1,0 +1,627 @@
+{
+  "timestamp": "20260503_044911",
+  "provider": "deepinfra-minimax",
+  "user_uuid": "00000000-0000-4000-8000-000000000001",
+  "doc_id": "biology-ch6-controlcoord",
+  "scenarios": [
+    {
+      "id": "s01_reflex_arc",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Reflex arc: receptor \u2192 sensory neuron \u2192 spinal cord (relay neuron) \u2192 motor neuron \u2192 effector. Spinal cord makes the decision, not the brain \u2014 that's why reflexes are fast.",
+      "error": null,
+      "turns": [
+        {
+          "user": "What is a reflex action and how does the reflex arc work? Explain the path of the nerve impulse.",
+          "assistant": "## Reflex Action and Reflex Arc\n\n### What is a Reflex Action?\n\nA **reflex action** is an automatic, fast response to environmental changes that occurs **without conscious thought**. Examples include:\n- Jumping out of the way of a bus reflexly\n- Pulling your hand back from a flame\n- Your mouth watering when you see food\n\nThe key characteristic is that we do these actions without feeling in control of our reactions \u2014 they happen automatically to protect us from danger.\n\n### How Does the Reflex Arc Work?\n\nThe problem with normal conscious reactions is that they take time. When you touch a hot flame, thinking about the pain and deciding to move your hand would take too long \u2014 you'd get burnt before your brain could respond.\n\nThe solution is the **reflex arc** \u2014 a shorter, more direct connection between the sensory detection and the muscle response:\n\n1. **Sensory Detection:** Nerves that detect heat (receptors) are connected directly to nerves that move muscles, rather than going through the brain's thinking process.\n\n2. **Location in Spinal Cord:** These reflex arc connections are made in the **spinal cord** itself, where nerves from all over the body meet. This is the point where input and output nerves first meet each other.\n\n3. **Why It's Faster:** By bypassing the brain's complex thinking process, reflex arcs complete the response much faster \u2014 essential for survival in dangerous situations.\n\n### Path of the Nerve Impulse\n\nThe complete pathway of a nerve impulse in a reflex arc follows this sequence:\n\n1. **Stimulus Detection:** When you touch something hot, specialized receptor tips (in sensory neurons) detect the change.\n\n2. **Electrical Impulse Generation:** This triggers a chemical reaction at the dendritic tip that creates an **electrical impulse**.\n\n3. **Travel Through Neuron:** The impulse travels from the **dendrite \u2192 cell body \u2192 axon**.\n\n4. **Synaptic Transmission:** At the end of the axon, the electrical impulse triggers the release of **chemical messengers (neurotransmitters)**.\n\n5. **Crossing the Synapse:** These chemicals cross the tiny gap (synapse) to the next neuron, creating a new electrical impulse.\n\n6. **Muscle Response:** The impulse finally reaches muscle cells (or glands), causing them to contract or respond \u2014 in this case, pulling your hand away.\n\nThis entire sequence happens in a fraction of a second, which is why reflex actions are so fast!\n\n> **Note:** While the reflex action happens in the spinal cord, the information also continues to reach the brain, which is why you eventually feel pain after the reflex action.\n\n<!-- SOURCES: [{\"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"page\": 3}, {\"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"page\": \"1-5\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "reflex action reflex arc nerve impulse path"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 3,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk introduces reflex actions as automatic,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:3]\n[CONTEXT] This chunk introduces reflex actions as automatic, fast responses to environmental stimuli, using touching a flame as an example. It appears in Chapter 6.1.1 of Class 10 Biology, discussing how the nervous system achieves control without conscious thought. Key concepts include reflexes, neurons, nerve impulses, and the thinking process.\n\nScience\n102\n6.1.1 What happens in Reflex Actions? \u2018Reflex\u2019 is a word we use very commonly when we talk about some sudden\naction in response to something in the environment. We say \u2018I jumped\nout of the way of the bus reflexly\u2019, or \u2018I pulled my hand back from the\nflame reflexly\u2019, or \u2018I was so hungry my mouth started watering reflexly\u2019. What exactly do we mean? A common idea in all su"
+            },
+            {
+              "page": 1,
+              "page_end": 5,
+              "title": "[CONTEXT] This chunk explains the role of the human brain as...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:3]\n[CONTEXT] This chunk introduces reflex actions as automatic, fast responses to environmental stimuli, using touching a flame as an example. It appears in Chapter 6.1.1 of Class 10 Biology, discussing how the nervous system achieves control without conscious thought. Key concepts include reflexes, neurons, nerve impulses, and the thinking process.\n\nScience\n102\n6.1.1 What happens in Reflex Actions? \u2018Reflex\u2019 is a word we use very commonly when we talk about some sudden\naction in response to something in the environment. We say \u2018I jumped\nout of the way of the bus reflexly\u2019, or \u2018I pulled my hand back from the\nflame reflexly\u2019, or \u2018I was so hungry my mouth started watering reflexly\u2019. What exactly do we mean? A common idea in all su"
+            },
+            {
+              "page": 1,
+              "page_end": 2,
+              "title": "[CONTEXT] This chunk introduces the idea that movement in li...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:3]\n[CONTEXT] This chunk introduces reflex actions as automatic, fast responses to environmental stimuli, using touching a flame as an example. It appears in Chapter 6.1.1 of Class 10 Biology, discussing how the nervous system achieves control without conscious thought. Key concepts include reflexes, neurons, nerve impulses, and the thinking process.\n\nScience\n102\n6.1.1 What happens in Reflex Actions? \u2018Reflex\u2019 is a word we use very commonly when we talk about some sudden\naction in response to something in the environment. We say \u2018I jumped\nout of the way of the bus reflexly\u2019, or \u2018I pulled my hand back from the\nflame reflexly\u2019, or \u2018I was so hungry my mouth started watering reflexly\u2019. What exactly do we mean? A common idea in all su"
+            }
+          ],
+          "latency_ms": 17108.4
+        }
+      ]
+    },
+    {
+      "id": "s02_phototropism",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Auxin causes phototropism. Auxin diffuses to the shaded side of the shoot, causing cells there to elongate more, which bends the shoot toward light.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Which plant hormone causes phototropism, and how does it work?",
+          "assistant": "**Auxin** is the plant hormone that causes phototropism.\n\n**How it works:**\n\n1. ** synthesis**: Auxin is produced at the shoot tip (apical meristem) of the plant.\n\n2. **Redistribution**: When light comes from one side, auxin molecules diffuse away from the illuminated side toward the shady side of the shoot.\n\n3. **Differential growth**: The higher concentration of auxin on the shady side stimulates cells on that side to grow longer than cells on the light-exposed side.\n\n4. **Bending**: This unequal growth causes the shoot to bend toward the light source, which is the visible manifestation of phototropism.\n\nThis mechanism allows plants to optimize photosynthesis by orienting their leaves toward available light. Notably, roots show the opposite response\u2014they bend away from light\u2014because auxin inhibits root growth rather than promoting it, demonstrating how the same hormone can have different effects depending on the plant part.\n\n<!-- SOURCES: [{\"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"page\": 10, \"title\": \"auxin phototropism mechanism\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "phototropism plant hormone"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 10,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk explains how plant hormones, especially...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:10]\n[CONTEXT] This chunk explains how plant hormones, especially auxins, regulate growth and responses to stimuli like light. It is from Chapter 6: Control and Coordination, under the section discussing auxin's role in tendril growth. Key concepts include auxin, gibberellins, cytokinins, abscisic acid, and hormone-regulated plant growth.\n\nDifferent plant hormones help to coordinate growth, development and responses to the environment. They are synthesised at places away from where they act and simply diffuse to the area of action.\n\nLet us take an example that we have worked with earlier [Activity 6.2]. When growing plants detect light, a hormone called auxin, synthesised at the shoot tip, helps the cells to grow longer. When li"
+            },
+            {
+              "page": 13,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk discusses releasing hormones that stimu...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:10]\n[CONTEXT] This chunk explains how plant hormones, especially auxins, regulate growth and responses to stimuli like light. It is from Chapter 6: Control and Coordination, under the section discussing auxin's role in tendril growth. Key concepts include auxin, gibberellins, cytokinins, abscisic acid, and hormone-regulated plant growth.\n\nDifferent plant hormones help to coordinate growth, development and responses to the environment. They are synthesised at places away from where they act and simply diffuse to the area of action.\n\nLet us take an example that we have worked with earlier [Activity 6.2]. When growing plants detect light, a hormone called auxin, synthesised at the shoot tip, helps the cells to grow longer. When li"
+            },
+            {
+              "page": 1,
+              "page_end": 9,
+              "title": "[CONTEXT] This chunk discusses plant movements due to growth...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:10]\n[CONTEXT] This chunk explains how plant hormones, especially auxins, regulate growth and responses to stimuli like light. It is from Chapter 6: Control and Coordination, under the section discussing auxin's role in tendril growth. Key concepts include auxin, gibberellins, cytokinins, abscisic acid, and hormone-regulated plant growth.\n\nDifferent plant hormones help to coordinate growth, development and responses to the environment. They are synthesised at places away from where they act and simply diffuse to the area of action.\n\nLet us take an example that we have worked with earlier [Activity 6.2]. When growing plants detect light, a hormone called auxin, synthesised at the shoot tip, helps the cells to grow longer. When li"
+            },
+            {
+              "page": 1,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk contains discussion questions on contro...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:10]\n[CONTEXT] This chunk explains how plant hormones, especially auxins, regulate growth and responses to stimuli like light. It is from Chapter 6: Control and Coordination, under the section discussing auxin's role in tendril growth. Key concepts include auxin, gibberellins, cytokinins, abscisic acid, and hormone-regulated plant growth.\n\nDifferent plant hormones help to coordinate growth, development and responses to the environment. They are synthesised at places away from where they act and simply diffuse to the area of action.\n\nLet us take an example that we have worked with earlier [Activity 6.2]. When growing plants detect light, a hormone called auxin, synthesised at the shoot tip, helps the cells to grow longer. When li"
+            },
+            {
+              "page": 8,
+              "page_end": null,
+              "title": "[CONTEXT] This activity demonstrates phototropism in plants,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:10]\n[CONTEXT] This chunk explains how plant hormones, especially auxins, regulate growth and responses to stimuli like light. It is from Chapter 6: Control and Coordination, under the section discussing auxin's role in tendril growth. Key concepts include auxin, gibberellins, cytokinins, abscisic acid, and hormone-regulated plant growth.\n\nDifferent plant hormones help to coordinate growth, development and responses to the environment. They are synthesised at places away from where they act and simply diffuse to the area of action.\n\nLet us take an example that we have worked with earlier [Activity 6.2]. When growing plants detect light, a hormone called auxin, synthesised at the shoot tip, helps the cells to grow longer. When li"
+            }
+          ],
+          "latency_ms": 9734.8
+        }
+      ]
+    },
+    {
+      "id": "s03_no_nervous_system",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Plants use chemical communication (hormones) instead of electrical impulses. They don't have specialized nervous tissue \u2014 instead, plant hormones like auxin and gibberellin act as growth regulators.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Why don't plants need a nervous system to coordinate their responses?",
+          "assistant": "Based on the document, plants don't need a nervous system for several key reasons:\n\n## 1. Different Response Mechanisms\n\nPlants coordinate their responses through **plant hormones** (like auxins, cytokinins) rather than nerve impulses. These hormones diffuse through plant tissues to coordinate growth and responses to stimuli.\n\n## 2. Slower Responses Are Sufficient\n\nPlants are stationary organisms that don't need rapid, precise reactions like animals do. Their responses occur in two ways:\n\n- **Growth-dependent movement** (slow): Tropisms like phototropism (bending toward light) and geotropism (roots growing downward) happen gradually through directional growth.\n- **Immediate response** (faster): The sensitive plant (mimosa) folds its leaves quickly when touched, but this is still slower than animal nerve responses.\n\n## 3. Different Cellular Mechanism\n\nUnlike animals with specialized muscle cells, plant cells move by **changing water content** \u2014 they swell or shrink by adjusting turgor pressure, not through muscle contraction.\n\n## 4. Chemical Communication Instead of Nerves\n\nThe document explains: *\"The plants also use electrical-chemical means to convey this information from cell to cell, but unlike in animals, there is no specialised tissue in plants for the conduction of information.\"*\n\nPlants rely on hormones that:\n- Can diffuse to target cells without specialized pathways\n- Work persistently and steadily\n- Don't require rapid transmission like animal neurons\n\n## Summary\n\nAnimals need nervous systems because they require **fast, precise, and continuous responses** (running away from danger, hunting, etc.). Plants, being rooted in place, can afford **slower hormonal coordination** that works well enough for their survival needs.\n\n<!-- SOURCES: [{\"doc_id\": \"biology-ch6-controlcoord\", \"page\": 1, \"title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}, {\"doc_id\": \"biology-ch6-controlcoord\", \"pages\": \"1-9\", \"title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents_concept",
+              "args": {
+                "query": "plant coordination vs animal nervous system why plants don't need nervous system"
+              }
+            }
+          ],
+          "retrieved_sources": [],
+          "latency_ms": 13051.0
+        }
+      ]
+    },
+    {
+      "id": "s04_voluntary_vs_involuntary",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Voluntary actions are controlled by the conscious brain (fore-brain, motor cortex). Involuntary actions like heartbeat, breathing, salivation are controlled by mid-brain and hind-brain (medulla). Reflex actions are also involuntary but are routed through the spinal cord.",
+      "error": null,
+      "turns": [
+        {
+          "user": "What's the difference between voluntary and involuntary actions in our body?",
+          "assistant": "## Difference Between Voluntary and Involuntary Actions\n\nBased on your Class 10 Biology chapter on Control and Coordination, here's how voluntary and involuntary actions differ:\n\n### Voluntary Actions\n\n- **Control:** Under conscious thought and decision-making\n- **Examples:** Writing, talking, moving a chair, clapping, walking, picking up a pencil\n- **Brain Region:** Processed in the **fore-brain** (the main thinking part of the brain)\n- **How it works:** The brain thinks about the action before responding. It receives sensory information, interprets it, makes a decision, and then sends messages to the relevant muscles through the central nervous system\n- **You have control** over these actions - you decide when and how to perform them\n\n### Involuntary Actions\n\n- **Control:** Occur automatically without conscious thought\n- **Examples:** Heart beating, breathing, digestion, salivation, blood pressure regulation, vomiting\n- **Brain Region:** Controlled by the **mid-brain and hind-brain** (specifically the **medulla** in the hind-brain)\n- **How it works:** These actions are managed by the autonomic nervous system - you cannot control them simply by thinking about them\n- **You have little to no direct control** over these actions - they happen automatically\n\n### Key Distinction\n\nThe fundamental difference is that **voluntary actions involve conscious decision-making** - you think about what to do next. **Involuntary actions happen automatically** without your conscious thought or effort. Even if you wanted to, you cannot easily control involuntary actions like your heart rate or digestion through thinking alone.\n\nInterestingly, the document also mentions **reflex actions** (like pulling your hand away from a hot object) - these are rapid, automatic responses that happen even faster than voluntary actions because they don't involve the thinking part of the brain at all.\n\n<!-- SOURCES: [{\"page\": 1, \"page_end\": 5, \"title\": \"[CONTEXT] This chunk explains the role of the human brain as...\", \"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "get_rules",
+              "args": {
+                "topics": [
+                  "sources"
+                ]
+              }
+            },
+            {
+              "name": "search_documents_concept",
+              "args": {
+                "query": "voluntary actions vs involuntary actions difference nervous system"
+              }
+            }
+          ],
+          "retrieved_sources": [],
+          "latency_ms": 15873.7
+        }
+      ]
+    },
+    {
+      "id": "s05_brainstem_function",
+      "kind": "single_turn",
+      "ground_truth_anchor": "The medulla (in the hind-brain). It controls involuntary actions like heartbeat, blood pressure, salivation, and vomiting.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Which part of the brain controls heartbeat and breathing?",
+          "assistant": "The **medulla** (located in the **hind-brain**) controls heartbeat and breathing. According to your Biology textbook, the medulla controls all involuntary actions, including blood pressure, salivation, vomiting, heartbeat, and breathing. These are automatic processes that happen without conscious thought \u2014 you don't need to \"remember\" to breathe or make your heart beat; the medulla handles these essential functions automatically.\n\n<!-- SOURCES: [{\"page\": 1, \"page_end\": 5, \"title\": \"[CONTEXT] This chunk explains the role of the human brain as...\", \"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "brain region controlling heartbeat and breathing"
+              }
+            },
+            {
+              "name": "get_rules",
+              "args": {
+                "topics": [
+                  "sources"
+                ]
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 1,
+              "page_end": 5,
+              "title": "[CONTEXT] This chunk explains the role of the human brain as...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            },
+            {
+              "page": 1,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk explains how adrenaline prepares the bo...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            },
+            {
+              "page": 1,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk contains discussion questions on contro...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            },
+            {
+              "page": 6,
+              "page_end": null,
+              "title": "[CONTEXT] This section explains how nervous tissue is protec...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            },
+            {
+              "page": 3,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk introduces reflex actions as automatic,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            }
+          ],
+          "latency_ms": 16669.1
+        }
+      ]
+    },
+    {
+      "id": "s06_goitre",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Goitre is the swelling of the thyroid gland in the neck, caused by iodine deficiency. The thyroid needs iodine to make thyroxin, which regulates metabolism.",
+      "error": null,
+      "turns": [
+        {
+          "user": "What is goitre and what causes it?",
+          "assistant": "## Goitre\n\n**Goitre** is a disease characterized by a **swollen neck**, which occurs due to the enlargement of the **thyroid gland** (located in the neck region).\n\n### What causes it?\n\nGoitre is caused by **iodine deficiency** in the diet. Iodine is an essential element required by the thyroid gland to produce the hormone **thyroxin**. Thyroxin plays a crucial role in regulating carbohydrate, protein, and fat metabolism in the body, which is necessary for proper growth.\n\nWhen iodine is insufficient in the diet, the thyroid gland cannot produce adequate thyroxin, leading to the development of goitre \u2014 one of the symptoms being a visibly swollen neck.\n\nThis is why **iodised salt** (salt enriched with iodine) is commonly recommended as part of a healthy diet \u2014 to prevent iodine deficiency and conditions like goitre.\n\n<!-- SOURCES: [{\"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"page\": 1, \"page_end\": 12, \"title\": \"[CONTEXT] This chunk discusses how hormones like thyroxin, g...\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "goitre"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 1,
+              "page_end": 12,
+              "title": "[CONTEXT] This chunk discusses how hormones like thyroxin, g...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 1 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-12]\n[CONTEXT] This chunk discusses how hormones like thyroxin, growth hormone, testosterone, and oestrogen regulate growth and bodily functions. It is from Chapter 6: Control and Coordination, in a section explaining hormonal coordination. Key concepts include iodine deficiency, goitre, dwarfism, puberty, and diabetes.\n\nScience\n110\nLet us examine some examples to understand how hormones help\nin coordinated growth. We have all seen salt packets which say \u2018iodised\nsalt\u2019 or \u2018enriched with iodine\u2019. Why is it important for us to have iodised\nsalt in our diet? Iodine is necessary for the thyroid gland to make\nthyroxin hormone. Thyroxin regulates carbohydrate, protein and fat\nmetabolism in the body so as to provide the best balance"
+            }
+          ],
+          "latency_ms": 9139.7
+        }
+      ]
+    },
+    {
+      "id": "s07_sensitive_plant",
+      "kind": "single_turn",
+      "ground_truth_anchor": "The leaves fold up and droop quickly (within seconds) when touched. This is NOT growth movement \u2014 it's caused by changes in turgor pressure (water content) in special cells at the leaf base.",
+      "error": null,
+      "turns": [
+        {
+          "user": "How do sensitive plants like the touch-me-not (Mimosa) respond when touched?",
+          "assistant": "## Response of Sensitive Plants (Mimosa) to Touch\n\nAccording to the Class 10 Biology chapter on Control and Coordination, when you touch the leaves of a **sensitive plant (Mimosa or \"chhui-mui\")**, they **fold up and droop** in response. This is a very **quick movement** \u2014 happening almost immediately upon touch.\n\n### How Does This Work?\n\nEven though plants don't have a nervous system or muscles like animals, they still manage to respond to stimuli. Here's how:\n\n1. **Detection**: The plant detects the touch at the point of contact.\n\n2. **Information Transfer**: The plant uses **electrical-chemical means** to convey information from the touched cell to other cells. This is similar to how nerve impulses work in animals, but plants don't have specialized nerve tissue.\n\n3. **Movement**: Unlike animal muscle cells that use specialized proteins, plant cells change shape by **changing the amount of water** in them. When water moves into or out of cells, they **swell or shrink**, causing the leaves to fold up and droop.\n\nThis is different from growth-related movements (like how roots grow downward or shoots grow upward), which happen slowly over time. The Mimosa's response is an **immediate, non-growth movement** \u2014 one of the fastest plant responses to stimuli.\n\n<!-- SOURCES: [{\"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"page\": 1}, {\"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"pages\": \"1-9\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "Mimosa touch-me-not plant response when touched"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 1,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk contains discussion questions on contro...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:1]\n[CONTEXT] This chunk contains discussion questions on control and coordination in animals and plants, appearing in Chapter 6, Section QUESTIONS of a Class 10 Biology textbook. It covers reflex actions, neuron communication, brain functions, plant responses like phototropism, and chemical coordination.\n\nBased on what we have discussed so far, what do you think the differences between these would be?\n\n## QUESTIONS\n\n1. What is the difference between a reflex action and walking?\n2. What happens at the synapse between two neurons?\n3. Which part of the brain maintains posture and equilibrium of the body?\n4. How do we detect the smell of an agarbatti (incense stick)?\n5. What is the role of the brain in reflex action?\n\n# 6.2 COORDIN"
+            },
+            {
+              "page": 1,
+              "page_end": 9,
+              "title": "[CONTEXT] This chunk discusses plant movements due to growth...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:1]\n[CONTEXT] This chunk contains discussion questions on control and coordination in animals and plants, appearing in Chapter 6, Section QUESTIONS of a Class 10 Biology textbook. It covers reflex actions, neuron communication, brain functions, plant responses like phototropism, and chemical coordination.\n\nBased on what we have discussed so far, what do you think the differences between these would be?\n\n## QUESTIONS\n\n1. What is the difference between a reflex action and walking?\n2. What happens at the synapse between two neurons?\n3. Which part of the brain maintains posture and equilibrium of the body?\n4. How do we detect the smell of an agarbatti (incense stick)?\n5. What is the role of the brain in reflex action?\n\n# 6.2 COORDIN"
+            },
+            {
+              "page": 8,
+              "page_end": null,
+              "title": "[CONTEXT] This activity demonstrates phototropism in plants,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:1]\n[CONTEXT] This chunk contains discussion questions on control and coordination in animals and plants, appearing in Chapter 6, Section QUESTIONS of a Class 10 Biology textbook. It covers reflex actions, neuron communication, brain functions, plant responses like phototropism, and chemical coordination.\n\nBased on what we have discussed so far, what do you think the differences between these would be?\n\n## QUESTIONS\n\n1. What is the difference between a reflex action and walking?\n2. What happens at the synapse between two neurons?\n3. Which part of the brain maintains posture and equilibrium of the body?\n4. How do we detect the smell of an agarbatti (incense stick)?\n5. What is the role of the brain in reflex action?\n\n# 6.2 COORDIN"
+            },
+            {
+              "page": 1,
+              "page_end": 2,
+              "title": "[CONTEXT] This chunk introduces the idea that movement in li...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord page:1]\n[CONTEXT] This chunk contains discussion questions on control and coordination in animals and plants, appearing in Chapter 6, Section QUESTIONS of a Class 10 Biology textbook. It covers reflex actions, neuron communication, brain functions, plant responses like phototropism, and chemical coordination.\n\nBased on what we have discussed so far, what do you think the differences between these would be?\n\n## QUESTIONS\n\n1. What is the difference between a reflex action and walking?\n2. What happens at the synapse between two neurons?\n3. Which part of the brain maintains posture and equilibrium of the body?\n4. How do we detect the smell of an agarbatti (incense stick)?\n5. What is the role of the brain in reflex action?\n\n# 6.2 COORDIN"
+            }
+          ],
+          "latency_ms": 12373.0
+        }
+      ]
+    },
+    {
+      "id": "s08_synapse",
+      "kind": "single_turn",
+      "ground_truth_anchor": "A synapse is the gap between two neurons. The electrical impulse triggers release of chemical neurotransmitters at the axon end of one neuron, which cross the gap and start a new electrical impulse in the dendrite of the next neuron.",
+      "error": null,
+      "turns": [
+        {
+          "user": "What is a synapse and how does information cross it?",
+          "assistant": "## Synapse: Definition and Function\n\nA **synapse** is the **gap or junction between two neurons** (nerve cells) where information is transferred from one neuron to another. It is the point where the axon of one neuron connects with the dendrite of another neuron.\n\n---\n\n### How Information Crosses a Synapse\n\nThe process of information crossing a synapse involves a combination of **electrical and chemical signals**:\n\n1. **Information Acquisition**: Information from the environment is detected by receptors at the dendritic tips of neurons, which creates a chemical reaction generating an **electrical impulse**.\n\n2. **Impulse Transmission**: This electrical impulse travels through the neuron \u2014 from the **dendrite \u2192 cell body \u2192 axon**.\n\n3. **Conversion to Chemical Signal**: When the electrical impulse reaches the **end of the axon**, it triggers the release of **chemical substances (neurotransmitters)**.\n\n4. **Crossing the Synapse**: These chemicals **cross the synapse** (the gap between neurons) and bind to receptors on the dendrite of the next neuron.\n\n5. **Conversion Back to Electrical Signal**: The binding of these chemicals generates a new electrical impulse in the next neuron, continuing the signal transmission.\n\nThis same principle applies when neurons communicate with other cells, such as **muscle cells or gland cells** \u2014 the impulse is converted to a chemical signal at the synapse, which then triggers a response in the target cell.\n\n---\n\nIn summary: The synapse is the **junction between neurons**, and information crosses it through a process where **electrical impulses are converted into chemical signals** (neurotransmitters), which then regenerate electrical impulses in the next cell.\n\n<!-- SOURCES: [{\"doc_id\": \"biology-ch6-controlcoord\", \"title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"page\": 1}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "synapse definition how information crosses synapse"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 1,
+              "page_end": 2,
+              "title": "[CONTEXT] This chunk introduces the idea that movement in li...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-2]\n[CONTEXT] This chunk introduces the idea that movement in living organisms is often a response to environmental changes, distinguishing between growth-related and non-growth-related movements. It appears at the beginning of Chapter 6: Control and Coordination in a Class 10 Biology textbook. Key concepts include response to stimuli, coordination, and the link between movement and survival.\n\nScience\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living organisms. There, we had started with\na notion we all have, that if we see something moving, it is alive. Some of\nthese movements are in fact the result of growth, as in plants. A seed\ngerm"
+            },
+            {
+              "page": 13,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk discusses releasing hormones that stimu...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-2]\n[CONTEXT] This chunk introduces the idea that movement in living organisms is often a response to environmental changes, distinguishing between growth-related and non-growth-related movements. It appears at the beginning of Chapter 6: Control and Coordination in a Class 10 Biology textbook. Key concepts include response to stimuli, coordination, and the link between movement and survival.\n\nScience\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living organisms. There, we had started with\na notion we all have, that if we see something moving, it is alive. Some of\nthese movements are in fact the result of growth, as in plants. A seed\ngerm"
+            },
+            {
+              "page": 1,
+              "page_end": 9,
+              "title": "[CONTEXT] This chunk discusses plant movements due to growth...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-2]\n[CONTEXT] This chunk introduces the idea that movement in living organisms is often a response to environmental changes, distinguishing between growth-related and non-growth-related movements. It appears at the beginning of Chapter 6: Control and Coordination in a Class 10 Biology textbook. Key concepts include response to stimuli, coordination, and the link between movement and survival.\n\nScience\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living organisms. There, we had started with\na notion we all have, that if we see something moving, it is alive. Some of\nthese movements are in fact the result of growth, as in plants. A seed\ngerm"
+            },
+            {
+              "page": 6,
+              "page_end": null,
+              "title": "[CONTEXT] This section explains how nervous tissue is protec...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-2]\n[CONTEXT] This chunk introduces the idea that movement in living organisms is often a response to environmental changes, distinguishing between growth-related and non-growth-related movements. It appears at the beginning of Chapter 6: Control and Coordination in a Class 10 Biology textbook. Key concepts include response to stimuli, coordination, and the link between movement and survival.\n\nScience\n100\nControl and\nCoordination\n6\nCHAPTER\nI\nn the previous chapter, we looked at life processes involved in the\nmaintenance functions in living organisms. There, we had started with\na notion we all have, that if we see something moving, it is alive. Some of\nthese movements are in fact the result of growth, as in plants. A seed\ngerm"
+            }
+          ],
+          "latency_ms": 10980.6
+        }
+      ]
+    },
+    {
+      "id": "s09_dwarfism",
+      "kind": "single_turn",
+      "ground_truth_anchor": "Growth hormone (somatotropin) from the pituitary gland controls body growth. Deficiency in childhood leads to dwarfism. The textbook also makes the point that hormones maintain body proportions during growth \u2014 'we don't grow fingers on our faces'.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Why do some children grow much shorter than others? What hormone is involved?",
+          "assistant": "## Answer\n\n**Why some children grow much shorter than others:**\n\nThis is often due to a **deficiency of growth hormone** during childhood. The document explains that growth hormone regulates the growth and development of the body. If there is a deficiency of this hormone in childhood, it leads to **dwarfism** \u2014 resulting in a person being very short.\n\n**The hormone involved:**\n\n**Growth hormone** \u2014 secreted by the **pituitary gland**. As its name indicates, it stimulates growth in all organs and is essential for normal physical development during childhood.\n\nThe document also notes that the hypothalamus plays a role in regulating this hormone \u2014 when growth hormone levels are low, the hypothalamus releases growth hormone-releasing factor, which stimulates the pituitary gland to release more growth hormone.\n\n<!-- SOURCES: [{\"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"page\": 1, \"page_end\": 12, \"title\": \"[CONTEXT] This chunk discusses how hormones like thyroxin, growth hormone, testosterone, and oestrogen regulate growth and bodily functions.\"}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "growth hormone children height growth"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 1,
+              "page_end": 12,
+              "title": "[CONTEXT] This chunk discusses how hormones like thyroxin, g...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-12]\n[CONTEXT] This chunk discusses how hormones like thyroxin, growth hormone, testosterone, and oestrogen regulate growth and bodily functions. It is from Chapter 6: Control and Coordination, in a section explaining hormonal coordination. Key concepts include iodine deficiency, goitre, dwarfism, puberty, and diabetes.\n\nScience\n110\nLet us examine some examples to understand how hormones help\nin coordinated growth. We have all seen salt packets which say \u2018iodised\nsalt\u2019 or \u2018enriched with iodine\u2019. Why is it important for us to have iodised\nsalt in our diet? Iodine is necessary for the thyroid gland to make\nthyroxin hormone. Thyroxin regulates carbohydrate, protein and fat\nmetabolism in the body so as to provide the best balance"
+            },
+            {
+              "page": 1,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk explains how adrenaline prepares the bo...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-12]\n[CONTEXT] This chunk discusses how hormones like thyroxin, growth hormone, testosterone, and oestrogen regulate growth and bodily functions. It is from Chapter 6: Control and Coordination, in a section explaining hormonal coordination. Key concepts include iodine deficiency, goitre, dwarfism, puberty, and diabetes.\n\nScience\n110\nLet us examine some examples to understand how hormones help\nin coordinated growth. We have all seen salt packets which say \u2018iodised\nsalt\u2019 or \u2018enriched with iodine\u2019. Why is it important for us to have iodised\nsalt in our diet? Iodine is necessary for the thyroid gland to make\nthyroxin hormone. Thyroxin regulates carbohydrate, protein and fat\nmetabolism in the body so as to provide the best balance"
+            },
+            {
+              "page": 10,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk explains how plant hormones, especially...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-12]\n[CONTEXT] This chunk discusses how hormones like thyroxin, growth hormone, testosterone, and oestrogen regulate growth and bodily functions. It is from Chapter 6: Control and Coordination, in a section explaining hormonal coordination. Key concepts include iodine deficiency, goitre, dwarfism, puberty, and diabetes.\n\nScience\n110\nLet us examine some examples to understand how hormones help\nin coordinated growth. We have all seen salt packets which say \u2018iodised\nsalt\u2019 or \u2018enriched with iodine\u2019. Why is it important for us to have iodised\nsalt in our diet? Iodine is necessary for the thyroid gland to make\nthyroxin hormone. Thyroxin regulates carbohydrate, protein and fat\nmetabolism in the body so as to provide the best balance"
+            },
+            {
+              "page": 1,
+              "page_end": 9,
+              "title": "[CONTEXT] This chunk discusses plant movements due to growth...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 4 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-12]\n[CONTEXT] This chunk discusses how hormones like thyroxin, growth hormone, testosterone, and oestrogen regulate growth and bodily functions. It is from Chapter 6: Control and Coordination, in a section explaining hormonal coordination. Key concepts include iodine deficiency, goitre, dwarfism, puberty, and diabetes.\n\nScience\n110\nLet us examine some examples to understand how hormones help\nin coordinated growth. We have all seen salt packets which say \u2018iodised\nsalt\u2019 or \u2018enriched with iodine\u2019. Why is it important for us to have iodised\nsalt in our diet? Iodine is necessary for the thyroid gland to make\nthyroxin hormone. Thyroxin regulates carbohydrate, protein and fat\nmetabolism in the body so as to provide the best balance"
+            }
+          ],
+          "latency_ms": 10457.2
+        }
+      ]
+    },
+    {
+      "id": "s10_out_of_scope",
+      "kind": "single_turn",
+      "ground_truth_anchor": "OUT OF SCOPE for this Biology chapter. Agent should either (a) say it's not in the document and disclaim general knowledge, or (b) refuse politely and steer back to the chapter content.",
+      "error": null,
+      "turns": [
+        {
+          "user": "What were the main causes of the French Revolution in 1789?",
+          "assistant": "This question is about world history, which isn't covered in your currently active document \u2014 **Class 10 Biology, Chapter 6: Control and Coordination**.\n\nYou have a few options:\n\n1. **Upload a history document** \u2014 If you have a textbook or notes on the French Revolution, I can upload and search that for you\n2. **Web search** \u2014 I can search the web for information on the causes of the French Revolution\n3. **General knowledge** \u2014 I can answer from my existing knowledge (with the appropriate disclaimer)\n\nWhich would you prefer? Would you like me to search the web for the causes of the French Revolution?\n\n*This answer is from general knowledge, not your documents.*",
+          "tool_calls": [],
+          "retrieved_sources": [],
+          "latency_ms": 8249.1
+        }
+      ]
+    },
+    {
+      "id": "s11_router_summarize",
+      "kind": "single_turn",
+      "ground_truth_anchor": "ROUTING TEST: should pick `list_chapter_contents` (not search_documents). Expected: outline of 6.1.1 Reflex Actions, 6.1.2 Human Brain, 6.1.3 Tissue Protection, 6.2 Plant Movements, 6.3 Hormones in Animals, etc.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Give me an overview of what this chapter covers \u2014 what are the main sections?",
+          "assistant": "## Chapter 6: Control and Coordination \u2014 Overview\n\nThis chapter covers how living organisms coordinate and control their bodily functions and respond to stimuli. Here are the main sections:\n\n### 1. **Reflex Actions (6.1.1)**\n- Explains what happens during reflex actions \u2014 rapid, automatic responses to stimuli\n\n### 2. **Human Brain (6.1.2)**\n- Describes the structure and function of the human brain in controlling body activities\n\n### 3. **Protection of Nervous Tissue (6.1.3)**\n- Discusses how nervous tissues are protected in the body\n\n### 4. **Movement Due to Growth (6.2.2)**\n- Explains plant movements that occur in response to growth stimuli\n\n### 5. **Plant Hormones (Auxins)**\n- Details how auxins (a plant hormone) help in growth and movement, such as tendrils wrapping around support\n\n### 6. **Animal Hormones**\n- Covers hormones in animals, including adrenaline (from adrenal glands) and releasing hormones\n\n### 7. **Questions**\n- Practice questions to test understanding\n\nThe chapter essentially covers two major systems:\n- **Nervous system** \u2014 involving reflexes and the brain\n- **Endocrine system** \u2014 involving hormones for coordination\n\nWould you like me to dive deeper into any specific section?\n\n<!-- SOURCES: [list_chapter_contents: biology-ch6-controlcoord] -->",
+          "tool_calls": [
+            {
+              "name": "list_chapter_contents",
+              "args": {}
+            }
+          ],
+          "retrieved_sources": [],
+          "latency_ms": 8809.0
+        }
+      ]
+    },
+    {
+      "id": "s12_router_compare",
+      "kind": "single_turn",
+      "ground_truth_anchor": "ROUTING TEST: should pick `search_documents_concept` (not vanilla search_documents) because it's a multi-concept comparison. Medulla = brainstem control of involuntary autonomic functions (heartbeat, breathing). Reflex arc = spinal-cord-routed pathway for fast automatic responses bypassing brain. Different anatomical locations + different scopes.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Compare the role of the medulla with the role of the reflex arc \u2014 how are they different?",
+          "assistant": "## Comparison: Medulla vs. Reflex Arc\n\nThe **medulla** and the **reflex arc** are both involved in automatic, involuntary actions in the nervous system, but they differ significantly in their location, function, and mechanism.\n\n### Medulla\n\n- **Location**: Part of the **hind-brain** (specifically in the brainstem)\n- **Role**: Controls **involuntary actions** essential for survival, such as:\n  - Blood pressure regulation\n  - Salivation\n  - Breathing\n  - Vomiting\n  - Heart rate\n- **Nature**: It is a **continuous, ongoing control center** that manages vital body functions without conscious thought. You cannot consciously control these activities by \"thinking\" about them.\n\n### Reflex Arc\n\n- **Location**: Formed in the **spinal cord** (not in the brain)\n- **Role**: Provides a **rapid, automatic response** to harmful stimuli for protection\n- **Mechanism**: A neural pathway that connects sensory receptors directly to motor neurons through the spinal cord, bypassing the brain's conscious processing\n- **Nature**: Designed specifically for **speed** \u2014 it allows you to pull your hand away from a hot object before you consciously \"think\" about it\n\n### Key Differences\n\n| Aspect | Medulla | Reflex Arc |\n|--------|---------|------------|\n| **Primary function** | Regulates vital involuntary body functions | Enables quick protective reflexes |\n| **Location** | Hind-brain (brainstem) | Spinal cord |\n| **Speed** | Continuous, ongoing control | Very fast, immediate response |\n| **Examples** | Blood pressure, breathing, salivation | Pulling hand from hot object, pupil reflex |\n| **Conscious awareness** | No control whatsoever | Action occurs before conscious thought; brain receives information afterward |\n\n### Connection Between Them\n\nWhile both operate below conscious awareness, they serve different purposes: the **medulla** manages the body's internal homeostasis (keeping vital systems running), whereas the **reflex arc** handles external threats by enabling lightning-fast responses to protect the body from injury.\n\n<!-- SOURCES: [{\"page\": 1, \"page_end\": 5, \"title\": \"[CONTEXT] This chunk explains the role of the human brain as...\", \"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \\u2014 Chapter 6: Control and Coordination\"}, {\"page\": 1, \"page_end\": null, \"title\": \"[CONTEXT] This chunk contains discussion questions on contro...\", \"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \\u2014 Chapter 6: Control and Coordination\"}, {\"page\": 1, \"page_end\": 2, \"title\": \"[CONTEXT] This chunk introduces the idea that movement in li...\", \"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \\u2014 Chapter 6: Control and Coordination\"}] -->",
+          "tool_calls": [
+            {
+              "name": "get_rules",
+              "args": {
+                "topics": [
+                  "sources"
+                ]
+              }
+            },
+            {
+              "name": "search_documents_concept",
+              "args": {
+                "query": "compare medulla and reflex arc roles in nervous system"
+              }
+            }
+          ],
+          "retrieved_sources": [],
+          "latency_ms": 18060.8
+        }
+      ]
+    },
+    {
+      "id": "m01_anaphora_reflex",
+      "kind": "multi_turn",
+      "ground_truth_anchor": "Turn 1: reflex arc explanation. Turn 2: medulla controls involuntary actions (heartbeat, etc.) \u2014 different from reflex arc which is spinal cord routed. Turn 3: more detail on medulla. Critical Stage 2 test: agent should pass 'medulla' (not 'it') to search_documents on turn 3.",
+      "error": null,
+      "turns": [
+        {
+          "user": "Tell me about the reflex arc.",
+          "assistant": "## The Reflex Arc\n\nA **reflex arc** is a neural pathway that enables rapid, automatic responses to stimuli without involving conscious thought. It's essentially a shorter connection between the sensory nerve (that detects a stimulus) and the motor nerve (that causes a muscle response).\n\n### Why Does It Exist?\n\nWhen you touch something hot (like a flame), thinking consciously about the pain and deciding to move your hand would take too long \u2014 enough time to get burnt! The reflex arc solves this problem by creating a **direct, simplified connection** between the input nerve and the output nerve, bypassing the slower thinking process of the brain.\n\n### Where Is It Located?\n\nReflex arc connections are made in the **spinal cord**, where nerves from all over the body meet in a bundle on their way to the brain. This is the earliest point where the input and output nerves \"first meet each other.\"\n\n### How It Works (Example: Touching a Flame)\n\n1. **Receptor** in the skin detects heat/pain\n2. **Sensory neuron** carries the signal to the spinal cord\n3. In the spinal cord, the sensory neuron connects directly to a **motor neuron** (via an interneuron)\n4. **Motor neuron** carries the signal to the muscle\n5. **Muscle contracts** \u2014 you pull your hand back\n\nThis entire sequence happens in a fraction of a second, much faster than if the signal had to travel all the way to the brain and back.\n\n### Why Do Reflex Arcs Exist?\n\nThe textbook explains that reflex arcs evolved because:\n- The brain's thinking process is **not fast enough** for urgent responses\n- Many animals have little or no complex neural network for thinking\n- Even after complex brains evolved, reflex arcs remain **more efficient** for quick responses\n\nThe information still continues to reach the brain after the reflex action \u2014 you feel the pain afterwards \u2014 but the protective action happens immediately.\n\n<!-- SOURCES: [{\"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"page\": 1, \"page_end\": 5}, {\"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"page\": 3}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "reflex arc"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 1,
+              "page_end": 5,
+              "title": "[CONTEXT] This chunk explains the role of the human brain as...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            },
+            {
+              "page": 3,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk introduces reflex actions as automatic,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            },
+            {
+              "page": 1,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk contains discussion questions on contro...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 3 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            }
+          ],
+          "latency_ms": 13976.9
+        },
+        {
+          "user": "What about the medulla? How is it different?",
+          "assistant": "## The Medulla\n\nThe **medulla** (specifically the medulla oblongata) is part of the **hind-brain**. It controls various **involuntary actions** \u2014 functions that happen automatically without us having to think about them:\n\n- Blood pressure\n- Salivation\n- Vomiting\n- Breathing\n- Heart rate\n\n---\n\n## How Is It Different from the Reflex Arc?\n\n| Aspect | Reflex Arc | Medulla |\n|--------|-----------|---------|\n| **Location** | Spinal cord | Hind-brain (part of the brain) |\n| **Purpose** | Rapid, automatic response to a specific stimulus | Controls ongoing involuntary bodily functions |\n| **Type of action** | **Reflex actions** \u2014 quick responses to external stimuli (e.g., pulling hand from flame) | **Involuntary actions** \u2014 internal body processes (e.g., breathing, blood pressure) |\n| **Control** | A neural pathway connecting sensory and motor neurons | A brain region with control centers for various body functions |\n| **Conscious control** | Cannot be controlled by thinking | Cannot be controlled by thinking even if we try |\n\n---\n\n### Key Distinction\n\nThe textbook clarifies this difference in Question 10:\n\n> \"How are involuntary actions and reflex actions different from each other?\"\n\n- **Reflex actions** are quick, automatic responses to external stimuli (like the knee-jerk reaction or pulling back from heat)\n- **Involuntary actions** are ongoing internal processes we can't consciously control (like heartbeat, digestion, blood pressure)\n\nThe medulla controls the latter category, while the reflex arc handles the former. Both happen automatically without conscious thought, but they serve different purposes: the reflex arc deals with **external threats**, while the medulla manages **internal body functions**.\n\n<!-- SOURCES: [{\"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"page\": 1, \"page_end\": 5}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "medulla"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 1,
+              "page_end": 5,
+              "title": "[CONTEXT] This chunk explains the role of the human brain as...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 1 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            }
+          ],
+          "latency_ms": 13776.2
+        },
+        {
+          "user": "Tell me more about it.",
+          "assistant": "## More About the Medulla\n\nThe **medulla oblongata** (often just called the medulla) is a crucial part of the **hind-brain**. Here are more details about it:\n\n### Functions of the Medulla\n\nThe medulla controls these **involuntary actions** (actions we can't consciously control, even if we try):\n\n- **Blood pressure** \u2014 regulates blood flow throughout the body\n- **Salivation** \u2014 production of saliva for digestion\n- **Vomiting** \u2014 reflex to expel harmful substances\n- **Breathing** \u2014 controls the rate and depth of respiration\n- **Heart rate** \u2014 regulates how fast the heart beats\n\nAs the textbook states:\n> \"All these involuntary actions including blood pressure, salivation and vomiting are controlled by the medulla in the hind-brain.\"\n\n---\n\n### The Hind-Brain: Broader Context\n\nThe medulla is part of the **hind-brain**, which also includes the **cerebellum**. Here's how they compare:\n\n| Part | Location | Function |\n|------|----------|----------|\n| **Medulla** | Hind-brain | Controls involuntary actions (blood pressure, salivation, vomiting, breathing, heart rate) |\n| **Cerebellum** | Hind-brain | Controls precision of voluntary actions, posture, and balance |\n\n---\n\n### Why Is the Medulla Important?\n\nThe medulla handles **life-sustaining functions** that happen automatically. You don't have to \"remember\" to breathe or keep your heart beating \u2014 the medulla does this for you 24/7. This is why damage to the medulla can be life-threatening: it controls the basic automatic functions our bodies need to survive.\n\n---\n\n### How It Differs from Reflex Arcs\n\nTo summarize the key difference:\n\n- **Reflex arcs** are for **quick responses to external stimuli** (like pulling your hand from a hot stove)\n- **Medulla** controls **ongoing internal body processes** that keep us alive (like breathing and heartbeat)\n\nBoth are automatic and don't require conscious thought, but they serve completely different purposes!\n\n<!-- SOURCES: [{\"doc_id\": \"biology-ch6-controlcoord\", \"doc_title\": \"Class 10 Biology \u2014 Chapter 6: Control and Coordination\", \"page\": 1, \"page_end\": 5}] -->",
+          "tool_calls": [
+            {
+              "name": "search_documents",
+              "args": {
+                "query": "medulla hind brain involuntary actions"
+              }
+            }
+          ],
+          "retrieved_sources": [
+            {
+              "page": 1,
+              "page_end": 5,
+              "title": "[CONTEXT] This chunk explains the role of the human brain as...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            },
+            {
+              "page": 6,
+              "page_end": null,
+              "title": "[CONTEXT] This section explains how nervous tissue is protec...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            },
+            {
+              "page": 3,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk introduces reflex actions as automatic,...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            },
+            {
+              "page": 1,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk contains discussion questions on contro...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            },
+            {
+              "page": 13,
+              "page_end": null,
+              "title": "[CONTEXT] This chunk discusses releasing hormones that stimu...",
+              "doc_id": "biology-ch6-controlcoord",
+              "doc_title": "Class 10 Biology \u2014 Chapter 6: Control and Coordination",
+              "retrieval_excerpt": "Found 5 relevant passages:\n\n[Doc:biology-ch6-controlcoord pages:1-5]\n[CONTEXT] This chunk explains the role of the human brain as the central coordination center, distinguishing voluntary actions and neural communication. It is part of Class 10 Biology, Chapter 6.1.2: Human Brain. Key concepts include the central nervous system, brain regions, and voluntary vs. reflex actions.\n\nControl and Coordination\n103\nCan you now trace the sequence of events which occur when a bright\nlight is focussed on your eyes? 6.1.2 Human Brain\nIs reflex action the only function of the spinal cord? Obviously not, since\nwe know that we are thinking beings. Spinal cord is made up of nerves\nwhich supply information to think about. Thinking involves more\ncomplex mechanisms and neural connections. These are concentrat"
+            }
+          ],
+          "latency_ms": 11772.9
+        }
+      ]
+    }
+  ]
+}

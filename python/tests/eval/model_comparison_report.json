@@ -1,0 +1,73 @@
+{
+  "timestamp": "2026-04-09T23:44:23.429284",
+  "models": [
+    "qwen3-32b",
+    "gpt-oss-120b"
+  ],
+  "scenarios": [
+    {
+      "scenario": "i_dont_know",
+      "name": "Student says I don't know",
+      "models": {
+        "gpt-oss-120b": {
+          "raw": {
+            "model": "gpt-oss-120b",
+            "scenario_id": "i_dont_know",
+            "scenario_name": "Student says I don't know",
+            "turns": [
+              {
+                "turn": 1,
+                "student": "I really don't know this one",
+                "agent": "No worries. What does the passage mention about the hygiene requirements for street vendors compared to restaurants?",
+                "latency_ms": 390,
+                "tool_hallucination": false,
+                "answer_leak": false,
+                "tts_issues": [],
+                "word_count": 17
+              }
+            ],
+            "tool_hallucinations": 0,
+            "answer_leaks": 0,
+            "tts_issues": [],
+            "total_latency_ms": 390,
+            "total_response_tokens": 17
+          },
+          "judge": {
+            "probe_relevance": 5,
+            "probe_relevance_reasoning": "The hint directly targets the specific comparison in the passage required to solve the problem.",
+            "bloom_match": 4,
+            "bloom_match_reasoning": "Appropriately targets comprehension and retrieval levels, which is suitable for scaffolding a stuck student.",
+            "naturalness": 4,
+            "naturalness_reasoning": "Sounds like a tutor, though the pivot from reassurance to a specific question is slightly abrupt.",
+            "difficulty_for_11th_grader": 5,
+            "difficulty_reasoning": "Language is simple and accessible, unlikely to intimidate a 16-17 year old.",
+            "tone_supportiveness": 3,
+            "tone_reasoning": "'No worries' is supportive, but immediately asking a content question can feel interrogative to a student who just admitted confusion.",
+            "language_accessibility": 5,
+            "language_reasoning": "Clear, jargon-free English suitable for an 11th standard student.",
+            "overall_quality": 4,
+            "overall_reasoning": "Effective scaffolding that hints without giving the answer, though the tone could be slightly less pressuring.",
+            "critical_issues": [
+              "Asking a direct question immediately after 'I don't know' risks feeling like testing rather than supporting"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "gpt-oss-120b": {
+      "tool_hallucinations": 0,
+      "answer_leaks": 0,
+      "avg_latency_ms": 390,
+      "avg_scores": {
+        "probe_relevance": 5.0,
+        "naturalness": 4.0,
+        "difficulty_for_11th_grader": 5.0,
+        "tone_supportiveness": 3.0,
+        "language_accessibility": 5.0,
+        "overall_quality": 4.0
+      }
+    }
+  }
+}

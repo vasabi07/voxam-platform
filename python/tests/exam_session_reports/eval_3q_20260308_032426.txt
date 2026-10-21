@@ -1,0 +1,188 @@
+
+Loaded 3 questions into Redis
+
+======================================================================
+  EXAM SESSION — 3 Questions
+  Thread: eval_50aa4423
+======================================================================
+03:24:28 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+
+[ 1] AGENT  (556ms)
+    Welcome. This exam consists of three questions and you have fifteen minutes in total. I will read each question clearly; when you’re ready to move on, just say “next.”  
+
+Let me know when you’re ready to begin.
+
+[ 2] STUDENT
+    Yes, I'm ready to start
+03:24:29 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+
+[ 3] AGENT  (1692ms)
+    Question 1: What is photosynthesis and why is it important for life on Earth?
+
+[ 4] STUDENT
+    Photosynthesis is how plants make food using sunlight
+03:24:30 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+
+[ 5] AGENT  (459ms)
+    That's a good start. What else results from photosynthesis?
+
+[ 6] STUDENT
+    They take in carbon dioxide and water, and using sunlight they produce glucose
+03:24:31 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+
+[ 7] AGENT  (592ms)
+    You mentioned glucose production—what about any other substance that’s released, and why is that significant for ecosystems?
+
+[ 8] STUDENT
+    And oxygen is released as a byproduct, which is what we breathe
+03:24:32 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+
+[ 9] AGENT  (1101ms)
+    You’ve noted glucose and oxygen. How does the glucose produced by photosynthesis support other organisms in the food chain?Would you like to give a final answer on how photosynthesis supports the food chain, or shall we move on to the next question?
+
+[10] STUDENT
+    next question
+03:24:33 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+⏱️ Q1 time: 6.2s (expected 180s) - rushed, skipped
+📝 Advanced to question 2
+03:24:34 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 400 Bad Request"
+⚠️ Post-advance LLM call failed (BadRequestError), using formatted fallback
+
+[11] AGENT  (1329ms)
+    Question 2: Which of the following is NOT a greenhouse gas?
+A) Carbon Dioxide
+B) Methane
+C) Nitrogen
+D) Nitrous Oxide
+
+[12] STUDENT
+    C
+📊 Summarization triggered: 13 conversation messages >= 12
+03:24:35 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+✂️ Summarized 9 messages into 546 chars
+03:24:35 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+
+[13] AGENT  (809ms)
+    You chose C. Can you explain why you think that option is not a greenhouse gas?
+
+[14] STUDENT
+    Because nitrogen is just a regular gas in the atmosphere, it's not a greenhouse gas
+03:24:36 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+
+[15] AGENT  (546ms)
+    That's a good start. What else can you tell me about nitrogen's presence in the atmosphere?
+
+[16] STUDENT
+    next
+03:24:37 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+⏱️ Q2 time: 4.2s (expected 120s) - rushed, skipped
+📝 Advanced to question 3
+03:24:39 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 400 Bad Request"
+⚠️ Post-advance LLM call failed (BadRequestError), using formatted fallback
+
+[17] AGENT  (2412ms)
+    Question 3: Explain the difference between speed and velocity with an example.
+
+[18] STUDENT
+    Speed is how fast something moves and velocity is similar but with direction
+03:24:40 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+
+[19] AGENT  (590ms)
+    That's a good start. Can you explain whether speed and velocity are scalar or vector quantities, and provide an example that shows the role of direction in velocity?
+
+[20] STUDENT
+    Like if a car is going 60 km per hour that's speed, but if you say 60 km per hour towards north that's velocity
+📊 Summarization triggered: 12 conversation messages >= 12
+03:24:40 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+✂️ Summarized 8 messages into 1248 chars
+03:24:41 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+⏱️ Q3 time: 3.6s (expected 180s) - rushed, answered
+🎯 Exam complete signal received
+03:24:42 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+🎯 Exam complete: 3/3 questions answered
+03:24:43 httpx INFO   HTTP Request: PATCH https://your-project.supabase.co/rest/v1/ExamSession?threadId=eq.eval_50aa4423 "HTTP/2 200 OK"
+✅ ExamSession marked COMPLETED for thread eval_50aa4423
+
+[21] AGENT  (3205ms)
+    If the car maintains the same 60 km/h but turns east, how does its velocity change compared to when it was heading north?
+
+[22] STUDENT
+    next
+03:24:44 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+⏱️ Q3 time: 6.6s (expected 300s) - rushed, skipped
+🎯 Exam complete signal received
+03:24:45 httpx INFO   HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 400 Bad Request"
+⚠️ Post-advance LLM call failed (BadRequestError), using formatted fallback
+🎯 Exam complete: 3/3 questions answered
+03:24:45 httpx INFO   HTTP Request: PATCH https://your-project.supabase.co/rest/v1/ExamSession?threadId=eq.eval_50aa4423 "HTTP/2 200 OK"
+✅ ExamSession marked COMPLETED for thread eval_50aa4423
+
+[23] AGENT  (1646ms)
+    The exam is now complete. Thank you for your participation.
+
+
+======================================================================
+  FULL MESSAGE LOG (from final checkpoint state)
+======================================================================
+
+  [0] Student: [SESSION_START]
+
+  [1] Agent: Welcome. This exam consists of three questions and you have fifteen minutes in total. I will read each question clearly; when you’re ready to move on, just say “next.”  
+
+Let me know when you’re ready to begin.
+
+  [2] Student: Yes, I'm ready to start
+
+  [3] Agent: Question 1: What is photosynthesis and why is it important for life on Earth?
+
+  [4] Student: Photosynthesis is how plants make food using sunlight
+
+  [5] Agent: That's a good start. What else results from photosynthesis?
+
+  [6] Student: They take in carbon dioxide and water, and using sunlight they produce glucose
+
+  [7] Agent: You mentioned glucose production—what about any other substance that’s released, and why is that significant for ecosystems?
+
+  [8] Student: And oxygen is released as a byproduct, which is what we breathe
+
+  [9] Agent: You’ve noted glucose and oxygen. How does the glucose produced by photosynthesis support other organisms in the food chain?Would you like to give a final answer on how photosynthesis supports the food chain, or shall we move on to the next question?
+
+  [10] Student: next question
+
+  [11] Agent: Question 2: Which of the following is NOT a greenhouse gas?
+A) Carbon Dioxide
+B) Methane
+C) Nitrogen
+D) Nitrous Oxide
+
+  [12] Student: C
+
+  [13] Agent: You chose C. Can you explain why you think that option is not a greenhouse gas?
+
+  [14] Student: Because nitrogen is just a regular gas in the atmosphere, it's not a greenhouse gas
+
+  [15] Agent: That's a good start. What else can you tell me about nitrogen's presence in the atmosphere?
+
+  [16] Student: next
+
+  [17] Agent: Question 3: Explain the difference between speed and velocity with an example.
+
+  [18] Student: Speed is how fast something moves and velocity is similar but with direction
+
+  [19] Agent: That's a good start. Can you explain whether speed and velocity are scalar or vector quantities, and provide an example that shows the role of direction in velocity?
+
+  [20] Student: Like if a car is going 60 km per hour that's speed, but if you say 60 km per hour towards north that's velocity
+
+  [21] Agent: If the car maintains the same 60 km/h but turns east, how does its velocity change compared to when it was heading north?
+
+  [22] Student: next
+
+  [23] Agent: The exam is now complete. Thank you for your participation.
+
+
+----------------------------------------------------------------------
+  current_index: 2
+  current_question: (None — exam complete)
+  total_questions: 3
+  time_per_question: {0: {'actual_secs': 6.2, 'expected_secs': 180, 'status': 'rushed', 'completion_status': 'skipped', 'difficulty': 'basic', 'bloom_level': 'understand'}, 1: {'actual_secs': 4.2, 'expected_secs': 120, 'status': 'rushed', 'completion_status': 'skipped', 'difficulty': 'basic', 'bloom_level': 'remember'}, 2: {'actual_secs': 6.6, 'expected_secs': 300, 'status': 'rushed', 'completion_status': 'skipped', 'difficulty': None, 'bloom_level': None}}
+----------------------------------------------------------------------

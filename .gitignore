@@ -55,10 +55,15 @@ marketing/output/
 python/scripts/mistral_ocr_out/
 python/scripts/vision_ocr_out/
 
-# Test/eval generated outputs
-python/tests/eval/
+# Test/eval generated outputs. Harness code and golden sets in
+# python/tests/eval/ ARE tracked; new reports are ignored by default, and the
+# runs cited as evidence in docs/decisions and docs/evolution are let through.
+python/tests/eval/reports/*
+!python/tests/eval/reports/chat_ttfb_*.json
+!python/tests/eval/reports/chat_agent_openai-mini_*
+!python/tests/eval/reports/chat_agent_deepinfra-minimax_*
+!python/tests/eval/reports/rag_ab_20260502_095729.*
 python/tests/gk_audit/
-python/tests/exam_session_reports/
 python/tests/.last_correction_thread
 python/test_q1_transcript.txt
 
