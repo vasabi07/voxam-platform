@@ -96,7 +96,7 @@ describe('Security - Input Validation', () => {
     })
 
     describe('Payment API', () => {
-      it('validates planName against allowed values', async () => {
+      it('validates planCode against allowed values', async () => {
         const response = await fetch(`${API_BASE}/api/payment/create-order`, {
           method: 'POST',
           headers: {
@@ -104,13 +104,14 @@ describe('Security - Input Validation', () => {
             Authorization: 'Bearer mock-token',
           },
           body: JSON.stringify({
-            planName: '<script>alert("XSS")</script>',
+            product: 'WORKSPACE',
+            planCode: '<script>alert("XSS")</script>',
           }),
         })
 
         expect(response.status).toBe(400)
         const data = await response.json()
-        expect(data.error).toBe('Invalid plan name')
+        expect(data.error).toBe('Invalid plan')
       })
     })
   })

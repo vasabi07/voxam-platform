@@ -669,23 +669,21 @@ describe('Document Server Actions', () => {
       expect(result.url).toBeNull()
     })
 
-    it('returns presigned URL from Python API', async () => {
+    it('returns the same-origin proxy URL for the owner', async () => {
+      // The file is served through /api/documents/[id] (auth + R2 fetch)
+      // to avoid R2 CORS, so no presigned URL is fetched here.
       mockPrismaDocument.findUnique.mockResolvedValue({
         id: 'doc-123',
         userId: 'test-user-id',
         fileKey: 'documents/test.pdf',
         title: 'Test Document',
       })
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: () =>
-          Promise.resolve({ url: 'https://r2.example.com/signed-url' }),
-      })
 
       const result = await getDocumentFileUrl('doc-123')
 
       expect(result.success).toBe(true)
-      expect(result.url).toBe('https://r2.example.com/signed-url')
+      expect(result.url).toBe('/api/documents/doc-123')
+      expect(mockFetch).not.toHaveBeenCalled()
     })
   })
 

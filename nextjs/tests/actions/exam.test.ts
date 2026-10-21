@@ -9,11 +9,14 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-const { mockGetUser, mockGetSession, mockCorrectionReport } = vi.hoisted(() => {
+const { mockGetUser, mockGetSession, mockCorrectionReport, mockExamSession } = vi.hoisted(() => {
   return {
     mockGetUser: vi.fn(),
     mockGetSession: vi.fn(),
     mockCorrectionReport: {
+      findFirst: vi.fn(),
+    },
+    mockExamSession: {
       findFirst: vi.fn(),
     },
   }
@@ -31,6 +34,7 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/prisma', () => ({
   db: {
     correctionReport: mockCorrectionReport,
+    examSession: mockExamSession,
   },
 }))
 
@@ -79,6 +83,19 @@ describe('Exam Server Actions', () => {
 
       expect(result.success).toBe(false)
       expect(result.error).toBe('Report not found')
+    })
+
+    it('reports failure when correction is marked FAILED', async () => {
+      mockCorrectionReport.findFirst.mockResolvedValue(null)
+      mockExamSession.findFirst.mockResolvedValue({ correctionStatus: 'FAILED' })
+
+      const result = await getExamReport('session-123')
+
+      expect(result.success).toBe(false)
+      expect('failed' in result && result.failed).toBe(true)
+      expect(mockExamSession.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: 'session-123', userId: 'test-user-id' } }),
+      )
     })
 
     it('returns the report when the session belongs to the user', async () => {

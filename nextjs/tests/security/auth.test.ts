@@ -145,7 +145,7 @@ describe('Security - Authentication', () => {
         const response = await fetch('http://localhost:3000/api/payment/create-order', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ planName: 'standard' }),
+          body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
         })
 
         expect(response.status).toBe(401)
@@ -158,7 +158,7 @@ describe('Security - Authentication', () => {
             'Content-Type': 'application/json',
             Authorization: 'Bearer mock-token',
           },
-          body: JSON.stringify({ planName: 'standard' }),
+          body: JSON.stringify({ product: 'WORKSPACE', planCode: 'standard' }),
         })
 
         expect(response.status).toBe(200)
