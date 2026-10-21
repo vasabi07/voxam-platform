@@ -14,9 +14,15 @@ from typing import Callable, Optional, Awaitable
 
 from deepgram import AsyncDeepgramClient
 from deepgram.core.events import EventType
-from deepgram.extensions.types.sockets import SpeakV1TextMessage, SpeakV1ControlMessage
-from deepgram.extensions.types.sockets.speak_v1_control_event import SpeakV1ControlEvent
+from deepgram.speak.v1.types import (
+    SpeakV1Text,
+    SpeakV1Flush,
+    SpeakV1Clear,
+    SpeakV1Flushed,
+    SpeakV1Cleared,
+)
 from deepgram.speak.v1.socket_client import AsyncV1SocketClient
+from deepgram.listen.v2.types import ListenV2Configure
 from dotenv import load_dotenv
 import websockets
 
@@ -82,18 +88,21 @@ class PhoneSTT:
         print("Phone STT: Deepgram Flux connected (mulaw 8kHz)")
 
     def _on_message(self, message) -> None:
+        # SDK 7.x: Listen v2 messages arrive as plain dicts.
         from lib.tts_queue import TurnMetadata
 
-        msg_type = getattr(message, "type", "Unknown")
+        if not isinstance(message, dict):
+            return
+
+        msg_type = message.get("type")
 
         if msg_type == "TurnInfo":
-            event = getattr(message, "event", "Unknown")
+            event = message.get("event")
+            transcript = (message.get("transcript") or "").strip()
 
             if event == "Update":
-                if hasattr(message, "transcript") and message.transcript:
-                    transcript = message.transcript.strip()
-                    if transcript and len(transcript) > 10 and self.on_partial:
-                        self.on_partial(transcript)
+                if transcript and len(transcript) > 10 and self.on_partial:
+                    self.on_partial(transcript)
 
             elif event == "StartOfTurn":
                 print("Phone STT: StartOfTurn")
@@ -105,18 +114,16 @@ class PhoneSTT:
 
             elif event == "EagerEndOfTurn":
                 self._had_eager_eot = True
-                if hasattr(message, "transcript") and message.transcript:
-                    self._transcript_buffer.append(message.transcript.strip())
+                if transcript:
+                    self._transcript_buffer.append(transcript)
 
             elif event == "TurnResumed":
                 self._had_turn_resumed = True
                 print("Phone STT: TurnResumed")
 
             elif event == "EndOfTurn":
-                if hasattr(message, "transcript") and message.transcript:
-                    final_transcript = message.transcript.strip()
-                    if final_transcript:
-                        self._transcript_buffer.append(final_transcript)
+                if transcript:
+                    self._transcript_buffer.append(transcript)
 
                 if self._transcript_buffer:
                     full_transcript = " ".join(self._transcript_buffer)
@@ -139,7 +146,7 @@ class PhoneSTT:
     async def feed_audio(self, mulaw_bytes: bytes):
         """Feed raw mulaw audio bytes from Twilio directly to Deepgram."""
         if self._connection and len(mulaw_bytes) > 0:
-            await self._connection._send(mulaw_bytes)
+            await self._connection.send_media(mulaw_bytes)
 
     async def close(self):
         """Close the STT connection."""
@@ -223,8 +230,8 @@ async def generate_phone_tts_ws(
 
     # Send text + flush
     try:
-        await dg_ws.send_text(SpeakV1TextMessage(type="Speak", text=text))
-        await dg_ws.send_control(SpeakV1ControlMessage(type="Flush"))
+        await dg_ws.send_text(SpeakV1Text(text=text))
+        await dg_ws.send_flush(SpeakV1Flush(type="Flush"))
     except (websockets.exceptions.ConnectionClosedOK, websockets.exceptions.ConnectionClosedError) as e:
         raise ConnectionError(f"Phone TTS WS closed during send: {e}") from e
 
@@ -251,11 +258,11 @@ async def generate_phone_tts_ws(
         # Check cancellation
         if cancel_event and cancel_event.is_set():
             audio_buffer.clear()
-            await dg_ws.send_control(SpeakV1ControlMessage(type="Clear"))
+            await dg_ws.send_clear(SpeakV1Clear(type="Clear"))
             try:
                 while True:
                     msg = await asyncio.wait_for(dg_ws.recv(), timeout=2.0)
-                    if isinstance(msg, SpeakV1ControlEvent) and msg.type == "Cleared":
+                    if isinstance(msg, SpeakV1Cleared):
                         break
             except (asyncio.TimeoutError, Exception):
                 pass
@@ -283,11 +290,10 @@ async def generate_phone_tts_ws(
             if len(audio_buffer) >= BUFFER_SIZE:
                 await flush_buffer()
 
-        elif isinstance(msg, SpeakV1ControlEvent):
-            if msg.type in ("Flushed", "Cleared"):
-                # Flush remaining audio
-                await flush_buffer()
-                break
+        elif isinstance(msg, (SpeakV1Flushed, SpeakV1Cleared)):
+            # Flush remaining audio
+            await flush_buffer()
+            break
 
     if chunk_count > 0:
         print(f"Phone TTS: {chunk_count} DG chunks -> {send_count} Twilio packets, {total_bytes} bytes")

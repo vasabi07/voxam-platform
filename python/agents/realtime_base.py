@@ -17,9 +17,15 @@ from livekit import rtc
 from dotenv import load_dotenv
 from deepgram import AsyncDeepgramClient
 from deepgram.core.events import EventType
-from deepgram.extensions.types.sockets import SpeakV1TextMessage, SpeakV1ControlMessage
-from deepgram.extensions.types.sockets.speak_v1_control_event import SpeakV1ControlEvent
+from deepgram.speak.v1.types import (
+    SpeakV1Text,
+    SpeakV1Flush,
+    SpeakV1Clear,
+    SpeakV1Flushed,
+    SpeakV1Cleared,
+)
 from deepgram.speak.v1.socket_client import AsyncV1SocketClient
+from deepgram.listen.v2.types import ListenV2Configure
 import websockets
 import httpx
 
@@ -248,8 +254,8 @@ async def _generate_tts_deepgram_ws(
 
     # Send text and flush to trigger generation
     try:
-        await dg_ws.send_text(SpeakV1TextMessage(type="Speak", text=text))
-        await dg_ws.send_control(SpeakV1ControlMessage(type="Flush"))
+        await dg_ws.send_text(SpeakV1Text(text=text))
+        await dg_ws.send_flush(SpeakV1Flush(type="Flush"))
     except (websockets.exceptions.ConnectionClosedOK, websockets.exceptions.ConnectionClosedError) as e:
         raise ConnectionError(f"Deepgram TTS WS closed during send: {e}") from e
 
@@ -260,11 +266,11 @@ async def _generate_tts_deepgram_ws(
         # Check cancellation before each recv
         if cancel_event and cancel_event.is_set():
             # Send Clear and drain until Cleared ack
-            await dg_ws.send_control(SpeakV1ControlMessage(type="Clear"))
+            await dg_ws.send_clear(SpeakV1Clear(type="Clear"))
             try:
                 while True:
                     msg = await asyncio.wait_for(dg_ws.recv(), timeout=2.0)
-                    if isinstance(msg, SpeakV1ControlEvent) and msg.type == "Cleared":
+                    if isinstance(msg, SpeakV1Cleared):
                         break
             except (asyncio.TimeoutError, Exception):
                 pass
@@ -292,11 +298,8 @@ async def _generate_tts_deepgram_ws(
             await audio_source.capture_frame(frame)
             total_bytes += len(msg)
             chunk_count += 1
-        elif isinstance(msg, SpeakV1ControlEvent):
-            if msg.type == "Flushed":
-                break
-            elif msg.type == "Cleared":
-                break
+        elif isinstance(msg, (SpeakV1Flushed, SpeakV1Cleared)):
+            break
         # Skip Metadata and Warning events silently
 
     if chunk_count > 0:
@@ -590,22 +593,26 @@ async def create_stt_handler(
         ) as connection:
 
             def on_message(message) -> None:
+                # SDK 7.x delivers Listen v2 messages as plain dicts (Union
+                # type resolution doesn't instantiate concrete models).
                 nonlocal transcript_buffer
 
-                msg_type = getattr(message, "type", "Unknown")
+                if not isinstance(message, dict):
+                    return
+
+                msg_type = message.get("type")
 
                 if msg_type == "Connected":
                     print(f"✅ Connected to Deepgram Flux v2")
                     return
 
                 if msg_type == "TurnInfo":
-                    event = getattr(message, "event", "Unknown")
+                    event = message.get("event")
+                    transcript = (message.get("transcript") or "").strip()
 
                     if event == "Update":
-                        if hasattr(message, 'transcript') and message.transcript:
-                            transcript = message.transcript.strip()
-                            if transcript and len(transcript) > 10 and on_partial:
-                                on_partial(transcript)
+                        if transcript and len(transcript) > 10 and on_partial:
+                            on_partial(transcript)
 
                     elif event == "StartOfTurn":
                         print(f"🎤 StartOfTurn - user started speaking")
@@ -614,17 +621,15 @@ async def create_stt_handler(
 
                     elif event == "EagerEndOfTurn":
                         print(f"⚡ EagerEndOfTurn detected")
-                        if hasattr(message, 'transcript') and message.transcript:
-                            transcript_buffer.append(message.transcript.strip())
+                        if transcript:
+                            transcript_buffer.append(transcript)
 
                     elif event == "TurnResumed":
                         print(f"🔄 TurnResumed - user continued speaking")
 
                     elif event == "EndOfTurn":
-                        if hasattr(message, 'transcript') and message.transcript:
-                            final_transcript = message.transcript.strip()
-                            if final_transcript:
-                                transcript_buffer.append(final_transcript)
+                        if transcript:
+                            transcript_buffer.append(transcript)
 
                         if transcript_buffer:
                             print(f"🎤 EndOfTurn! Processing complete utterance...")
@@ -672,7 +677,7 @@ async def create_stt_handler(
                         pcm_bytes = resampled.data.tobytes()
 
                         if len(pcm_bytes) > 0:
-                            await connection._send(pcm_bytes)
+                            await connection.send_media(pcm_bytes)
                             frame_count += 1
                             bytes_sent += len(pcm_bytes)
 
@@ -720,6 +725,7 @@ async def create_stt_handler_with_prosody(
     on_end_of_turn: Callable[[str, TurnMetadata], Awaitable[None]],
     on_start_of_turn: Optional[Callable[[], None]] = None,
     on_partial: Optional[Callable[[str], None]] = None,
+    keyterm_queue: "Optional[asyncio.Queue[list[str]]]" = None,
 ) -> None:
     """
     Create Deepgram Flux STT handler WITH prosody/timing metadata.
@@ -737,6 +743,10 @@ async def create_stt_handler_with_prosody(
         on_end_of_turn: Async callback with (transcript, TurnMetadata)
         on_start_of_turn: Optional callback when user starts speaking
         on_partial: Optional callback for partial transcripts
+        keyterm_queue: Optional queue of `list[str]` keyterm updates. When a
+            new list arrives, a Configure message is sent on the open Flux
+            connection to swap vocabulary for the next student utterance.
+            Used to boost transcription accuracy per question.
     """
     transcript_buffer = []
 
@@ -757,22 +767,25 @@ async def create_stt_handler_with_prosody(
         ) as connection:
 
             def on_message(message) -> None:
+                # SDK 7.x: Listen v2 messages arrive as plain dicts.
                 nonlocal transcript_buffer, turn_start_time, had_eager_eot, had_turn_resumed
 
-                msg_type = getattr(message, "type", "Unknown")
+                if not isinstance(message, dict):
+                    return
+
+                msg_type = message.get("type")
 
                 if msg_type == "Connected":
                     print(f"✅ Connected to Deepgram Flux v2 (with prosody tracking)")
                     return
 
                 if msg_type == "TurnInfo":
-                    event = getattr(message, "event", "Unknown")
+                    event = message.get("event")
+                    transcript = (message.get("transcript") or "").strip()
 
                     if event == "Update":
-                        if hasattr(message, 'transcript') and message.transcript:
-                            transcript = message.transcript.strip()
-                            if transcript and len(transcript) > 10 and on_partial:
-                                on_partial(transcript)
+                        if transcript and len(transcript) > 10 and on_partial:
+                            on_partial(transcript)
 
                     elif event == "StartOfTurn":
                         print(f"🎤 StartOfTurn - user started speaking")
@@ -785,18 +798,16 @@ async def create_stt_handler_with_prosody(
                     elif event == "EagerEndOfTurn":
                         print(f"⚡ EagerEndOfTurn detected")
                         had_eager_eot = True
-                        if hasattr(message, 'transcript') and message.transcript:
-                            transcript_buffer.append(message.transcript.strip())
+                        if transcript:
+                            transcript_buffer.append(transcript)
 
                     elif event == "TurnResumed":
                         print(f"🔄 TurnResumed - user continued speaking")
                         had_turn_resumed = True
 
                     elif event == "EndOfTurn":
-                        if hasattr(message, 'transcript') and message.transcript:
-                            final_transcript = message.transcript.strip()
-                            if final_transcript:
-                                transcript_buffer.append(final_transcript)
+                        if transcript:
+                            transcript_buffer.append(transcript)
 
                         if transcript_buffer:
                             print(f"🎤 EndOfTurn! Processing with prosody data...")
@@ -836,6 +847,27 @@ async def create_stt_handler_with_prosody(
             listen_task = asyncio.create_task(connection.start_listening())
             print("✅ Deepgram Flux v2 (with prosody) started")
 
+            # Consumer: when the exam agent pushes a new keyterm list onto
+            # the queue (per question advance), push it to Flux as Configure.
+            # Server replaces the active keyterm list; effect is immediate
+            # and applies retroactively to in-flight audio (verified in probe).
+            keyterm_task: Optional[asyncio.Task] = None
+            if keyterm_queue is not None:
+                async def consume_keyterms():
+                    while True:
+                        try:
+                            terms = await keyterm_queue.get()
+                            if terms is None:
+                                break
+                            cfg = {"type": "Configure", "keyterms": list(terms)}
+                            await connection.send_configure(cfg)
+                            print(f"🔑 Flux keyterms updated: {len(terms)} terms")
+                        except asyncio.CancelledError:
+                            raise
+                        except Exception as e:
+                            print(f"⚠️ Keyterm Configure failed (continuing): {e}")
+                keyterm_task = asyncio.create_task(consume_keyterms())
+
             from livekit import rtc as lk_rtc
             audio_stream = lk_rtc.AudioStream(track)
             frame_count = 0
@@ -859,7 +891,7 @@ async def create_stt_handler_with_prosody(
                         pcm_bytes = resampled.data.tobytes()
 
                         if len(pcm_bytes) > 0:
-                            await connection._send(pcm_bytes)
+                            await connection.send_media(pcm_bytes)
                             frame_count += 1
                             bytes_sent += len(pcm_bytes)
 
@@ -895,6 +927,8 @@ async def create_stt_handler_with_prosody(
 
                 if listen_task and not listen_task.done():
                     listen_task.cancel()
+                if keyterm_task and not keyterm_task.done():
+                    keyterm_task.cancel()
 
                 print(f"📊 Total: {frame_count} frames, {bytes_sent / 1024:.1f} KB")
 

@@ -489,6 +489,28 @@ async def start_exam_agent(
     await tts_queue.start()
     print("🔊 TTS Queue started for streaming responses")
 
+    # Per-question keyterm queue for Deepgram Flux STT. Exam-agent advance
+    # pushes a `list[str]`; the STT handler consumes and sends Configure to
+    # Flux so transcription is boosted for that question's vocabulary.
+    keyterm_queue: "asyncio.Queue[list[str]]" = asyncio.Queue()
+    _last_keyterm_qid: dict[str, str | None] = {"qid": None}
+
+    def push_keyterms_for_question(q: dict | None) -> None:
+        """Enqueue keyterms for a new question. Dedupes by question_id."""
+        if not q:
+            return
+        qid = q.get("question_id") or q.get("text", "")[:80]
+        if qid == _last_keyterm_qid["qid"]:
+            return
+        _last_keyterm_qid["qid"] = qid
+        try:
+            from services.exam_keyterms import keyterms_for_question
+            terms = keyterms_for_question(q)
+            if terms:
+                keyterm_queue.put_nowait(terms)
+        except Exception as e:
+            print(f"⚠️ keyterm push failed (non-blocking): {e}")
+
     def on_partial_speech(transcript: str):
         """Sync callback: stop TTS when real words detected (>10 chars, filtered by STT handler)."""
         nonlocal speech_active
@@ -739,6 +761,7 @@ async def start_exam_agent(
                     cached_question, cached_total = preload_first_question(qp_id)
                     if cached_question:
                         print(f"📚 Preloaded first question ({cached_total} total)")
+                        push_keyterms_for_question(cached_question)
                     else:
                         print(f"⚠️ Failed to preload questions for QP: {qp_id}")
                     first_invocation = False
@@ -1043,6 +1066,9 @@ async def start_exam_agent(
                         if new_question and new_index is not None and new_index != prev_index:
                             pending_question_data = (new_question, new_index, total_q)
                             question_data_sent = True
+                            # Push keyterms for the new question so Flux is
+                            # boosted before the student starts answering.
+                            push_keyterms_for_question(new_question)
                         elif new_question is None and new_index is not None and new_index > 0:
                             await send_data_message(room, "exam_complete", "All questions completed.")
                             question_data_sent = True
@@ -1078,6 +1104,7 @@ async def start_exam_agent(
 
                         if new_question and (prev_index is None or new_index != prev_index):
                             await send_question_data(room, new_question, new_index, total_q)
+                            push_keyterms_for_question(new_question)
 
                         if new_question is None and new_index > 0:
                             await send_data_message(room, "exam_complete", "All questions completed.")
@@ -1234,6 +1261,7 @@ async def start_exam_agent(
                     track=track,
                     on_end_of_turn=process_complete_transcript_with_prosody,
                     on_partial=on_partial_speech,
+                    keyterm_queue=keyterm_queue,
                 )
             )
 
