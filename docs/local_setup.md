@@ -59,7 +59,9 @@ What the bootstrap does (re-runnable; every step checks first):
 7. Creates the demo user `demo@voxam.local` / `voxam-demo-1234` with CLAT
    and Workspace grants, and seeds the CLAT voice beta paper.
 8. Ingests the curated CLAT content (legal x9, english x10, logical x10,
-   quant x10 batches). Sections that already have questions are skipped.
+   quant x10, GK x1 batches). Sections that already have questions are
+   skipped. GK has 6 passages, exactly one mock's quota, so every mock
+   gets the same GK section until more batches are curated.
 
 ## Every day
 

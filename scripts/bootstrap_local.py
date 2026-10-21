@@ -28,6 +28,7 @@ CLAT_DOC_IDS = {
     "english": "clat-ug-english",
     "logical_reasoning": "clat-ug-logical-reasoning",
     "quantitative": "clat-ug-quantitative-techniques",
+    "current_affairs_gk": "clat-gk-passages",
 }
 
 

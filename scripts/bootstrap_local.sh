@@ -114,6 +114,7 @@ else
   ingest english           clat_english_content_generator.py 'clat_english_batch*.json'
   ingest logical_reasoning clat_lr_content_generator.py      'clat_lr_batch*.json'
   ingest quantitative      clat_qt_content_generator.py      'clat_qt_batch*.json'
+  ingest current_affairs_gk clat_gk_content_generator.py     'clat_gk_batch*.json'
   "${PYRUN[@]}" scripts/bootstrap_local.py content-status
 fi
 

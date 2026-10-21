@@ -1,0 +1,576 @@
+{
+  "metadata": {
+    "batch": 1,
+    "created": "2026-05-15",
+    "document_id": "clat-gk-passages",
+    "document_title": "CLAT UG - Current Affairs & General Knowledge",
+    "total_passages": 6,
+    "total_questions": 30,
+    "description": "Calibration batch — 1 each from Polity, Legal Affairs, Economy, International, Govt Schemes, National Affairs. Anchored on April-2026 scraped stories. 2 foundation / 2 intermediate / 2 advanced passages."
+  },
+  "passages": [
+    {
+      "id": "P01",
+      "chapter": "Indian Polity & Constitution",
+      "section": "Fundamental Rights — Articles 14, 19, 21",
+      "difficulty": "foundation",
+      "topics": ["fundamental rights", "constitutional law", "article 14", "article 19", "article 21"],
+      "concepts_taught": [
+        "Direct Factual Recall",
+        "Authority Identification",
+        "NOT-Stated Factual",
+        "Cross-Reference Synthesis",
+        "Statute or Provision Lookup"
+      ],
+      "concepts_prerequisites": {},
+      "passage": "The Fundamental Rights enshrined in Part III of the Indian Constitution form the bedrock of individual liberty and democratic equality. Article 14 guarantees that the State shall not deny to any person equality before the law or the equal protection of the laws within the territory of India — a provision that applies to citizens and non-citizens alike. The Supreme Court, in E.P. Royappa v. State of Tamil Nadu (1974), expanded Article 14 beyond mere classification to include a substantive guarantee against arbitrariness in state action.\n\nArticle 19(1)(a) confers on every citizen the freedom of speech and expression, subject to reasonable restrictions under Article 19(2) on grounds of sovereignty, public order, decency, contempt of court, defamation, and incitement to an offence. Economic policy, notably, is not a permissible ground for such restrictions. The Constituent Assembly deliberately excluded it to prevent commercial interests from limiting public discourse.\n\nArticle 21, declaring that no person shall be deprived of his life or personal liberty except according to procedure established by law, has been the most expansively interpreted of all Fundamental Rights. From the seven-judge Maneka Gandhi (1978) ruling onward, the Court has read into Article 21 a non-exhaustive bouquet of rights including the right to privacy (K.S. Puttaswamy, 2017), the right to a clean environment, the right to shelter, and the right to die with dignity. The right to vote, however, remains a statutory right under the Representation of the People Act, 1951, not a Fundamental Right derived from Article 21.\n\nThese three articles together constitute the trinity of constitutional liberty that every CLAT aspirant must master.",
+      "questions": [
+        {
+          "id": "Q01",
+          "text": "Which Article of the Indian Constitution guarantees equality before the law?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Direct Factual Recall",
+          "options": ["Article 14", "Article 15", "Article 19", "Article 21"],
+          "correct_answer": "A",
+          "key_points": ["Article 14", "equality before the law", "equal protection of the laws"],
+          "tested_concepts": ["Direct Factual Recall"]
+        },
+        {
+          "id": "Q02",
+          "text": "Which Supreme Court judgment expanded Article 14 to include a guarantee against arbitrariness in state action?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Authority Identification",
+          "options": [
+            "Maneka Gandhi v. Union of India (1978)",
+            "E.P. Royappa v. State of Tamil Nadu (1974)",
+            "K.S. Puttaswamy v. Union of India (2017)",
+            "A.K. Gopalan v. State of Madras (1950)"
+          ],
+          "correct_answer": "B",
+          "key_points": ["E.P. Royappa", "1974", "arbitrariness", "substantive equality"],
+          "tested_concepts": ["Authority Identification"]
+        },
+        {
+          "id": "Q03",
+          "text": "Which of the following is NOT a permissible ground under Article 19(2) for restricting the freedom of speech and expression?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "skill_type": "NOT-Stated Factual",
+          "options": [
+            "Public order",
+            "Contempt of court",
+            "Economic policy",
+            "Defamation"
+          ],
+          "correct_answer": "C",
+          "key_points": ["Article 19(2)", "economic policy is excluded", "reasonable restrictions list"],
+          "tested_concepts": ["NOT-Stated Factual", "Statute or Provision Lookup"]
+        },
+        {
+          "id": "Q04",
+          "text": "Which 1978 judgment is most directly responsible for the modern, expansive reading of Article 21?",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "skill_type": "Cross-Reference Synthesis",
+          "options": [
+            "Maneka Gandhi v. Union of India",
+            "E.P. Royappa v. State of Tamil Nadu",
+            "Romesh Thappar v. State of Madras",
+            "Indra Sawhney v. Union of India"
+          ],
+          "correct_answer": "A",
+          "key_points": ["Maneka Gandhi", "1978", "procedure established by law", "expansive interpretation"],
+          "tested_concepts": ["Cross-Reference Synthesis", "Authority Identification"]
+        },
+        {
+          "id": "Q05",
+          "text": "Which right is NOT derived from the expanded interpretation of Article 21 as described in the passage?",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "NOT-Stated Factual",
+          "options": [
+            "Right to privacy",
+            "Right to a clean environment",
+            "Right to vote",
+            "Right to shelter"
+          ],
+          "correct_answer": "C",
+          "key_points": ["right to vote", "statutory right", "Representation of the People Act 1951", "not under Article 21"],
+          "tested_concepts": ["NOT-Stated Factual", "Cross-Reference Synthesis"]
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "chapter": "Legal Affairs",
+      "section": "POCSO Act and Child Protection Jurisprudence",
+      "difficulty": "intermediate",
+      "topics": ["POCSO", "child protection", "marriage", "criminal law"],
+      "concepts_taught": [
+        "Statute or Provision Lookup",
+        "Direct Factual Recall",
+        "Authority Identification",
+        "Application to Scenario",
+        "Cross-Reference Synthesis"
+      ],
+      "concepts_prerequisites": {},
+      "passage": "In April 2026, the Delhi High Court delivered a significant ruling clarifying that marriage between an accused and a child victim does not extinguish criminal liability under the Protection of Children from Sexual Offences (POCSO) Act, 2012. The judgment arose from a case where the accused argued that his subsequent marriage to the survivor — who was below 18 at the time of the offence — should bar prosecution. The Court rejected this defence categorically, observing that POCSO is a special statute creating offences that are non-compoundable, meaning the consent or reconciliation of the victim does not erase the criminal act.\n\nThe Court relied on Section 3 of POCSO, which defines penetrative sexual assault on a child, and Section 4, which prescribes punishment of not less than ten years' imprisonment, extendable to life. Significantly, the Court also referred to the Prohibition of Child Marriage Act, 2006, noting that any marriage involving a person below 18 is voidable at the option of the minor party, and is automatically void if it involves trafficking or coercion.\n\nThe ruling reinforces a body of jurisprudence — including Independent Thought v. Union of India (2017) — that has steadily narrowed exceptions allowing sexual relations with minors within marriage. The 2017 Supreme Court decision struck down Exception 2 to Section 375 of the Indian Penal Code, which had previously exempted marital intercourse with a wife aged 15-18. With the IPC's replacement by the Bharatiya Nyaya Sanhita, 2023 (BNS), the equivalent protection now flows from BNS provisions read alongside POCSO.\n\nThe judgment is widely seen as bolstering child protection jurisprudence and ensuring that marriage cannot be weaponised as a shield against accountability.",
+      "questions": [
+        {
+          "id": "Q01",
+          "text": "Which Act primarily governs penetrative sexual assault on children in India?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Statute or Provision Lookup",
+          "options": [
+            "Indian Penal Code, 1860",
+            "Protection of Children from Sexual Offences Act, 2012",
+            "Juvenile Justice (Care and Protection of Children) Act, 2015",
+            "Prohibition of Child Marriage Act, 2006"
+          ],
+          "correct_answer": "B",
+          "key_points": ["POCSO Act 2012", "child sexual offences", "special statute"],
+          "tested_concepts": ["Statute or Provision Lookup"]
+        },
+        {
+          "id": "Q02",
+          "text": "According to the Delhi High Court ruling described in the passage, does subsequent marriage to a child victim extinguish POCSO liability?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Direct Factual Recall",
+          "options": [
+            "Yes, marriage extinguishes the offence",
+            "No, POCSO offences are non-compoundable",
+            "Only with parental consent at the time of marriage",
+            "Only if the survivor turns 18 before the trial concludes"
+          ],
+          "correct_answer": "B",
+          "key_points": ["non-compoundable", "marriage does not erase criminal liability", "consent of victim irrelevant"],
+          "tested_concepts": ["Direct Factual Recall"]
+        },
+        {
+          "id": "Q03",
+          "text": "Which 2017 Supreme Court judgment struck down Exception 2 to Section 375 of the Indian Penal Code?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "skill_type": "Authority Identification",
+          "options": [
+            "Independent Thought v. Union of India",
+            "Vishaka v. State of Rajasthan",
+            "Navtej Singh Johar v. Union of India",
+            "Joseph Shine v. Union of India"
+          ],
+          "correct_answer": "A",
+          "key_points": ["Independent Thought", "2017", "Exception 2 to Section 375", "marital intercourse with minor"],
+          "tested_concepts": ["Authority Identification"]
+        },
+        {
+          "id": "Q04",
+          "text": "Under the Prohibition of Child Marriage Act, 2006, a marriage involving a 17-year-old where no trafficking or coercion is involved is:",
+          "bloom_level": "apply",
+          "difficulty": "intermediate",
+          "skill_type": "Application to Scenario",
+          "options": [
+            "Void from the outset under all circumstances",
+            "Voidable at the option of the party who was a minor at the time of the marriage",
+            "Valid provided both sets of parents consent",
+            "Valid if registered with the local gram panchayat"
+          ],
+          "correct_answer": "B",
+          "key_points": ["voidable at the option of the minor party", "Prohibition of Child Marriage Act 2006"],
+          "tested_concepts": ["Application to Scenario", "Statute or Provision Lookup"]
+        },
+        {
+          "id": "Q05",
+          "text": "After the replacement of the IPC by the Bharatiya Nyaya Sanhita, 2023, the strongest legal protection against marital sexual intercourse with a minor now flows from:",
+          "bloom_level": "analyze",
+          "difficulty": "advanced",
+          "skill_type": "Cross-Reference Synthesis",
+          "options": [
+            "Section 375 of the IPC, which continues to apply",
+            "POCSO read with the equivalent provisions of the BNS, 2023",
+            "The Hindu Marriage Act, 1955, exclusively",
+            "The Prohibition of Child Marriage Act, 2006, alone"
+          ],
+          "correct_answer": "B",
+          "key_points": ["POCSO read with BNS 2023", "IPC has been replaced", "combined protection"],
+          "tested_concepts": ["Cross-Reference Synthesis", "Statute or Provision Lookup"]
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "chapter": "Economy & Finance",
+      "section": "Crop Loan Waivers and Fiscal Federalism",
+      "difficulty": "intermediate",
+      "topics": ["loan waiver", "fiscal federalism", "agriculture", "FRBM", "article 293"],
+      "concepts_taught": [
+        "Authority Identification",
+        "Direct Factual Recall",
+        "Cause and Effect",
+        "Statute or Provision Lookup",
+        "NOT-Stated Factual"
+      ],
+      "concepts_prerequisites": {},
+      "passage": "Election-season promises of farm loan waivers have become a recurring feature of Indian state politics. In April 2026, the AIADMK announced a sweeping crop loan waiver scheme in its Tamil Nadu manifesto, pledging to extinguish dues for farmers below a specified land-holding threshold. The promise reopened a long-running debate on the fiscal and constitutional implications of such measures.\n\nCrop loans in India are extended primarily by scheduled commercial banks, regional rural banks, and cooperative credit societies, under guidelines issued by the Reserve Bank of India and the National Bank for Agriculture and Rural Development (NABARD). When a state government announces a waiver, it must reimburse the lending institutions for the foregone principal, since the RBI's master circulars require banks to maintain asset quality. The fiscal cost therefore falls on the state's consolidated fund.\n\nArticle 293 of the Constitution restricts states' borrowing powers, requiring Centre approval where the state has outstanding loans to the Union. Several states — most prominently Punjab and Maharashtra — have faced friction with the Finance Commission over the impact of loan waivers on their Fiscal Responsibility and Budget Management (FRBM) targets. The 15th Finance Commission, in its 2020 report, noted that recurring waivers undermine credit discipline and shift moral hazard onto future generations of borrowers.\n\nCritics also point to Article 282, which permits the Union or a State to make any grants for any public purpose, and argue that politically-timed waivers stretch this provision to its limit. Proponents counter that agrarian distress — driven by climate shocks, MSP gaps, and rising input costs — creates a public-interest threshold that justifies state intervention.\n\nThe debate sits at the intersection of fiscal federalism, electoral economics, and credit-market discipline.",
+      "questions": [
+        {
+          "id": "Q01",
+          "text": "Which constitutional Article restricts a state's borrowing powers and requires Centre approval where the state has outstanding loans to the Union?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Authority Identification",
+          "options": ["Article 282", "Article 293", "Article 301", "Article 246"],
+          "correct_answer": "B",
+          "key_points": ["Article 293", "state borrowing powers", "Centre approval required"],
+          "tested_concepts": ["Authority Identification"]
+        },
+        {
+          "id": "Q02",
+          "text": "Crop loans in India are extended under guidelines issued primarily by which authorities?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Direct Factual Recall",
+          "options": [
+            "Securities and Exchange Board of India and IRDAI",
+            "Reserve Bank of India and NABARD",
+            "Ministry of Agriculture and the Indian Banks' Association",
+            "Comptroller and Auditor General of India and SEBI"
+          ],
+          "correct_answer": "B",
+          "key_points": ["RBI", "NABARD", "scheduled commercial banks", "cooperative credit societies"],
+          "tested_concepts": ["Direct Factual Recall"]
+        },
+        {
+          "id": "Q03",
+          "text": "When a state government announces a crop loan waiver, the immediate fiscal cost falls on:",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "skill_type": "Cause and Effect",
+          "options": [
+            "The borrowing farmers' future incomes",
+            "The state's consolidated fund, which reimburses lending institutions",
+            "The Reserve Bank of India's reserves",
+            "The Union government's tax revenue"
+          ],
+          "correct_answer": "B",
+          "key_points": ["state consolidated fund", "reimbursement to lenders", "fiscal cost on state"],
+          "tested_concepts": ["Cause and Effect"]
+        },
+        {
+          "id": "Q04",
+          "text": "The Fiscal Responsibility and Budget Management (FRBM) framework imposes constraints related to:",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "skill_type": "Statute or Provision Lookup",
+          "options": [
+            "Foreign direct investment caps in priority sectors",
+            "State fiscal deficit and borrowing limits",
+            "Income tax exemption thresholds for agricultural income",
+            "Goods and Services Tax rate slabs"
+          ],
+          "correct_answer": "B",
+          "key_points": ["FRBM Act", "fiscal deficit", "borrowing limits", "state finances"],
+          "tested_concepts": ["Statute or Provision Lookup"]
+        },
+        {
+          "id": "Q05",
+          "text": "Which of the following is NOT cited in the passage as a justification for, or critique of, state loan waivers?",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "skill_type": "NOT-Stated Factual",
+          "options": [
+            "Climate-driven agrarian distress as a justification",
+            "Moral hazard concerns raised by the 15th Finance Commission",
+            "A constitutional requirement of direct Centre approval before any state-level waiver",
+            "MSP gaps and rising input costs as justifications"
+          ],
+          "correct_answer": "C",
+          "key_points": ["Centre approval is required for borrowing, not waivers themselves", "not stated in passage"],
+          "tested_concepts": ["NOT-Stated Factual"]
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "chapter": "International Affairs",
+      "section": "Vizhinjam Port and Maritime Strategic Shift",
+      "difficulty": "advanced",
+      "topics": ["Vizhinjam", "maritime trade", "Hormuz Strait", "SAGAR doctrine", "transhipment"],
+      "concepts_taught": [
+        "Direct Factual Recall",
+        "Authority Identification",
+        "Cause and Effect",
+        "Comparison Across Items",
+        "NOT-Stated Factual"
+      ],
+      "concepts_prerequisites": {},
+      "passage": "The deepwater Vizhinjam International Seaport in Kerala has emerged in 2026 as a pivotal node in a reshaped global maritime order. Heightened tensions in the Hormuz Strait and the broader Persian Gulf, coupled with persistent insurance-premium surges on the Red Sea route, have prompted major container lines to seek alternative transhipment hubs. Vizhinjam, with its natural 18-metre draft requiring minimal capital dredging, has captured an outsized share of this redirected traffic — recording a 47 percent year-on-year increase in container volumes in the first quarter of 2026.\n\nOperated under a public-private partnership between Adani Ports and SEZ Ltd and the Kerala state government, Vizhinjam was originally conceived as a complement, not a competitor, to the established hubs at Colombo and Salalah. The geopolitical disruption has accelerated this transformation. India's Maritime India Vision 2030 document, released by the Ministry of Ports, Shipping and Waterways, had projected Vizhinjam as handling one million TEUs (twenty-foot equivalent units) annually by 2028; the actual run-rate by mid-2026 already exceeds that figure.\n\nStrategic implications are layered. The port reduces India's dependence on foreign transhipment hubs — historically over 75 percent of Indian container exports were routed via Colombo or Singapore. It also strengthens India's SAGAR (Security and Growth for All in the Region) doctrine by anchoring Indian commercial influence in the Indian Ocean. Critics, however, point to limited berth capacity in the first phase, displacement concerns raised by Kerala's coastal fishing communities, and the absence of integrated rail-road last-mile connectivity as ongoing constraints.\n\nThe port's rise sits at the intersection of trade economics, naval strategy, and federal-state coordination.",
+      "questions": [
+        {
+          "id": "Q01",
+          "text": "Vizhinjam International Seaport is located in which Indian state?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Direct Factual Recall",
+          "options": ["Tamil Nadu", "Karnataka", "Kerala", "Andhra Pradesh"],
+          "correct_answer": "C",
+          "key_points": ["Kerala", "Vizhinjam"],
+          "tested_concepts": ["Direct Factual Recall"]
+        },
+        {
+          "id": "Q02",
+          "text": "The Maritime India Vision 2030 document was released by which Union ministry?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Authority Identification",
+          "options": [
+            "Ministry of External Affairs",
+            "Ministry of Ports, Shipping and Waterways",
+            "Ministry of Defence",
+            "Ministry of Commerce and Industry"
+          ],
+          "correct_answer": "B",
+          "key_points": ["Ministry of Ports, Shipping and Waterways", "Maritime India Vision 2030"],
+          "tested_concepts": ["Authority Identification"]
+        },
+        {
+          "id": "Q03",
+          "text": "Which factor is identified in the passage as a key driver accelerating Vizhinjam's transformation into a major transhipment hub?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "skill_type": "Cause and Effect",
+          "options": [
+            "The closure of Singapore port to Indian containers",
+            "Heightened tensions in the Hormuz Strait and rising insurance costs on the Red Sea route",
+            "A new bilateral free-trade treaty between India and Sri Lanka",
+            "The expansion of the Indian rail network into coastal Kerala"
+          ],
+          "correct_answer": "B",
+          "key_points": ["Hormuz Strait tensions", "Red Sea route insurance surges", "redirected traffic"],
+          "tested_concepts": ["Cause and Effect"]
+        },
+        {
+          "id": "Q04",
+          "text": "Compared to the established hubs at Colombo and Salalah, what does the passage describe as Vizhinjam's chief structural advantage?",
+          "bloom_level": "analyze",
+          "difficulty": "intermediate",
+          "skill_type": "Comparison Across Items",
+          "options": [
+            "Older legacy port infrastructure that has long served South Asian trade",
+            "A natural 18-metre draft requiring minimal capital dredging",
+            "Lower port fees mandated by the Union government",
+            "A larger free-trade-zone tax holiday allowance"
+          ],
+          "correct_answer": "B",
+          "key_points": ["natural 18-metre draft", "minimal capital dredging", "structural advantage"],
+          "tested_concepts": ["Comparison Across Items"]
+        },
+        {
+          "id": "Q05",
+          "text": "Which of the following is NOT mentioned in the passage as a strategic advantage or feature of Vizhinjam?",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "skill_type": "NOT-Stated Factual",
+          "options": [
+            "Reduced dependence on foreign transhipment hubs such as Colombo and Singapore",
+            "Alignment with India's SAGAR doctrine",
+            "Direct classification as a forward operating base under the Indian Navy",
+            "Public-private partnership operational structure with Adani Ports and SEZ Ltd"
+          ],
+          "correct_answer": "C",
+          "key_points": ["passage does not classify Vizhinjam as a naval base", "PPP commercial port, not military"],
+          "tested_concepts": ["NOT-Stated Factual"]
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "chapter": "Government Schemes",
+      "section": "Census 2027 and Digital Self-Enumeration",
+      "difficulty": "foundation",
+      "topics": ["Census 2027", "DPDPA", "Article 246", "caste enumeration", "digital governance"],
+      "concepts_taught": [
+        "Authority Identification",
+        "Direct Factual Recall",
+        "Significance of Event",
+        "Cross-Reference Synthesis",
+        "Implication of Policy"
+      ],
+      "concepts_prerequisites": {},
+      "passage": "In April 2026, Bihar Chief Minister Samrat Choudhary launched the self-enumeration phase of Census 2027, marking the first time digital methods will be used for India's decennial population count. The Census, mandated under the Census Act, 1948, has been conducted by the Registrar General and Census Commissioner of India in two phases — the House-listing and Housing Census, followed by the Population Enumeration. The 2027 edition will introduce a third option: citizens can complete an online self-enumeration form via the official Census app, supplementing the door-to-door enumerator visits.\n\nArticle 246 of the Constitution, read with Entry 69 of the Union List in the Seventh Schedule, empowers Parliament to legislate on census matters. The Census is therefore a Union subject, conducted by Union officers, even though enumeration on the ground is carried out with state cooperation. The 2027 Census will collect data on approximately 30 questions covering household amenities, family demographics, occupation, and migration patterns. Caste enumeration — a politically contested subject — will be included for the first time since 1931, following amendments to the Census Rules notified in 2025.\n\nSelf-enumeration is designed to reduce enumeration errors, accelerate data release, and lower per-household cost. The Bihar pilot covers approximately 80,000 households across ten districts and will inform the national rollout scheduled for early 2027. Data privacy is governed by the Digital Personal Data Protection Act, 2023 (DPDPA), which classifies Census data as personal data subject to the consent and purpose-limitation principles of the Act.\n\nThe Census results will form the basis of constituency delimitation, reservation policy review, and the allocation of grants under the Finance Commission's award.",
+      "questions": [
+        {
+          "id": "Q01",
+          "text": "Which constitutional provision empowers Parliament to legislate on census matters?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Authority Identification",
+          "options": [
+            "Article 246 read with Entry 69 of the Union List",
+            "Article 280 read with Entry 30 of the State List",
+            "Article 263 read with Entry 50 of the Concurrent List",
+            "Article 312 read with Entry 70 of the Union List"
+          ],
+          "correct_answer": "A",
+          "key_points": ["Article 246", "Entry 69", "Union List", "Seventh Schedule"],
+          "tested_concepts": ["Authority Identification"]
+        },
+        {
+          "id": "Q02",
+          "text": "Under which legislation is the Census of India conducted?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Direct Factual Recall",
+          "options": [
+            "Representation of the People Act, 1950",
+            "Census Act, 1948",
+            "Population Stabilisation Act, 2002",
+            "Indian Statistical Act, 1959"
+          ],
+          "correct_answer": "B",
+          "key_points": ["Census Act 1948", "decennial enumeration"],
+          "tested_concepts": ["Direct Factual Recall"]
+        },
+        {
+          "id": "Q03",
+          "text": "Why is the reintroduction of caste enumeration in the 2027 Census considered historically significant?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "skill_type": "Significance of Event",
+          "options": [
+            "It is the first caste enumeration since 1931",
+            "It will replace the household-listing phase entirely",
+            "It is mandated by a recent Supreme Court judgment",
+            "It is required by the United Nations Population Division"
+          ],
+          "correct_answer": "A",
+          "key_points": ["first caste enumeration since 1931", "politically contested"],
+          "tested_concepts": ["Significance of Event"]
+        },
+        {
+          "id": "Q04",
+          "text": "Privacy of Census data collected through the self-enumeration form is primarily governed by which legislation?",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "skill_type": "Cross-Reference Synthesis",
+          "options": [
+            "The Information Technology Act, 2000",
+            "The Right to Information Act, 2005",
+            "The Digital Personal Data Protection Act, 2023",
+            "The Aadhaar Act, 2016"
+          ],
+          "correct_answer": "C",
+          "key_points": ["DPDPA 2023", "personal data", "consent and purpose limitation"],
+          "tested_concepts": ["Cross-Reference Synthesis"]
+        },
+        {
+          "id": "Q05",
+          "text": "Census results most directly influence each of the following EXCEPT:",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "skill_type": "Implication of Policy",
+          "options": [
+            "Constituency delimitation",
+            "Reservation policy review",
+            "Direct election of Rajya Sabha members by general voters",
+            "Finance Commission grant allocation"
+          ],
+          "correct_answer": "C",
+          "key_points": ["Rajya Sabha members are elected by state legislatures, not by general voters", "not a Census-driven outcome"],
+          "tested_concepts": ["Implication of Policy", "NOT-Stated Factual"]
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "chapter": "National Affairs",
+      "section": "Election Commission and Voter Turnout Trends",
+      "difficulty": "advanced",
+      "topics": ["Election Commission", "Article 324", "Representation of the People Act", "voter turnout", "delegated legislation"],
+      "concepts_taught": [
+        "Authority Identification",
+        "Direct Factual Recall",
+        "Cause and Effect",
+        "Statute or Provision Lookup",
+        "Identify Underlying Assumption"
+      ],
+      "concepts_prerequisites": {},
+      "passage": "The 2026 round of state assembly elections in Assam, Puducherry, Kerala, Tamil Nadu, and West Bengal recorded historically high voter turnouts, with average participation exceeding 78 percent — a marked rise from the 71 percent recorded across the same states in 2021. The Election Commission of India (ECI), the constitutional authority established under Article 324, has attributed this rise to expanded use of electronic voting machines (EVMs), targeted SVEEP (Systematic Voters' Education and Electoral Participation) campaigns, and the introduction of optional remote voting for specified migrant workers.\n\nThe Representation of the People Act, 1951, is the principal statute governing election conduct, including the Model Code of Conduct (MCC). Section 123 of the Act defines corrupt practices — bribery, undue influence, appeal on religious or caste grounds, and the publication of false statements — punishable with disqualification under Section 8A. Allegations during the 2026 Assam polls of an outsider influx — non-resident voters allegedly transported to specific constituencies — prompted ECI to invoke Section 169 of the Act read with the Conduct of Elections Rules, 1961, requiring district returning officers to verify electoral roll integrity.\n\nA separate concern arose from a 2025 amendment to the Conduct of Elections Rules expanding the ECI's discretion to extend voting hours in cases of extreme weather. Critics — including former Chief Election Commissioners — argued that this discretion lacked statutory anchoring in the parent Act and could be susceptible to allegations of partisan use. The Supreme Court, in a Public Interest Litigation filed in March 2026, has reserved its opinion on whether such rule-making exceeds the delegated authority under Section 169.\n\nUnderlying these debates is a constitutional balance between the ECI's superintendence powers under Article 324, the supremacy of Parliament-made law under the Representation of the People Acts, and judicial review.",
+      "questions": [
+        {
+          "id": "Q01",
+          "text": "Under which constitutional Article is the Election Commission of India established?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Authority Identification",
+          "options": ["Article 324", "Article 246", "Article 280", "Article 312"],
+          "correct_answer": "A",
+          "key_points": ["Article 324", "Election Commission", "superintendence powers"],
+          "tested_concepts": ["Authority Identification"]
+        },
+        {
+          "id": "Q02",
+          "text": "Which Section of the Representation of the People Act, 1951, defines corrupt practices in elections?",
+          "bloom_level": "remember",
+          "difficulty": "foundation",
+          "skill_type": "Direct Factual Recall",
+          "options": ["Section 8A", "Section 123", "Section 169", "Section 73"],
+          "correct_answer": "B",
+          "key_points": ["Section 123", "corrupt practices", "bribery and undue influence"],
+          "tested_concepts": ["Direct Factual Recall"]
+        },
+        {
+          "id": "Q03",
+          "text": "According to the passage, the 2026 rise in voter turnout is attributed by the ECI to all of the following EXCEPT:",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "skill_type": "Cause and Effect",
+          "options": [
+            "Expanded use of electronic voting machines",
+            "Targeted SVEEP campaigns",
+            "The introduction of mandatory voting laws",
+            "Optional remote voting for specified migrant workers"
+          ],
+          "correct_answer": "C",
+          "key_points": ["India does not have mandatory voting laws", "not cited as a cause"],
+          "tested_concepts": ["Cause and Effect", "NOT-Stated Factual"]
+        },
+        {
+          "id": "Q04",
+          "text": "Allegations of non-resident voters being transported into specific constituencies were addressed by the ECI by invoking:",
+          "bloom_level": "understand",
+          "difficulty": "intermediate",
+          "skill_type": "Statute or Provision Lookup",
+          "options": [
+            "Section 169 of the Representation of the People Act, 1951, read with the Conduct of Elections Rules, 1961",
+            "Article 326 of the Constitution standing alone",
+            "Section 8 of the Representation of the People Act, 1950",
+            "The Anti-Defection Law in the Tenth Schedule"
+          ],
+          "correct_answer": "A",
+          "key_points": ["Section 169 of RPA 1951", "Conduct of Elections Rules 1961", "electoral roll integrity"],
+          "tested_concepts": ["Statute or Provision Lookup"]
+        },
+        {
+          "id": "Q05",
+          "text": "The challenge to the 2025 amendment expanding ECI's voting-hour discretion rests on which underlying assumption?",
+          "bloom_level": "evaluate",
+          "difficulty": "advanced",
+          "skill_type": "Identify Underlying Assumption",
+          "options": [
+            "Voters cannot be trusted to attend polling stations during weather events",
+            "Delegated legislation must remain within the bounds set by its parent statute",
+            "The Supreme Court has exclusive jurisdiction over all election-related matters",
+            "Article 324 fully empowers the ECI to override Parliament-made law"
+          ],
+          "correct_answer": "B",
+          "key_points": ["delegated legislation must stay within parent statute", "ultra vires doctrine", "Section 169 limits"],
+          "tested_concepts": ["Identify Underlying Assumption"]
+        }
+      ]
+    }
+  ]
+}

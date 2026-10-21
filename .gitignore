@@ -17,6 +17,7 @@ infra/supabase/.branches/
 *.key
 
 # Test audio/video files
+python/scripts/flux_probe_audio/
 python/tts_samples/
 python/test_audio.wav
 python/test_*.wav
