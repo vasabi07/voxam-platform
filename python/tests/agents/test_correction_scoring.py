@@ -114,3 +114,44 @@ class TestVoiceDifficulty:
         assert report.basic_score == 100.0
         assert report.advanced_score == 0.0
         assert report.intermediate_score is None
+
+
+class TestQuestionIndexes:
+    def test_one_based_shifted(self):
+        assert ca._index_offset([1, 2, 3], 3) == 1
+
+    def test_zero_based_untouched(self):
+        assert ca._index_offset([0, 1, 2], 3) == 0
+
+    def test_partial_one_based_shifted(self):
+        # Student skipped Q2; LLM reported Q1 and Q3 as 1 and 3.
+        assert ca._index_offset([1, 3], 3) == 1
+
+    def test_out_of_range_untouched(self):
+        assert ca._index_offset([1, 4], 3) == 0
+
+    def test_text_path_aligns_one_based_llm_feedback(self):
+        llm = {"question_results": [
+            {"question_index": i + 1, "feedback": f"fb{i}"} for i in range(4)
+        ]}
+        inp = TestTextCorrectionMarks()._input("clat_mock")
+        with patch.object(ca, "llm", _stub_llm(llm)):
+            report = ca.generate_correction_report(inp)
+        assert [qr.feedback for qr in report.question_results] == ["fb0", "fb1", "fb2", "fb3"]
+
+
+class TestMasteryScoreMap:
+    def test_matches_by_index_not_position(self):
+        from services.mastery_service import build_score_map
+        questions = [{"question_id": "a"}, {"question_id": "b"}, {"question_id": "c"}]
+        # Report skipped question b, so positions and indexes disagree.
+        results = [{"question_index": 0, "score": 1.0}, {"question_index": 2, "score": 0.0}]
+        m = build_score_map(questions, results)
+        assert set(m) == {"a", "c"}
+        assert m["c"]["score"] == 0.0
+
+    def test_falls_back_to_position(self):
+        from services.mastery_service import build_score_map
+        questions = [{"question_id": "a"}, {"question_id": "b"}]
+        m = build_score_map(questions, [{"score": 0.5}, {"question_index": 9, "score": 1.0}])
+        assert m["a"]["score"] == 0.5 and m["b"]["score"] == 1.0

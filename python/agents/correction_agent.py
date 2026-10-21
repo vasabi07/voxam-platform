@@ -39,7 +39,7 @@ class BloomBreakdown(BaseModel):
 
 
 class QuestionResult(BaseModel):
-    question_index: int
+    question_index: int = Field(description="0-based position in the questions list (Question 1 is 0)")
     question_text: str
     bloom_level: str
     difficulty: str
@@ -486,6 +486,29 @@ def _difficulty_scores(pairs: list[tuple[str, float]]) -> dict[str, Optional[flo
     }
 
 
+def _index_offset(indexes: list, n_questions: int) -> int:
+    """Return 1 if LLM-written `question_index` values look 1-based, else 0.
+
+    The LLM numbers questions the way they were read out ("Question 1"), so
+    it often returns 1-based indexes even though the schema says 0-based.
+    The results page renders `question_index + 1` and mastery matches on the
+    index, so an unshifted report shows Q2..Q11 and credits the wrong
+    concepts (beta #19). If no index is 0 and every index fits 1..n, treat
+    the set as 1-based.
+    """
+    ints = [i for i in indexes if isinstance(i, int)]
+    if ints and 0 not in ints and all(1 <= i <= n_questions for i in ints):
+        return 1
+    return 0
+
+
+def _normalize_question_indexes(results: list["QuestionResult"], n_questions: int) -> None:
+    """Make voice-report `question_index` 0-based, in place."""
+    offset = _index_offset([r.question_index for r in results], n_questions)
+    for r in results:
+        r.question_index -= offset
+
+
 def format_conversation(messages: list[dict]) -> str:
     """Format messages for the prompt."""
     lines = []
@@ -751,7 +774,12 @@ def _generate_text_correction(input_data: CorrectionInput) -> CorrectionReport:
 
     # Per-question: keep deterministic score/is_correct/user_answer_summary,
     # accept LLM's feedback/improvement_tips/key_points_covered/missed.
-    llm_qres = {qr.get("question_index"): qr for qr in (llm_data.get("question_results") or [])}
+    llm_results = llm_data.get("question_results") or []
+    offset = _index_offset([qr.get("question_index") for qr in llm_results], len(input_data.questions))
+    llm_qres = {
+        qr["question_index"] - offset: qr
+        for qr in llm_results if isinstance(qr.get("question_index"), int)
+    }
     for i, qr in enumerate(merged["question_results"]):
         idx = qr["question_index"]
         from_llm = llm_qres.get(idx, {})
@@ -864,6 +892,7 @@ def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
         report_data["model_used"] = "Kimi-K2-Thinking"
 
         report = CorrectionReport(**report_data)
+        _normalize_question_indexes(report.question_results, len(input_data.questions))
 
         # Post-process: recalculate aggregate scores from individual question scores
         # (don't trust LLM aggregation — it gave 100/100 in beta when it shouldn't have)

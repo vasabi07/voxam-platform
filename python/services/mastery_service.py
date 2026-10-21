@@ -32,6 +32,28 @@ def _get_driver():
 # 1. Mastery Update (called after correction)
 # ──────────────────────────────────────────────
 
+def build_score_map(questions: list, question_results: list) -> dict:
+    """Map question_id -> result, matching each result to its question by
+    the 0-based `question_index`. Voice reports can skip or reorder
+    questions, so list position is not a safe key. Results without a usable
+    index fall back to their list position."""
+    score_map = {}
+    for pos, qr in enumerate(question_results):
+        idx = qr.get("question_index")
+        if not isinstance(idx, int) or not 0 <= idx < len(questions):
+            idx = pos
+        if idx >= len(questions):
+            continue
+        qid = questions[idx].get("question_id")
+        if qid and qid not in score_map:
+            score_map[qid] = {
+                "score": qr.get("score", 0.0),
+                "time_taken": qr.get("time_taken", 0),
+                "was_skipped": qr.get("was_skipped", False),
+            }
+    return score_map
+
+
 def update_student_mastery(user_id: str, session_id: str, questions: list, report: dict):
     """
     Update HAS_MASTERY and ATTEMPTED relationships after exam correction.
@@ -45,18 +67,7 @@ def update_student_mastery(user_id: str, session_id: str, questions: list, repor
     driver = _get_driver()
     question_results = report.get("question_results", [])
 
-    # Build score map by index position: questions[i] matches question_results[i]
-    # QuestionResult has question_index (not question_id), both lists are in the same order
-    score_map = {}
-    for i, qr in enumerate(question_results):
-        if i < len(questions):
-            qid = questions[i].get("question_id")
-            if qid:
-                score_map[qid] = {
-                    "score": qr.get("score", 0.0),
-                    "time_taken": qr.get("time_taken", 0),
-                    "was_skipped": qr.get("was_skipped", False),
-                }
+    score_map = build_score_map(questions, question_results)
 
     # `ts` is a full ISO timestamp (used on ATTEMPTED.date and inside history
     # entries for ordering). `today` is a date-only string used on
