@@ -202,8 +202,10 @@ source .venv/bin/activate
 # Run API server
 uvicorn api:app --reload --port 8000
 
-# Run Celery worker (for document ingestion)
-celery -A celery_app worker --loglevel=info
+# Run Celery workers (queues: correction, ingestion; see celery_app.task_routes)
+celery -A celery_app worker -Q correction,celery --loglevel=info
+celery -A celery_app worker -Q ingestion --concurrency=1 --loglevel=info
+# or everything locally: scripts/dev_processes.sh (see docs/local_setup.md)
 ```
 
 ### Database

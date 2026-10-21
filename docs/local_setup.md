@@ -14,7 +14,7 @@ run end to end**. The first boot is the test, and the steps marked
 | Redis Stack (JSON + Search) | `docker-compose.dev.yml` | `localhost:6379` |
 | LiveKit (dev mode) | `docker-compose.dev.yml` | `ws://localhost:7880` (+ 7881/tcp, 7882/udp) |
 | MinIO (stands in for R2) | `docker-compose.dev.yml` | S3 `localhost:9000`, console `:9001` |
-| FastAPI + voice agents, Celery worker, beat | host, `scripts/dev_processes.sh` | `localhost:8000` |
+| FastAPI + voice agents, Celery workers (correction, ingestion), beat | host, `scripts/dev_processes.sh` | `localhost:8000` |
 | Next.js | host, `pnpm dev` | `localhost:3000` |
 | OpenAI, DeepInfra, Deepgram, Google TTS, Mistral | cloud | your keys |
 

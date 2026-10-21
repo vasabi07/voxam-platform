@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Run the backend processes on the host against the local stack:
-# FastAPI (with the in-process voice agents), Celery worker, Celery beat.
-# Ctrl-C stops all three. Logs are prefixed per process.
+# FastAPI (with the in-process voice agents), two Celery workers
+# (corrections, ingestion), Celery beat.
+# Ctrl-C stops all of them. Logs are prefixed per process.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -17,7 +18,9 @@ cleanup() { kill "${pids[@]}" 2>/dev/null || true; wait 2>/dev/null || true; }
 trap cleanup INT TERM EXIT
 
 run api    uv run uvicorn api:app --reload --port 8000
-run worker uv run celery -A celery_app worker --loglevel=info --concurrency=2
+# Corrections get their own worker so a long ingestion can't delay a report.
+run correct uv run celery -A celery_app worker -n correct@%h -Q correction,celery --loglevel=info --concurrency=2
+run ingest  uv run celery -A celery_app worker -n ingest@%h -Q ingestion --loglevel=info --concurrency=1
 run beat   uv run celery -A celery_app beat --loglevel=info
 
 wait

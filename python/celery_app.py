@@ -62,8 +62,12 @@ celery_app.conf.beat_schedule = {
     },
 }
 
-# NOTE: Add task routing when you need to scale different task types independently
-# celery_app.conf.task_routes = {
-#     "tasks.ingestion.*": {"queue": "ingestion"},
-#     "tasks.correction.*": {"queue": "correction"},
-# }
+# Separate queues so a long ingestion (up to 25 min) never sits in front of
+# a correction report the student is waiting on. Workers must consume these
+# queues: `-Q correction,celery` and `-Q ingestion` (scripts/dev_processes.sh),
+# or all three on one worker (python/docker-compose*.yml).
+celery_app.conf.task_routes = {
+    "tasks.ingestion.*": {"queue": "ingestion"},
+    "tasks.gk_scraper.*": {"queue": "ingestion"},   # long-running, like ingestion
+    "tasks.correction.*": {"queue": "correction"},
+}

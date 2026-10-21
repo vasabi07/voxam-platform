@@ -31,7 +31,7 @@ services:
 
   celery:
     build: .
-    command: /app/.venv/bin/celery -A celery_app worker --loglevel=info --concurrency=2
+    command: /app/.venv/bin/celery -A celery_app worker -Q celery,correction,ingestion --loglevel=info --concurrency=2
     env_file: .env
     environment:
       - RENDERER_URL=http://renderer:3100
