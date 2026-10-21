@@ -810,7 +810,7 @@ async def start_exam_agent(
                     question_start_time=now,  # First question starts now
                     student_persona=student_persona,  # Mastery context
                     exam_type=exam_type,  # "general" or "clat_legal_reasoning"
-                    duration_minutes=40,  # Session guardrail + greeting prompt
+                    duration_minutes=exam_duration_mins,  # From qp:{qp_id}:duration (40 if unset)
                 )
 
                 # Configuration for checkpointer
