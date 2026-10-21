@@ -228,6 +228,15 @@ def extract_doc_id_from_question(question: str) -> Optional[str]:
 # ============================================================
 # TOOL: QUERY STRUCTURE (Text2Cypher)
 # ============================================================
+# Mutating or admin clauses, matched as whole words so "CREATE(" or "SET\n"
+# can't slip past a substring check. Defence in depth: the query also runs
+# in a read transaction.
+_FORBIDDEN_CYPHER = re.compile(
+    r"\b(create|merge|delete|detach|set|remove|drop|foreach|load\s+csv)\b|\bcall\s+(db|dbms|apoc|gds)\.",
+    re.IGNORECASE,
+)
+
+
 @tool
 def query_structure(question: str, config: RunnableConfig) -> str:
     """
@@ -314,20 +323,21 @@ Return ONLY the Cypher query, no explanation or markdown."""
             "match (u:user {id: $user_id})-[:uploaded]->(d:document)" in cypher_lower.replace("\n", " ").replace("  ", " ")
             or '$user_id' in cypher_lower and ":user" in cypher_lower and ":uploaded" in cypher_lower
         )
-        forbidden = ("create ", "merge ", "delete ", "set ", "remove ", "drop ", "call db.", "load csv")
-        has_forbidden = any(tok in cypher_lower for tok in forbidden)
+        has_forbidden = bool(_FORBIDDEN_CYPHER.search(cypher))
 
         if has_forbidden or not is_user_scoped:
             print(f"⛔ rejected unsafe cypher (scoped={is_user_scoped}, forbidden={has_forbidden})")
             return fallback_structure_query(user_id, doc_id, error_context="cypher rejected by safety gate")
 
-        # Execute query
+        # Execute in a READ transaction: Neo4j rejects any write server-side,
+        # whatever slipped past the token check above.
         with driver.session() as session:
             # Always pass doc_id (even if None) since LLM may reference it
             params = {"user_id": user_id, "doc_id": doc_id}
 
-            result = session.run(cypher, **params)
-            records = [dict(r) for r in result]
+            records = session.execute_read(
+                lambda tx: [dict(r) for r in tx.run(cypher, **params)]
+            )
 
         if not records:
             return f"No results found for: {question}"
