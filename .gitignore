@@ -10,6 +10,9 @@ docs/.DS_Store
 
 # Sensitive/Credentials - NEVER COMMIT
 python/voxam-*.json
+infra/supabase/signing_keys.json
+infra/supabase/.temp/
+infra/supabase/.branches/
 *.pem
 *.key
 
@@ -40,7 +43,9 @@ python/certs/
 # Binary artifacts — out of band of the codebase
 portfolio/
 screenshots/
-scripts/
+# Root-level only. An unanchored `scripts/` also hid new files in python/scripts/.
+/scripts/capture_screenshot.py
+__pycache__/
 
 # Marketing outputs (generated content, large)
 marketing/output/

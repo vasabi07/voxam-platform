@@ -10,6 +10,7 @@ create table if not exists beta_waitlist (
 alter table beta_waitlist enable row level security;
 
 -- Allow anonymous inserts (for waitlist signups without auth)
+drop policy if exists "Allow anonymous insert" on beta_waitlist;
 create policy "Allow anonymous insert" on beta_waitlist
   for insert
   with check (true);

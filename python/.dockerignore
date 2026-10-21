@@ -23,3 +23,9 @@ content/
 *.last_correction_thread
 evaluation/
 certs/
+
+# Credentials and local data that must never be baked into an image
+voxam-*.json
+certs/
+content/
+*.pdf
