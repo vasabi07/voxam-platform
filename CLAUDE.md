@@ -6,6 +6,32 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 VOXAM is an AI-powered educational examination platform that enables students to upload study materials, automatically generate question papers, take interactive voice-based exams with AI proctoring, and receive instant AI-driven feedback.
 
+## In-Progress Initiatives (CLAT go-live)
+
+Read these before touching CLAT exam, QP, correction, or payment code.
+Parallel sessions should consult these to avoid stepping on each other.
+
+- **`docs/clat_audit_2026-05-15.md`** — Full end-to-end audit + go-live
+  punch list (auth, exam, data, Razorpay). Source-of-record for "what's
+  broken vs missing vs working" as of 2026-05-15.
+- **`docs/clat_mock_qp_plan.md`** — **Issue 1 (active).** CLAT mock QP
+  generator. Separate `mock_qp_agent.py` for text-exam mocks; existing
+  `qp_agent.py` stays for voice/learn mode. Sections-and-passages first,
+  not chunk-balanced. Has open questions on GK content + phasing.
+- **`docs/clat_text_exam_plan_2026-05-15.md`** — Issues 2 + 3 design
+  notes. Text-exam runner for CLAT (`/clat/mock/[sessionId]`, landed)
+  and correction agent context-switch (text_attempts payload + deterministic
+  scoring, landed). Tier-1 behavioural signal capture deferred.
+- **`docs/clat_pending_actions.md`** — **Action checklist for the human
+  before CLAT goes live.** Razorpay key rotation, webhook event
+  subscriptions in dashboard, fresh-signup smoke test, end-to-end mock
+  smoke test, Vercel region-header verification. Read this when
+  resuming the CLAT push.
+
+Operating principle for the CLAT push: **mock = exact CLAT replica,
+voice = topic-wise learning.** Two separate QP generators, not one with
+a flag.
+
 ## Architecture
 
 ### Monorepo Structure
@@ -19,9 +45,11 @@ voxam/
 
 ### Data Flow
 1. **Document Ingestion**: Upload → R2 Storage → Celery task → OCR (Gemini/olmOCR) → Embeddings → Neo4j
-2. **Question Paper Generation**: Query Neo4j → LLM ranking → Group by difficulty → Store in Postgres
-3. **Exam Session**: Start → LiveKit room → LangGraph exam agent → Redis conversation cache → Correction
-4. **Chat**: Query rewriting → Hybrid search (Neo4j) → RAG generation → LangGraph checkpointing (Redis)
+2. **Question Paper Generation**:
+   - **Learn / voice path** (`qp_agent.py`): Query Neo4j → LLM ranking → mastery-aware selection → Group by chunk → Store in Postgres + Redis
+   - **Mock / text path** (`mock_qp_agent.py`, in-progress): blueprint-driven, section quotas, whole-passage sampling — see `docs/clat_mock_qp_plan.md`
+3. **Exam Session**: Start → LiveKit room (voice) or text runner → LangGraph exam agent (voice only) → Redis conversation cache / text payload → Correction
+4. **Chat**: Query rewriting → Hybrid search (Neo4j) → RAG generation → LangGraph checkpointing (Redis). **Workspace-only — CLAT does not expose chat.**
 
 ### Key Services
 - **Postgres (Supabase)**: Users, documents, exam sessions, subscriptions, correction reports
@@ -52,8 +80,11 @@ voxam/
 ### Key Python Modules
 - `api.py` - FastAPI main application with all endpoints
 - `ingestion_workflow.py` - Document processing pipeline (OCR, embeddings, Neo4j persistence)
-- `qp_agent.py` - Question paper generation workflow (LangGraph). **Mastery-aware
-  selection (Track 3)**: when `QPInputState.user_id` is set, the planner queries
+- `qp_agent.py` - **Learn-mode / voice-exam QP generation.** Topic/section
+  focused, smaller (5-15 Q), LLM-planned, mastery-biased. CLAT mocks use
+  a SEPARATE generator (`mock_qp_agent.py`, in-progress per
+  `docs/clat_mock_qp_plan.md`) — do not extend this file for the mock path.
+  **Mastery-aware selection (Track 3)**: when `QPInputState.user_id` is set, the planner queries
   the user's mastery graph via `services.mastery_service.get_student_persona_for_qp`
   and enforces a 40% quota (`MASTERY_QUOTA_FRACTION`) of questions whose
   `tested_concepts` overlap the user's weak concepts. Post-hoc enforcement
@@ -82,16 +113,34 @@ VOXAM has THREE distinct content subgraphs in Neo4j. Don't conflate them.
   a `system_document=true` `Document` + `ContentBlock` for vector retrieval.
 - Never goes through `ingest_document_fast`. Never has `Concept`/`TEACHES`/`REQUIRES`.
 
-### CLAT Legal Reasoning (curated knowledge base)
-- Source: `python/scripts/clat_content_generator.py`, which reads:
-  - `python/scripts/clat_legal_reasoning_batch1.json` (10 passages P01-P10, 50 questions)
-  - `python/scripts/clat_legal_reference.json` (verified statute text + case law)
-  - `docs/CLAT/legal_reasoning_concept_hierarchy.md` (concept tree + prerequisite blueprint)
+### CLAT UG curated knowledge base (4 main sections)
+All four UG sections are curated as JSON batch files in `python/scripts/`,
+each section with its own generator script. Same schema, same shape, but
+**different generator per section** (different QA gates: legal cites case
+law, English checks word counts + genre, etc.).
+
+| Section | Generator | JSON batches | Passages | Questions | doc_id |
+|---|---|---|---|---|---|
+| Legal Reasoning | `clat_content_generator.py` | `clat_legal_reasoning_batch{1-9}.json` | 80 | 400 | `clat-ug-legal-reasoning` |
+| English Language | `clat_english_content_generator.py` | `clat_english_batch{1-10}.json` | 80 | 400 | `clat-ug-english` |
+| Logical Reasoning | `clat_lr_content_generator.py` | `clat_lr_batch{1-10}.json` | 80 | 400 | `clat-ug-logical-reasoning` |
+| Quantitative Techniques | `clat_qt_content_generator.py` | `clat_qt_batch{1-10}.json` | 60 | 360 | `clat-ug-quantitative-techniques` |
+
+**`clat_lr_*` = LOGICAL reasoning (not legal). Easy to misread.**
+
 - Schema: `Document → Chapter → Section → ContentBlock → Concept → Question` with
   `TEACHES`, `REQUIRES`, `TESTS`. **Concepts and prerequisites are HAND-CURATED from
   the JSON — never auto-extracted.**
-- `system_document=true`, doc_id `clat-ug-legal-reasoning`.
-- To ingest: `cd python && uv run python scripts/clat_content_generator.py`.
+- Each `ContentBlock` is ONE passage. Questions link to a passage via `q.block_id = cb.block_id` (property match, not an edge). Multiple `(Question)` nodes share one `block_id`.
+- All have `system_document=true`.
+- Per-passage JSON keys vary: legal_reasoning has `passage_highlight` per question; lr/english/qt have `skill_type` per question + `genre`/`topics` per passage.
+- Legal reference DB: `python/scripts/clat_legal_reference.json` (verified statute text + case law for legal_reasoning only).
+- To ingest a batch: `uv run python scripts/clat_<sec>_content_generator.py --batch scripts/clat_<sec>_batchN.json`. Idempotent (Cypher `MERGE`).
+- **Neo4j ingestion status drifts from JSON pool — check before assuming.** Verify with: `MATCH (q:Question) WHERE q.doc_id = 'clat-ug-<section>' RETURN count(q)`.
+- **`block_id` gotcha — patched 2026-05-15 for english/lr/qt; legal_reasoning untouched.**
+  English/Logical/Quant batch JSONs reset passage IDs (P01-P08) every batch. The original generator built `block_id = "{DOC_ID}::block::{passage_id}"` — so batch2's P01 MERGEd onto batch1's P01, overwriting. 10-batch ingest collapsed to 1 batch's worth. Symptom: `count(ContentBlock) == passages_per_batch` regardless of how many batches you ran.
+  Fix: those 3 generators now build `block_id = "{DOC_ID}::block::b{batch_num}::{passage_id}"` (and `question_id` derives from `block_id`, so it's fixed transitively).
+  Legal Reasoning was unaffected because its JSON uses globally unique passage IDs (P01-P80 spread across 9 batches). Its generator still uses the un-tagged format — **do not** re-ingest a legal batch with reset IDs without patching its generator first.
 
 ### User-uploaded documents
 - Source: user upload → R2 → Celery → `tasks/ingestion.py` → `ingest_document_fast()` in
@@ -212,10 +261,14 @@ redis-server          # Redis for caching and Celery
 ## Prisma Schema Notes
 
 Located at `nextjs/prisma/schema.prisma`. Key models:
-- `User` - Includes subscription and usage limits inline (no separate tables)
-- `Document` - Status: PENDING → PROCESSING → READY/FAILED
-- `QuestionPaper` - Generated QP with `questions` JSON field
-- `ExamSession` - Links user, document, QP; has `CorrectionReport`
+- `User` - **Identity only.** No quota columns (dropped 2026-05-12).
+- `Plan` - Catalog of paid SKUs, keyed by (product, code, region). Seeded from `nextjs/prisma/seed.ts`.
+- `Entitlement(userId, product)` - Per-product stacking quotas (`voiceMinutesGranted/Used`, `pagesGranted/Used`, `chatMessagesGranted/Used`, `validUntil`). One row per (user, product).
+- `Transaction` - Razorpay payment ledger, attributed by `product` column.
+- `Document` - Status: PENDING → PROCESSING → READY/FAILED.
+- `QuestionPaper` - Generated QP with `questions` JSON. (Planned: `kind` enum for MOCK vs LEARN per `docs/clat_mock_qp_plan.md`.)
+- `ExamSession` - `product` (CLAT/WORKSPACE) + `interface` (VOICE/TEXT). Has `CorrectionReport`.
+- `CorrectionReport` - Per-session report; `reportJson` carries the full `CorrectionReport` Pydantic shape (passage breakdowns, concept results, Bloom, etc.).
 
 ## Marketing
 
