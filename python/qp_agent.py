@@ -621,6 +621,7 @@ def store_in_redis(state: QPInputState) -> QPInputState:
             return state    
             
         r.json().set(f"qp:{qp_id}:questions", '$', state.grouped_questions)
+        r.expire(f"qp:{qp_id}:questions", 4 * 60 * 60)  # same TTL as the other QP writers
         print(f"✅ Stored {len(state.grouped_questions)} questions in Redis under qp_id: {qp_id}")
     except Exception as e:
         print(f"⚠️ Failed to store questions in Redis: {e}")
