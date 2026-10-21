@@ -2194,6 +2194,30 @@ def get_exam_report(session_id: str, user: dict = Depends(verify_token)):
 # LEARN MODE ENDPOINTS
 # ============================================================
 
+def _user_can_read_document(user_id: str, doc_id: str) -> bool:
+    """True if the document is a system document (CLAT, NCERT) or the user
+    uploaded it. Same rule as user-scoped retrieval: ownership is the
+    (User)-[:UPLOADED]->(Document) edge in Neo4j."""
+    from neo4j import GraphDatabase
+    driver = GraphDatabase.driver(
+        os.getenv("NEO4J_URI"),
+        auth=(os.getenv("NEO4J_USER"), os.getenv("NEO4J_PASSWORD")),
+    )
+    try:
+        with driver.session() as session:
+            record = session.run(
+                """
+                MATCH (d:Document {documentId: $doc_id})
+                RETURN coalesce(d.system_document, false)
+                       OR EXISTS { MATCH (:User {id: $uid})-[:UPLOADED]->(d) } AS allowed
+                """,
+                doc_id=doc_id, uid=user_id,
+            ).single()
+            return bool(record and record["allowed"])
+    finally:
+        driver.close()
+
+
 @app.get("/topics")
 def get_topics(doc_id: str, user: dict = Depends(verify_token)):
     """
@@ -2204,8 +2228,9 @@ def get_topics(doc_id: str, user: dict = Depends(verify_token)):
     try:
         from lp_agent import get_available_topics
 
-        # Note: Document ownership is enforced at Neo4j level via User->Document relationship
-        # The get_available_topics function queries user's documents only
+        if not _user_can_read_document(user.get("sub"), doc_id):
+            raise HTTPException(status_code=404, detail="Document not found")
+
         topics = get_available_topics(doc_id)
 
         if not topics:
@@ -2218,6 +2243,8 @@ def get_topics(doc_id: str, user: dict = Depends(verify_token)):
             "total": len(topics)
         }
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"❌ Error fetching topics: {e}")
         import traceback
@@ -2255,6 +2282,8 @@ def create_learn_pack(request_data: LPCreateRequest, user: dict = Depends(verify
 
         if not selected_topics:
             return {"error": "No topics selected"}
+        if not _user_can_read_document(user_id, doc_id):
+            raise HTTPException(status_code=404, detail="Document not found")
 
         print(f"\n{'='*60}")
         print(f"📚 Creating Learn Pack")
@@ -2282,6 +2311,8 @@ def create_learn_pack(request_data: LPCreateRequest, user: dict = Depends(verify
             "message": "Learn Pack created and cached in Redis"
         }
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"❌ Error creating Learn Pack: {e}")
         import traceback
