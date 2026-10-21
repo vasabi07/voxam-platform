@@ -10,9 +10,9 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
-  // Ignore Prisma generated files
+  // Generated and build output: Prisma client, Next build, vendored workers
   {
-    ignores: ["app/generated/**/*"],
+    ignores: ["app/generated/**/*", ".next/**", "public/**", "coverage/**", "next-env.d.ts"],
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
