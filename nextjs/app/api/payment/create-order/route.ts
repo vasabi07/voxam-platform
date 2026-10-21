@@ -11,9 +11,21 @@ import { Product } from '@/app/generated/prisma';
  *
  * Body: { product: "CLAT" | "WORKSPACE", planCode: string }
  *
- * Region is determined from the User row (set at signup) or the
- * `region` cookie for first-time purchases.
+ * Region resolution (post-2026-05-18 fix for H1 region-arbitrage):
+ *   1. If User.region exists, trust it (locked at first purchase).
+ *   2. Otherwise detect from `x-vercel-ip-country` (edge-injected, not
+ *      client-spoofable) and persist on the User row.
+ *   3. The client-set `region` cookie is IGNORED for price determination.
+ *      It used to be the first-purchase fallback; that allowed a global
+ *      visitor to force ₹399 pricing by setting `region=india` before
+ *      checkout. Cookie is still honoured by the pricing UI for display
+ *      hints, but the backend never trusts it for amount math.
  */
+function detectRegionFromRequest(request: NextRequest): 'india' | 'global' {
+    const ipCountry = (request.headers.get('x-vercel-ip-country') || '').toUpperCase();
+    return ipCountry === 'IN' ? 'india' : 'global';
+}
+
 export async function POST(request: NextRequest) {
     try {
         const claims = await getClaims();
@@ -33,7 +45,7 @@ export async function POST(request: NextRequest) {
         }
         const productEnum = product as Product;
 
-        const cookieRegion = request.cookies.get('region')?.value || 'india';
+        const detectedRegion = detectRegionFromRequest(request);
 
         const user = await db.user.upsert({
             where: { id: userId },
@@ -42,11 +54,12 @@ export async function POST(request: NextRequest) {
                 id: userId,
                 email: claims.email || '',
                 name: claims.email?.split('@')[0] || 'User',
-                region: cookieRegion,
+                region: detectedRegion,
             },
         });
 
-        const region = user.region || cookieRegion;
+        // Trust persisted region; fall back to detected (edge-trusted) value.
+        const region = user.region || detectedRegion;
         const plan = await getPlan(productEnum, planCode, region);
         if (!plan) {
             return NextResponse.json({ error: 'Invalid plan' }, { status: 400 });
