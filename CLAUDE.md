@@ -4,6 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
+> **Start with `docs/ARCHITECTURE.md`**: system diagram, the four main flows,
+> where the live code is, and which files are stale. Current status and plan:
+> `docs/task_board_2026-10.md`. Local stack: `docs/local_setup.md`.
+
 VOXAM is an AI-powered educational examination platform that enables students to upload study materials, automatically generate question papers, take interactive voice-based exams with AI proctoring, and receive instant AI-driven feedback.
 
 ## In-Progress Initiatives (CLAT go-live)
