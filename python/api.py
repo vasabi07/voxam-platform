@@ -330,7 +330,7 @@ async def ws_phone_agent(websocket: WebSocket, token: str):
 # ============================================================
 
 @app.post("/upload/presign")
-async def get_presigned_upload_url(request_data: PresignRequest, user: dict = Depends(verify_token)):
+def get_presigned_upload_url(request_data: PresignRequest, user: dict = Depends(verify_token)):
     """
     Generate a presigned URL for direct browser-to-R2 upload.
     Returns the upload URL and file key for subsequent ingestion.
@@ -378,7 +378,7 @@ async def get_presigned_upload_url(request_data: PresignRequest, user: dict = De
 
 
 @app.delete("/documents/{document_id}")
-async def delete_document(document_id: str, user: dict = Depends(verify_token)):
+def delete_document(document_id: str, user: dict = Depends(verify_token)):
     """
     Delete a document and clean up associated data from Neo4j and R2.
     Postgres deletion is handled by the Next.js server action.
@@ -516,7 +516,7 @@ async def delete_document(document_id: str, user: dict = Depends(verify_token)):
 
 
 @app.get("/documents/{document_id}/url")
-async def get_document_url(document_id: str, user: dict = Depends(verify_token)):
+def get_document_url(document_id: str, user: dict = Depends(verify_token)):
     """
     Get a presigned URL for viewing a document.
     Requires authentication and document ownership verification.
@@ -592,7 +592,7 @@ async def get_document_url(document_id: str, user: dict = Depends(verify_token))
 
 
 @app.post("/documents/{document_id}/retry")
-async def retry_document_ingestion(document_id: str, user: dict = Depends(verify_token)):
+def retry_document_ingestion(document_id: str, user: dict = Depends(verify_token)):
     """
     Retry ingestion for a failed document.
     Resets status to PROCESSING and re-queues the Celery task.
@@ -670,7 +670,7 @@ async def retry_document_ingestion(document_id: str, user: dict = Depends(verify
 # ============================================================
 
 @app.get("/system-documents")
-async def list_system_documents(user: dict = Depends(verify_token)):
+def list_system_documents(user: dict = Depends(verify_token)):
     """
     List system-owned documents (e.g., CLAT prep content) available to subscribers.
     These are pre-loaded content packs not tied to any user's uploads.
@@ -730,7 +730,7 @@ async def list_system_documents(user: dict = Depends(verify_token)):
 # ============================================================
 
 @app.get("/credits")
-async def get_credits(user: dict = Depends(verify_token)):
+def get_credits(user: dict = Depends(verify_token)):
     """
     Get user's current credit balance.
     Returns voice minutes, chat messages, and pages - each with used, limit, and remaining.
@@ -765,7 +765,7 @@ async def get_credits(user: dict = Depends(verify_token)):
 
 
 @app.post("/ingest")
-async def ingest(request_data: IngestRequest, user: dict = Depends(verify_token)):
+def ingest(request_data: IngestRequest, user: dict = Depends(verify_token)):
     """
     Start document ingestion as a background task.
     Returns task_id immediately for progress tracking.
@@ -831,7 +831,7 @@ async def ingest(request_data: IngestRequest, user: dict = Depends(verify_token)
 
 
 @app.get("/task/{task_id}/status")
-async def get_task_status(task_id: str, user: dict = Depends(verify_token)):
+def get_task_status(task_id: str, user: dict = Depends(verify_token)):
     """
     Get the status of a background task (ingestion or correction).
     """
@@ -1362,7 +1362,7 @@ def _load_qp_for_session(qp_id: str, user_id: str, redis_client) -> tuple[Option
 
 
 @app.post("/text-exam/start")
-async def text_exam_start(request_data: TextExamStartRequest, user: dict = Depends(verify_token)):
+def text_exam_start(request_data: TextExamStartRequest, user: dict = Depends(verify_token)):
     """Start (or resume) a text mock exam.
 
     Idempotent: calling on an IN_PROGRESS session returns the same questions
@@ -1460,7 +1460,7 @@ class TextExamProgressRequest(BaseModel):
 
 
 @app.post("/text-exam/save-progress")
-async def text_exam_save_progress(request_data: TextExamProgressRequest, user: dict = Depends(verify_token)):
+def text_exam_save_progress(request_data: TextExamProgressRequest, user: dict = Depends(verify_token)):
     """Persist partial answers to Redis so a refresh doesn't wipe progress.
 
     Lightweight — written on each question navigate. 4h TTL matches the QP
@@ -1546,7 +1546,7 @@ def _build_text_attempts(
 
 
 @app.post("/text-exam/submit")
-async def text_exam_submit(request_data: TextExamSubmitRequest, user: dict = Depends(verify_token)):
+def text_exam_submit(request_data: TextExamSubmitRequest, user: dict = Depends(verify_token)):
     """Submit a completed text exam.
 
     Synthesizes a transcript, writes it to Redis under the thread key the
@@ -1679,7 +1679,7 @@ async def text_exam_submit(request_data: TextExamSubmitRequest, user: dict = Dep
 
 
 @app.post("/create-qp")
-async def create_question_paper(qp_input: QPInputState, user: dict = Depends(verify_token)):
+def create_question_paper(qp_input: QPInputState, user: dict = Depends(verify_token)):
     """
     Create a question paper based on the provided input parameters.
 
@@ -1951,7 +1951,7 @@ class CLATMockQPRequest(BaseModel):
 
 
 @app.post("/clat/mock-qp/create")
-async def create_clat_mock_qp(request_data: CLATMockQPRequest, user: dict = Depends(verify_token)):
+def create_clat_mock_qp(request_data: CLATMockQPRequest, user: dict = Depends(verify_token)):
     """Create a fresh CLAT mock paper (~120 Q, ~120 min, text format).
 
     Idempotency: if the user has an existing IN_PROGRESS CLAT text-mock
@@ -2073,7 +2073,7 @@ class EndExamRequest(BaseModel):
 
 
 @app.post("/end-exam")
-async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_token)):
+def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_token)):
     """
     End an exam: deduct credits (idempotent) and trigger async correction.
 
@@ -2206,7 +2206,7 @@ async def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_tok
 
 
 @app.get("/exam-report/{session_id}")
-async def get_exam_report(session_id: str, user: dict = Depends(verify_token)):
+def get_exam_report(session_id: str, user: dict = Depends(verify_token)):
     """
     Fetch the correction report for an exam session.
     Requires authentication and validates user owns the session.
@@ -2250,7 +2250,7 @@ async def get_exam_report(session_id: str, user: dict = Depends(verify_token)):
 # ============================================================
 
 @app.get("/topics")
-async def get_topics(doc_id: str, user: dict = Depends(verify_token)):
+def get_topics(doc_id: str, user: dict = Depends(verify_token)):
     """
     Get available topics from a document's content blocks.
     Topics are extracted from parent_header field in Neo4j.
@@ -2288,7 +2288,7 @@ class LPCreateRequest(BaseModel):
 
 
 @app.post("/create-lp")
-async def create_learn_pack(request_data: LPCreateRequest, user: dict = Depends(verify_token)):
+def create_learn_pack(request_data: LPCreateRequest, user: dict = Depends(verify_token)):
     """
     Create a Learn Pack from selected topics.
 
@@ -2757,7 +2757,7 @@ async def list_chat_thread_messages(thread_id: str, request: Request):
 # ============================================================
 
 @app.get("/mastery/overview")
-async def mastery_overview(doc_id: str, user: dict = Depends(verify_token)):
+def mastery_overview(doc_id: str, user: dict = Depends(verify_token)):
     """Overall mastery stats for a document: mastered/learning/weak/unseen counts."""
     try:
         from services.mastery_service import get_mastery_overview
@@ -2769,7 +2769,7 @@ async def mastery_overview(doc_id: str, user: dict = Depends(verify_token)):
 
 
 @app.get("/mastery/concepts/{doc_id}")
-async def mastery_concepts(doc_id: str, user: dict = Depends(verify_token)):
+def mastery_concepts(doc_id: str, user: dict = Depends(verify_token)):
     """All concepts for a document with the student's mastery scores."""
     try:
         from services.mastery_service import get_concepts_with_mastery
@@ -2781,7 +2781,7 @@ async def mastery_concepts(doc_id: str, user: dict = Depends(verify_token)):
 
 
 @app.get("/mastery/suggestions")
-async def mastery_suggestions(doc_id: str, user: dict = Depends(verify_token)):
+def mastery_suggestions(doc_id: str, user: dict = Depends(verify_token)):
     """Study suggestions: prerequisite gaps, decay alerts, weak concepts, unexplored topics."""
     try:
         from services.mastery_service import get_suggestions
@@ -2793,7 +2793,7 @@ async def mastery_suggestions(doc_id: str, user: dict = Depends(verify_token)):
 
 
 @app.get("/mastery/mental-map/{doc_id}")
-async def mastery_mental_map(doc_id: str, user: dict = Depends(verify_token)):
+def mastery_mental_map(doc_id: str, user: dict = Depends(verify_token)):
     """Graph data (nodes + edges) for concept visualization."""
     try:
         from services.mastery_service import get_mental_map
@@ -2805,7 +2805,7 @@ async def mastery_mental_map(doc_id: str, user: dict = Depends(verify_token)):
 
 
 @app.get("/mastery/history")
-async def mastery_history(doc_id: str, user: dict = Depends(verify_token)):
+def mastery_history(doc_id: str, user: dict = Depends(verify_token)):
     """Exam history with concept-level scores for a document."""
     try:
         from services.mastery_service import get_mastery_history
@@ -2826,7 +2826,7 @@ GK_CURRICULUM_ID = "clat-gk-2027"
 
 
 @app.get("/gk/daily")
-async def get_daily_gk_nuggets(
+def get_daily_gk_nuggets(
     date: str = None,
     category: str = None,
     user: dict = Depends(verify_token),
@@ -2897,7 +2897,7 @@ async def get_daily_gk_nuggets(
 
 
 @app.get("/gk/dates")
-async def get_gk_digest_dates(limit: int = 30, user: dict = Depends(verify_token)):
+def get_gk_digest_dates(limit: int = 30, user: dict = Depends(verify_token)):
     """List available GK digest dates with nugget counts."""
     try:
         from neo4j import GraphDatabase
@@ -2927,7 +2927,7 @@ async def get_gk_digest_dates(limit: int = 30, user: dict = Depends(verify_token
 
 
 @app.get("/gk/search")
-async def search_gk_content(query: str, limit: int = 10, user: dict = Depends(verify_token)):
+def search_gk_content(query: str, limit: int = 10, user: dict = Depends(verify_token)):
     """Hybrid search across all GK content."""
     try:
         from retrieval import retrieve_context_with_sources
@@ -2939,7 +2939,7 @@ async def search_gk_content(query: str, limit: int = 10, user: dict = Depends(ve
 
 
 @app.get("/gk/curriculum")
-async def get_gk_curriculum(user: dict = Depends(verify_token)):
+def get_gk_curriculum(user: dict = Depends(verify_token)):
     """Get curriculum progress: domains, covered/total per domain."""
     try:
         from neo4j import GraphDatabase
@@ -2979,7 +2979,7 @@ async def get_gk_curriculum(user: dict = Depends(verify_token)):
 
 
 @app.get("/gk/stories")
-async def get_gk_stories(status: str = "active", limit: int = 20, user: dict = Depends(verify_token)):
+def get_gk_stories(status: str = "active", limit: int = 20, user: dict = Depends(verify_token)):
     """Get active story arcs with update timeline."""
     try:
         from neo4j import GraphDatabase
@@ -3010,7 +3010,7 @@ async def get_gk_stories(status: str = "active", limit: int = 20, user: dict = D
 
 
 @app.get("/gk/stories/{story_id}")
-async def get_gk_story_detail(story_id: str, user: dict = Depends(verify_token)):
+def get_gk_story_detail(story_id: str, user: dict = Depends(verify_token)):
     """Get a single story with all linked nuggets."""
     try:
         from neo4j import GraphDatabase
@@ -3054,7 +3054,7 @@ async def get_gk_story_detail(story_id: str, user: dict = Depends(verify_token))
 
 
 @app.post("/admin/trigger-gk-scrape")
-async def trigger_gk_scrape(
+def trigger_gk_scrape(
     date: str = None,
     user: dict = Depends(verify_token),
 ):
