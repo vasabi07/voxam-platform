@@ -1307,6 +1307,7 @@ async def main(
     user_id: str = None,
     language: str = "en",
     exam_type: str = "general",
+    product: str = "WORKSPACE",
 ):
     """
     Main entry point - called from API endpoint.
@@ -1328,12 +1329,13 @@ async def main(
         print(f"Session: {session_id}")
         print(f"User: {user_id}")
         print(f"Exam Type: {exam_type.upper()}")
+        print(f"Product: {product}")
         print(f"{'='*60}\n")
 
         await start_exam_agent(
             room_name, token, qp_id, thread_id, region,
             session_id=session_id, user_id=user_id, language=language,
-            exam_type=exam_type,
+            exam_type=exam_type, product=product,
         )
 
     except KeyboardInterrupt:
