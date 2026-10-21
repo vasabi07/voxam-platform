@@ -190,7 +190,7 @@ export default function CLATMockSetupPage() {
           style={{ fontFamily: "'Inter', sans-serif" }}
         >
           A fresh question paper is generated each time. If you have an in-progress mock,
-          you'll resume where you left off.
+          you&apos;ll resume where you left off.
         </p>
       </div>
     </div>
