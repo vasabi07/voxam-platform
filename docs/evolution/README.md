@@ -15,7 +15,7 @@ Rules:
 | # | Agent / area | Status |
 |---|---|---|
 | [01](01-exam-agent-and-voice.md) | Voice exam agent + LiveKit pipeline | Written 2026-10-22 |
-| 02 | Correction agent | Planned |
+| [02](02-correction-agent.md) | Correction agent | Written 2026-10-22 |
 | 03 | Chat / RAG | Planned |
 | 04 | Document ingestion | Planned |
 | 05 | Harnesses and evals | Planned (exam part is in 01 §5) |
