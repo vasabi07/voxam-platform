@@ -8,6 +8,7 @@ from qp_agent import QPInputState, create_qp_workflow
 from agents.chat_agent import get_chat_graph
 from dotenv import load_dotenv
 import os
+import uuid
 from langchain.chat_models import init_chat_model
 import asyncio
 from livekit import api
@@ -1503,50 +1504,45 @@ class TextExamSubmitRequest(BaseModel):
     thread_id: str
     answers: dict                  # question_id -> answer string
     time_per_question: dict = {}   # question_id -> seconds spent (client-tracked)
+    flags: list[str] = []          # question_ids flagged for review at submit
 
 
-def _synthesize_text_transcript(questions: list, answers: dict) -> list:
-    """Build a fake voice-style transcript from text submissions.
+def _build_text_attempts(
+    questions: list, answers: dict, time_per_question_by_qid: dict, flags: list,
+) -> list[dict]:
+    """Build structured `TextAttempt` payloads for the correction agent.
 
-    The correction agent's prompt expects a conversation. We render each
-    question as an AI turn ("Question 1: ...") and each answer as a Human
-    turn. For MCQs we expand a bare letter ("B") into "Option B. <option
-    text>" so the LLM grader matches the same heuristics it uses on STT
-    output. Unanswered questions get an explicit "(no answer)" so the
-    grader can score them 0 rather than silently skip.
+    Replaces the previous voice-style transcript synthesis. The
+    correction agent (`agents.correction_agent._generate_text_correction`)
+    scores MCQs deterministically server-side; this payload carries the
+    raw inputs it needs plus the answer.
+
+    Behavioural-signal fields (answer_changes, revisits, first_look time,
+    eliminated_options, confidence, scratch_notes) are Optional — left
+    empty by today's runner; issue 2 polish will populate them.
     """
-    transcript = []
-    for idx, q in enumerate(questions, start=1):
+    flag_set = set(flags or [])
+    attempts: list[dict] = []
+    for idx, q in enumerate(questions):
         qid = q.get("question_id")
-        qtext = q.get("text", "")
-        transcript.append({"type": "ai", "content": f"Question {idx}: {qtext}"})
-
         raw = (answers.get(qid) or "").strip()
-        if not raw:
-            transcript.append({"type": "human", "content": "(no answer)"})
-            continue
-
-        # For MCQs, expand a bare letter pick into "Option X. <text>" so the
-        # grader sees both the selection and the choice text.
-        options = q.get("options") or []
-        if options and len(raw) <= 2 and raw[0].upper() in "ABCDE":
-            letter = raw[0].upper()
-            try:
-                letter_idx = ord(letter) - ord("A")
-                if 0 <= letter_idx < len(options):
-                    opt_text = options[letter_idx]
-                    # Strip leading "A) " / "A. " from the option text if present
-                    import re as _re
-                    opt_text = _re.sub(r"^\s*[A-E][\.\)]\s*", "", str(opt_text))
-                    transcript.append({
-                        "type": "human",
-                        "content": f"Option {letter}. {opt_text}",
-                    })
-                    continue
-            except (ValueError, IndexError):
-                pass
-        transcript.append({"type": "human", "content": raw})
-    return transcript
+        qtype = q.get("question_type") or "multiple_choice"
+        selected_option: Optional[str] = None
+        free_text: Optional[str] = None
+        if raw:
+            if qtype == "multiple_choice" and len(raw) <= 2 and raw[0].upper() in "ABCDE":
+                selected_option = raw[0].upper()
+            else:
+                free_text = raw
+        attempts.append({
+            "question_id": qid,
+            "question_index": idx,
+            "selected_option": selected_option,
+            "free_text": free_text,
+            "time_secs_total": int(time_per_question_by_qid.get(qid, 0) or 0),
+            "flagged_at_submit": qid in flag_set,
+        })
+    return attempts
 
 
 @app.post("/text-exam/submit")
@@ -1605,12 +1601,17 @@ async def text_exam_submit(request_data: TextExamSubmitRequest, user: dict = Dep
         if load_err or not questions:
             return {"error": load_err or "Question paper has no questions"}
 
-        # Build the transcript the correction agent will read.
-        transcript = _synthesize_text_transcript(questions, request_data.answers or {})
+        # Build the structured text_attempts payload the correction agent
+        # consumes in text mode (drops the prior voice-transcript synthesis).
+        text_attempts = _build_text_attempts(
+            questions,
+            request_data.answers or {},
+            request_data.time_per_question or {},
+            request_data.flags or [],
+        )
 
-        # time_per_question: client sends seconds-per-qid, but the correction
-        # agent + mastery service expect {index: {actual_secs, expected_secs}}.
-        # Normalize. Index is 1-based to match how the voice path emits it.
+        # time_per_question (index-keyed dict) is still emitted for the
+        # mastery service + any UI that wants the voice-style table.
         tpq_by_idx: dict = {}
         for idx, q in enumerate(questions, start=1):
             qid = q.get("question_id")
@@ -1624,16 +1625,21 @@ async def text_exam_submit(request_data: TextExamSubmitRequest, user: dict = Dep
                 "status": status,
             }
 
-        # Determine exam_type from QP — CLAT questions carry passage_id.
+        # Determine exam_type. CLAT mock papers carry passage_id on every
+        # question (set by mock_qp_agent and curated content). Anything
+        # else is treated as "general" (workspace text exams).
         exam_type = "clat_legal_reasoning" if any(q.get("passage_id") for q in questions) else "general"
 
-        # Write the synthesized transcript payload that
-        # `tasks.correction.run_correction` checks before the LangGraph
-        # checkpointer fallback. 4h TTL matches the QP cache.
+        # Write the structured payload that
+        # `tasks.correction.run_correction` reads before the LangGraph
+        # checkpointer fallback. The `interface` key flags this as the
+        # text-mode shape (vs the legacy `messages` voice payload).
+        # 4h TTL matches the QP cache.
         r.json().set(f"text_exam:{thread_id}:payload", "$", {
-            "messages": transcript,
-            "time_per_question": tpq_by_idx,
+            "interface": "text",
             "exam_type": exam_type,
+            "text_attempts": text_attempts,
+            "time_per_question": tpq_by_idx,
         })
         r.expire(f"text_exam:{thread_id}:payload", 4 * 60 * 60)
 
@@ -1933,6 +1939,128 @@ async def start_clat_beta_exam(request_data: CLATBetaExamRequest, user: dict = D
         import traceback
         traceback.print_exc()
         return {"error": f"Failed to start CLAT beta exam: {str(e)}"}
+
+
+# ── CLAT Mock QP (text exam) ─────────────────────────────────────────
+
+class CLATMockQPRequest(BaseModel):
+    blueprint: str = "clat_ug_2026"
+    seed: Optional[int] = None  # deterministic regeneration in tests
+
+
+@app.post("/clat/mock-qp/create")
+async def create_clat_mock_qp(request_data: CLATMockQPRequest, user: dict = Depends(verify_token)):
+    """Create a fresh CLAT mock paper (~120 Q, ~120 min, text format).
+
+    Idempotency: if the user has an existing IN_PROGRESS CLAT text-mock
+    session, return its IDs rather than minting a new one. Stops users
+    from abandoning mid-mock and starting fresh on every page load.
+
+    CLAT entitlement check is presence-only for v1 — mock-attempt
+    metering is part of issue 2. Voice minutes are NOT decremented
+    (mock is text).
+    """
+    try:
+        user_id = user.get("sub")
+        from credits import get_entitlement, _is_expired
+
+        ent = get_entitlement(user_id, "CLAT")
+        if not ent:
+            return {"error": "No CLAT entitlement. Purchase the term-pass to take mock exams."}
+        if _is_expired(ent.get("validUntil")):
+            return {"error": "CLAT entitlement expired."}
+
+        if not CLAT_BETA_DOC_ID:
+            return {"error": "CLAT_BETA_DOC_ID not configured (used as FK anchor for mock QPs)."}
+
+        import uuid
+        from datetime import datetime, timezone
+        from supabase import create_client as create_supabase
+        from lib.supabase_client import with_updated_at
+
+        sb = create_supabase(
+            os.getenv("NEXT_PUBLIC_SUPABASE_URL"),
+            os.getenv("SUPABASE_SERVICE_ROLE_KEY"),
+        )
+
+        # Idempotency: resume existing in-progress CLAT mock if any
+        in_prog = sb.table("ExamSession").select(
+            "id, threadId, questionPaperId"
+        ).eq("userId", user_id).eq("product", "CLAT").eq("interface", "TEXT").in_(
+            "status", ["SCHEDULED", "IN_PROGRESS"]
+        ).limit(1).execute()
+        if in_prog and in_prog.data:
+            r = in_prog.data[0]
+            return {
+                "session_id": r["id"],
+                "qp_id": r["questionPaperId"],
+                "thread_id": r["threadId"],
+                "duration_minutes": 120,
+                "resumed": True,
+            }
+
+        # 1. Create QuestionPaper shell (PENDING → READY after content lands)
+        qp_id = str(uuid.uuid4())
+        now_iso = datetime.now(timezone.utc).isoformat()
+        sb.table("QuestionPaper").insert({
+            "id": qp_id,
+            "status": "PENDING",
+            "kind": "MOCK",
+            "duration": 120,
+            "numQuestions": 120,
+            "typeOfQp": "clat_mock",
+            "difficulty": ["foundation", "intermediate", "advanced"],
+            "bloomLevel": ["remember", "understand", "apply", "analyze", "evaluate"],
+            "questionTypes": ["multiple_choice"],
+            "createdAt": now_iso,
+            "updatedAt": now_iso,
+            "documentId": CLAT_BETA_DOC_ID,  # TODO: per-section anchors
+            "userId": user_id,
+        }).execute()
+
+        # 2. Generate content (writes to Redis + flips QP to READY)
+        from mock_qp_agent import generate_mock_qp
+        questions = generate_mock_qp(
+            qp_id=qp_id,
+            user_id=user_id,
+            seed=request_data.seed,
+            blueprint_key=request_data.blueprint,
+        )
+        if not questions:
+            return {"error": "Mock generator returned 0 questions (check content pool)"}
+
+        # 3. Create ExamSession (SCHEDULED → IN_PROGRESS at /text-exam/start)
+        session_id = str(uuid.uuid4())
+        thread_id = f"{user_id}:mock:{session_id}"
+        sb.table("ExamSession").insert({
+            "id": session_id,
+            "threadId": thread_id,
+            "mode": "EXAM",
+            "status": "SCHEDULED",
+            "interface": "TEXT",
+            "product": "CLAT",
+            "createdAt": now_iso,
+            "updatedAt": now_iso,
+            "userId": user_id,
+            "documentId": CLAT_BETA_DOC_ID,  # TODO: per-section anchors
+            "questionPaperId": qp_id,
+        }).execute()
+
+        print(f"✅ CLAT mock created: qp={qp_id}, session={session_id}, Q={len(questions)}")
+        return {
+            "session_id": session_id,
+            "qp_id": qp_id,
+            "thread_id": thread_id,
+            "duration_minutes": 120,
+            "num_questions": len(questions),
+            "resumed": False,
+        }
+
+    except Exception as e:
+        print(f"❌ Error creating CLAT mock QP: {e}")
+        import traceback
+        traceback.print_exc()
+        return {"error": f"Failed to create CLAT mock QP: {str(e)}"}
 
 
 class EndExamRequest(BaseModel):
@@ -2464,10 +2592,13 @@ async def chat_stream(request: Request):
                     cv = final.checkpoint.get("channel_values", {})
                     all_msgs = cv.get("messages", [])
 
-                    # Find the last AIMessage with content — that's the response we just generated.
+                    # Find the last AIMessage with either text content OR tool_calls.
+                    # Tool-only turns (request_qp_form / request_upload_ui / request_learn_form)
+                    # emit content="" but still need to be persisted, otherwise the user
+                    # message and the form chip both vanish on reload.
                     assistant_msg = None
                     for m in reversed(all_msgs):
-                        if isinstance(m, AIMessage) and m.content:
+                        if isinstance(m, AIMessage) and (m.content or getattr(m, "tool_calls", None)):
                             assistant_msg = m
                             break
 
@@ -2484,8 +2615,10 @@ async def chat_stream(request: Request):
                             prev_summary_message_index=thread.get("summaryMessageIndex"),
                         )
 
-                        # Fire-and-forget title gen on the first turn.
-                        if is_first_turn:
+                        # Fire-and-forget title gen on the first turn — only if we actually
+                        # got a textual reply to summarise. Tool-only first turns keep
+                        # the placeholder title until the next textual exchange.
+                        if is_first_turn and assistant_msg.content:
                             async def _title_task():
                                 try:
                                     title = await generate_thread_title(message, assistant_msg.content)

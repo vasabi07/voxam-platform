@@ -330,9 +330,15 @@ enum QPStatus {
   FAILED
 }
 
+enum QPKind {
+  LEARN // Topic/section voice or text practice (qp_agent.py) — adaptive, mastery-biased, 5-15 Q
+  MOCK // CLAT full-replica text exam (mock_qp_agent.py) — section quotas, whole passages, ~120 Q
+}
+
 model QuestionPaper {
   id     String   @id @default(uuid())
   status QPStatus @default(PENDING)
+  kind   QPKind   @default(LEARN)
 
   // Params from qp_agent.py
   duration     Int

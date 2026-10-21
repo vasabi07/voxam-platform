@@ -89,23 +89,40 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
         update_progress(task_id, 25, "fetching", "Fetching exam conversation...")
 
         # 2. Fetch conversation + time data
-        # Text-mode exams write a synthesized transcript to Redis under
-        # `text_exam:{thread_id}:payload` because they don't run through the
-        # LangGraph checkpointer. Try that first; fall back to the voice-path
-        # checkpoint fetch if absent.
+        # Three possible payload shapes:
+        #   (a) NEW text-mode  — `text_exam:{thread_id}:payload` with
+        #       `interface == "text"` + `text_attempts`. Structured.
+        #       Server-scored MCQs; LLM only writes qualitative output.
+        #   (b) LEGACY text-mode — same Redis key but with `messages`
+        #       (synthesized voice-style transcript). Still works via
+        #       the voice path. Will phase out as old payloads expire.
+        #   (c) Voice — LangGraph checkpointer at `thread_id`. Pulled
+        #       as a fallback when no Redis payload exists.
         time_per_question = None
         student_persona = None
         exam_type = "general"
-        messages = []
+        messages: list[dict] = []
+        text_attempts: list[dict] | None = None
+        interface = "voice"
 
         text_payload = r.json().get(f"text_exam:{thread_id}:payload")
-        if text_payload:
+        if text_payload and text_payload.get("interface") == "text" and text_payload.get("text_attempts"):
+            # (a) NEW structured text payload
+            interface = "text"
+            text_attempts = text_payload.get("text_attempts") or []
+            time_per_question = text_payload.get("time_per_question")
+            student_persona = text_payload.get("student_persona")
+            exam_type = text_payload.get("exam_type", "general")
+            print(f"✅ Loaded text-mode attempts ({len(text_attempts)} records, structured)")
+        elif text_payload and text_payload.get("messages"):
+            # (b) LEGACY synthesized-transcript text payload
             messages = text_payload.get("messages", [])
             time_per_question = text_payload.get("time_per_question")
             student_persona = text_payload.get("student_persona")
             exam_type = text_payload.get("exam_type", "general")
-            print(f"✅ Loaded text-mode transcript ({len(messages)} turns)")
+            print(f"⚠️ Loaded legacy text-mode transcript ({len(messages)} turns)")
         else:
+            # (c) Voice path via LangGraph checkpointer
             try:
                 with RedisSaver.from_conn_string(REDIS_URI) as checkpointer:
                     result = checkpointer.get_tuple({"configurable": {"thread_id": thread_id}})
@@ -125,12 +142,16 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
             except Exception as e:
                 print(f"⚠️ Error fetching checkpoint: {e}")
                 messages = []
-        
-        if not messages:
-            raise ValueError(f"No conversation found for thread_id: {thread_id}")
-        
+
+        if interface == "text":
+            if not text_attempts:
+                raise ValueError(f"text payload empty for thread_id: {thread_id}")
+        else:
+            if not messages:
+                raise ValueError(f"No conversation found for thread_id: {thread_id}")
+
         update_progress(task_id, 40, "analyzing", "Analyzing with Kimi-K2-Thinking...")
-        
+
         # 3. Build input for correction agent
         input_data = CorrectionInput(
             exam_id=exam_id,
@@ -139,8 +160,10 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
             thread_id=thread_id,
             mode="exam",
             exam_type=exam_type,
+            interface=interface,
             questions=questions,
             messages=messages,
+            text_attempts=text_attempts,
             total_questions=len(questions),
             ended_at=datetime.utcnow(),
             time_per_question=time_per_question,

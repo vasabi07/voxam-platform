@@ -109,6 +109,38 @@ class CorrectionReport(BaseModel):
     model_used: str = "Kimi-K2-Thinking"
 
 
+class TextAttempt(BaseModel):
+    """Per-question payload for text-mode exams.
+
+    Replaces the synthesized voice transcript. The runner ships these
+    structured records directly; correctness and aggregate scores are
+    computed deterministically server-side, and the LLM only contributes
+    qualitative feedback.
+
+    Behavioural-signal fields (answer_changes, time_secs_first_look,
+    revisits, eliminated_options, confidence, scratch_notes) are
+    Optional so issue 2's runner can populate them as they're added
+    without bumping the wire format. Today only the basics
+    (selected_option, time_secs_total, flagged_at_submit) are filled
+    from `/clat/mock/[sessionId]`.
+    """
+    question_id: str
+    question_index: int                       # 0-based, matches questions[] order
+    selected_option: Optional[str] = None     # "A".."D" for MCQ, None if skipped
+    free_text: Optional[str] = None           # for non-MCQ (long answer)
+    is_correct: Optional[bool] = None         # server-computed for MCQ; None for non-MCQ / skipped
+    score: float = 0.0                        # server-computed: 1.0 correct / 0.0 wrong / 0.0 skipped
+
+    time_secs_total: int = 0
+    time_secs_first_look: Optional[int] = None
+    answer_changes: list[dict] = []           # [{"from": "A", "to": "B", "at_secs": 45}, ...]
+    revisits: int = 0
+    flagged_at_submit: bool = False
+    eliminated_options: list[str] = []        # ["A", "D"] if UI exposes strike-through
+    confidence: Optional[int] = None          # 1-5 if UI asks
+    scratch_notes: Optional[str] = None
+
+
 class CorrectionInput(BaseModel):
     exam_id: str
     qp_id: str
@@ -116,8 +148,10 @@ class CorrectionInput(BaseModel):
     thread_id: str
     mode: str = "exam"
     exam_type: str = "general"  # "general" or "clat_legal_reasoning"
+    interface: str = "voice"   # "voice" or "text" — drives prompt selection + grading path
     questions: list[dict]  # From QP in Redis
-    messages: list[dict]   # From conversation
+    messages: list[dict] = []   # From conversation — voice path only
+    text_attempts: Optional[list[TextAttempt]] = None  # text path only
     total_questions: int
     started_at: Optional[datetime] = None
     ended_at: Optional[datetime] = None
@@ -286,6 +320,137 @@ Return ONLY valid JSON matching this schema (no markdown code blocks):
 """
 
 
+# ──────────────────────────────────────────────────────────────────────
+# Text-mode prompts (no transcript; structured TextAttempts)
+# ──────────────────────────────────────────────────────────────────────
+
+TEXT_CORRECTION_PROMPT = """You are an expert exam evaluator producing qualitative feedback for a TEXT MCQ exam.
+
+The student took the exam in text mode, not voice. For each MCQ we ALREADY
+KNOW whether the student got it right or wrong (server-computed from
+their selected option vs the correct answer). DO NOT regrade. Your job
+is qualitative: explain, cluster, and recommend.
+
+## STUDENT PROFILE (at exam start)
+{student_profile}
+
+## EXAM QUESTIONS (with correct answers + key_points)
+```json
+{questions_json}
+```
+
+## STUDENT ATTEMPTS (one record per question)
+Each record carries: selected_option, is_correct, time_secs_total,
+flagged_at_submit, and (when present) behavioural signals
+(answer_changes, revisits, first_look time, eliminated_options,
+confidence).
+```json
+{attempts_json}
+```
+
+## YOUR TASK
+
+For EACH question, produce a `QuestionResult` with:
+- `is_correct`: copy from the attempt record (DO NOT change it).
+- `score`: copy from the attempt record (DO NOT change it).
+- `feedback`: 1-3 sentences. If correct, briefly affirm the concept and (when timing/flag/revisit signals suggest uncertainty) note that the student got it under doubt. If wrong, explain *why* the chosen option is wrong AND why the correct one is right. Reference the specific concept tested.
+- `improvement_tips`: 1-2 sentences. What should the student review to lock in this concept?
+- `key_points_covered` / `key_points_missed`: derive from whether the selected option was correct. Wrong → all key_points missed. Correct → all covered.
+- `user_answer_summary`: short string like "Picked B" or "Skipped" or "Picked C, then changed to A".
+
+Then provide:
+
+- `strengths` (3-5): patterns of correctness — concept clusters where the student is strong.
+- `weaknesses` (3-5): patterns of error — concept clusters or behavioural patterns (e.g., "rushed on intermediate Qs", "second-guessed correct picks").
+- `overall_feedback`: 2 paragraphs, candid and specific. Reference behavioural signals when they reveal more than the raw score (e.g., flagged-and-correct shows recovered confidence; unflagged-and-wrong is a dangerous blind spot).
+- `study_recommendations` (3-5): concrete next-step actions tied to the weak concepts.
+
+DO NOT compute total_score, bloom_breakdown, difficulty scores, or
+questions_correct — those are computed deterministically server-side.
+Leave them as 0 / empty and the post-processor will fill them in.
+
+## OUTPUT FORMAT
+Return ONLY valid JSON matching this schema (no markdown code blocks):
+{output_schema}
+"""
+
+
+CLAT_TEXT_CORRECTION_PROMPT = """You are an expert CLAT (Common Law Admission Test) evaluator producing qualitative feedback for a TEXT MOCK paper.
+
+The student took the mock in text mode (not voice). MCQ correctness is
+ALREADY COMPUTED from their selected_option vs each question's
+correct_answer. DO NOT regrade. Your job is qualitative: explain
+mistakes, cluster errors by concept, and write CLAT-specific
+recommendations.
+
+## STUDENT PROFILE (at exam start)
+{student_profile}
+
+## EXAM FORMAT
+A full or partial CLAT UG mock paper — multiple sections (English,
+Current Affairs/GK, Legal Reasoning, Logical Reasoning, Quantitative),
+each made of PASSAGES with 4-6 questions per passage. Questions test
+inference, application, and recall against the passage and against
+external CLAT-syllabus knowledge.
+
+Each question's metadata includes `section`, `passage_id`,
+`passage_chapter`, `passage_section`, `tested_concepts`, `bloom_level`,
+`difficulty`, and `correct_answer`.
+
+## EXAM QUESTIONS
+```json
+{questions_json}
+```
+
+## STUDENT ATTEMPTS
+Each record has selected_option, is_correct, score, time_secs_total,
+flagged_at_submit, and any optional behavioural fields the runner
+captured (answer_changes, revisits, eliminations, confidence).
+```json
+{attempts_json}
+```
+
+## YOUR TASK
+
+### 1. Per-Question Feedback
+For each `QuestionResult`:
+- `is_correct`, `score`: COPY from the attempt — do not change.
+- `user_answer_summary`: e.g. "Picked C" / "Skipped" / "Picked B, changed to D".
+- `feedback`: 2-3 sentences. If correct, name the legal principle / concept and (if timing/flag suggests doubt) note the recovered confidence. If wrong, name the specific misconception the chosen option represents, then state why the correct option is right. Be concrete — name the case, statute, or rule.
+- `improvement_tips`: 1-2 sentences naming what to study.
+- `key_points_covered`/`key_points_missed`: covered if correct, missed if wrong.
+
+### 2. Passage-Level Breakdown (CRITICAL for CLAT)
+For EACH passage (group by `passage_id`):
+- `comprehension_score` (0-100): pct of the passage's questions answered correctly.
+- `legal_principles_tested`: union of `tested_concepts` across the passage's questions.
+- `principles_demonstrated`: concepts tested by Qs the student got right.
+- `principles_missed`: concepts tested by Qs the student got wrong.
+- `feedback`: 1-2 sentences on whether the student grasped the passage's core idea, with behavioural context if signals warrant it (e.g., "answered the easy lookup but missed the inferential Q — likely a comprehension-depth issue, not a knowledge gap").
+
+### 3. Concept-Level Analysis
+For EACH unique concept in `tested_concepts`:
+- `questions_tested`: count.
+- `avg_score`: mean score across the Qs testing it.
+- `demonstrated`: true if avg_score ≥ 0.5.
+- `feedback`: what specifically to study about this concept.
+
+### 4. Overall Analysis
+- `strengths` (3-5): error patterns where the student is strong — reference principles by name. If signals show "confident-and-right", say so.
+- `weaknesses` (3-5): error patterns to fix — reference specific concepts and (when relevant) behavioural pathologies ("confident-but-wrong", "second-guessed correct picks", "flagged honestly but couldn't recover").
+- `overall_feedback`: 2-3 paragraphs. Reference specific passages and concepts. Be candid — CLAT students need diagnostic honesty, not generic encouragement.
+- `study_recommendations` (3-5): CLAT-specific — name principles/cases to review, passage types to practice, Bloom levels to drill, and behavioural advice if calibration is off.
+
+DO NOT compute `total_score`, `questions_correct`, `bloom_breakdown`,
+or difficulty scores — those are server-computed. Set them to 0 /
+empty; the post-processor fills them in.
+
+## OUTPUT FORMAT
+Return ONLY valid JSON matching this schema (no markdown code blocks):
+{output_schema}
+"""
+
+
 def format_conversation(messages: list[dict]) -> str:
     """Format messages for the prompt."""
     lines = []
@@ -353,16 +518,263 @@ def _format_student_profile(persona: Optional[dict]) -> str:
     return "\n".join(lines) if lines else "No mastery data in profile."
 
 
+def _compute_text_attempt_scores(
+    questions: list[dict], attempts: list[TextAttempt]
+) -> list[TextAttempt]:
+    """For MCQ text attempts: compute is_correct + score deterministically
+    from the canonical correct_answer. Mutates a copy and returns it; the
+    LLM never grades MCQs in text mode.
+
+    Skipped questions and non-MCQ questions get score=0.0, is_correct=None.
+    """
+    qmap = {q.get("question_id"): q for q in questions}
+    out: list[TextAttempt] = []
+    for att in attempts:
+        q = qmap.get(att.question_id) or {}
+        qtype = q.get("question_type", "multiple_choice")
+        new = att.model_copy(deep=True)
+        if qtype == "multiple_choice":
+            correct = (q.get("correct_answer") or "").strip().upper()[:1]
+            picked = (att.selected_option or "").strip().upper()[:1]
+            if not picked:
+                new.is_correct = None
+                new.score = 0.0
+            else:
+                ok = picked == correct
+                new.is_correct = ok
+                new.score = 1.0 if ok else 0.0
+        else:
+            # Non-MCQ — leave undetermined; LLM can fill feedback but score=0
+            new.is_correct = None
+            new.score = 0.0
+        out.append(new)
+    return out
+
+
+def _format_text_attempts(attempts: list[TextAttempt]) -> str:
+    """Compact JSON dump of attempts for the LLM prompt. We drop None
+    fields so behavioural-signal columns the runner didn't fill in
+    don't add noise."""
+    payload = []
+    for a in attempts:
+        d = a.model_dump(exclude_none=True)
+        # Always include score + is_correct so LLM can reference them
+        d.setdefault("score", 0.0)
+        d.setdefault("is_correct", None)
+        payload.append(d)
+    return json.dumps(payload, indent=2, default=str)
+
+
+def _seed_text_report_from_attempts(
+    input_data: CorrectionInput, scored_attempts: list[TextAttempt]
+) -> dict:
+    """Build the deterministic skeleton of a CorrectionReport from the
+    server-computed scores. The LLM's job is to fill in qualitative
+    fields (feedback, strengths, weaknesses, overall_feedback,
+    study_recommendations, per-passage feedback, per-concept feedback).
+    """
+    qmap = {q.get("question_id"): q for q in input_data.questions}
+    qres: list[dict] = []
+    bloom_scores: dict[str, list[float]] = {}
+    diff_scores: dict[str, list[float]] = {}
+    concept_scores: dict[str, list[float]] = {}
+
+    for att in scored_attempts:
+        q = qmap.get(att.question_id) or {}
+        qres.append({
+            "question_index": att.question_index,
+            "question_text": q.get("text", ""),
+            "bloom_level": q.get("bloom_level", ""),
+            "difficulty": q.get("difficulty", ""),
+            "user_answer_summary": (
+                f"Picked {att.selected_option}"
+                if att.selected_option else "Skipped"
+            ),
+            "is_correct": att.is_correct,
+            "score": att.score,
+            "feedback": "",            # LLM fills
+            "key_points_covered": [],  # LLM fills
+            "key_points_missed": [],   # LLM fills
+            "improvement_tips": "",    # LLM fills
+        })
+        bl = (q.get("bloom_level") or "").lower()
+        if bl:
+            bloom_scores.setdefault(bl, []).append(att.score)
+        df = (q.get("difficulty") or "").lower()
+        if df:
+            diff_scores.setdefault(df, []).append(att.score)
+        for c in q.get("tested_concepts") or []:
+            concept_scores.setdefault(c, []).append(att.score)
+
+    total = (sum(a.score for a in scored_attempts) / len(scored_attempts) * 100) if scored_attempts else 0.0
+    n_correct = sum(1 for a in scored_attempts if a.is_correct is True)
+    attempted = sum(1 for a in scored_attempts if a.selected_option)
+
+    bloom = {}
+    for level in ("remember", "understand", "apply", "analyze", "evaluate", "create"):
+        if level in bloom_scores:
+            bloom[level] = round(sum(bloom_scores[level]) / len(bloom_scores[level]) * 100, 1)
+        else:
+            bloom[level] = None
+
+    diff_map = {}
+    for key in ("foundation", "intermediate", "advanced"):
+        if key in diff_scores:
+            diff_map[key] = round(sum(diff_scores[key]) / len(diff_scores[key]) * 100, 1)
+        else:
+            diff_map[key] = None
+    # Schema names "basic_score" for foundation
+    basic_score = diff_map.get("foundation") if "foundation" in diff_scores else (
+        diff_map.get("basic") if "basic" in diff_scores else None
+    )
+
+    concept_results = [
+        {
+            "concept": name,
+            "questions_tested": len(scores),
+            "avg_score": round(sum(scores) / len(scores), 3),
+            "demonstrated": (sum(scores) / len(scores)) >= 0.5,
+            "feedback": "",   # LLM fills
+        }
+        for name, scores in concept_scores.items()
+    ]
+
+    return {
+        "exam_id": input_data.exam_id,
+        "user_id": input_data.user_id,
+        "total_score": round(total, 1),
+        "questions_attempted": attempted,
+        "questions_correct": n_correct,
+        "bloom_breakdown": bloom,
+        "basic_score": basic_score,
+        "intermediate_score": diff_map.get("intermediate"),
+        "advanced_score": diff_map.get("advanced"),
+        "question_results": qres,
+        "passage_breakdowns": [],  # LLM fills for CLAT
+        "concept_results": concept_results,
+        "strengths": [],
+        "weaknesses": [],
+        "overall_feedback": "",
+        "study_recommendations": [],
+    }
+
+
+def _generate_text_correction(input_data: CorrectionInput) -> CorrectionReport:
+    """Text-mode correction. Server scores MCQs deterministically; LLM
+    contributes only qualitative analysis.
+
+    Why this exists: the prior text path fed a synthesized voice
+    transcript through the voice prompt, which (a) wasted LLM tokens
+    redoing trivial letter-match grading, (b) was inconsistent on
+    aggregates because the LLM sometimes "graded" the synthetic
+    transcript differently, and (c) ignored the structured timing /
+    flag / revisit signals the runner already captures.
+    """
+    if not input_data.text_attempts:
+        raise ValueError("text interface requires text_attempts")
+
+    # 1. Server-side: compute is_correct + score per attempt
+    scored = _compute_text_attempt_scores(input_data.questions, input_data.text_attempts)
+
+    # 2. Seed the deterministic skeleton (scores + aggregates filled)
+    seed = _seed_text_report_from_attempts(input_data, scored)
+
+    # 3. Build the qualitative prompt
+    student_profile = _format_student_profile(input_data.student_persona)
+    output_schema = CorrectionReport.model_json_schema()
+    is_clat = input_data.exam_type.startswith("clat")
+    prompt_template = CLAT_TEXT_CORRECTION_PROMPT if is_clat else TEXT_CORRECTION_PROMPT
+
+    prompt = prompt_template.format(
+        student_profile=student_profile,
+        questions_json=json.dumps(input_data.questions, indent=2, default=str),
+        attempts_json=_format_text_attempts(scored),
+        output_schema=json.dumps(output_schema, indent=2),
+    )
+
+    print(f"📝 [text] Generating correction for exam {input_data.exam_id}...")
+    print(f"   exam_type={input_data.exam_type}  questions={len(input_data.questions)}  "
+          f"attempts={len(scored)}  attempted={seed['questions_attempted']}  "
+          f"correct={seed['questions_correct']}  total={seed['total_score']}%")
+
+    call_llm = llm.bind(max_tokens=16000) if is_clat else llm
+    response = call_llm.invoke(prompt)
+
+    try:
+        content = response.content.strip()
+        if content.startswith("```"):
+            content = content.split("```")[1]
+            if content.startswith("json"):
+                content = content[4:]
+        content = content.strip()
+        llm_data = json.loads(content)
+    except json.JSONDecodeError as e:
+        print(f"❌ Failed to parse LLM text-mode response: {e}")
+        print(f"   Raw response (first 500 chars): {response.content[:500]}")
+        # Fall through to a report built from the deterministic seed alone.
+        llm_data = {}
+
+    # 4. Merge: deterministic numbers WIN; qualitative fields come from LLM
+    merged = dict(seed)
+
+    # Per-question: keep deterministic score/is_correct/user_answer_summary,
+    # accept LLM's feedback/improvement_tips/key_points_covered/missed.
+    llm_qres = {qr.get("question_index"): qr for qr in (llm_data.get("question_results") or [])}
+    for i, qr in enumerate(merged["question_results"]):
+        idx = qr["question_index"]
+        from_llm = llm_qres.get(idx, {})
+        qr["feedback"] = from_llm.get("feedback", "") or qr["feedback"]
+        qr["key_points_covered"] = from_llm.get("key_points_covered") or qr["key_points_covered"]
+        qr["key_points_missed"] = from_llm.get("key_points_missed") or qr["key_points_missed"]
+        qr["improvement_tips"] = from_llm.get("improvement_tips", "") or qr["improvement_tips"]
+        # If LLM produced a richer summary, prefer it
+        if from_llm.get("user_answer_summary"):
+            qr["user_answer_summary"] = from_llm["user_answer_summary"]
+
+    # Passage breakdowns: LLM-authored; fall back to empty list
+    merged["passage_breakdowns"] = llm_data.get("passage_breakdowns") or []
+
+    # Concept results: keep deterministic stats but layer in LLM feedback per concept
+    llm_concepts = {c.get("concept"): c for c in (llm_data.get("concept_results") or [])}
+    for cr in merged["concept_results"]:
+        fb = (llm_concepts.get(cr["concept"]) or {}).get("feedback", "")
+        cr["feedback"] = fb
+
+    # Overall analysis: LLM-authored
+    merged["strengths"] = llm_data.get("strengths") or []
+    merged["weaknesses"] = llm_data.get("weaknesses") or []
+    merged["overall_feedback"] = llm_data.get("overall_feedback") or "Report generated successfully."
+    merged["study_recommendations"] = llm_data.get("study_recommendations") or []
+
+    # Metadata
+    merged["generated_at"] = datetime.utcnow().isoformat()
+    merged["model_used"] = "Kimi-K2.5 (text-mode, deterministic scoring)"
+
+    return CorrectionReport(**merged)
+
+
 def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
     """
-    Generate a detailed correction report using Kimi-K2-Thinking.
+    Generate a detailed correction report using Kimi-K2.5.
+
+    Two paths:
+    - voice (default): LLM grades from the message transcript.
+    - text: server pre-computes deterministic scores from
+      `text_attempts`; the LLM only contributes qualitative output
+      (feedback, strengths, recommendations, passage/concept analysis).
 
     Args:
-        input_data: CorrectionInput with questions and conversation
+        input_data: CorrectionInput. For voice exams, `messages` must be
+            populated. For text exams, `interface="text"` and
+            `text_attempts` must be populated.
 
     Returns:
-        CorrectionReport with full analysis
+        CorrectionReport with full analysis.
     """
+    if input_data.interface == "text":
+        return _generate_text_correction(input_data)
+
+    # ────────────────────────── VOICE PATH (existing) ──────────────────────────
     # Format student profile from checkpoint persona snapshot
     student_profile = _format_student_profile(input_data.student_persona)
 

@@ -1408,7 +1408,7 @@ function CTA() {
           {`// 10 — cta`}
         </div>
         <h2
-          className="text-[44px] md:text-[64px] lg:text-[88px]"
+          className="text-[44px] md:text-[64px] lg:text-[88px] text-center"
           style={{
             fontFamily: fSans,
             fontWeight: 600,
@@ -1423,7 +1423,7 @@ function CTA() {
           <span style={{ color: c.accent }}>Start knowing.</span>
         </h2>
         <p
-          className="text-[13px] md:text-[17px] mx-auto"
+          className="text-[13px] md:text-[17px] mx-auto text-center"
           style={{
             fontFamily: fSans,
             color: c.fgDim,

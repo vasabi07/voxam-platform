@@ -579,6 +579,27 @@ function ResultsContent() {
         )
     }
 
+    // CorrectionReport.reportJson is nullable in Prisma. In practice the correction
+    // agent always writes it on success, so a non-null report row with null reportJson
+    // means correction wrote a shell row but failed to attach the full payload.
+    // Render a clear incomplete state instead of an empty-looking results page.
+    if (!report.reportJson) {
+        return (
+            <div className={`min-h-screen flex items-center justify-center ${isClat ? "bg-[#0a0a0b]" : ""}`}>
+                <div className={`max-w-md rounded-2xl border p-6 text-center space-y-4 ${isClat ? "border-white/10 bg-white/5" : "bg-card border"}`}>
+                    <AlertCircle className="h-12 w-12 mx-auto text-amber-500" />
+                    <h2 className={`text-lg font-semibold ${isClat ? "text-white" : ""}`}>Report incomplete</h2>
+                    <p className={isClat ? "text-white/60" : "text-muted-foreground"}>
+                        Your exam was recorded but the detailed analysis didn&apos;t finish generating. Reach out and we&apos;ll regenerate it.
+                    </p>
+                    <Button onClick={() => router.push(backPath)} className={isClat ? "bg-amber-500 hover:bg-amber-600 text-black font-semibold" : ""}>
+                        {isClat ? "Back to CLAT" : "Back to Exams"}
+                    </Button>
+                </div>
+            </div>
+        )
+    }
+
     if (isClat) return <ClatResults report={report} />
 
     // ─── Generic VOXAM branch (unchanged) ───

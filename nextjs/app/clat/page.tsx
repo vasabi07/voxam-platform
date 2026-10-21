@@ -475,10 +475,15 @@ export default function CLATPage() {
                   </span>
                 ))}
               </div>
-              <div className="mt-8">
-                <Link href="/clat/pre-exam">
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <Link href="/clat/pricing">
                   <button className="bg-amber-500 text-[#0a0a0b] px-6 py-3.5 rounded-full text-[14px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors">
-                    Start your first exam <ArrowRight className="h-3.5 w-3.5" />
+                    Get the CLAT 2027 pass <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </Link>
+                <Link href="/clat/pre-exam">
+                  <button className="border border-white/20 text-white/80 px-6 py-3.5 rounded-full text-[14px] font-medium hover:border-white/40 hover:text-white transition-colors">
+                    Try free first
                   </button>
                 </Link>
               </div>

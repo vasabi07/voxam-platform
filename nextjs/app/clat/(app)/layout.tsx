@@ -86,11 +86,33 @@ export default function CLATAppLayout({
             DAILY GK
           </Link>
           <Link
+            href="/clat/mock"
+            className={`text-xs tracking-[0.12em] font-semibold transition-colors ${
+              pathname?.startsWith("/clat/mock")
+                ? "text-[#E8C547]"
+                : "text-[#BFBFBF] hover:text-white"
+            }`}
+            style={{ fontFamily: "'Inter', sans-serif" }}
+          >
+            MOCK
+          </Link>
+          <Link
             href="/clat/pre-exam"
             className="text-xs tracking-[0.12em] font-semibold text-[#BFBFBF] hover:text-white transition-colors"
             style={{ fontFamily: "'Inter', sans-serif" }}
           >
-            EXAM
+            VOICE EXAM
+          </Link>
+          <Link
+            href="/clat/pricing"
+            className={`text-xs tracking-[0.12em] font-semibold transition-colors ${
+              pathname?.startsWith("/clat/pricing")
+                ? "text-[#E8C547]"
+                : "text-[#BFBFBF] hover:text-[#E8C547]"
+            }`}
+            style={{ fontFamily: "'Inter', sans-serif" }}
+          >
+            GET PASS
           </Link>
         </nav>
       </header>
