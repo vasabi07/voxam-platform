@@ -18,6 +18,6 @@ Rules:
 | [02](02-correction-agent.md) | Correction agent | Written 2026-10-22 |
 | [03](03-chat-rag.md) | Chat / RAG | Written 2026-10-22 |
 | [04](04-document-ingestion.md) | Document ingestion | Written 2026-10-22 |
-| 05 | Harnesses and evals | Planned (exam part is in 01 §5) |
-| 06 | Phone agent | Planned |
-| 07 | QP generators, learn agent, GK scraper | Planned (thin history) |
+| [05](05-harnesses-and-evals.md) | Harnesses and evals | Written 2026-10-22 |
+| [06](06-phone-agent.md) | Phone agent (side project) | Written 2026-10-22 |
+| [07](07-qp-learn-gk.md) | QP generators, learn agent, GK pipeline | Written 2026-10-22 (thin history) |
