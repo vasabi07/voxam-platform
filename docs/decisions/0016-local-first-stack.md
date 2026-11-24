@@ -1,6 +1,6 @@
 # 0016 - Local-first stack: Docker services, Supabase CLI, MinIO; backend on host
 
-- **Status:** Accepted (not yet run end to end)
+- **Status:** Superseded by 0019
 - **Date:** 2026-10-21
 - **Area:** infra
 

@@ -25,7 +25,7 @@ Status values: `Proposed` (waiting on a decision), `Accepted`,
 | [0005](0005-phone-agent-llm.md) | Phone agent LLM: gpt-4.1-mini; Sarvam, gpt-oss, nano rejected | Accepted | 2026-05-01 |
 | [0006](0006-speech-stack.md) | Speech: Deepgram Flux STT + Aura TTS (English), Sarvam (Indic) | Accepted | 2026-02-17 |
 | [0007](0007-passages-on-screen.md) | Passages are read on screen, not spoken | Accepted | 2026-03-26 |
-| [0008](0008-document-ingestion-ocr.md) | Ingestion: Mistral OCR first, PyMuPDF fallback | Accepted | 2026-05 |
+| [0008](0008-document-ingestion-ocr.md) | Ingestion: Mistral OCR first, PyMuPDF fallback | Superseded by 0019 | 2026-05 |
 | [0009](0009-one-graph-isolated-subgraphs.md) | One Neo4j graph, isolated subgraphs, one schema for curated and uploaded content | Accepted | 2026-01 → 05 |
 | [0010](0010-two-question-paper-generators.md) | Two question-paper generators (mock vs learn), not one with a flag | Accepted | 2026-05-15 |
 | [0011](0011-deterministic-scoring-llm-feedback.md) | Score in code, let the LLM write feedback | Accepted | 2026-04-07 → 10-21 |
@@ -33,6 +33,7 @@ Status values: `Proposed` (waiting on a decision), `Accepted`,
 | [0013](0013-voice-agents-in-api-process.md) | Voice agents run inside the API process (for now) | Accepted, revisit | 2025-11 |
 | [0014](0014-auth-es256-jwks.md) | Supabase auth with ES256 JWTs verified via JWKS | Accepted | 2025-12 |
 | [0015](0015-proctor-finetuning-experiment.md) | Fine-tuned Qwen2.5-14B proctor (LoRA) | Experiment | 2026-08-25 |
-| [0016](0016-local-first-stack.md) | Local-first stack: Docker services, Supabase CLI, MinIO; backend on host | Accepted | 2026-10-21 |
+| [0016](0016-local-first-stack.md) | Local-first stack: Docker services, Supabase CLI, MinIO; backend on host | Superseded by 0019 | 2026-10-21 |
 | [0017](0017-archive-not-delete.md) | Archive legacy code instead of deleting it | Accepted | 2026-10-22 |
 | [0018](0018-student-memory-model.md) | Student memory ("the brain"): misconceptions + EWMA mastery | Proposed | 2026-10-21 |
+| [0019](0019-portfolio-sprint-stack-and-vlm-ocr.md) | Portfolio sprint: cloud data services + Docker app processes; VLM OCR (Qwen3-VL-30B) instead of Mistral | Accepted (sprint) | 2026-11-24 |

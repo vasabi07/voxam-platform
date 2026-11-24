@@ -1,6 +1,6 @@
 # 0008 - Ingestion: Mistral OCR first, PyMuPDF fallback
 
-- **Status:** Accepted
+- **Status:** Superseded by 0019 (for the portfolio sprint; the Mistral path stays in code as the default)
 - **Date:** 2026-05 (Mistral path); evaluations 2025-12 → 2026-04
 - **Area:** workspace document ingestion
 
