@@ -1,7 +1,8 @@
 import * as pdfjsLib from "pdfjs-dist";
 
-// Set the worker source for pdf.js
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+// Set the worker source for pdf.js. pdf.js 4.x ships the worker as .mjs (the old
+// cdnjs ".js" URL returns 404), so use the local copy in public/, like PdfViewer.tsx.
+pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
 /**
  * Extract page count from a PDF file using pdf.js.

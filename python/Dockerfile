@@ -3,10 +3,8 @@ FROM python:3.12-slim
 # System deps for pdf2image (poppler), OCR (tesseract), and python-magic
 RUN apt-get update && apt-get install -y --no-install-recommends \
     poppler-utils tesseract-ocr libmagic1 \
-    build-essential python3-dev libssl-dev libffi-dev \
-    libxml2-dev libxslt1-dev \
-    pkg-config cython3 libavformat-dev libavcodec-dev libavdevice-dev \
-    libavutil-dev libswscale-dev libswresample-dev libavfilter-dev && \
+    python3-dev libssl-dev libffi-dev \
+    libxml2-dev libxslt1-dev && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

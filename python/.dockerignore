@@ -2,7 +2,7 @@
 __pycache__
 *.pyc
 .env
-.env.local
+.env.*
 .git
 tests/
 # Re-include latency harnesses we want to run inside the container

@@ -31,3 +31,7 @@ qp_output.json
 
 # OS
 .DS_Store
+
+# Backups and variants of env files (keep the template tracked)
+.env.*
+!.env.example

@@ -662,7 +662,7 @@ def detect_handwriting(image_b64: str, api_key: str = None) -> Dict:
     import os
     import httpx
 
-    api_key = api_key or os.getenv("GOOGLE_API_KEY")
+    api_key = api_key or (os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY"))
     if not api_key:
         # Default to printed/Mistral if no Gemini key
         return {
@@ -850,7 +850,7 @@ def extract_image_with_ocr(
         print(f"   📝 Content type: {hw_check['content_type']} → using {ocr_provider}")
 
     # Run OCR
-    api_key = os.getenv("GOOGLE_API_KEY") if ocr_provider == "gemini" else os.getenv("DEEPINFRA_API_KEY")
+    api_key = (os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")) if ocr_provider == "gemini" else os.getenv("DEEPINFRA_API_KEY")
 
     if ocr_provider == "gemini":
         text = ocr_page_gemini(b64, 1, api_key)
@@ -919,7 +919,7 @@ def extract_images_with_ocr(
     # For now, process sequentially (can add parallel later if needed)
     # Gemini doesn't have async support in our current implementation
     results = []
-    api_key = os.getenv("GOOGLE_API_KEY") if ocr_provider == "gemini" else os.getenv("DEEPINFRA_API_KEY")
+    api_key = (os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")) if ocr_provider == "gemini" else os.getenv("DEEPINFRA_API_KEY")
 
     for i, b64 in enumerate(images_b64):
         if b64 is None:
@@ -1275,7 +1275,7 @@ def ocr_problem_pages(
 
     # Get API key based on provider
     if ocr_provider == "gemini":
-        api_key = os.getenv("GOOGLE_API_KEY")
+        api_key = (os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY"))
         if not api_key:
             print("   ⚠️ No GOOGLE_API_KEY, skipping OCR fallback")
             return {}
