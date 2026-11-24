@@ -1,0 +1,52 @@
+# Demo overlay for the portfolio sprint (cloud databases, local containers).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+#
+# Cloud: Supabase, Neo4j Aura, Cloudflare R2, LiveKit Cloud (see python/.env).
+# Local: redis (Redis Stack), api, celery, renderer. celery-beat stays off.
+# Next.js runs on the host with `pnpm dev`.
+# docker-compose.yml (the deploy-style file) is unchanged.
+
+services:
+  # RedisJSON (r.json()) and RediSearch (LangGraph AsyncRedisSaver) are
+  # required, so plain redis:7 is not enough. REDIS_URI in .env must be
+  # redis://redis:6379/0 (the service name, not localhost).
+  redis:
+    image: redis/redis-stack-server:7.4.0-v1
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    depends_on:
+      redis:
+        condition: service_healthy
+    # A restart kills live voice sessions (decision 0013). Do not restart or
+    # rebuild this container while a voice demo is being recorded.
+
+  celery:
+    depends_on:
+      redis:
+        condition: service_healthy
+      renderer:
+        condition: service_started
+    # Document OCR: Mistral's key has no API quota (limit 0), so ingestion uses
+    # the per-page VLM path (lib/vlm_ocr.py, DeepInfra). See ocr_compare results
+    # and the decision record. Remove these two lines to go back to Mistral.
+    environment:
+      OCR_PROVIDER: vlm
+      VLM_OCR_MODEL: Qwen/Qwen3-VL-30B-A3B-Instruct
+
+  # Schedules the daily GK scrape. Off unless asked for:
+  #   docker compose ... --profile beat up -d celery-beat
+  celery-beat:
+    profiles: ["beat"]
+
+  renderer:
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3100/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

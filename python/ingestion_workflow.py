@@ -171,6 +171,10 @@ def _classify_heading(heading_text: str) -> Dict[str, Any]:
     )
     if any(text_norm.startswith(s) for s in callout_starts):
         return {"role": "callout", "depth": 0, "is_real_heading": False}
+    # Worked-example boxes ("Example 3.1", "EXAMPLE 3.5", "Solution") are content
+    # of the section they sit in, not structure of their own.
+    if re.match(r"^(solved\s+)?example\s+[\d.]+", text_norm) or text_norm.rstrip(":. ") in ("solution", "answer"):
+        return {"role": "callout", "depth": 0, "is_real_heading": False}
 
     # Explicit chapter markers — "Chapter 6", "CHAPTER 6", "Unit 3", "Module 2"
     if re.match(r"^(chapter|unit|module|part|lesson)\s+\w+", text_norm):
@@ -2548,7 +2552,14 @@ Output ONLY the hint, no preamble, no markdown, no quotes."""
         # the 13th-ish concurrent call which gave us 12/194 stragglers earlier.
         for attempt in range(max_retries + 1):
             try:
-                if CEREBRAS_API_KEY:
+                if os.getenv("OPENAI_API_KEY"):
+                    # Same provider the hierarchy and concept steps use. The
+                    # Cerebras/Groq model names below no longer exist (404), which
+                    # made every prefix silently empty (found 2026-11-24).
+                    api_url = "https://api.openai.com/v1/chat/completions"
+                    api_key = os.getenv("OPENAI_API_KEY")
+                    model = "gpt-4.1-mini"
+                elif CEREBRAS_API_KEY:
                     api_url = CEREBRAS_URL
                     api_key = CEREBRAS_API_KEY
                     # Use the *Instruct* variant — gpt-oss-120b is a reasoning model
@@ -3747,11 +3758,22 @@ DESCRIPTION: [your description]"""
         # (LLM hierarchy) + Phase 4 (image-to-chunk matching). Auto-falls back
         # to the legacy PyMuPDF + LLM-hierarchy path if Mistral errors or if
         # MISTRAL_API_KEY isn't configured.
-        use_mistral_ocr = ext == '.pdf' and bool(MISTRAL_API_KEY)
+        # OCR_PROVIDER=vlm swaps the Mistral call for per-page VLM OCR
+        # (lib/vlm_ocr.py, DeepInfra); everything downstream is shared.
+        ocr_provider = os.getenv("OCR_PROVIDER", "mistral").strip().lower()
+        if ocr_provider == "vlm":
+            use_mistral_ocr = ext == '.pdf' and bool(os.getenv("DEEPINFRA_API_KEY"))
+        else:
+            use_mistral_ocr = ext == '.pdf' and bool(MISTRAL_API_KEY)
         if use_mistral_ocr:
-            print(f"⏳ Phase 1-4 (Mistral OCR fast path)...")
+            print(f"⏳ Phase 1-4 ({'VLM' if ocr_provider == 'vlm' else 'Mistral'} OCR fast path)...")
             try:
-                ocr_data = mistral_ocr_extract_pdf(file_path, include_image_base64=True)
+                t_ocr_phase = time.time()
+                if ocr_provider == "vlm":
+                    from lib.vlm_ocr import vlm_ocr_extract_pdf
+                    ocr_data = vlm_ocr_extract_pdf(file_path, include_image_base64=True)
+                else:
+                    ocr_data = mistral_ocr_extract_pdf(file_path, include_image_base64=True)
                 ocr_pages = ocr_data.get("pages", [])
                 temp_blocks, image_index = self._build_blocks_from_mistral_pages(
                     ocr_pages, doc_id, doc_title=title,
@@ -3762,6 +3784,7 @@ DESCRIPTION: [your description]"""
                 images_before_vision = sum(len(p.get("images", []) or []) for p in ocr_pages)
                 images_after_vision = sum(len(b.image_urls) for b in temp_blocks)
                 # Skip the legacy phases by jumping past them
+                ocr_phase_seconds = time.time() - t_ocr_phase
                 print(
                     f"✅ Mistral OCR fast path complete: "
                     f"{len(ocr_pages)} pages → {len(temp_blocks)} blocks  "
@@ -3833,8 +3856,12 @@ DESCRIPTION: [your description]"""
                     "orphan_chunks": 0,
                     "image_description_failures": 0,
                     "elapsed_seconds": round(total_elapsed, 2),
-                    "pipeline": "fast-mistral-ocr",
+                    "pipeline": "fast-vlm-ocr" if ocr_provider == "vlm" else "fast-mistral-ocr",
+                    "ocr_provider": ocr_provider,
+                    "ocr_phase_seconds": round(ocr_phase_seconds, 2),
                 }
+                if ocr_provider == "vlm":
+                    summary["ocr_timing"] = ocr_data.get("timing", {})
                 print(f"{'='*60}")
                 print(f"✅ Mistral-OCR Ingestion Complete!")
                 print(f"   📦 Blocks: {summary['content_blocks']}")
