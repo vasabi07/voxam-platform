@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 
 export interface Message {
   id: string
@@ -38,6 +38,10 @@ export function useChatStream(threadId: string | null, docId?: string) {
   const [messages, setMessages] = useState<Message[]>([])
   const [isStreaming, setIsStreaming] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Thread this hook instance created on a first send. When the parent then puts that
+  // id into the URL, loadHistory re-runs; it must not replace the messages we are
+  // still streaming with the (still empty) copy in Postgres.
+  const ownThreadRef = useRef<string | null>(null)
 
   const sendMessage = useCallback(
     async (
@@ -103,6 +107,7 @@ export function useChatStream(threadId: string | null, docId?: string) {
 
               if (data.type === 'thread' && data.id) {
                 // Server tells us which thread we're in (newly created or resumed).
+                if (!threadId) ownThreadRef.current = data.id
                 onThreadCreated?.(data.id)
               } else if (data.type === 'token' && data.content) {
                 setMessages((prev) =>
@@ -154,6 +159,8 @@ export function useChatStream(threadId: string | null, docId?: string) {
       setMessages([])
       return false
     }
+    // This instance created the thread and already holds its messages locally.
+    if (threadId === ownThreadRef.current) return true
     try {
       const res = await fetch(`/api/chat/threads/${encodeURIComponent(threadId)}/messages`)
       const data = await res.json()

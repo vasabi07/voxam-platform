@@ -78,12 +78,34 @@ export function PdfViewer({
     onPageChange?.(currentPage)
   }, [currentPage, onPageChange])
 
+  // pdf.js allows only ONE render() per canvas at a time. renderPage re-runs whenever the
+  // pdf, page or zoom changes (and twice on mount in React strict mode), so a newer call
+  // must cancel the render still in flight, and an older call that is still awaiting
+  // getPage() must give up. Without this, pdf.js throws "Cannot use the same canvas
+  // during multiple render() operations".
+  const renderTaskRef = useRef<pdfjsLib.RenderTask | null>(null)
+  const renderGenRef = useRef(0)
+
   const renderPage = useCallback(async () => {
     if (!pdf || !canvasRef.current) return
+    const gen = ++renderGenRef.current
 
     try {
+      const previous = renderTaskRef.current
+      if (previous) {
+        previous.cancel()
+        try {
+          await previous.promise
+        } catch {
+          // RenderingCancelledException is expected here
+        }
+      }
+      if (gen !== renderGenRef.current) return
+
       const page = await pdf.getPage(currentPage)
+      if (gen !== renderGenRef.current) return
       const canvas = canvasRef.current
+      if (!canvas) return
       const context = canvas.getContext("2d")
       if (!context) return
 
@@ -96,18 +118,33 @@ export function PdfViewer({
       canvas.height = scaledViewport.height
       canvas.width = scaledViewport.width
 
-      await page.render({
+      const task = page.render({
         canvasContext: context,
         viewport: scaledViewport,
-      }).promise
+      })
+      renderTaskRef.current = task
+      try {
+        await task.promise
+      } finally {
+        if (renderTaskRef.current === task) renderTaskRef.current = null
+      }
     } catch (err) {
+      // A superseded render is cancelled on purpose; anything else is a real failure.
+      if ((err as { name?: string } | null)?.name === "RenderingCancelledException") return
       console.error("Failed to render page:", err)
     }
   }, [pdf, currentPage, scale])
 
+  // Invalidate any in-flight call and stop drawing (unmount, or the inputs changed).
+  const stopRendering = useCallback(() => {
+    renderGenRef.current++
+    renderTaskRef.current?.cancel()
+  }, [])
+
   useEffect(() => {
     renderPage()
-  }, [renderPage])
+    return stopRendering
+  }, [renderPage, stopRendering])
 
   const goToPrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1)

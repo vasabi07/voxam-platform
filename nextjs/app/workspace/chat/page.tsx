@@ -59,8 +59,22 @@ function ChatPageContent() {
   const [pendingMessage, setPendingMessage] = useState<string | null>(null)
   const [creatingThread, setCreatingThread] = useState(false)
 
-  // Re-mount Chat when active thread changes (clears local message state).
-  const conversationKey = threadId || "new"
+  // Re-mount Chat when the active thread changes (clears local message state),
+  // EXCEPT for the thread this very Chat just created on its first send: remounting
+  // then would throw away the message that is still streaming in and flash the
+  // welcome block until the history fetch returns. The key is adjusted during render
+  // (the documented "derive state from props" pattern) so the new key and the new
+  // threadId reach Chat in the same render, as before.
+  const [ownedThread, setOwnedThread] = useState<string | null>(null)
+  const [prevThread, setPrevThread] = useState<string | null>(threadId)
+  const [conversationKey, setConversationKey] = useState<string>(threadId || "new")
+  if (prevThread !== threadId) {
+    setPrevThread(threadId)
+    if (!(threadId && threadId === ownedThread)) {
+      setOwnedThread(null)
+      setConversationKey(threadId || `new-${crypto.randomUUID()}`)
+    }
+  }
 
   const loadThreads = useCallback(async () => {
     try {
@@ -81,6 +95,7 @@ function ChatPageContent() {
   const handleThreadCreated = useCallback(
     (newThreadId: string) => {
       if (newThreadId === threadId) return
+      setOwnedThread(newThreadId)
       const params = new URLSearchParams(searchParams.toString())
       params.set("thread", newThreadId)
       router.replace(`/workspace/chat?${params.toString()}`)

@@ -171,16 +171,30 @@ function MessageBubble({ message, docId, onPageClick, variant }: MessageBubblePr
 
   const sourceCount = parsedSources?.length || 0
 
+  // An assistant message that has nothing yet is the streaming placeholder. The
+  // "voxam · thinking" row below the list stands in for it, so render nothing here:
+  // otherwise two voxam labels show until the first token arrives.
+  // Tool calls like search_documents have no UI of their own, so only tool calls that
+  // actually render something (upload form, sources, ...) keep the bubble alive.
+  const hasVisibleToolCall = !!message.toolCalls?.some((tc) => tc.name in TOOL_RENDERERS)
+  if (!isUser && !message.content && !hasVisibleToolCall) {
+    return null
+  }
+
   return (
-    <div className="flex flex-col" style={{ gap: 6 }}>
+    <div
+      className="flex flex-col"
+      style={{ gap: 6, alignItems: isUser ? 'flex-end' : 'flex-start', width: '100%' }}
+    >
       {/* Role row */}
       <div
-        className="ws-mono flex items-center justify-between"
+        className={cn('ws-mono flex items-center', isUser ? 'justify-end' : 'justify-between')}
         style={{
           fontSize: 10,
           letterSpacing: '0.1em',
           textTransform: 'uppercase',
           color: isUser ? 'var(--ws-ink-faint)' : 'var(--ws-accent-ink)',
+          width: '100%',
         }}
       >
         <div className="flex items-center gap-2">
@@ -212,12 +226,22 @@ function MessageBubble({ message, docId, onPageClick, variant }: MessageBubblePr
         )}
       </div>
 
-      {/* Body */}
+      {/* Body: the user's messages sit on the right in a bubble, voxam's on the left */}
       <div
         style={{
           fontSize: variant === 'study' ? 13.5 : 14,
           color: 'var(--ws-ink)',
           lineHeight: 1.6,
+          ...(isUser
+            ? {
+                maxWidth: '85%',
+                padding: '8px 12px',
+                borderRadius: 12,
+                background: 'var(--ws-paper-sunken)',
+                border: '1px solid var(--ws-rule)',
+                textAlign: 'left' as const,
+              }
+            : { width: '100%' }),
         }}
       >
         {message.content && (
