@@ -2855,13 +2855,14 @@ def get_daily_gk_nuggets(
                        cb.text_content AS content, cb.key_facts AS key_facts,
                        cb.why_clat_relevant AS why_clat_relevant, cb.nugget_type AS nugget_type,
                        cb.source_urls AS source_urls, questions
-                ORDER BY cb.chapter_title
+                ORDER BY cb.chunk_index, cb.chapter_title
             """
 
             result = session.run(query, **params)
             nuggets = [dict(record) for record in result]
 
-            # Attach pre-rendered card image URLs (Remotion → R2)
+            # Attach pre-rendered card image URLs (Remotion → R2). The renderer numbers cards in
+            # the order the scraper persisted the nuggets (chunk_index), so order by that.
             for i, nugget in enumerate(nuggets):
                 idx = str(i + 1).zfill(2)
                 nugget["card_url"] = f"/gk-cards/{date}/post_{idx}.png"

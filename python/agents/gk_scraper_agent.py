@@ -1088,7 +1088,7 @@ def persist(state: GKScraperState) -> dict:
             doc_id=GK_COLLECTION_DOC_ID,
         )
 
-        for nugget, embedding in zip(state.nuggets, embeddings):
+        for nugget_idx, (nugget, embedding) in enumerate(zip(state.nuggets, embeddings)):
             block_id = make_block_id(doc_id, nugget.get("title", ""))
 
             # ContentBlock
@@ -1097,7 +1097,7 @@ def persist(state: GKScraperState) -> dict:
                 MATCH (d:Document {documentId: $doc_id})
                 MERGE (cb:ContentBlock {block_id: $block_id})
                 ON CREATE SET
-                    cb.chunk_index = 0, cb.text_content = $text, cb.combined_context = $context,
+                    cb.chunk_index = $chunk_index, cb.text_content = $text, cb.combined_context = $context,
                     cb.page_from = 0, cb.page_to = 0, cb.page_start = 0, cb.page_end = 0,
                     cb.has_images = false, cb.has_tables = false, cb.image_count = 0, cb.table_count = 0,
                     cb.embedding = $embedding, cb.page_number = 0, cb.bbox = [],
@@ -1110,7 +1110,7 @@ def persist(state: GKScraperState) -> dict:
                     cb.why_clat_relevant = $why_clat, cb.scrape_date = $date
                 MERGE (d)-[:HAS_CONTENT_BLOCK]->(cb)
                 """,
-                doc_id=doc_id, block_id=block_id,
+                doc_id=doc_id, block_id=block_id, chunk_index=nugget_idx,
                 text=nugget.get("content", "")[:5000],
                 context=f"GK | {nugget.get('category', '')} | {nugget.get('title', '')}\n\n{nugget.get('content', '')}",
                 embedding=embedding,
