@@ -65,15 +65,18 @@ export function GKStoryViewer({ nuggets, date, apiUrl }: GKStoryViewerProps) {
   const nugget = nuggets[storyIndex]
   const hasQuiz = nugget?.questions?.length > 0
   const quiz = hasQuiz ? nugget.questions[0] : null
-  const totalSlides = hasQuiz ? (showAnswer ? 3 : 2) : 1
+  // Card + quiz (the answer reveal happens on the quiz slide itself), or just the card.
+  const totalSlides = hasQuiz ? 2 : 1
   const isLastStory = storyIndex >= nuggets.length - 1
 
-  // Reset slide state when story changes
-  useEffect(() => {
+  // Change story and reset the slide state in ONE update, so the incoming story never
+  // renders for a frame with the previous story's slide/quiz state.
+  const goToStory = useCallback((i: number) => {
+    setStoryIndex(i)
     setSlideIndex(0)
     setSelectedOption(null)
     setShowAnswer(false)
-  }, [storyIndex])
+  }, [])
 
   const goNext = useCallback(() => {
     if (slideIndex === 0 && hasQuiz) {
@@ -82,15 +85,15 @@ export function GKStoryViewer({ nuggets, date, apiUrl }: GKStoryViewerProps) {
     } else if (slideIndex === 1 && showAnswer) {
       // Quiz (answered) → next story
       if (!isLastStory) {
-        setStoryIndex((i) => i + 1)
+        goToStory(storyIndex + 1)
       }
     } else if (slideIndex === 0 && !hasQuiz) {
       // No quiz → next story
       if (!isLastStory) {
-        setStoryIndex((i) => i + 1)
+        goToStory(storyIndex + 1)
       }
     }
-  }, [slideIndex, hasQuiz, showAnswer, isLastStory])
+  }, [slideIndex, hasQuiz, showAnswer, isLastStory, storyIndex, goToStory])
 
   const goPrev = useCallback(() => {
     if (slideIndex > 0) {
@@ -100,9 +103,9 @@ export function GKStoryViewer({ nuggets, date, apiUrl }: GKStoryViewerProps) {
         setShowAnswer(false)
       }
     } else if (storyIndex > 0) {
-      setStoryIndex((i) => i - 1)
+      goToStory(storyIndex - 1)
     }
-  }, [slideIndex, storyIndex])
+  }, [slideIndex, storyIndex, goToStory])
 
   const handleOptionSelect = (option: string) => {
     if (selectedOption) return // Already answered
@@ -138,18 +141,48 @@ export function GKStoryViewer({ nuggets, date, apiUrl }: GKStoryViewerProps) {
     }
   }
 
+  // Size the square from the space the page gives us, so the card grows with the window.
+  const [stage, setStage] = useState({ w: 1000, h: 700 })
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const measure = () => setStage({ w: el.clientWidth || 1000, h: el.clientHeight || 700 })
+    measure()
+    if (typeof ResizeObserver === "undefined") return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const side = Math.max(280, Math.min(stage.h * 0.74, 760, stage.w * 0.92))
+
   if (!nugget) return null
 
   const categoryColor = getCategoryColor(nugget.category)
   const formattedDate = formatDisplayDate(date)
 
+  // Stories shown on the stage: the active one plus two on each side. Neighbours are
+  // scaled down, dimmed and tilted in, so the page looks full and the active card sits
+  // in the middle (like Instagram stories on the web).
+  const visible: number[] = []
+  for (let i = storyIndex - 2; i <= storyIndex + 2; i++) {
+    if (i >= 0 && i < nuggets.length) visible.push(i)
+  }
+
   return (
     <div
       ref={containerRef}
-      className="relative flex h-full w-full flex-col items-center justify-center bg-[#0A0A0A]"
+      className="relative h-full w-full overflow-hidden bg-[#0A0A0A]"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
+      {/* Glow in the story's category colour behind the active card */}
+      <div
+        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+        style={{
+          background: `radial-gradient(ellipse 55% 60% at 50% 50%, ${categoryColor}26, transparent 70%)`,
+        }}
+      />
+
       {/* Progress bars */}
       <div className="absolute top-0 left-0 right-0 z-20 flex gap-1 px-3 pt-3">
         {nuggets.map((_, i) => (
@@ -166,7 +199,7 @@ export function GKStoryViewer({ nuggets, date, apiUrl }: GKStoryViewerProps) {
                   i < storyIndex
                     ? "100%"
                     : i === storyIndex
-                    ? `${((slideIndex + 1) / (hasQuiz ? (showAnswer ? 3 : 2) : 1)) * 100}%`
+                    ? `${((slideIndex + 1) / totalSlides) * 100}%`
                     : "0%",
               }}
             />
@@ -182,38 +215,74 @@ export function GKStoryViewer({ nuggets, date, apiUrl }: GKStoryViewerProps) {
         {storyIndex + 1} / {nuggets.length}
       </div>
 
-      {/* Tap zones */}
-      <div
-        className="absolute left-0 top-0 bottom-0 w-1/3 z-10 cursor-pointer"
-        onClick={goPrev}
-        aria-label="Previous"
-      />
-      <div
-        className="absolute right-0 top-0 bottom-0 w-1/3 z-10 cursor-pointer"
-        onClick={goNext}
-        aria-label="Next"
-      />
-
-      {/* Slide content */}
-      <div className="relative w-full max-w-[480px] mx-auto px-4 flex-1 flex items-center justify-center min-h-0">
-        {slideIndex === 0 && (
-          <CardSlide
-            nugget={nugget}
-            apiUrl={apiUrl}
-            categoryColor={categoryColor}
-          />
-        )}
-
-        {slideIndex === 1 && quiz && (
-          <QuizSlide
-            quiz={quiz}
-            nugget={nugget}
-            selectedOption={selectedOption}
-            showAnswer={showAnswer}
-            onSelect={handleOptionSelect}
-            categoryColor={categoryColor}
-          />
-        )}
+      {/* Stage */}
+      <div className="absolute inset-0" style={{ perspective: 1600 }}>
+        {visible.map((i) => {
+          const n = nuggets[i]
+          const offset = i - storyIndex
+          const isActive = offset === 0
+          const near = Math.abs(offset) === 1
+          return (
+            <div
+              key={n.block_id || i}
+              data-testid={`stage-card-${i}`}
+              data-offset={offset}
+              role={isActive ? undefined : "button"}
+              aria-label={isActive ? undefined : `Go to story ${i + 1}`}
+              onClick={isActive ? undefined : () => goToStory(i)}
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                width: side,
+                height: side,
+                marginLeft: -side / 2,
+                marginTop: -side / 2 - 10,
+                transform: `translateX(${offset * side * 0.96}px) scale(${isActive ? 1 : 0.8}) rotateY(${
+                  isActive ? 0 : offset > 0 ? -10 : 10
+                }deg)`,
+                opacity: isActive ? 1 : near ? 0.5 : 0,
+                filter: isActive ? "none" : "blur(1.5px) brightness(0.75)",
+                zIndex: isActive ? 10 : 5 - Math.abs(offset),
+                pointerEvents: isActive || near ? "auto" : "none",
+                cursor: isActive ? "default" : "pointer",
+                transition:
+                  "transform 380ms cubic-bezier(.22,.8,.2,1), opacity 380ms ease, filter 380ms ease",
+              }}
+            >
+              {isActive && slideIndex === 1 && quiz ? (
+                <div
+                  className="flex h-full w-full overflow-y-auto rounded-2xl p-6 md:p-10"
+                  style={{
+                    background: "#111",
+                    border: "1px solid rgba(255,255,255,0.08)",
+                    boxShadow: "0 25px 60px -15px rgba(0,0,0,0.8)",
+                  }}
+                >
+                  {/* m-auto (not items-center): centres short content but, when the answer
+                      explanation makes it taller than the card, starts at the top so the
+                      question stays reachable by scrolling. */}
+                  <div className="m-auto w-full">
+                    <QuizSlide
+                      quiz={quiz}
+                      nugget={nugget}
+                      selectedOption={selectedOption}
+                      showAnswer={showAnswer}
+                      onSelect={handleOptionSelect}
+                      categoryColor={categoryColor}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <CardSlide
+                  nugget={n}
+                  apiUrl={apiUrl}
+                  categoryColor={getCategoryColor(n.category)}
+                />
+              )}
+            </div>
+          )
+        })}
       </div>
 
       {/* Navigation hint */}
@@ -230,7 +299,7 @@ export function GKStoryViewer({ nuggets, date, apiUrl }: GKStoryViewerProps) {
           {nuggets.map((_, i) => (
             <button
               key={i}
-              onClick={() => setStoryIndex(i)}
+              onClick={() => goToStory(i)}
               className="h-2 rounded-full transition-all duration-300"
               style={{
                 width: i === storyIndex ? 20 : 8,
@@ -272,7 +341,7 @@ function CardSlide({
     // Fallback: render key info as text if image fails to load
     return (
       <div
-        className="w-full rounded-xl overflow-hidden shadow-2xl"
+        className="h-full w-full overflow-y-auto rounded-2xl shadow-2xl"
         style={{ backgroundColor: "#F5F0E8" }}
       >
         <div
@@ -336,11 +405,11 @@ function CardSlide({
   }
 
   return (
-    <div className="w-full flex items-center justify-center">
+    <div className="flex h-full w-full items-center justify-center">
       <img
         src={imgSrc}
         alt={nugget.title}
-        className="w-full max-h-[75vh] rounded-xl shadow-2xl object-contain"
+        className="h-full w-full rounded-2xl shadow-2xl object-contain"
         onError={() => setImgError(true)}
         loading="eager"
         draggable={false}
@@ -367,6 +436,15 @@ function QuizSlide({
   categoryColor: string
 }) {
   const options = quiz.options || []
+  const correctIndex = options.findIndex((o, i) =>
+    optionIsAnswer(o, String.fromCharCode(65 + i), quiz.correct_answer)
+  )
+  const pickedCorrect =
+    selectedOption !== null && options.indexOf(selectedOption) === correctIndex && correctIndex >= 0
+  const correctLabel =
+    correctIndex >= 0
+      ? `${String.fromCharCode(65 + correctIndex)}. ${stripLetterPrefix(options[correctIndex])}`
+      : quiz.correct_answer
 
   return (
     <div className="w-full space-y-5">
@@ -386,7 +464,7 @@ function QuizSlide({
 
       {/* Question */}
       <h3
-        className="text-lg font-semibold leading-snug text-white"
+        className="text-xl md:text-2xl font-semibold leading-snug text-white"
         style={{ fontFamily: "Georgia, serif" }}
       >
         {quiz.text}
@@ -397,7 +475,7 @@ function QuizSlide({
         {options.map((option, i) => {
           const letter = String.fromCharCode(65 + i) // A, B, C, D
           const isSelected = selectedOption === option
-          const isCorrect = option === quiz.correct_answer
+          const isCorrect = optionIsAnswer(option, letter, quiz.correct_answer)
           const answered = showAnswer
 
           let borderColor = "rgba(255,255,255,0.12)"
@@ -449,13 +527,13 @@ function QuizSlide({
                 {letter}
               </span>
               <span
-                className="text-sm leading-snug"
+                className="text-sm md:text-base leading-snug"
                 style={{
                   color: textColor,
                   fontFamily: "'Inter', sans-serif",
                 }}
               >
-                {option}
+                {stripLetterPrefix(option)}
               </span>
               {answered && isCorrect && (
                 <span className="ml-auto text-xs font-bold text-[#34d399]">
@@ -485,9 +563,7 @@ function QuizSlide({
             className="text-xs font-bold tracking-[0.1em] uppercase mb-2"
             style={{ color: categoryColor, fontFamily: "'Inter', sans-serif" }}
           >
-            {selectedOption === quiz.correct_answer
-              ? "CORRECT!"
-              : `ANSWER: ${quiz.correct_answer}`}
+            {pickedCorrect ? "CORRECT!" : `ANSWER: ${correctLabel}`}
           </p>
           <p
             className="text-sm leading-relaxed text-[#BFBFBF]"
@@ -509,6 +585,21 @@ function QuizSlide({
 }
 
 // ---- Helpers ----------------------------------------------------------------
+
+// The question generator is inconsistent: options are sometimes "A. text" and sometimes
+// plain text, and correct_answer is sometimes a letter ("B"), sometimes "B. text", and
+// sometimes the plain option text. These helpers accept all of them.
+function stripLetterPrefix(option: string): string {
+  return option.replace(/^\s*[A-Da-d][.)]\s+/, "")
+}
+
+function optionIsAnswer(option: string, letter: string, answer: string): boolean {
+  const a = (answer || "").trim()
+  if (!a) return false
+  if (a === option || stripLetterPrefix(a) === stripLetterPrefix(option)) return true
+  const m = a.match(/^([A-Da-d])(?:[.)]|$)/) // "B", "B." or "B) ..."
+  return !!m && m[1].toUpperCase() === letter
+}
 
 function formatDisplayDate(dateStr: string): string {
   const d = new Date(dateStr + "T00:00:00")
