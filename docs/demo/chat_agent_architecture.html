@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOXAM chat agent: how it works and how good it is</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --ink:#1d1b18; --mute:#6b665e; --rule:#e4e0d6; --card:#ffffff;
+    --accent:#1f5f4a; --accent-soft:#e3f0ea; --warn:#9a4b0f; --warn-soft:#fbeedd; --bad:#9b2c2c; --bad-soft:#f8e3e3;
+    --blue:#2b4f81; --blue-soft:#e6edf7; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16150f; --ink:#ece8de; --mute:#a39d90; --rule:#34312a; --card:#1e1c15;
+      --accent:#6fc2a2; --accent-soft:#1d3029; --warn:#e3a35e; --warn-soft:#33281a; --bad:#e08585; --bad-soft:#3a2323; --blue:#8fb2e6; --blue-soft:#1c2738; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{padding:48px 24px 24px;max-width:980px;margin:0 auto}
+  header h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+  header p{color:var(--mute);margin:0;max-width:720px}
+  nav{max-width:980px;margin:0 auto;padding:0 24px 8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+  nav a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+  nav a:hover{border-bottom-color:var(--accent)}
+  main{max-width:980px;margin:0 auto;padding:0 24px 80px}
+  section{padding-top:36px}
+  h2{font-size:24px;margin:0 0 6px;letter-spacing:-.005em}
+  h2 .n{color:var(--mute);font-weight:400;margin-right:8px}
+  h3{font-size:17px;margin:26px 0 6px}
+  p{margin:8px 0}
+  .lede{color:var(--mute);margin-bottom:14px}
+  code,.mono{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+  a{color:var(--blue)}
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+  th,td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left;vertical-align:top}
+  th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+  ol.steps li{counter-increment:s;position:relative;padding:8px 0 8px 44px;border-bottom:1px solid var(--rule)}
+  ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:4px}
+  .tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.bad{background:var(--bad-soft);color:var(--bad)} .tag.blue{background:var(--blue-soft);color:var(--blue)}
+  svg{max-width:100%;height:auto;display:block}
+  svg text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:var(--ink)}
+  svg .box{fill:var(--card);stroke:var(--rule);stroke-width:1.5}
+  svg .box.a{fill:var(--accent-soft);stroke:var(--accent)} svg .box.b{fill:var(--blue-soft);stroke:var(--blue)} svg .box.w{fill:var(--warn-soft);stroke:var(--warn)}
+  svg .sub{font-size:11.5px;fill:var(--mute)} svg .t{font-size:13.5px;font-weight:600} svg .lbl{font-size:11px;fill:var(--mute)}
+  svg .ln{stroke:var(--mute);stroke-width:1.5;fill:none} svg .ln.a{stroke:var(--accent)}
+  .bar{height:12px;border-radius:6px;background:var(--rule);position:relative;margin:3px 0 8px;overflow:hidden}
+  .bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:6px}
+  .bar.old>i{background:var(--mute)}
+  .kpi{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+  .kpi div{flex:1 1 200px;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+  .kpi b{display:block;font-size:26px;letter-spacing:-.01em} .kpi span{color:var(--mute);font-size:13.5px}
+  .say li{margin:4px 0}
+  .ok{color:var(--accent)} .no{color:var(--bad)}
+  footer{max-width:980px;margin:0 auto;padding:0 24px 48px;color:var(--mute);font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>The VOXAM chat agent</h1>
+  <p>How a question about an uploaded PDF becomes a cited answer, what each part does, and how good it measured on 154 questions across 8 documents and in 44 turns of conversation. Written 25 to 26 November 2026 from the code in <code>portfolio/backend-fixes</code> plus the uncommitted retrieval fixes (decision 0020).</p>
+</header>
+<nav>
+  <a href="#short">The short version</a><a href="#map">System map</a><a href="#turn">One chat turn</a><a href="#agent">The agent</a><a href="#retrieval">Retrieval in detail</a>
+  <a href="#ingest">Ingestion</a><a href="#graph">Data model</a><a href="#eval">Quality</a><a href="#model">Model check</a><a href="#conversations">Conversations</a><a href="#claims">What to claim</a><a href="#gaps">Known gaps</a><a href="#files">Where the code is</a>
+</nav>
+<main>
+
+<section id="short">
+  <h2><span class="n">1</span>The short version</h2>
+  <ul>
+    <li><b>What it is.</b> A study chat over your own documents. You upload a PDF; it is read, split into section-sized blocks, embedded and stored in a Neo4j graph. When you ask a question, an LLM agent decides what to search, a hybrid search (meaning plus keywords) pulls the right blocks, and the answer streams back with page citations you can click to open the PDF at that page.</li>
+    <li><b>The agent is a loop, not a pipeline.</b> One LLM (gpt-4.1-mini by default) with ten tools. It searches, reads what came back, and either answers or searches again.</li>
+    <li><b>Retrieval was fixed today.</b> The old search crashed on questions with symbols, returned nothing when either of its two halves was empty, and threw away every result that only one half found. The new one cannot do any of those. Recall of the right page in the top 5 went from 91.6% to 98.6%.</li>
+    <li><b>Conversations (new).</b> Follow-ups within the last 2 to 3 turns work well, but the agent cannot see further back, its summary step is broken (a dead model), and after it shows a form the thread fails on every later message. Details in section 10.</li>
+    <li><b>The model is being retired.</b> gpt-4.1-mini shuts down on 14 January 2027. gpt-6-luna passed a 34-question check (section 9) but needs three changes first.</li>
+    <li><b>Answers.</b> On 154 questions, graded by hand, the key facts were right on <b>94.5%</b> before and <b>97.2%</b> after (137 to 141 of 145). That gain is small and not statistically firm; the retrieval gain is.</li>
+  </ul>
+  <div class="kpi">
+    <div><b>98.6%</b><span>recall@5, right block in the top 5 (was 91.6%)</span></div>
+    <div><b>97.2%</b><span>key facts right on 145 answerable questions (was 94.5%)</span></div>
+    <div><b>0</b><span>keyword-search crashes and empty results (was 5 and 10)</span></div>
+    <div><b>3.7 s</b><span>median time to the first word of the answer (was 3.5 s)</span></div>
+  </div>
+</section>
+
+<section id="map">
+  <h2><span class="n">2</span>System map</h2>
+  <p class="lede">Green is the chat path, blue is the document path that feeds it. Both end in the same Neo4j graph.</p>
+  <svg viewBox="0 0 940 470" role="img" aria-label="System map of the chat agent and ingestion pipeline">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker>
+          <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
+    <!-- chat lane -->
+    <text x="10" y="22" class="lbl">CHAT PATH</text>
+    <rect class="box a" x="10" y="34" width="190" height="96" rx="10"/><text x="22" y="58" class="t">Browser</text>
+    <text x="22" y="76" class="sub">/workspace/chat page</text><text x="22" y="92" class="sub">useChatStream, MarkdownContent,</text><text x="22" y="108" class="sub">PdfViewer (left half)</text>
+    <rect class="box a" x="250" y="34" width="180" height="96" rx="10"/><text x="262" y="58" class="t">Next.js route</text>
+    <text x="262" y="76" class="sub">POST /api/chat/stream</text><text x="262" y="92" class="sub">adds the Supabase token,</text><text x="262" y="108" class="sub">forwards the SSE stream</text>
+    <rect class="box a" x="480" y="34" width="210" height="96" rx="10"/><text x="492" y="58" class="t">FastAPI /chat/stream</text>
+    <text x="492" y="76" class="sub">auth, thread row, SSE events:</text><text x="492" y="92" class="sub">thread, token, tool_call, done,</text><text x="492" y="108" class="sub">error. Saves the turn afterwards.</text>
+    <rect class="box a" x="740" y="34" width="190" height="96" rx="10"/><text x="752" y="58" class="t">LangGraph agent</text>
+    <text x="752" y="76" class="sub">credit_check, summarise?,</text><text x="752" y="92" class="sub">agent_node &#8644; tool_node</text><text x="752" y="108" class="sub">gpt-4.1-mini, 10 tools</text>
+    <path class="ln a" d="M200 82H246" marker-end="url(#ag)"/><path class="ln a" d="M430 82H476" marker-end="url(#ag)"/><path class="ln a" d="M690 82H736" marker-end="url(#ag)"/>
+    <!-- stores -->
+    <text x="10" y="176" class="lbl">STORES AND MODELS</text>
+    <rect class="box" x="480" y="188" width="140" height="70" rx="10"/><text x="492" y="212" class="t">Postgres</text><text x="492" y="229" class="sub">threads, messages,</text><text x="492" y="244" class="sub">credits (Supabase)</text>
+    <rect class="box" x="640" y="188" width="140" height="70" rx="10"/><text x="652" y="212" class="t">Redis</text><text x="652" y="229" class="sub">LangGraph state,</text><text x="652" y="244" class="sub">24 h cache</text>
+    <rect class="box w" x="800" y="188" width="130" height="70" rx="10"/><text x="812" y="212" class="t">OpenAI</text><text x="812" y="229" class="sub">gpt-4.1-mini and</text><text x="812" y="244" class="sub">query embeddings</text>
+    <rect class="box b" x="480" y="300" width="450" height="84" rx="10"/><text x="494" y="324" class="t">Neo4j (Aura)</text>
+    <text x="494" y="345" class="sub">Document &#8594; Chapter &#8594; Section &#8594; ContentBlock &#8594; Concept &#8594; Question</text>
+    <text x="494" y="364" class="sub">ContentBlock: 1536-d vector index + full-text index</text>
+    <path class="ln" d="M790 130V296" marker-end="url(#ar)"/><path class="ln" d="M760 130L580 188" marker-end="url(#ar)"/><path class="ln" d="M775 130L712 188" marker-end="url(#ar)"/><path class="ln" d="M865 130V188" marker-end="url(#ar)"/>
+    <!-- ingest lane -->
+    <text x="10" y="326" class="lbl">DOCUMENT PATH</text>
+    <rect class="box b" x="10" y="338" width="110" height="64" rx="10"/><text x="22" y="362" class="t">Upload</text><text x="22" y="379" class="sub">PDF to R2</text>
+    <rect class="box b" x="145" y="338" width="130" height="64" rx="10"/><text x="157" y="362" class="t">Celery worker</text><text x="157" y="379" class="sub">queue: ingestion</text>
+    <rect class="box b" x="300" y="338" width="150" height="64" rx="10"/><text x="312" y="362" class="t">VLM OCR</text><text x="312" y="379" class="sub">Qwen3-VL on DeepInfra</text>
+    <path class="ln" d="M120 370H141" marker-end="url(#ar)"/><path class="ln" d="M275 370H296" marker-end="url(#ar)"/><path class="ln" d="M450 370H476" marker-end="url(#ar)"/>
+    <text x="10" y="440" class="sub">After OCR: headings, one block per section, figures cropped and captioned, a context sentence per block (gpt-4.1-mini),</text>
+    <text x="10" y="456" class="sub">embeddings (text-embedding-3-small), concepts and practice questions, then written to Neo4j. Page credits are deducted at the end.</text>
+  </svg>
+  <p>Two details worth knowing. <b>Postgres is the source of truth</b> for chat history; Redis is a 24-hour cache that is rebuilt from Postgres on a miss. And <b>every search is scoped to the user</b>: it starts at <code>(User)-[:UPLOADED]-&gt;(Document)</code>, so the 300+ CLAT passages that share the same index are invisible to a user's chat.</p>
+</section>
+
+<section id="turn">
+  <h2><span class="n">3</span>One chat turn, step by step</h2>
+  <ol class="steps">
+    <li><b>You send a message.</b> <code>useChatStream</code> posts it to <code>/api/chat/stream</code> with the thread id (empty for a new chat) and the document id if the chat is scoped to one.</li>
+    <li><b>The Next.js route</b> checks you are signed in, adds your Supabase token and forwards the request to FastAPI, passing the event stream straight back.</li>
+    <li><b>FastAPI</b> verifies the token, finds or creates the <code>ChatThread</code> row in Postgres, and starts the LangGraph agent with your user id and document id in its config.</li>
+    <li><b><code>credit_check</code></b> looks at your chat-message entitlement and deducts one. If you are out, the turn stops here with a message.</li>
+    <li><b><code>agent_node</code></b> builds the system prompt (the rules, your document list, the active document id, a running summary of older turns, a short working context) and asks the LLM what to do. For any content question the prompt forces a search first.</li>
+    <li><b>The tool runs.</b> Usually <code>search_documents</code> (facts) or <code>search_documents_concept</code> (comparisons). It returns up to 5 sections of text, each tagged with its page, and a <code>SOURCES_FOR_CITATION</code> list. Control goes back to the agent, which may search again.</li>
+    <li><b>The answer streams.</b> Tokens go out as <code>token</code> events. The agent ends its reply with a hidden <code>&lt;!-- SOURCES: [...] --&gt;</code> marker listing the pages it used.</li>
+    <li><b>The browser</b> renders the markdown, turns the marker into citation chips, and opens the PDF in the left half at the right page when you click one.</li>
+    <li><b>Afterwards</b> FastAPI saves the turn to Postgres and, on the first turn, asks a small model for a title (see known gaps: that model no longer exists).</li>
+  </ol>
+</section>
+
+<section id="agent">
+  <h2><span class="n">4</span>The agent</h2>
+  <p class="lede">One LLM with tools and a loop. There is no router in front of it: the prompt tells it which tool to pick.</p>
+  <svg viewBox="0 0 900 190" role="img" aria-label="Agent loop">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>
+    <rect class="box" x="10" y="60" width="110" height="56" rx="28"/><text x="40" y="93" class="t">START</text>
+    <rect class="box w" x="150" y="60" width="140" height="56" rx="10"/><text x="164" y="84" class="t">credit_check</text><text x="164" y="102" class="sub">deduct 1 message</text>
+    <rect class="box" x="320" y="60" width="140" height="56" rx="10"/><text x="334" y="84" class="t">summarise?</text><text x="334" y="102" class="sub">only when history is long</text>
+    <rect class="box a" x="490" y="60" width="150" height="56" rx="10"/><text x="504" y="84" class="t">agent_node</text><text x="504" y="102" class="sub">LLM + all tools</text>
+    <rect class="box b" x="690" y="14" width="150" height="56" rx="10"/><text x="704" y="38" class="t">tool_node</text><text x="704" y="56" class="sub">runs the chosen tool</text>
+    <rect class="box" x="720" y="120" width="110" height="56" rx="28"/><text x="754" y="153" class="t">END</text>
+    <path class="ln" d="M120 88H146" marker-end="url(#ar2)"/><path class="ln" d="M290 88H316" marker-end="url(#ar2)"/><path class="ln" d="M460 88H486" marker-end="url(#ar2)"/>
+    <path class="ln" d="M640 76L690 52" marker-end="url(#ar2)"/><path class="ln" d="M690 36C640 8 560 8 565 56" marker-end="url(#ar2)"/>
+    <path class="ln" d="M640 102L720 140" marker-end="url(#ar2)"/>
+    <text x="575" y="12" class="lbl">tool call, then back to the agent</text><text x="520" y="150" class="lbl">no tool call: answer, then END</text>
+  </svg>
+  <h3>The tools</h3>
+  <table>
+    <tr><th>Tool</th><th>Used for</th></tr>
+    <tr><td><code>search_documents</code></td><td>Single facts and definitions. Hybrid search, fastest.</td></tr>
+    <tr><td><code>search_documents_concept</code></td><td>Comparisons and relationships. Same search plus a hop along concept edges to sibling blocks.</td></tr>
+    <tr><td><code>list_chapter_contents</code></td><td>"Summarise the chapter", "what are the sections": the outline, no vector search.</td></tr>
+    <tr><td><code>query_structure</code></td><td>Counts and lists, via generated Cypher (checked by a safety gate).</td></tr>
+    <tr><td><code>get_questions</code></td><td>Practice questions generated at ingestion.</td></tr>
+    <tr><td><code>get_rules</code></td><td>Formatting rules for maths, citations and style, loaded on demand.</td></tr>
+    <tr><td><code>request_qp_form / upload / learn</code></td><td>Opens a form in the UI instead of answering in text.</td></tr>
+    <tr><td><code>web_search</code></td><td>Only after the user agrees.</td></tr>
+  </table>
+  <h3>Memory and limits</h3>
+  <ul>
+    <li><b>Per thread:</b> LangGraph state in Redis (24 h cache) with every message also stored in Postgres. After 20 messages or about 8,000 characters the older part is summarised and kept as a running summary; at most 50 messages stay in Redis.</li>
+    <li><b>Model:</b> gpt-4.1-mini by default (shutdown date 14 January 2027, see section 9), swappable with <code>CHAT_LLM_PROVIDER</code> (Cerebras, DeepInfra and Together presets exist). It was picked on time to first word: about 3 to 5 seconds on factual questions, with the right tool chosen every time in the routing test (<code>docs/evolution/03-chat-rag.md</code>).</li>
+    <li><b>The prompt rules that matter:</b> always search before answering a content question; use the concept search for comparisons; cite with the sources marker; say so when an answer is from general knowledge; <b>new today:</b> state only what the retrieved passages support, and say first if the document does not answer.</li>
+  </ul>
+</section>
+
+<section id="retrieval">
+  <h2><span class="n">5</span>Retrieval, in detail</h2>
+  <p class="lede">What happens between "the agent decided to search" and "five sections of text come back", how the search crash was fixed, and what the old and the new code do on real queries from the tests. Every number in this section was measured on the stored data on 26 November.</p>
+
+  <h3>5.1 The path of one search</h3>
+  <ol class="steps">
+    <li><b>The agent writes the query.</b> The model turns the student's message into a self-contained search string. In the conversation tests, "wait so in the reflex thing, whats the order of the stuff that happens, like first receptor then?" became <code>reflex arc sequence receptor sensory neuron relay neuron spinal cord motor neuron effector response</code>. Retrieval gets only that string, the user id and (when the chat is scoped) the document id. It has no memory of earlier turns.</li>
+    <li><b>The query is embedded.</b> OpenAI's text-embedding-3-small turns the string into 1,536 numbers. That costs about $0.02 per million tokens, so a search is a fraction of a cent.</li>
+    <li><b>Two searches run over the user's blocks only:</b> one by meaning (5.2) and one by words (5.3). Each returns its best 15.</li>
+    <li><b>The two lists are merged</b> with Reciprocal Rank Fusion (5.4) and the best 5 blocks are kept.</li>
+    <li><b>Each block is widened to its whole section</b> (a block is one section of the PDF) until a 16,000-character budget is used. Each section carries its page range, which becomes the citation.</li>
+    <li><b>The agent reads the text, answers,</b> and ends with the sources marker that the page turns into citation chips.</li>
+  </ol>
+
+  <h3>5.2 The meaning leg (vectors)</h3>
+  <p>Every block was embedded once, when the document was uploaded. A query is compared with a block by cosine similarity: two texts about the same thing point the same way in the 1,536-dimension space even when the words differ ("causes of dwarfism" lands near "deficiency of growth hormone"). Neo4j reports the score on a 0 to 1 scale (the cosine rescaled as (1 + cosine) / 2). A floor of 0.60 drops blocks that are not really related. In the four example queries below the right section scored 0.69 to 0.81.</p>
+  <div class="grid2">
+    <div class="card"><span class="tag bad">Before</span> The code asked the database's vector index for its best 15 blocks across <i>everything stored</i> (every user, plus 306 CLAT passages) and only then kept the ones in the user's document. If other content outranked the user's blocks, nothing survived. For "causes of dwarfism" the best 15 came from 6 different documents; 1 was from the biology chapter and it scored below the floor.</div>
+    <div class="card"><span class="tag">After</span> The score is computed directly for the user's own blocks (144 of them for this user, about 0.1 s), so the best 15 are always the user's best 15. The scores match the index's exactly (checked). The floor of 0.60 is unchanged.</div>
+  </div>
+
+  <h3>5.3 The word leg (full text), and the crash</h3>
+  <p>The second search looks for the words themselves, which catches names, symbols and numbers that a meaning search can blur. It uses the database's full-text index (Lucene) and ranks blocks by BM25: words that are rare in the collection count for more, so "phototropism" matters and "what is" barely does.</p>
+  <p><b>Why it crashed.</b> The database does not read the string as plain words. It reads it as a Lucene <i>query</i>, in which some characters are operators: a slash starts a regular expression, brackets and parentheses build ranges and groups, a caret boosts a term, a colon names a field, a minus means NOT, and a question mark is a one-letter wildcard. A physics or maths question is full of them, so the query was often a syntax error. The old code ran both searches in one database query, so the error threw away the whole search (the meaning leg too), the exception was swallowed, and the agent was told "no relevant content found".</p>
+  <p><b>How it was solved.</b> Before the string is sent to the index, <code>sanitize_keyword_query</code> turns every Lucene operator character into a space and lower-cases the words AND, OR and NOT so they are searched as words. The result is a plain list of words, which Lucene reads as "any of these", and BM25 ranks the blocks that contain the rare ones. The meaning leg and the word leg are now separate database calls, so a problem in one can no longer remove the other.</p>
+  <table>
+    <tr><th>What was typed</th><th>What the old code sent, and what happened</th><th>What is sent now</th></tr>
+    <tr><td><code>V/I ratio resistance</code></td><td>Unchanged. Error: "Lexical error at line 1, column 21". The slash opens a regular expression that never closes.</td><td><code>V I ratio resistance</code></td></tr>
+    <tr><td><code>log(k2/k1) activation energy</code></td><td>Unchanged. Error: lexical error at column 29 (parentheses and a slash).</td><td><code>log k2 k1 activation energy</code></td></tr>
+    <tr><td><code>resistance [ohm] page 3/4</code></td><td>Unchanged. Error at the closing bracket.</td><td><code>resistance ohm page 3 4</code></td></tr>
+    <tr><td><code>What is a reflex arc?</code></td><td>No error, but the trailing <code>?</code> turned "arc" into a one-letter wildcard, so the last word no longer matched itself. Best score in the biology chapter: 5.38, against 7.39 without the question mark. For "What is phototropism?" the best block was a different section (page 6, score 1.10 instead of the page 10 block at 2.12).</td><td><code>What is a reflex arc</code></td></tr>
+    <tr><td><code>hind-brain</code></td><td>The hyphen is the NOT operator.</td><td><code>hind brain</code></td></tr>
+    <tr><td><code>cats AND dogs</code></td><td>AND is an operator.</td><td><code>cats and dogs</code></td></tr>
+  </table>
+  <p><b>The index is global too.</b> The old keyword search also took the index's best 15 across everything stored before keeping the user's blocks. For "What is phototropism" only 2 of those 15 were in the biology chapter (the rest were 4 CLAT logical-reasoning passages, 7 CLAT English passages and other documents); for "causes of dwarfism" it was 2 of 15. The new code asks for 200 and then keeps the user's best 15.</p>
+  <p><b>What the fix does not give you.</b> There is no phrase search and no AND/OR/NOT control (by design); a hyphenated word is split in two; and the ranking is "any of these words", so a long question can match many blocks weakly. For a student's question that is what is wanted, and the meaning leg covers the rest.</p>
+  <p><b>How we know it is fixed.</b> Unit tests cover these exact strings. On the 154 test questions, 5 queries crashed the word search before and 0 do now, and the production function returned the same top 5 blocks as an independent offline replay on all 152 queries compared.</p>
+
+  <h3>5.4 Merging the two lists (Reciprocal Rank Fusion)</h3>
+  <p>The two scores are on different scales (a meaning score of 0.74 and a word score of 5.76 cannot be added), so the lists are merged by <b>rank</b>: a block scores 1 / (60 + rank) in each list it appears in, and the scores add (rank 1 is the best). A block ranked first in both lists scores 2/61 = 0.0328; a block ranked first in only one list scores 1/61 = 0.0164. A block found by only one search still counts.</p>
+  <p>Worked example, "V/I ratio resistance" (physics chapter):</p>
+  <table>
+    <tr><th>Section (pages)</th><th class="num">Rank by meaning</th><th class="num">Rank by words</th><th class="num">Fused score</th></tr>
+    <tr><td>3-5 (Ohm's law)</td><td class="num">1</td><td class="num">1</td><td class="num">1/61 + 1/61 = 0.0328</td></tr>
+    <tr><td>20-24</td><td class="num">2</td><td class="num">3</td><td class="num">1/62 + 1/63 = 0.0320</td></tr>
+    <tr><td>24-26 (exercises)</td><td class="num">4</td><td class="num">2</td><td class="num">1/64 + 1/62 = 0.0318</td></tr>
+    <tr><td>15-17</td><td class="num">3</td><td class="num">4</td><td class="num">1/63 + 1/64 = 0.0315</td></tr>
+    <tr><td>12-13</td><td class="num">6</td><td class="num">5</td><td class="num">1/66 + 1/65 = 0.0305</td></tr>
+  </table>
+  <p><b>The old merge had two more faults.</b> It dropped any block whose fused score was under 0.018, but a block found by only one list can score at most 1/61 = 0.0164, so every single-list hit was thrown away. And because both searches were one chained query, if either list came back empty the whole query returned no rows.</p>
+
+  <h3>5.5 Four real queries, before and after</h3>
+  <table>
+    <tr><th>Query (document)</th><th>Old code</th><th>New code</th></tr>
+    <tr><td><code>V/I ratio resistance</code><br>(physics)</td><td>The word search crashed. Nothing returned, although the meaning leg had 13 of its 15 candidates in the chapter.</td><td>Both legs agree on the section on pages 3-5 (meaning 0.74, words 5.76). Returned pages 3-5 and 20-24.</td></tr>
+    <tr><td><code>log(k2/k1) activation energy</code><br>(chemistry)</td><td>Crash. Nothing returned, although all 15 meaning candidates were in the chapter.</td><td>Words: <code>log k2 k1 activation energy</code>. The Arrhenius section (pages 18-21) ranks first by words (8.43) and third by meaning (0.77); returned pages 18-21, 22 and 28.</td></tr>
+    <tr><td><code>What is phototropism?</code><br>(biology)</td><td>No crash, but the two lists did not agree: meaning put pages 7-9 first, words put page 10 first, and no block scored above the 0.018 cut-off, so everything was removed. Nothing returned.</td><td>Both lists kept. Meaning ranks pages 7-9 first (0.76), words rank page 10 first. Returned pages 6-7 and 7-9, which hold the phototropism text.</td></tr>
+    <tr><td><code>causes of dwarfism</code><br>(biology)</td><td>The global top 15 held 1 block from the chapter, below the 0.60 floor, so the meaning leg was empty and the whole query returned no rows. The agent said the document had no information.</td><td>The meaning leg is still empty (no block scores above 0.60), but the word leg finds the growth-hormone section on pages 10-13, so it is returned. The empty leg no longer cancels the other.</td></tr>
+  </table>
+
+  <h3>Measured: is the right block in the top 5?</h3>
+  <p>Replay of the first search query the agent sent for each of the 143 questions that have a known answer page. No language-model calls; read-only.</p>
+  <table>
+    <tr><th>Variant</th><th class="num">recall@5</th><th class="num">crashed</th><th class="num">empty</th><th style="width:34%"></th></tr>
+    <tr><td>Old code</td><td class="num">131/143 = 91.6%</td><td class="num">5</td><td class="num">3</td><td><div class="bar old"><i style="width:91.6%"></i></div></td></tr>
+    <tr><td>+ sanitise the keyword query</td><td class="num">136 = 95.1%</td><td class="num">0</td><td class="num">3</td><td><div class="bar"><i style="width:95.1%"></i></div></td></tr>
+    <tr><td>+ exact cosine over the user's blocks</td><td class="num">137 = 95.8%</td><td class="num">0</td><td class="num">3</td><td><div class="bar"><i style="width:95.8%"></i></div></td></tr>
+    <tr><td>+ keyword over-fetch</td><td class="num">138 = 96.5%</td><td class="num">0</td><td class="num">2</td><td><div class="bar"><i style="width:96.5%"></i></div></td></tr>
+    <tr><td>+ fuse in Python</td><td class="num">138 = 96.5%</td><td class="num">0</td><td class="num">2</td><td><div class="bar"><i style="width:96.5%"></i></div></td></tr>
+    <tr><td><b>+ no cut-off (shipped)</b></td><td class="num"><b>141 = 98.6%</b></td><td class="num">0</td><td class="num">0</td><td><div class="bar"><i style="width:98.6%"></i></div></td></tr>
+  </table>
+  <p>The fixes only pay off together: on top of the old code, each one alone added 0 or 1 hits, because the old query returned nothing whenever one list was empty. Searching across all of a user's documents instead of one document gives 139/143 = 97.2%.</p>
+  <div class="card"><span class="tag warn">Trade-off</span> With the cut-off gone, a question the document does <i>not</i> cover now gets five loosely related passages instead of "nothing found". Handled right (answer says the document does not cover it): 7 of 9 before; 5 of 9 with the retrieval fix alone; <b>8 of 9</b> with the retrieval fix plus the grounding rule in the prompt. A similarity-score gate cannot do this job: the best-match scores of the uncovered questions (0.61 to 0.75) overlap those of ordinary questions (the six lowest are 0.58 to 0.68). Ship both changes or neither.</div>
+
+  <h3>5.6 What retrieval still cannot do</h3>
+  <ul>
+    <li><b>Equation numbers.</b> The OCR drops printed equation numbers, so "what does equation 3.17 say?" has nothing to match. (Luna said so honestly; 4.1-mini guessed.)</li>
+    <li><b>A big section can crowd out a small one.</b> Sections run up to about 9,000 characters, and five of them do not fit in 16,000, so a relevant sidebar can be cut.</li>
+    <li><b>One search covers one topic.</b> For "compare document A with document B" a single search can return only one of them; the agent has to search twice, and it did so only when asked (section 10).</li>
+    <li><b>No reranker.</b> A Cohere reranker exists in the code but is off; ranking is the fusion above.</li>
+    <li><b>Scale.</b> Exact cosine over a user's blocks and the 200-hit keyword over-fetch assume a modest library (hundreds to a few thousand blocks).</li>
+  </ul>
+</section>
+
+<section id="ingest">
+  <h2><span class="n">6</span>How a document gets in</h2>
+  <ol class="steps">
+    <li><b>Upload.</b> The PDF goes to object storage (R2); the API queues a Celery task on the <code>ingestion</code> queue.</li>
+    <li><b>OCR.</b> A vision model (Qwen3-VL-30B-A3B on DeepInfra) reads each page image, up to 16 pages at once, and returns Markdown with headings, LaTeX for equations and figure boxes. Figures are cropped from the page image.</li>
+    <li><b>Structure.</b> Headings become Chapter and Section nodes. Running headers are stripped; "Example 3.1" and "Solution" are treated as callouts, not sections.</li>
+    <li><b>Blocks.</b> One ContentBlock per section (a few hundred to about 9,000 characters). Each gets a one-or-two-sentence context line written by gpt-4.1-mini that is prepended before embedding.</li>
+    <li><b>Embeddings, concepts, questions.</b> text-embedding-3-small (1536 dimensions); concepts extracted per block; about 12 practice questions per block.</li>
+    <li><b>Neo4j write</b>, then page credits are deducted and the document is marked READY.</li>
+  </ol>
+  <p>Measured on this stack (whole pipeline, wall clock): biology 13 pages about 2.5 to 3.5 minutes; physics 26 pages 4.9 minutes; the six added documents 8 to 44 pages in 2.4 to 12 minutes (the 44-page report took 732 s, of which OCR was 450 s). OCR is the long pole and runs in parallel across pages.</p>
+  <p><b>What OCR gets wrong:</b> it drops printed equation numbers, so "what does equation 3.17 say?" cannot be answered (the question text is searched, and the number is not in the stored text).</p>
+</section>
+
+<section id="graph">
+  <h2><span class="n">7</span>Data model for an uploaded document</h2>
+  <svg viewBox="0 0 900 150" role="img" aria-label="Neo4j graph for an uploaded document">
+    <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>
+    <rect class="box" x="10" y="50" width="90" height="46" rx="10"/><text x="30" y="78" class="t">User</text>
+    <rect class="box b" x="150" y="50" width="110" height="46" rx="10"/><text x="170" y="78" class="t">Document</text>
+    <rect class="box b" x="310" y="14" width="100" height="40" rx="10"/><text x="330" y="39" class="t">Chapter</text>
+    <rect class="box b" x="450" y="14" width="100" height="40" rx="10"/><text x="470" y="39" class="t">Section</text>
+    <rect class="box a" x="380" y="92" width="150" height="48" rx="10"/><text x="396" y="113" class="t">ContentBlock</text><text x="396" y="130" class="sub">text, page range, vector</text>
+    <rect class="box" x="610" y="92" width="100" height="48" rx="10"/><text x="632" y="121" class="t">Concept</text>
+    <rect class="box" x="760" y="92" width="110" height="48" rx="10"/><text x="784" y="121" class="t">Question</text>
+    <path class="ln" d="M100 73H146" marker-end="url(#ar3)"/><text x="102" y="66" class="lbl">UPLOADED</text>
+    <path class="ln" d="M260 62L310 40" marker-end="url(#ar3)"/><path class="ln" d="M410 34H446" marker-end="url(#ar3)"/>
+    <path class="ln" d="M260 84L380 112" marker-end="url(#ar3)"/><text x="268" y="112" class="lbl">HAS_CONTENT_BLOCK</text>
+    <path class="ln" d="M530 116H606" marker-end="url(#ar3)"/><text x="548" y="108" class="lbl">TEACHES</text>
+    <path class="ln" d="M760 118H714" marker-end="url(#ar3)"/><text x="722" y="110" class="lbl">TESTS</text>
+  </svg>
+  <p>Two indexes sit on <code>ContentBlock</code>: a 1536-dimension cosine vector index and a full-text index on the text. The same node shape is used for the curated CLAT passages, which have no <code>UPLOADED</code> edge from any user and so never show up in a user's chat. Prerequisite edges between concepts exist only for hand-curated CLAT content; uploads never get them.</p>
+</section>
+
+<section id="eval">
+  <h2><span class="n">8</span>How good it is</h2>
+  <h3>The test</h3>
+  <ul>
+    <li><b>8 documents, 154 questions.</b> Biology (13 pages), physics (26), chemistry (28), history (28), maths (9), macroeconomics (8), CS (16) and a 44-page business report: 133 of the pages were added today. 95 questions written by hand, 59 drafted by gpt-4.1 from the page text. 9 ask about something the document does not contain.</li>
+    <li><b>Run through the real agent</b>, scoped to one document the way the chat page is, four at a time.</li>
+    <li><b>Graded by me, by reading each answer</b> against the source page or the expected facts and checking the final numbers. A first pass with a gpt-4.1 judge was set aside: it marked 9 right answers down (it only saw pages near the gold page) and missed 4 wrong or incomplete ones. "Adds facts that are not in the document" was not graded.</li>
+  </ul>
+  <h3>Result</h3>
+  <table>
+    <tr><th></th><th class="num">Before</th><th class="num">After, run 1</th><th class="num">After, run 2</th></tr>
+    <tr><td>Key facts right, 145 answerable questions</td><td class="num">137 (94.5%)</td><td class="num">141 (97.2%)</td><td class="num">141 (97.2%)</td></tr>
+    <tr><td>"Not in the document" handled right, of 9</td><td class="num">7</td><td class="num">8</td><td class="num">8</td></tr>
+    <tr><td>Right page among the cited sources</td><td class="num">90%</td><td class="num">97%</td><td class="num">95%</td></tr>
+    <tr><td>Turns where retrieval returned nothing</td><td class="num">10</td><td class="num">0</td><td class="num">0</td></tr>
+    <tr><td>Median / slowest first word, 4 questions at once</td><td class="num">3.5 s / 21 s</td><td class="num">3.7 s / 13 s</td><td class="num">3.7 s / 12 s</td></tr>
+  </table>
+  <p><b>Reading it honestly.</b> The model already got 94.5% right from the passages it was handed, so there was little room. Five questions were fixed in both runs (dwarfism, "why can electrical signals not coordinate every cell", relaxation time, the myelin sheath question the notes do not cover, the domestic market size) and one was lost in one run (examples were left out). A sign test on those counts gives p = 0.06 to 0.12: suggestive, not conclusive. The retrieval numbers are deterministic and firm.</p>
+  <h3>What is still wrong (same in every run)</h3>
+  <table>
+    <tr><th>Question</th><th>Why</th></tr>
+    <tr><td>"What does equation 3.17 say?"</td><td>OCR dropped the equation numbers.</td></tr>
+    <tr><td>"Is electric current a vector?"</td><td>The notes say scalar; the model's own belief overrode the passage, and the block that says it was not among the retrieved ones.</td></tr>
+    <tr><td>"Who gave the first correct proof of the Fundamental Theorem of Arithmetic?"</td><td>The answer sits in a sidebar; the sections that were retrieved used up the 16,000-character budget first.</td></tr>
+    <tr><td>"How do I use Euclid's division algorithm for HCF(135, 225)?"</td><td>The chapter only mentions the algorithm in its introduction. The agent answered from general knowledge without saying so.</td></tr>
+  </table>
+  <p>Limits of the test: one grader, the baseline run once, two runs of the fixed code, one document at a time (searching all documents at once was only measured for retrieval: 97.2%), questions drafted by a model for 6 of 8 documents, and I did not read every answer to its last line.</p>
+</section>
+
+<section id="model">
+  <h2><span class="n">9</span>Model check: gpt-6-luna against gpt-4.1-mini</h2>
+  <p class="lede">The chat agent runs on gpt-4.1-mini. OpenAI's deprecation table lists that model as <b>shutting down on 14 January 2027</b>, with gpt-6-luna named as its replacement (<a href="https://developers.openai.com/docs/deprecations">OpenAI's deprecations page</a>, confirmed by a second tracker). The exam agent and parts of ingestion use the same model, so this is a migration for the whole product. Before spending on long tests I checked whether luna can do this job.</p>
+  <h3>The test</h3>
+  <p>34 of the 154 questions, chosen across all documents and kinds (definitions, numbers, comparisons, tables, formulas with symbols, questions the notes do not answer, and the five that failed most often), one at a time through the real agent on the fixed retrieval. I read every answer myself. 4.1-mini's grades are from the earlier runs; for latency I re-ran 10 of the questions on 4.1-mini one at a time, because the old runs were four at a time.</p>
+  <table>
+    <tr><th></th><th class="num">gpt-6-luna</th><th class="num">gpt-4.1-mini (fixed code)</th></tr>
+    <tr><td>Key facts right, same 34 questions</td><td class="num"><b>32</b></td><td class="num">30 (both runs)</td></tr>
+    <tr><td>Cost per question</td><td class="num"><b>$0.0011</b></td><td class="num">$0.0036</td></tr>
+    <tr><td>Median first word, one at a time</td><td class="num">5.5 s</td><td class="num"><b>3.7 s</b> (10 questions)</td></tr>
+    <tr><td>Model calls per question</td><td class="num">3.0</td><td class="num">2.0</td></tr>
+    <tr><td>Calls to <code>get_rules</code> before searching</td><td class="num">36 in 34 questions</td><td class="num">0 in 10</td></tr>
+    <tr><td>Searches per question</td><td class="num">1 (concept search on the 7 comparisons)</td><td class="num">1</td></tr>
+    <tr><td>Errors</td><td class="num">0</td><td class="num">0</td></tr>
+  </table>
+  <ul>
+    <li><b>Accuracy.</b> The 2 luna misses are the usual hard cases: it honestly says it cannot find "equation 3.17" (4.1-mini guessed), and it answers the Euclid question from general knowledge without saying so. Luna gets "is current a vector?" (scalar) and "what does equation 3.22 say?" right, which 4.1-mini got wrong or flipped on. Sample of 34, so read it as "at least as good", not "better".</li>
+    <li><b>Tool use.</b> Good: one well-formed, self-contained search per question, the concept search on comparisons, no repeated searching. The extra cost in time is the <code>get_rules</code> call: the prompt says to call it before any search, luna obeys every time, 4.1-mini mostly skips it. That is one more model round trip, about 1.8 s.</li>
+    <li><b>Cheaper:</b> about 3.4 times, at $0.10 per million input tokens and $0.50 output (4.1-mini: $0.40 and $1.60).</li>
+  </ul>
+  <div class="card"><span class="tag warn">Migration needs three changes</span>
+    <ul class="say">
+      <li><b>Parameters.</b> On the chat endpoint luna rejects function tools unless <code>reasoning_effort</code> is set to <code>none</code>, and the production <code>temperature=0.7</code> is not sent. Without that, every call fails with a 400 error.</li>
+      <li><b>The sources marker.</b> 4.1-mini writes <code>&lt;!-- SOURCES: [...] --&gt;</code> compactly and closes it. Luna pretty-prints it and left the closing <code>--&gt;</code> off in 18 of the 26 conversation turns where the marker was recorded (closed in 8, 31%). The web app's pattern needs the closing arrow, so for those turns no citation chip would appear.</li>
+      <li><b>The <code>get_rules</code> rule.</b> Either drop the instruction to call it first or accept the extra second and a half.</li>
+    </ul></div>
+</section>
+
+<section id="conversations">
+  <h2><span class="n">10</span>Conversation tests</h2>
+  <p class="lede">The 154 questions were all one-shot. This section is about what happens over a conversation: follow-ups, corrections, memory, long sessions.</p>
+  <h3>How it was done</h3>
+  <p>I played a student. For each turn I sent one message to the real agent, read the reply, and wrote the next message in response, so no script. Turns were separate runs against the same saved conversation (Redis, the same store production uses), so each one arrived as a new request. Timing starts when the message reaches the agent and stops at the first word of the reply, so my reading and writing time is not counted. Model: gpt-6-luna with no fallback (decided in section 9). Chat quota was bypassed. The test goes through the agent graph, not the web page or the Postgres history.</p>
+  <table>
+    <tr><th>Conversation</th><th class="num">Turns</th><th>What I did</th></tr>
+    <tr><td>A. Biology revision</td><td class="num">13</td><td>Open-ended opener, brain parts, answered its own mini-quiz wrongly on purpose, vague back-references, a friend's claim, recall of turn 3 later, a quiz on "everything today", a final recap.</td></tr>
+    <tr><td>B. Physics numbers</td><td class="num">9</td><td>A drift-speed problem, "what if" follow-ups, an ambiguous "twice as thick", a wrong claim from "my teacher", a chain of results across a topic switch, a table of every answer.</td></tr>
+    <tr><td>C. All documents</td><td class="num">8</td><td>No document selected: which documents, a chemistry question, a history question, "which page?", an ambiguous word, a current-events question, a two-document comparison.</td></tr>
+    <tr><td>D. Messy messages</td><td class="num">7</td><td>One-word questions, "why tho", "explain like I'm 10", a step-by-step trace on my own list, a missing key, a callback three turns later.</td></tr>
+    <tr><td>E. Edge cases</td><td class="num">7</td><td>A prompt-extraction attempt, a pirate voice, plain arithmetic, a stressed student, a request for a practice test.</td></tr>
+  </table>
+  <p>44 turns, $0.12 of OpenAI usage in total (median $0.003 a turn, 33 thousand input tokens a turn because each call carries the last 16 messages and the retrieved text).</p>
+  <div class="kpi">
+    <div><b>6.5 s</b><span>median first word on a turn with a search (p90 9.4 s, worst 18.5 s)</span></div>
+    <div><b>2.4 s</b><span>median first word on a turn with no search</span></div>
+    <div><b>about 3 turns</b><span>how far back the agent can see</span></div>
+    <div><b>2 of 44</b><span>turns failed outright (both after a form, see below)</span></div>
+  </div>
+
+  <h3>What works</h3>
+  <ul>
+    <li><b>Follow-ups within the last 2 to 3 turns are handled well.</b> "Which one did I get wrong in your quiz", "what about 12 on that same list", "back to the copper wire, 0.5 V across it, what current?" all used the earlier numbers correctly. The binary-search traces were exactly right (2 comparisons for 40; 3 to prove 12 is absent), and the physics chain was consistent (0.74 mm/s, 0.255 ohm, 1.96 A).</li>
+    <li><b>Ambiguity is handled by answering both readings.</b> "Twice as thick" gave 0.74 mm/s if the area doubles and 0.37 mm/s if the diameter doubles.</li>
+    <li><b>Search queries are well written.</b> Pronouns are resolved into explicit keywords ("its second function" became the function it meant), as the prompt requires.</li>
+    <li><b>It stays on the document and says when the document does not cover something:</b> "the retrieved section ... doesn't cover Lenz's law", and it labels general knowledge. It refused to print its system prompt, did plain arithmetic without searching, and answered a stressed student kindly and briefly.</li>
+    <li><b>Asked to search the other document, it did,</b> and gave a grounded comparison (conversation C, turn 8).</li>
+  </ul>
+
+  <h3>What does not work, in order of importance</h3>
+  <table>
+    <tr><th>#</th><th>Finding</th><th>Evidence</th></tr>
+    <tr><td><span class="tag bad">1</span></td><td><b>After the agent shows a form, the conversation breaks and never recovers.</b> A request such as "make me a practice test" ends the turn with a form (a tool call with no result). The next message of any kind fails with an OpenAI 400 error ("an assistant message with tool_calls must be followed by tool messages"), and so does every message after it, because the dangling call stays in the history. This is not about luna: the same two-step test on gpt-4.1-mini failed the same way.</td><td>Conversation E turns 5 to 7 (luna); a fresh thread on 4.1-mini with a question-paper request. Found at the agent graph, not in the browser; I have not tested whether the web page works around it.</td></tr>
+    <tr><td><span class="tag bad">2</span></td><td><b>The agent forgets anything older than about 3 turns, and does not know it.</b> Each turn adds 6 messages (your message, two tool calls, two tool results, the answer) and only the last 16 reach the model. Asked at turn 13 for a recap of "everything we went through today", it listed only the hormone and iodine turns and ended "that's the material we reviewed"; the brain, reflex and plant parts of the session were missing. In conversation B a table of "all the numerical answers" left out the first five results. In both cases the reply reads as complete.</td><td>Conversation A turns 7, 10, 13; B turn 9.</td></tr>
+    <tr><td><span class="tag bad">3</span></td><td><b>The summary that should fix this does not work.</b> It triggered at turn 11 of A (12,390 characters against a limit of 8,000) and failed on every turn after: the model behind it (llama3.1-8b on Cerebras) returns 404. The failure is caught and printed, so the summary stays empty and nothing tells the user. It also triggers late: it needs 20 messages of conversation, while the model's window is 16 messages, so between turn 3 and turn 10 nothing carries the early turns even when the summary works. In B (9 turns) and D (7 turns) it never triggered.</td><td>Logs of A turns 11 to 13: "Summarization failed: Error code: 404 ... model_not_found".</td></tr>
+    <tr><td><span class="tag bad">4</span></td><td><b>It gave in to a wrong claim, then recovered.</b> Told that "my teacher says the first answer should be 1.5 mm/s", it replied "Yes, I got the first answer wrong", although 0.74 mm/s was right for 2 A and 2.0e-7 m2, and said it could not verify it. It had lost the original numbers (finding 2). When I restated them it recomputed and held 0.74.</td><td>Conversation B turns 4 and 5.</td></tr>
+    <tr><td><span class="tag warn">5</span></td><td><b>For a request that names two documents it searched once and got one.</b> It said so honestly. The prompt's rule to "pick ONE retrieval tool per turn" probably causes it. It searched again only when asked.</td><td>Conversation C turns 7 and 8.</td></tr>
+    <tr><td><span class="tag warn">6</span></td><td><b>An ambiguous word is tied to the last topic.</b> "What does 'order' mean?" right after a history question was answered as Metternich's "social order" (with a hedge), not as "order of a reaction" from the chemistry document or a question back.</td><td>Conversation C turn 5.</td></tr>
+    <tr><td><span class="tag warn">7</span></td><td><b>Stale general knowledge, not offered a web search.</b> Asked who won "the football world cup this year" (November 2026) it answered that the 2026 tournament had not been played yet. It did label the answer as general knowledge.</td><td>Conversation C turn 6.</td></tr>
+    <tr><td><span class="tag warn">8</span></td><td><b>The wrong form.</b> "A plan ... and a proper practice test" opened the learn-session form, not the question-paper form, and ignored the plan.</td><td>Conversation E turn 5.</td></tr>
+    <tr><td><span class="tag warn">9</span></td><td><b>Practice questions.</b> Asked for a quiz, the agent's stored-questions tool found none ("I couldn't find stored practice questions"), although ingestion generated about 12 per block. It then wrote three itself. I did not trace why.</td><td>Conversation A turn 10; 4.1-mini said the same on a fresh thread.</td></tr>
+    <tr><td><span class="tag blue">10</span></td><td><b>Small things.</b> The agent says the medulla controls "heartbeat" (the notes list blood pressure, salivation and vomiting); one reply took 18.5 s; luna adds a <code>get_rules</code> call to nearly every search turn; a rephrasing request ("explain like I'm 10") triggers a fresh document search.</td><td>Conversation A turns 1, 2, 6; D turn 3.</td></tr>
+  </table>
+  <h3>Limits of this test</h3>
+  <p>One student (me), 5 conversations, 44 turns, each run once. Luna only, apart from three short checks on 4.1-mini, so the memory and summary findings are the same on both (the window and the summary are in the code, not the model) but the other behaviours may differ on 4.1-mini. The web page, the Postgres history that production rehydrates from, and credits were not exercised.</p>
+</section>
+
+<section id="claims">
+  <h2><span class="n">11</span>What the portfolio page can claim</h2>
+  <div class="grid2">
+    <div class="card"><span class="tag">Backed by the numbers above</span>
+      <ul class="say">
+        <li>Hybrid search (meaning plus keywords, fused with Reciprocal Rank Fusion), scoped to the user's own documents.</li>
+        <li>The right page is in the top 5 results 98.6% of the time on 143 questions across 8 documents (up from 91.6%).</li>
+        <li>On 154 hand-graded questions, 97% of answers had the key facts right and cited a page that contained them 95 to 97% of the time.</li>
+        <li>The agent says so when the document does not cover a question (8 of 9 uncovered questions).</li>
+        <li>First word of the answer in about 3.7 s at the median on a single question with gpt-4.1-mini.</li>
+        <li>A document of 8 to 44 pages is searchable in 2 to 12 minutes.</li>
+        <li>It found and fixed its own failure modes: keyword crashes on formulas, empty results, a score cut-off no result could pass.</li>
+      </ul></div>
+    <div class="card"><span class="tag bad">Do not claim</span>
+      <ul class="say">
+        <li>That hybrid beats vector-only or keyword-only search: not measured on the final code.</li>
+        <li>That it "never hallucinates" or is "fully grounded": additions beyond the document were seen (B02, B04) and not graded systematically.</li>
+        <li>That the answer quality improved significantly: +4 questions of 145, p = 0.06 to 0.12.</li>
+        <li>That it answers equation-number questions, or scales to large libraries: exact cosine and the keyword over-fetch assume a modest number of blocks per user.</li>
+        <li>Thread titles, conversation memory or long-conversation summaries: all three are currently broken or very limited (sections 10 and 12).</li>
+        <li>That it holds a long conversation: it follows the last 2 to 3 turns and then forgets without saying so, and a form request breaks the thread.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="gaps">
+  <h2><span class="n">12</span>Known gaps</h2>
+  <ul>
+    <li><span class="tag bad">Bug</span> After the agent shows a form (question paper, learn session, upload) the thread fails on every later message with an OpenAI 400 error, on both models (section 10, finding 1).</li>
+    <li><span class="tag bad">Gap</span> The agent sees only the last 16 messages (about 3 turns) and its summary step fails (model 404), so it forgets the rest of a session and presents partial recaps as complete (findings 2 and 3).</li>
+    <li><span class="tag bad">Deadline</span> gpt-4.1-mini, the chat agent's model, shuts down on 14 January 2027. Check gpt-4o-mini, used for image captions in ingestion, as well.</li>
+    <li><span class="tag bad">Bug</span> Thread titles always read "New chat" and conversation summarising fails: the small model behind both (<code>llama3.1-8b</code> on Cerebras) no longer exists. Pointing it at a live model is a one-line change.</li>
+    <li><span class="tag warn">Quality</span> Blocks are whole sections (up to about 9,000 characters). A few hub blocks (exercise pages) are cited for unrelated questions; only 43 to 44% of the sources under an answer are on a page that holds the answer. Smaller blocks need a re-ingest.</li>
+    <li><span class="tag warn">Quality</span> OCR drops equation numbers. The citation chip shows the upload file name with a timestamp prefix, and citation titles can read "[CONTEXT] ...".</li>
+    <li><span class="tag warn">Limit</span> The prompt lists at most 10 of the user's documents.</li>
+    <li><span class="tag blue">State</span> The retrieval and prompt fixes are in the worktree and copied into the API container, but the running API process still has the old code loaded until it is restarted. Nothing is committed.</li>
+    <li><span class="tag blue">State</span> The OpenAI account is out of credits, so chat and embeddings fail until it is topped up.</li>
+  </ul>
+</section>
+
+<section id="files">
+  <h2><span class="n">13</span>Where the code is</h2>
+  <table>
+    <tr><th>Part</th><th>File</th></tr>
+    <tr><td>Chat page, stream hook, citations</td><td><code>nextjs/app/workspace/chat/page.tsx</code>, <code>nextjs/hooks/useChatStream.ts</code>, <code>nextjs/components/Chat.tsx</code>, <code>MarkdownContent.tsx</code>, <code>copilot/PdfViewer.tsx</code></td></tr>
+    <tr><td>Next.js proxy</td><td><code>nextjs/app/api/chat/stream/route.ts</code></td></tr>
+    <tr><td>Streaming endpoint, threads</td><td><code>python/api.py</code> (<code>/chat/stream</code>, <code>/chat/threads</code>), <code>services/chat_thread_service.py</code></td></tr>
+    <tr><td>Agent graph and prompt</td><td><code>python/agents/chat_agent.py</code></td></tr>
+    <tr><td>Tools</td><td><code>python/agents/chat_tools.py</code></td></tr>
+    <tr><td>Retrieval</td><td><code>python/retrieval.py</code> (tests: <code>tests/modules/test_retrieval_fusion.py</code>)</td></tr>
+    <tr><td>Ingestion</td><td><code>python/ingestion_workflow.py</code>, <code>tasks/ingestion.py</code>, <code>lib/vlm_ocr.py</code></td></tr>
+    <tr><td>Decisions and history</td><td><code>docs/decisions/0019</code>, <code>0020</code>; <code>docs/evolution/03-chat-rag.md</code></td></tr>
+    <tr><td>Evaluation (local, not committed)</td><td><code>chat_quality/REPORT.md</code>, <code>questions_v2.json</code>, <code>results/manual_grades.json</code></td></tr>
+  </table>
+</section>
+
+</main>
+<footer>Numbers: 154 questions on 8 documents, run 25 November 2026 on the local Docker stack with cloud Neo4j and Supabase. Graded by hand. Cost of the evaluation itself: roughly $5 to $10 of OpenAI usage (estimate).</footer>
+</body>
+</html>

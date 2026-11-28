@@ -114,6 +114,16 @@ async def initialize_chat_graph():
     """Initialize chat graph on startup (within async context)."""
     get_chat_graph()  # Lazy init with AsyncRedisSaver
     print("✅ Chat graph initialized")
+    # Warm the Neo4j connection so the first search after start-up is not 5 to 10 s slower than
+    # the rest (the latency lab's first question: 5.5 s search vs 0.7 to 2.2 s warm). Best effort.
+    async def _warm():
+        try:
+            from ingestion_workflow import get_neo4j_driver
+            await asyncio.to_thread(lambda: get_neo4j_driver().verify_connectivity())
+            print("✅ Neo4j connection warmed")
+        except Exception as e:
+            print(f"⚠️ Neo4j warm-up skipped: {e}")
+    asyncio.create_task(_warm())
 
 # Middleware for auth on /chat/ endpoints
 @app.middleware("http")
@@ -2441,6 +2451,7 @@ class ChatStreamRequest(BaseModel):
     message: str
     thread_id: Optional[str] = None  # Resume an existing thread
     doc_id: Optional[str] = None     # Used only when creating a new thread
+    quote: Optional[dict] = None     # Highlight-and-ask: {messageId, role, text}
 
 
 @app.post("/chat/stream")
@@ -2449,8 +2460,7 @@ async def chat_stream(request: Request):
     if absent, a new ChatThread row is created. Postgres is source of truth;
     Redis (LangGraph checkpointer) is a 24h TTL cache rehydrated on miss."""
     from services import chat_thread_service as cts
-    from agents.chat_agent import generate_thread_title
-    from langgraph.checkpoint.redis.aio import AsyncRedisSaver
+    from services import chat_turn
 
     user = getattr(request.state, "user", None)
     if not user:
@@ -2460,11 +2470,16 @@ async def chat_stream(request: Request):
     message = body.get("message", "")
     requested_thread_id = body.get("thread_id")
     doc_id = body.get("doc_id")
+    quote = chat_turn.clean_quote(body.get("quote"))
 
     if not message:
         return JSONResponse(status_code=400, content={"error": "message is required"})
 
     user_id = user.get("sub")
+
+    # The credit check (a Supabase read) runs while the thread is looked up, not after it.
+    from credits import check_chat_messages
+    credits_task = asyncio.create_task(asyncio.to_thread(check_chat_messages, user_id))
 
     # Resolve thread row — create one on the fly if missing.
     if requested_thread_id:
@@ -2482,45 +2497,35 @@ async def chat_stream(request: Request):
     config = {
         "configurable": {
             "thread_id": lg_thread_id,
+            "chat_thread_id": thread_pk,  # recall_history scopes "this_chat" by it
             "user_id": user_id,
             "doc_id": thread_doc_id,
         }
     }
+    try:
+        config["configurable"]["credits_precheck"] = await credits_task
+    except Exception as e:
+        print(f"⚠️ credit pre-check failed, the graph will check again: {e}")
 
     print(f"\n{'='*60}")
     print(f"💬 Chat stream — thread={thread_pk} doc={thread_doc_id or 'none'} user={user_id}")
     print(f"   first_turn={is_first_turn} message={message[:50]!r}")
     print(f"{'='*60}\n")
 
-    # Construct user message with a stable id we can persist later.
-    user_msg = HumanMessage(content=message, id=str(uuid.uuid4()))
+    # The user's message with a stable id (persisted later) and the optional highlighted quote.
+    user_msg = chat_turn.make_user_message(message, quote)
 
-    # Build the input dict — cold rehydrate if Redis evicted, else just the new msg.
-    # NOTE: The graph is compiled with its own checkpointer (AsyncRedisSaver). We
-    # check Redis directly to decide whether to seed the input with prior messages.
+    # If the previous reply's background work (memory, persistence) is still running on this
+    # thread, wait for it so this turn reads the finished checkpoint. Normally it is long done.
+    waited = await chat_turn.wait_for_previous_turn(thread_pk)
+    if waited > 0.05:
+        print(f"   ⏳ waited {waited:.2f}s for the previous turn's after-reply work")
+
+    # Cold rehydrate from Postgres if Redis evicted the checkpoint, else just the new message.
     chat_graph = get_chat_graph()
-    REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379")
-
-    needs_hydration = False
-    async with AsyncRedisSaver.from_conn_string(REDIS_URI) as probe:
-        cached = await probe.aget_tuple(config)
-        if cached is None or not cached.checkpoint:
-            # Redis evicted (or brand-new thread). Hydrate iff Postgres has rows.
-            if not is_first_turn or await cts.thread_has_messages(thread_pk):
-                needs_hydration = True
-
-    if needs_hydration:
-        rows = await cts.list_messages(thread_pk)
-        prior = [cts.row_to_base_message(r) for r in rows]
-        input_state = {
-            "messages": prior + [user_msg],
-            "conversation_summary": thread.get("summary") or "",
-            "summary_message_index": thread.get("summaryMessageIndex") or 0,
-            "working_context": thread.get("workingContext") or "",
-        }
-        print(f"   ↺ rehydrated {len(prior)} prior messages from Postgres")
-    else:
-        input_state = {"messages": [user_msg]}
+    input_state, n_prior = await chat_turn.build_input_state(config, thread, user_msg, is_first_turn)
+    if n_prior:
+        print(f"   ↺ rehydrated {n_prior} prior messages from Postgres")
 
     async def event_generator():
         emitted_tool_calls = set()
@@ -2562,53 +2567,10 @@ async def chat_stream(request: Request):
 
             yield f"data: {json.dumps({'type': 'done'})}\n\n"
 
-            # Persist the turn to Postgres (best-effort; doesn't affect the streamed reply).
-            try:
-                async with AsyncRedisSaver.from_conn_string(REDIS_URI) as cp:
-                    final = await cp.aget_tuple(config)
-                if final and final.checkpoint:
-                    cv = final.checkpoint.get("channel_values", {})
-                    all_msgs = cv.get("messages", [])
-
-                    # Find the last AIMessage with either text content OR tool_calls.
-                    # Tool-only turns (request_qp_form / request_upload_ui / request_learn_form)
-                    # emit content="" but still need to be persisted, otherwise the user
-                    # message and the form chip both vanish on reload.
-                    assistant_msg = None
-                    for m in reversed(all_msgs):
-                        if isinstance(m, AIMessage) and (m.content or getattr(m, "tool_calls", None)):
-                            assistant_msg = m
-                            break
-
-                    if assistant_msg is not None:
-                        await cts.persist_turn(
-                            thread_id=thread_pk,
-                            user_message=user_msg,
-                            assistant_message=assistant_msg,
-                            new_summary=cv.get("conversation_summary"),
-                            new_working_context=cv.get("working_context"),
-                            new_summary_message_index=cv.get("summary_message_index"),
-                            prev_summary=thread.get("summary"),
-                            prev_working_context=thread.get("workingContext"),
-                            prev_summary_message_index=thread.get("summaryMessageIndex"),
-                        )
-
-                        # Fire-and-forget title gen on the first turn — only if we actually
-                        # got a textual reply to summarise. Tool-only first turns keep
-                        # the placeholder title until the next textual exchange.
-                        if is_first_turn and assistant_msg.content:
-                            async def _title_task():
-                                try:
-                                    title = await generate_thread_title(message, assistant_msg.content)
-                                    await cts.update_thread_title(thread_pk, title)
-                                    print(f"   ✎ thread {thread_pk} titled: {title!r}")
-                                except Exception as e:
-                                    print(f"[title-gen task] {e}")
-                            asyncio.create_task(_title_task())
-            except Exception as e:
-                print(f"⚠️ persist_turn failed: {e}")
-                import traceback
-                traceback.print_exc()
+            # Credit deduction, thread-memory update, persistence (+ embedding, first-turn title)
+            # run in the background, so the stream closes now and the student can type again.
+            chat_turn.spawn_after_reply(chat_graph, config, thread, user_msg, is_first_turn=is_first_turn,
+                                        user_text=message, user_id=user_id)
 
             print(f"✅ Chat stream completed: thread={thread_pk}")
 
@@ -2722,6 +2684,7 @@ async def list_chat_thread_messages(thread_id: str, request: Request):
             "role": r["role"],
             "content": r["content"],
             **({"toolCalls": r["toolCalls"]} if r.get("toolCalls") else {}),
+            **({"quote": r["quote"]} if r.get("quote") else {}),
         }
         for r in rows
     ]

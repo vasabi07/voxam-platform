@@ -6,6 +6,14 @@ export interface Message {
   content: string
   toolCalls?: ToolCall[]
   isFromHistory?: boolean
+  quote?: Quote | null
+}
+
+/** Text the user highlighted in an earlier message and asked about (highlight-and-ask). */
+export interface Quote {
+  messageId: string
+  role: 'user' | 'assistant'
+  text: string
 }
 
 export interface ToolCall {
@@ -46,7 +54,8 @@ export function useChatStream(threadId: string | null, docId?: string) {
   const sendMessage = useCallback(
     async (
       content: string,
-      onThreadCreated?: (newThreadId: string) => void
+      onThreadCreated?: (newThreadId: string) => void,
+      quote?: Quote | null
     ) => {
       if (!content.trim() || isStreaming) return
 
@@ -56,6 +65,7 @@ export function useChatStream(threadId: string | null, docId?: string) {
         id: crypto.randomUUID(),
         role: 'user',
         content: content.trim(),
+        quote: quote || null,
       }
       setMessages((prev) => [...prev, userMsg])
 
@@ -78,6 +88,7 @@ export function useChatStream(threadId: string | null, docId?: string) {
             message: content.trim(),
             thread_id: threadId,
             doc_id: docId,
+            ...(quote ? { quote } : {}),
           }),
         })
 
@@ -165,7 +176,7 @@ export function useChatStream(threadId: string | null, docId?: string) {
       const res = await fetch(`/api/chat/threads/${encodeURIComponent(threadId)}/messages`)
       const data = await res.json()
       const list = data.messages as
-        | { id: string; role: string; content: string; toolCalls?: ToolCall[] }[]
+        | { id: string; role: string; content: string; toolCalls?: ToolCall[]; quote?: Quote }[]
         | undefined
 
       if (list?.length) {
@@ -175,6 +186,7 @@ export function useChatStream(threadId: string | null, docId?: string) {
             role: m.role as 'user' | 'assistant',
             content: m.content,
             toolCalls: m.toolCalls || [],
+            quote: m.quote || null,
             isFromHistory: true,
           }))
         )

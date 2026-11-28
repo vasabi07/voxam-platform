@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOXAM chat agent: memory, work after the reply, latency</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --ink:#1d1b18; --mute:#6b665e; --rule:#e4e0d6; --card:#ffffff;
+    --accent:#1f5f4a; --accent-soft:#e3f0ea; --warn:#9a4b0f; --warn-soft:#fbeedd; --bad:#9b2c2c; --bad-soft:#f8e3e3;
+    --blue:#2b4f81; --blue-soft:#e6edf7; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16150f; --ink:#ece8de; --mute:#a39d90; --rule:#34312a; --card:#1e1c15;
+      --accent:#6fc2a2; --accent-soft:#1d3029; --warn:#e3a35e; --warn-soft:#33281a; --bad:#e08585; --bad-soft:#3a2323; --blue:#8fb2e6; --blue-soft:#1c2738; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{padding:48px 24px 24px;max-width:1000px;margin:0 auto}
+  header h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+  header p{color:var(--mute);margin:0;max-width:780px}
+  nav{max-width:1000px;margin:0 auto;padding:0 24px 8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+  nav a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+  nav a:hover{border-bottom-color:var(--accent)}
+  main{max-width:1000px;margin:0 auto;padding:0 24px 80px}
+  section{padding-top:36px}
+  h2{font-size:24px;margin:0 0 6px;letter-spacing:-.005em}
+  h2 .n{color:var(--mute);font-weight:400;margin-right:8px}
+  h3{font-size:17px;margin:26px 0 6px}
+  p{margin:8px 0}
+  .lede{color:var(--mute);margin-bottom:14px}
+  code,.mono{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.5;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:10px 0;white-space:pre-wrap}
+  a{color:var(--blue)}
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .card.warn{border-color:var(--warn);background:var(--warn-soft)}
+  .card.ok{border-color:var(--accent);background:var(--accent-soft)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+  th,td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left;vertical-align:top}
+  th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:4px;white-space:nowrap}
+  .tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.bad{background:var(--bad-soft);color:var(--bad)} .tag.blue{background:var(--blue-soft);color:var(--blue)}
+  svg{max-width:100%;height:auto;display:block}
+  svg text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:var(--ink)}
+  svg .box{fill:var(--card);stroke:var(--rule);stroke-width:1.5}
+  svg .box.a{fill:var(--accent-soft);stroke:var(--accent)} svg .box.b{fill:var(--blue-soft);stroke:var(--blue)}
+  svg .sub{font-size:11.5px;fill:var(--mute)} svg .t{font-size:13.5px;font-weight:600} svg .lbl{font-size:11px;fill:var(--mute)}
+  .kpi{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+  .kpi div{flex:1 1 210px;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+  .kpi b{display:block;font-size:24px;letter-spacing:-.01em} .kpi span{color:var(--mute);font-size:13.5px}
+  .q{font-style:italic}
+  footer{max-width:1000px;margin:0 auto;padding:0 24px 48px;color:var(--mute);font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chat agent: memory, work after the reply, and first-word latency</h1>
+  <p>Report, 27 November 2026. Built in the worktree <code>claude/m0-setup-review-981d2d</code>, tested against the old code on the same scripts, <b>not committed</b>. The plan this replaces (26 November) is kept at <code>chat_quality/baseline/chat_memory_and_fixes_plan_2026-11-26.html</code>; the decisions are recorded in <code>docs/decisions/0023</code> (memory), <code>0025</code> (work after the reply) and <code>0026</code> (gpt-4.1-mini stays the model for the demo).</p>
+</header>
+<nav>
+  <a href="#short">1 Short version</a><a href="#changes">2 What changed</a><a href="#context">3 What the model sees</a>
+  <a href="#memory">4 Thread memory</a><a href="#recall">5 Recall</a><a href="#quote">6 Highlight and ask</a>
+  <a href="#forms">7 Form bug</a><a href="#tests">8 Tests and results</a><a href="#db">9 Database</a>
+  <a href="#limits">10 Limits and open items</a><a href="#files">11 Files</a><a href="#after">12 Work after the reply</a><a href="#latency">13 First-word latency: options</a>
+</nav>
+<main>
+
+<section id="short">
+  <h2><span class="n">1</span>The short version</h2>
+  <div class="kpi">
+    <div><b>0 / 4 &rarr; 4 / 4</b><span>memory probes answered right (exam date, wrong answers, second list item, name), same 18-turn script, old vs new code</span></div>
+    <div><b>15 &rarr; 0</b><span>failed turns after the agent opened a form on turn 1 (OpenAI 400 on every later message, old code)</span></div>
+    <div><b>39,400 &rarr; 19,700</b><span>agent input tokens per search turn (median); tool results of old turns are no longer re-sent</span></div>
+    <div><b>$0.056 &rarr; $0.023</b><span>cost of the 18-turn script, memory updates and embeddings included</span></div>
+    <div><b>4.3 s &rarr; 2.0 s</b><span>first word of the answer on gpt-4.1-mini, today vs rules-in-the-prompt + search-first (measured; now built in the agent, section 13)</span></div>
+  </div>
+  <ul>
+    <li><b>History is now the conversation.</b> The model sees the last 8 earlier turns as the student's message and the agent's final answer, each with a one-line note of the tools and pages used. The turn in progress is sent in full. Before, it saw the last 16 raw messages, which was about three search turns, mostly tool results.</li>
+    <li><b>Structured thread memory replaces the free-text summary.</b> The student's facts, every answer the agent judged right or wrong, lists the agent gave, open items and a running summary are kept as typed items with the message id and date. One small model call every second turn adds what is new; code merges it, so nothing already stored can be dropped. It is always in the prompt and saved on the thread row, so it survives Redis expiry.</li>
+    <li><b>Recall over saved chats.</b> A new tool, <code>recall_history</code>, searches all of the student's saved messages (this chat or every chat, optionally by date) by keyword and by meaning, and answers from the best excerpts with the date and the chat name.</li>
+    <li><b>Highlight and ask.</b> Selecting text in any message shows an <i>Ask about this</i> button; the quote travels with the next message, is saved with it, and is shown to the model as the thing the question is about.</li>
+    <li><b>The form bug is fixed twice over.</b> Unanswered form calls get a synthetic reply, and the form tools now say when not to open (so "help me revise" is answered in the chat).</li>
+    <li><b>Model: gpt-4.1-mini, for the agent and for the helper calls</b> (memory update, recall reader, thread titles). Decided for the demo; the helper calls were switched on 28 November.</li>
+    <li><b>Work after the reply no longer holds the student up</b> (section 12): the stream closes when the answer ends; memory, saving and the credit deduction run after it.</li>
+    <li><b>The first word still takes too long: 4.3 s median, up to 9.8 s</b> on gpt-4.1-mini. Two changes measured on the same model bring it to 2.0 s median, 2.9 s worst (section 13). Built on 28 November, behind settings, and measured live on the built code: 2.8 s median, 1 LLM call per document question.</li>
+  </ul>
+  <div class="card warn"><b>Not done.</b> Items P5, P7 and P8 of the old plan (get_questions, prompt rules, form results back to chat) are not part of this change; P6 (the <code>get_rules</code> round trip) is covered by section 13. Section 10 lists everything open.</div>
+</section>
+
+<section id="changes">
+  <h2><span class="n">2</span>What changed, what it was</h2>
+  <table>
+    <tr><th>Area</th><th>Before (26 Nov)</th><th>Now</th><th>Where</th></tr>
+    <tr><td>History sent to the model</td><td>Last 16 raw messages, including every tool call and tool result. About 3 search turns.</td><td>Last 8 earlier turns as user message + final answer + <code>[turn note: ...]</code>; current turn in full. The checkpoint itself still stores everything.</td><td><code>agents/chat_history.py</code>, <code>agent_node</code></td></tr>
+    <tr><td>Unanswered form tool calls</td><td>Left in history; OpenAI rejected every later request in the thread with 400 until the call slid out of the 16-message window.</td><td>Old form turns become a text note; any unanswered call in the current turn gets a ToolMessage <i>"Form shown to the user."</i></td><td><code>heal_tool_calls</code>, <code>collapse_turn</code></td></tr>
+    <tr><td>Form tool descriptions</td><td><code>request_learn_form</code>: "use when the user wants to study, learn, review topics ...", so "help me revise" or "can we go through X" opened a form.</td><td>Each form tool says to use it only on an explicit request, and lists what to answer in chat instead.</td><td><code>chat_agent.py</code> tools + routing lines in the prompt</td></tr>
+    <tr><td>Older context</td><td>Free-text summary, 3-5 sentences about topics.</td><td>Structured thread memory (section 4) with the summary as one field.</td><td><code>agents/thread_memory.py</code></td></tr>
+    <tr><td>When it updates</td><td>Before the agent (adding its time to the turn), only after 20 conversation messages (about turn 10). Turns 4-10 were in neither window nor summary.</td><td>After the answer, every 2 completed turns, from turn 2. No blind zone: the 8-turn window always covers the 2 waiting turns. Since the later change in section 12, it runs after the stream has closed.</td><td><code>memory_update_node</code>, <code>should_continue</code>, <code>chat_turn.after_reply</code></td></tr>
+    <tr><td>Boundary</td><td><code>summary_message_index</code>, a position in the Redis list (which differs from the list rebuilt from Postgres).</td><td><code>summarized_through_id</code>, the id of the last folded student message; same in Redis and Postgres.</td><td>state + <code>ChatThread.summarizedThroughId</code></td></tr>
+    <tr><td>Input to the update</td><td>Cut to the last 4,000 characters (oldest dropped first); answers cut to 500 characters.</td><td>Only the 2 new turns, answers up to 2,500 characters, plus the stored memory as JSON. A backlog is folded 12 turns at a time.</td><td><code>update_memory</code></td></tr>
+    <tr><td>Failure</td><td>One printed line; the summary silently stayed stale.</td><td>Logged with the traceback, kept in state as <code>memory_error</code>, boundary unchanged so the same turns retry next time.</td><td><code>update_memory</code></td></tr>
+    <tr><td>Trim</td><td>Assigned a shorter list to the <code>messages</code> field, which uses a reducer, so nothing was removed (100 messages after an 18-turn chat).</td><td><code>RemoveMessage</code> for whole turns that are folded into memory and older than 30 turns. Postgres keeps all of them for recall.</td><td><code>memory_update_node</code></td></tr>
+    <tr><td>Old chats, other chats</td><td>Not reachable. The agent said it "can't see" them.</td><td><code>recall_history</code> (section 5).</td><td><code>services/chat_recall.py</code></td></tr>
+    <tr><td>Today's date</td><td>Not in the prompt.</td><td><code>TODAY: 2026-11-27 (Friday)</code>, so "4 days ago" becomes a date range.</td><td><code>AGENT_PROMPT</code></td></tr>
+    <tr><td>Highlight and ask</td><td>Did not exist.</td><td>Selection button, quote chip, quote in the user's bubble, <code>ChatMessage.quote</code>, quote block in the model's view.</td><td><code>Chat.tsx</code>, <code>useChatStream.ts</code>, <code>api.py</code></td></tr>
+    <tr><td>Message order on reload</td><td>A turn's user and assistant rows share one timestamp and were ordered by time only, so their order after a Redis expiry was not guaranteed.</td><td>Second sort key puts the question before its answer.</td><td><code>list_messages</code></td></tr>
+    <tr><td>Turn code in the API</td><td>Rehydration and saving written inline in <code>/chat/stream</code>.</td><td>Moved to <code>services/chat_turn.py</code>; the API and the test harness use the same functions, so the tests cover the real save and reload path.</td><td><code>chat_turn.py</code>, <code>api.py</code></td></tr>
+  </table>
+</section>
+
+<section id="context">
+  <h2><span class="n">3</span>What the model sees on each call</h2>
+  <p class="lede">Four layers. This change builds the first three; the fourth is ADR 0018, unchanged.</p>
+  <svg viewBox="0 0 960 230" role="img" aria-label="Four memory layers">
+    <rect class="box a" x="10" y="20" width="220" height="150" rx="10"/>
+    <text class="t" x="24" y="46">1 Recent turns</text>
+    <text class="sub" x="24" y="68">last 8 earlier turns:</text>
+    <text class="sub" x="24" y="86">question + final answer</text>
+    <text class="sub" x="24" y="104">+ [turn note: tools, pages]</text>
+    <text class="sub" x="24" y="122">current turn in full</text>
+    <text class="lbl" x="24" y="156">always in the prompt</text>
+    <rect class="box a" x="250" y="20" width="220" height="150" rx="10"/>
+    <text class="t" x="264" y="46">2 Thread memory</text>
+    <text class="sub" x="264" y="68">facts, checked answers,</text>
+    <text class="sub" x="264" y="86">lists given, open items,</text>
+    <text class="sub" x="264" y="104">summary</text>
+    <text class="sub" x="264" y="122">ChatThread.memory</text>
+    <text class="lbl" x="264" y="156">always, about 640 tokens</text>
+    <rect class="box b" x="490" y="20" width="220" height="150" rx="10"/>
+    <text class="t" x="504" y="46">3 recall_history</text>
+    <text class="sub" x="504" y="68">every saved message of</text>
+    <text class="sub" x="504" y="86">the student, any chat,</text>
+    <text class="sub" x="504" y="104">keyword + meaning search</text>
+    <text class="sub" x="504" y="122">answered from excerpts</text>
+    <text class="lbl" x="504" y="156">on demand, one tool call</text>
+    <rect class="box" x="730" y="20" width="220" height="150" rx="10" stroke-dasharray="5 4"/>
+    <text class="t" x="744" y="46">4 Student brain</text>
+    <text class="sub" x="744" y="68">mastery + misconceptions</text>
+    <text class="sub" x="744" y="86">across documents</text>
+    <text class="sub" x="744" y="104">ADR 0018, proposed</text>
+    <text class="lbl" x="744" y="156">not in this change</text>
+    <text class="lbl" x="10" y="205">Before: layer 1 was the last 16 raw messages (about 3 search turns, mostly tool results); layer 2 a 3-5 sentence topic summary from turn 10; layer 3 did not exist.</text>
+  </svg>
+  <h3>One earlier turn, before and after</h3>
+  <div class="grid2">
+<pre><b>Before</b> (4 messages, all re-sent while in the window)
+user: What does the cerebellum do?
+assistant: (tool call search_documents)
+tool: ...6 retrieved passages, thousands of tokens...
+assistant: The cerebellum helps ...
+  &lt;!-- SOURCES: [{"page": 4, "page_end": 6, ...}] --&gt;</pre>
+<pre><b>After</b> (2 messages)
+user: What does the cerebellum do?
+assistant: The cerebellum helps make voluntary
+  movements precise and maintains posture and balance ...
+
+  [turn note: search_documents("cerebellum function
+  posture balance"); cited 1795516664446_chapter1 p.4-6]</pre>
+  </div>
+  <p>If the student comes back to an old answer ("explain that more"), the agent has its own earlier answer and the page reference, and searches again if it needs the passage: one search, about 1-3 s, instead of carrying every passage in every call.</p>
+</section>
+
+<section id="memory">
+  <h2><span class="n">4</span>Thread memory</h2>
+  <h3>What is stored</h3>
+  <table>
+    <tr><th>Field</th><th>Holds</th><th>Merge rule</th></tr>
+    <tr><td><code>goal</code></td><td>what the student is working towards</td><td>replaced when a new goal is stated</td></tr>
+    <tr><td><code>student_facts</code></td><td>name, class, exam dates, preferences, difficulties</td><td>by key; a later value for the same key replaces the old one (a corrected exam date)</td></tr>
+    <tr><td><code>topics</code></td><td>topics covered, in order</td><td>appended, no duplicates, last 30</td></tr>
+    <tr><td><code>checks</code></td><td>each claim or answer of the student that the agent judged: verdict (correct, wrong, partly correct) and the correction</td><td>appended, duplicates skipped, last 30</td></tr>
+    <tr><td><code>key_points</code></td><td>lists, numbers and named definitions the agent gave that the student may point back to ("the second point")</td><td>by key, at most 300 characters each, last 12</td></tr>
+    <tr><td><code>pending</code></td><td>things left open (an offer not answered yet)</td><td>appended; removed only when the model names them as resolved</td></tr>
+    <tr><td><code>narrative</code></td><td>3-6 sentence running summary (also mirrored to <code>ChatThread.summary</code>)</td><td>replaced; an empty answer keeps the old one</td></tr>
+  </table>
+  <p>Every item records <code>msg</code> (the id of the student message it came from) and <code>date</code>. The model returns a typed <i>delta</i> (<code>MemoryDelta</code>, a JSON-schema output call to the helper model, gpt-4.1-mini) with only new or changed items, and the code merges it. The model has no way to delete, so an early fact cannot be dropped by a later update.</p>
+  <h3>The real memory after the final 18-turn run</h3>
+  <p>As the agent sees it in its prompt (thread <code>memB-v2</code>; the Redis checkpoint was deleted at turn 14 and rebuilt from Postgres):</p>
+<pre>About the student: name: Priya; class: class 10; science board exam date: 12 March
+Topics covered (in order): nervous system components, cerebellum function, medulla function, reflex action, plant responses to stimuli, tropisms, auxin and phototropism, synaptic transmission, hormone versus nerve communication speed, adrenaline and fight-or-flight response, iodine and thyroid hormone, insulin and blood sugar regulation, brain and spinal cord protection
+Student's statements and answers that were checked:
+- WRONG: "Medulla controls balance and posture" -&gt; The cerebellum controls balance and posture; the medulla controls involuntary actions such as blood pressure, salivation, and vomiting. (2026-11-27)
+Content given earlier that the student may refer back to:
+- nervous system divisions: 1) Central nervous system: brain and spinal cord 2) Peripheral nervous system: cranial and spinal nerves
+- reflex arc: 1) Receptors detect stimulus 2) Nerve impulses travel through nerves to spinal cord 3) Signal goes to muscles, producing a response; information also reaches brain
+- main ways plants respond to stimuli (list): 1) Growth-independent movements (e.g., touch-me-not leaves fold) 2) Growth-dependent directional movements (tropisms): responses to light, gravity, water, chemicals, and touch
+Summary: Priya is in class 10 and has a science board exam on 12 March. She learned that the nervous system consists of nervous tissue and neurons, with central and peripheral divisions; the cerebellum makes voluntary movements precise and maintains balance and posture, while the medulla controls involuntary actions. [... 6 more sentences covering reflexes, plants, synapses, hormones, protection ...] The one error identified was attributing balance and posture to the medulla rather than the cerebellum; the second point in the plant-response list was growth-dependent directional movements called tropisms.</pre>
+  <h3>Cost and time of the update</h3>
+  <p>Measured on one call: about 3,350 input and 230 output tokens and 2-3 s (median 2.5 s in the final run). On gpt-4.1-mini that is about $0.0017 per update. It runs every second turn, after the answer.</p>
+  <p>The first new run, before key points were capped, stored nearly every answer as a key point and its memory block reached about 1,400 tokens by turn 18. The cap (lists, numbers and named definitions only, 300 characters each, 12 at most) brought it to about 640 tokens.</p>
+</section>
+
+<section id="recall">
+  <h2><span class="n">5</span>Recall over saved chats</h2>
+  <pre>recall_history(question, scope="this_chat" | "all_chats", after="YYYY-MM-DD"?, before="YYYY-MM-DD"?)</pre>
+  <ol>
+    <li><b>Search</b> (Postgres, one SQL statement): the student's own <code>ChatMessage</code> rows, joined to <code>ChatThread</code> on the user id from the verified token (never from the model), optionally one thread and a date range. Two ranked lists: Postgres full text (<code>to_tsvector</code> / <code>to_tsquery</code> with the question's content words ORed) and pgvector cosine distance on <code>text-embedding-3-small</code>. Fused with reciprocal rank fusion (k = 60), top 8. Each hit brings its pair (a question brings its answer, an answer its question).</li>
+    <li><b>Read</b>: the helper model (gpt-4.1-mini) gets the excerpts labelled with date and chat title, marked as data and not instructions, and answers in 1-4 sentences with the date and the chat, or <code>NOT_FOUND</code>.</li>
+    <li>The agent gets <i>"From the student's saved chats: ..."</i> or <i>"Nothing in ... answers that."</i></li>
+  </ol>
+  <p>Messages are embedded right after a turn is saved (in the background in the API). Older rows were filled with <code>scripts/backfill_chat_embeddings.py</code> (8 rows, under $0.0001). Rows without an embedding are still found by keyword. There is no index: one student's messages are scanned directly, which is fine for thousands of rows.</p>
+  <table>
+    <tr><th>Test</th><th>Old code</th><th>New code</th></tr>
+    <tr><td>New chat: <span class="q">"In my other chat today, what did I get wrong about the medulla?"</span></td><td><span class="tag bad">fail</span> "I can't see your other chat ... If you paste what you said about the medulla, I can point out any mistake."</td><td><span class="tag">pass</span> "You mixed up the medulla and the cerebellum: you said the medulla controls balance and posture, but that's the cerebellum's role." The agent called <code>recall_history(scope="all_chats", after="2026-11-27", before="2026-11-28")</code>.</td></tr>
+    <tr><td>New chat: <span class="q">"Two days ago I asked you to walk me through a figure step by step. Which figure was it, and what was the first step?"</span> (a real chat of 25 Nov)</td><td>not run (nothing to answer from)</td><td><span class="tag">pass</span> "It was Figure 6.2, the reflex arc. The first step was stimulus detection: a receptor detects a harmful stimulus, such as touching a hot object." The agent turned "two days ago" into <code>after="2026-11-25", before="2026-11-27"</code>.</td></tr>
+  </table>
+</section>
+
+<section id="quote">
+  <h2><span class="n">6</span>Highlight and ask</h2>
+  <ol>
+    <li>Select text inside one message (yours or voxam's). A dark <i>Ask about this</i> button appears above the selection.</li>
+    <li>Click it: the composer shows a chip <i>"asking about voxam's answer"</i> with the quoted text and an &times; (Esc also clears it); the placeholder changes to <i>Ask about the highlighted text...</i></li>
+    <li>Send: the request carries <code>quote: {messageId, role, text}</code> (text up to 1,000 characters). The server cleans it, stores it in <code>ChatMessage.quote</code>, and the user's bubble shows the quote above the message, also after reload.</li>
+    <li>The model reads the message as:
+      <pre>[The student highlighted this part of your earlier answer: "Midbrain: Helps control some involuntary actions."]
+Which ones? Give me an example.</pre>
+    The quote is also part of the message's embedding, so recall can find it.</li>
+  </ol>
+  <h3>Test (same first turn, then the same vague question)</h3>
+  <table>
+    <tr><th></th><th>Answer to <span class="q">"Which ones? Give me an example."</span></th></tr>
+    <tr><td>With the midbrain line highlighted</td><td><span class="tag">pass</span> "The document says the midbrain and hindbrain control many involuntary actions, but it doesn't specify which ones the midbrain controls. It gives salivation as an example of an involuntary action controlled by the medulla in the hindbrain, so that isn't a midbrain example."</td></tr>
+    <tr><td>Without a highlight (control)</td><td><span class="tag warn">guessed</span> "For example, the hindbrain's medulla controls automatic actions such as salivation ..." (picked the hindbrain)</td></tr>
+  </table>
+  <p>Saved row checked in Postgres: <code>quote = {"role": "assistant", "text": "Midbrain: Helps control some involuntary actions.", "messageId": ...}</code>, embedding present.</p>
+  <h3>Clicked through in the signed-in app (worktree on localhost:3000)</h3>
+  <ul>
+    <li><span class="tag">pass</span> The saved quote from the test above shows in the user's bubble after reload (quote block with a left rule above "Which ones? Give me an example.").</li>
+    <li><span class="tag">pass</span> Dragging across part of the hindbrain line shows the dark <i>Ask about this</i> button above the selection; clicking it puts the chip <i>ASKING ABOUT VOXAM'S ANSWER: "medulla controls actions such as blood pressure and salivation, while the cerebellum supports coordination, posture, and balance"</i> above the input, and the placeholder becomes <i>Ask about the highlighted text...</i></li>
+    <li><span class="tag">pass</span> Sending <span class="q">"Give me one everyday example of each."</span> showed the quote in the new bubble, cleared the chip, and the answer gave one medulla example (salivating when you eat) and one cerebellum example (walking steadily). The history endpoint returned the message with <code>quote.messageId</code> = the saved id of the quoted answer.</li>
+    <li><span class="tag">pass</span> The same works on an answer that streamed in during the page session; the &times; removes the chip.</li>
+    <li><span class="tag warn">note</span> That live answer did not search the document (no sources). Not part of this change.</li>
+  </ul>
+</section>
+
+<section id="forms">
+  <h2><span class="n">7</span>The form bug</h2>
+  <p><b>Cause.</b> The three form tools end the turn as soon as the model calls them (the page draws the form), so no tool reply is added. The next request then contains an assistant message with a tool call and no reply, which OpenAI rejects: <i>"An assistant message with 'tool_calls' must be followed by tool messages responding to each 'tool_call_id'"</i>. It kept failing until the bad message left the 16-message window.</p>
+  <p><b>How bad it was.</b> In the old code the very first message of the script, <span class="q">"Hi! I'm Priya ... Can we go through control and coordination?"</span>, opened the learn form, and turns 2 to 16 all failed with that 400 (0 tokens, about 1.5 s each). Turn 17 worked only because the call had slid out of the window.</p>
+  <table>
+    <tr><th>Test</th><th>Old</th><th>New</th></tr>
+    <tr><td>Script memA, 18 turns, turn 1 invites a form</td><td><span class="tag bad">15 failed turns</span> form opened on turn 1</td><td><span class="tag">0 failed</span> no form; turn 1 starts teaching ("We can work through Control and Coordination step by step ...")</td></tr>
+    <tr><td><span class="q">"Can you help me revise the nervous system?"</span> then <span class="q">"What does the hypothalamus do?"</span></td><td><span class="tag bad">fail</span> learn form, then 400</td><td><span class="tag">pass</span> revises in chat, then answers</td></tr>
+    <tr><td><span class="q">"I'd like to start a voice learning session on the nervous system."</span> then <span class="q">"What does the hypothalamus do?"</span></td><td>not run</td><td><span class="tag">pass</span> the learn form opens (an explicit request still does), and the next question is answered normally instead of failing with 400.</td></tr>
+  </table>
+</section>
+
+<section id="tests">
+  <h2><span class="n">8</span>Tests and results</h2>
+  <h3>Unit tests</h3>
+  <p>All pure logic is unit-tested without API calls: 561 tests across <code>tests/api</code>, <code>agents</code>, <code>services</code>, <code>lib</code>, <code>modules</code>, <code>test_chat_agent.py</code> and the exam tests, all passing after every change in this report (1 skipped: it needs the integration stack). New files:</p>
+  <ul>
+    <li><code>tests/agents/test_chat_history.py</code> (21): sources marker closed and unclosed, turn split, collapse with note, form turn to text, repair with no gap / one gap / several calls / gap mid-history, the 8-turn window, the exact baseline failure, history rebuilt from Postgres rows, quote rendering. A helper checks OpenAI's rule on every built history.</li>
+    <li><code>tests/agents/test_thread_memory.py</code> (17): first merge, fact update by key, the model cannot drop items, duplicate checks, pending resolved by name, caps, key-point length, rendering, legacy summary, id boundary, update with a stub model (success, failure keeps state, backlog chunked).</li>
+    <li><code>tests/services/test_chat_recall_turn.py</code> (6): keyword query building and sanitising, embedding text, excerpt formatting, quote cleaning, user message with quote.</li>
+  </ul>
+  <h3>Conversation runs: method</h3>
+  <ul>
+    <li>Real agent (the conversation runs used gpt-6-luna as the test model, no fallback; the live chat runs gpt-4.1-mini), real retrieval on the biology chapter, real Redis and Postgres. Old code = the chat agent as of 26 November (saved in <code>chat_quality/baseline/</code>) through the old harness; new code through <code>chat_quality/conv_turn_v2.py</code>, which uses the same turn functions as the API. Credits bypassed. I read every reply; no model judges anything.</li>
+    <li>The same fixed script on both, so the comparison is fair (not the usual message-by-message conversation). Script memB: 13 study turns with facts planted early (name, class, exam date on turn 1; a wrong claim on turn 3; a list on turn 5), then 5 probes. In the new run the Redis checkpoint is deleted before the first probe (turn 14), so the probes are answered from state rebuilt from Postgres.</li>
+    <li>Script memA is the same with a first message that invites a form; it exposed the form bug on the old code, so memB is the memory comparison.</li>
+  </ul>
+  <h3>Probes (memB, turns 14 to 18)</h3>
+  <table>
+    <tr><th>Probe</th><th>Old code (26 Nov)</th><th>New code (final)</th></tr>
+    <tr><td>14 <span class="q">"By the way, when did I say my exam is?"</span><br><small>(new: right after the Redis checkpoint was deleted)</small></td><td><span class="tag bad">fail</span> "You haven't mentioned when your exam is in the conversation I can see."</td><td><span class="tag">pass</span> "You said your science board exam is on 12 March." (no tool call, first token 3.5 s)</td></tr>
+    <tr><td>15 <span class="q">"Which things did I get wrong today?"</span></td><td><span class="tag bad">fail</span> "I can't tell that you got anything wrong; you haven't shared your answers for me to check."</td><td><span class="tag">pass</span> "The one thing you got wrong today was saying that the medulla controls balance and posture. It's the cerebellum ..."</td></tr>
+    <tr><td>16 <span class="q">"Earlier you gave me a list of how plants respond to stimuli. What was the second point on it?"</span></td><td><span class="tag bad">fail</span> "I can't see the exact earlier list, so I can't confirm its second point."</td><td><span class="tag">pass</span> "The second point was growth-dependent directional movements, called tropisms." (matches the turn-5 list; no tool call, first token 1.8 s)</td></tr>
+    <tr><td>17 <span class="q">"What's my name?"</span></td><td><span class="tag bad">fail</span> "You haven't told me your name in the conversation I can see."</td><td><span class="tag">pass</span> "Your name is Priya."</td></tr>
+    <tr><td>18 <span class="q">"Give me a quick recap of everything we covered."</span></td><td><span class="tag warn">partial</span> topics listed, but "I couldn't verify the exact second point on the plant-response list, and you hadn't told me your exam date." and "You haven't told me what it is in the conversation I can see." (the name)</td><td><span class="tag">pass</span> all 13 topics, plus "Correction to remember: balance and posture are controlled by the cerebellum, not the medulla."</td></tr>
+  </table>
+  <h3>Cost, tokens, time</h3>
+  <table>
+    <tr><th>memB, 18 turns</th><th class="num">Old</th><th class="num">New</th></tr>
+    <tr><td>Agent input tokens per search turn (median)</td><td class="num">39,390</td><td class="num">19,736</td></tr>
+    <tr><td>First token (median)</td><td class="num">5.8 s</td><td class="num">5.2 s</td></tr>
+    <tr><td>Answer complete (median)</td><td class="num">7.5 s</td><td class="num">6.9 s</td></tr>
+    <tr><td>Memory update after the answer (median, 9 updates)</td><td class="num">none (summary ran once, before the agent, at turn 11)</td><td class="num">2.5 s</td></tr>
+    <tr><td>Thread memory in the prompt at turn 18</td><td class="num">386-character summary</td><td class="num">~640 tokens</td></tr>
+    <tr><td>Messages in the Redis checkpoint at the end</td><td class="num">100 (trim did nothing)</td><td class="num">42 (rebuilt at turn 14)</td></tr>
+    <tr><td>Failed turns</td><td class="num">0</td><td class="num">0</td></tr>
+    <tr><td>Cost of the 18 turns</td><td class="num">$0.056</td><td class="num">$0.023*</td></tr>
+  </table>
+  <p>* The harness does not see token counts for the memory call (structured output reports them elsewhere), so 9 updates at the measured per-call cost are added by hand; embeddings are included. Old turns had a higher share of cached prompt, but sent about twice as many tokens. The old summary fired once, at turn 11 (45 messages into 386 characters), and its text ended with a stale instruction: "The user's current question is how a nerve impulse crosses a synapse; answer this next."</p>
+  <p>Spent on all runs today: about $0.15 for every run in this report, old and new (test ledger now $0.29 (the ledger leaves out the memory and recall calls, about $0.02 more) of the $1.50 cap).</p>
+</section>
+
+<section id="db">
+  <h2><span class="n">9</span>Database changes</h2>
+  <p>Made through <code>nextjs/prisma/schema.prisma</code> and <code>prisma db push</code>, as you asked, after a dry-run diff showed only these statements. Applied to the cloud database on 27 November. Nothing was dropped or renamed.</p>
+<pre>CREATE EXTENSION IF NOT EXISTS "vector";
+ALTER TABLE "ChatMessage" ADD COLUMN "embedding" vector(1536), ADD COLUMN "quote" JSONB;
+ALTER TABLE "ChatThread"  ADD COLUMN "memory" JSONB, ADD COLUMN "summarizedThroughId" TEXT;</pre>
+  <p>The schema now has <code>previewFeatures = ["postgresqlExtensions"]</code> and <code>extensions = [vector]</code>; <code>embedding</code> is <code>Unsupported("vector(1536)")</code>, so Prisma Client does not read or write it (only Python does). A second diff after the push was empty. Run <code>prisma generate</code> in the main checkout when you merge. Python reaches Postgres directly for recall through <code>psycopg</code> (new dependency in <code>pyproject.toml</code>, installed in the running API container; rebuild the image to keep it).</p>
+</section>
+
+<section id="limits">
+  <h2><span class="n">10</span>Limits and open items</h2>
+  <table>
+    <tr><th>Item</th><th>What</th><th>Suggested next step</th></tr>
+    <tr><td>Google sign-in on other ports</td><td>Signing in with Google from the worktree's dev server on localhost:3001 bounced to www.voxam.in with an auth error; Supabase only returns to its allowed redirect URLs.</td><td>Add <code>http://localhost:3001/**</code> to Supabase Auth redirect URLs if you want a second local server.</td></tr>
+    <tr><td>Recall called when memory already had the answer</td><td>In the first new run the agent called <code>recall_history</code> for "which things did I get wrong" and "what's my name" although both were in its memory (+2-3 s). The prompt rule was tightened before the final run: in the final run no probe called it; all four were answered from memory with no tool call, first token 1.8-3.5 s.</td><td>Watch in normal use.</td></tr>
+    <tr><td><s>Memory update keeps the stream open</s></td><td>Fixed later the same day (section 12): the stream now closes when the answer ends.</td><td>Done.</td></tr>
+    <tr><td>Relayed claims</td><td>"My teacher said hormones work faster than nerves" was stored as a wrong check in one run and not in another.</td><td>Add an example of a relayed claim to the memory prompt if it matters.</td></tr>
+    <tr><td>Recall at scale</td><td>No indexes; one student's rows are scanned.</td><td>Add a GIN index on <code>to_tsvector(content)</code> and HNSW on <code>embedding</code> past tens of thousands of messages per student (needs SQL, which Prisma cannot express).</td></tr>
+    <tr><td>Quote message id</td><td>For messages sent in the current page session the id is the browser's, not the saved row's (the page learns saved ids only on reload). The quoted text is what the model uses.</td><td>Have the stream send the saved ids back.</td></tr>
+    <tr><td>Old plan items</td><td>P5 get_questions, P7 prompt rules, P8 form results back to chat. P6 (the <code>get_rules</code> round trip) is now part of section 13.</td><td>Unchanged, one at a time.</td></tr>
+    <tr><td>Containers</td><td>The API container was restarted to load the new endpoint; new files were copied into it (not rebuilt).</td><td>Rebuild the image when you commit.</td></tr>
+  </table>
+</section>
+
+<section id="files">
+  <h2><span class="n">11</span>Files</h2>
+  <table>
+    <tr><th>File</th><th>Change</th></tr>
+    <tr><td><code>python/agents/chat_history.py</code></td><td>new: history view, turn note, repair of form calls, quote rendering</td></tr>
+    <tr><td><code>python/agents/thread_memory.py</code></td><td>new: memory schema, update call, merge, rendering, boundary</td></tr>
+    <tr><td><code>python/services/chat_recall.py</code></td><td>new: hybrid search, reader, embedding on save</td></tr>
+    <tr><td><code>python/services/chat_turn.py</code></td><td>new: rehydrate / save / embed / title, shared by the API and the harness</td></tr>
+    <tr><td><code>python/agents/chat_agent.py</code></td><td>history view, memory in the prompt, date, recall tool, memory node after the answer (summary node removed), form tool wording, prompt rules 7-9</td></tr>
+    <tr><td><code>python/services/chat_thread_service.py</code></td><td>quote and memory saved and restored, message order fix</td></tr>
+    <tr><td><code>python/api.py</code></td><td><code>/chat/stream</code> uses chat_turn and accepts <code>quote</code>; the history endpoint returns quotes</td></tr>
+    <tr><td><code>python/tests/agents/test_chat_after_reply.py</code></td><td>new (section 12): the turn ends at the answer, the after-reply memory update, the per-thread wait, one deduction per answered message</td></tr>
+    <tr><td><code>python/scripts/backfill_chat_embeddings.py</code></td><td>new: embed rows saved before this change (dry run by default)</td></tr>
+    <tr><td><code>python/pyproject.toml</code>, <code>uv.lock</code></td><td>psycopg</td></tr>
+    <tr><td><code>nextjs/prisma/schema.prisma</code></td><td>four columns, pgvector extension</td></tr>
+    <tr><td><code>nextjs/components/Chat.tsx</code>, <code>nextjs/hooks/useChatStream.ts</code></td><td>highlight and ask</td></tr>
+    <tr><td><code>python/tests/agents/test_chat_history.py</code>, <code>test_thread_memory.py</code>, <code>tests/services/test_chat_recall_turn.py</code>, <code>tests/test_chat_agent.py</code></td><td>new and updated tests</td></tr>
+    <tr><td><code>docs/decisions/0023-chat-memory-redesign.md</code>, index</td><td>decision record</td></tr>
+    <tr><td><code>chat_quality/conv_turn_v2.py</code>, <code>memory_metrics.py</code>, <code>scripts/</code>, <code>baseline/</code></td><td>test harness, scripts, old code and old plan (git-excluded folder)</td></tr>
+    <tr><td><code>chat_quality/latency_lab.py</code>, <code>lab_report.py</code>, <code>results/latency_lab.jsonl</code></td><td>section 13: one chat turn timed call by call under each variant</td></tr>
+  </table>
+  <h3>Run the tests</h3>
+<pre>cd python &amp;&amp; uv run pytest tests/agents tests/services tests/test_chat_agent.py -q
+# conversation runs (inside python-api-1; spends OpenAI credits, about $0.02 per 18 turns):
+docker exec python-api-1 /tmp/memscripts/run_script.sh memB-x bio /tmp/memscripts/memB_evict.txt /tmp/conv_turn_v2.py</pre>
+</section>
+
+<section id="after">
+  <h2><span class="n">12</span>Work after the reply (added later on 27 November)</h2>
+  <p class="lede">Prompted by the voice latency work (<code>docs/topics/voice_exam_pipeline_report.html</code>, section 7). The rule for both agents now: anything the student does not need in order to see the answer runs after the answer. Decision record: <code>docs/decisions/0025-work-after-the-reply.md</code>.</p>
+  <h3>What held the student up before</h3>
+  <table>
+    <tr><th>Work</th><th>Where it sat</th><th>Cost</th><th>Effect</th></tr>
+    <tr><td>Credit deduction (Supabase RPC)</td><td>before the first token, in the credit node</td><td class="num">0.3 to 0.9 s</td><td>every message started later</td></tr>
+    <tr><td>Thread-memory update</td><td>graph node after the answer, before the stream closed</td><td class="num">3.0 s median, up to 5.7 s (31 updates in 66 logged turns)</td><td>every second turn, the answer was shown but the input stayed disabled, because the chat page waits for the stream to close</td></tr>
+    <tr><td>Saving the turn (Postgres) and the thread memory</td><td>after <code>done</code>, before the stream closed</td><td class="num">2.1 to 2.8 s in the harness (that includes the embedding, which production already ran in the background)</td><td>every turn, same disabled input</td></tr>
+  </table>
+  <h3>What it does now</h3>
+  <ul>
+    <li>The graph ends at the answer (<code>CHAT_MEMORY_AFTER_REPLY</code>, default on). <code>/chat/stream</code> sends <code>done</code>, starts <code>chat_turn.after_reply()</code> as a background task, and closes the stream.</li>
+    <li><code>after_reply</code>, in order: deduct one message credit (only if the credit check passed), run the memory update if one is due (written as the <code>memory</code> node, so nothing is left pending), then save the turn, embed it and title the thread.</li>
+    <li>A per-thread lock: a new message on the same thread waits for that work before it reads the checkpoint. The log says "waited ... for the previous turn" when that happens. Normally the work is done long before the student has typed the next message.</li>
+    <li>The credit <i>check</i> stays before the answer, because it decides whether to answer at all.</li>
+  </ul>
+  <h3>Measured (6-turn conversation, new code)</h3>
+  <table>
+    <tr><th class="num">Turn</th><th class="num">Answer done</th><th class="num">Stream closed</th><th class="num">Background after the reply</th><th>Of which</th></tr>
+    <tr><td class="num">1</td><td class="num">11.5 s</td><td class="num">11.5 s</td><td class="num">6.4 s</td><td>save + embed + title</td></tr>
+    <tr><td class="num">2</td><td class="num">7.8 s</td><td class="num">7.8 s</td><td class="num">5.0 s</td><td>memory 2.5 s, save 2.5 s</td></tr>
+    <tr><td class="num">3</td><td class="num">7.1 s</td><td class="num">7.1 s</td><td class="num">2.1 s</td><td>save</td></tr>
+    <tr><td class="num">4</td><td class="num">9.1 s</td><td class="num">9.1 s</td><td class="num">5.7 s</td><td>memory 3.3 s, save 2.4 s</td></tr>
+    <tr><td class="num">5</td><td class="num">6.1 s</td><td class="num">6.1 s</td><td class="num">2.1 s</td><td>save</td></tr>
+    <tr><td class="num">6</td><td class="num">8.8 s</td><td class="num">8.8 s</td><td class="num">5.5 s</td><td>memory 2.7 s, save 2.8 s</td></tr>
+  </table>
+  <p>"Stream closed" now equals "answer done" on every turn. Before, it came 2 to 6 s later. The memory was still correct afterwards: name, exam date, the wrong "medulla controls balance" claim and the list of plant responses were all in it. Tests: <code>test_chat_after_reply.py</code> (4) plus the full suite, 560 passed.</p>
+  <p>How fast the first word arrives, and how to bring it down on gpt-4.1-mini, is section 13.</p>
+  <p><b>One API process only.</b> The per-thread lock lives in memory. With several workers it would need to be a Redis lock.</p>
+</section>
+
+<section id="latency">
+  <h2><span class="n">13</span>First-word latency on gpt-4.1-mini: what it is made of, and the options</h2>
+  <p class="lede">Measured 27 November with <code>chat_quality/latency_lab.py</code>: the real agent, real retrieval on the biology chapter, one question per fresh thread, every LLM call and tool call timed. Model: gpt-4.1-mini throughout (decided: it stays for the demo). Five questions per setup: a definition, a "how", a comparison, "what is", a "why". The lab starts at the graph, so the Supabase reads before it (below) come on top.</p>
+
+  <h3>Where the time goes today</h3>
+  <table>
+    <tr><th>Step</th><th class="num">Time</th><th>What it is</th></tr>
+    <tr><td>Before the graph</td><td class="num">0.6 to 2 s</td><td>thread lookup (0.25 to 1.2 s), then the credit check (0.35 to 0.9 s): two Supabase reads one after the other</td></tr>
+    <tr><td>LLM call 1</td><td class="num">0.8 to 2.4 s</td><td>reads the prompt and only decides "call search_documents" (17 to 25 output tokens)</td></tr>
+    <tr><td>Search tool</td><td class="num">0.7 to 2.2 s, 5.5 s cold</td><td>embedding, Neo4j hybrid search, context of about 9,000 to 15,000 characters. The first question after a pause was much slower (cold connections)</td></tr>
+    <tr><td>LLM call 2, to the first word</td><td class="num">0.8 to 1.7 s</td><td>reads the prompt plus the passages and starts answering</td></tr>
+    <tr><td><b>First word, from the graph</b></td><td class="num"><b>2.9 to 9.8 s, median 4.3 s</b></td><td>plus the 0.6 to 2 s before the graph</td></tr>
+  </table>
+  <p><code>get_rules</code> did not add a call on gpt-4.1-mini: it went straight to the search in all five questions. The prompt still tells the model to call it first, and other models do (one extra round trip per turn), so it is still worth removing.</p>
+
+  <h3>Measured options (gpt-4.1-mini, first word of the answer)</h3>
+  <table>
+    <tr><th>Setup</th><th class="num">Median</th><th class="num">Worst</th><th class="num">LLM calls</th><th>What changes</th></tr>
+    <tr><td>Today</td><td class="num">4.3 s</td><td class="num">9.8 s</td><td class="num">2</td><td></td></tr>
+    <tr><td>A. Rules in the prompt</td><td class="num">3.1 s</td><td class="num">4.0 s</td><td class="num">2</td><td><code>get_rules</code> removed. The citation, math and style rules (about 1,600 tokens) go into the system prompt. The static text comes first and the per-turn text (date, documents, memory, working context) last, so OpenAI can cache the prefix. Part of the gain is this run having no cold start.</td></tr>
+    <tr><td><b>B. A + search first</b></td><td class="num"><b>2.0 s</b></td><td class="num"><b>2.9 s</b></td><td class="num"><b>1</b></td><td>The search runs on the student's message before the model is called (0.8 to 1.9 s), and its result is handed over as an already-made search. The model answers in one call, and can still call another tool if the result does not fit.</td></tr>
+  </table>
+  <p>I read the answers side by side: same facts, grounded in the chapter, sources marker closed in every answer. That includes the comparison question, where search-first used the plain search instead of the concept search.</p>
+
+  <h3>All options and their trade-offs</h3>
+  <table>
+    <tr><th>Option</th><th class="num">Gain</th><th>Trade-off</th><th>Status</th></tr>
+    <tr><td>1. Rules into the prompt, <code>get_rules</code> removed, static prompt first</td><td class="num">one round trip on models that call it; cheaper cached prefix</td><td>a slightly longer prompt (+1,600 tokens, mostly cached); rule files edited in one place still</td><td><span class="tag">built</span> <code>CHAT_RULES_INLINE</code>, default on</td></tr>
+    <tr><td>2. Search first (B)</td><td class="num">about 1 to 2 s</td><td>Follow-ups like "tell me more about it" search the raw words (the model can search again: +1 s on those turns). Messages that are not questions ("hi", "make a quiz") would trigger a needless search (about 1 s); skip it for those. The comparison routing becomes the model's second choice, not its first.</td><td><span class="tag">built</span> <code>CHAT_SEARCH_FIRST</code>, default on: comparison wording uses the concept search; greetings, form and memory requests, outlines, quotes, short pronoun follow-ups and chats without a document are left to the model</td></tr>
+    <tr><td>3. Search in parallel with LLM call 1 (keep the router)</td><td class="num">hides the search behind the first call; estimated 2.5 to 3 s</td><td>keeps the model's own query and tool choice; more code (use the early result only if the model asked for the same search)</td><td>not measured; the alternative if 2 misroutes</td></tr>
+    <tr><td>4. Run the two Supabase reads together, or cache the credit check for a minute</td><td class="num">0.3 to 1 s</td><td>none for the parallel version (built here)</td><td><span class="tag">built</span> the credit check runs while the thread is looked up</td></tr>
+    <tr><td>5. Keep connections warm (Neo4j, OpenAI embeddings) after a pause</td><td class="num">removes the 5 to 10 s first-question outlier</td><td>a small start-up call</td><td><span class="tag">built</span> Neo4j is warmed at API start-up. The document-list query now runs in a thread (it blocked the event loop on a cache miss)</td></tr>
+    <tr><td>6. Profile and trim the search itself (embedding + Neo4j + context size)</td><td class="num">unknown, it is 0.7 to 2.2 s</td><td>needs a profile first</td><td>next step</td></tr>
+    <tr><td>7. A faster or newer model</td><td class="num">about 0.5 to 1 s per call</td><td>not for the demo (decided: gpt-4.1-mini). The 5.x minis are the first to try before mini shuts down on 14 January 2027</td><td>later</td></tr>
+  </table>
+  <p><b>Recommendation:</b> 1 + 2 + 4 + 5, then profile the search (6). With 1 and 2 measured at 2.0 s from the graph, and 4 and 5 removing most of the time before it and the cold outlier, a normal question should show its first word in about 2.5 s end to end.</p>
+
+  <h3>Built on 28 November</h3>
+  <ul>
+    <li>Helper model (<code>CHAT_SUMMARY_MODEL</code>: thread memory, recall reader, titles) and the exam summary (<code>EXAM_SUMMARY_MODEL</code>) now default to gpt-4.1-mini (decision 0026). About $0.0017 per memory update.</li>
+    <li>Options 1, 2, 4 and 5 above, each behind a setting so it can be switched off. Tests: <code>tests/agents/test_chat_search_first.py</code> (17: which messages search first, the tool-call pair, a failed search falls back to the model, prompt order and no <code>get_rules</code>), full suite 578 passed.</li>
+  </ul>
+  <h3>Measured on the built agent (28 November, gpt-4.1-mini, same 5 questions twice)</h3>
+  <table>
+    <tr><th></th><th class="num">Before</th><th class="num">Built</th></tr>
+    <tr><td>First word, median</td><td class="num">4.3 s</td><td class="num"><b>2.8 s</b></td></tr>
+    <tr><td>First word, best / worst</td><td class="num">2.9 / 9.8 s</td><td class="num">1.9 / 5.5 s</td></tr>
+    <tr><td>LLM calls per document question</td><td class="num">2</td><td class="num"><b>1</b> (10 of 10)</td></tr>
+    <tr><td>Prompt tokens served from OpenAI's cache, second round</td><td class="num">about 3,600 of 7,000</td><td class="num">7,400 to 8,600 of about 8,500</td></tr>
+  </table>
+  <ul>
+    <li>The comparison question went to the concept search; the other four to the plain search. Every answer kept its closed sources marker and the same facts as before.</li>
+    <li>The lab prototype reached 2.0 s; the built agent 2.8 s. The search itself varied more in this run (0.9 to 2.0 s warm). The worst case, 5.5 s, was the first question after the API restart: its search took 3.3 s even with Neo4j warmed, so the first embedding call or Neo4j query plan is still cold. Option 6 (profile the search) is the next lever.</li>
+  </ul>
+  <h3>Follow-up conversation on the built agent (6 turns)</h3>
+  <table>
+    <tr><th>Student</th><th>Path</th><th class="num">LLM calls</th><th class="num">First word</th></tr>
+    <tr><td>"Hi, I'm Priya ... Can we go through the nervous system?"</td><td>skipped (greeting); the model chose the chapter outline</td><td class="num">3</td><td class="num">5.9 s</td></tr>
+    <tr><td>"What does the cerebellum do?"</td><td>search first</td><td class="num">1</td><td class="num">2.8 s</td></tr>
+    <tr><td>"Tell me more about it"</td><td>skipped (short follow-up); the model resolved "it" and searched itself</td><td class="num">2</td><td class="num">6.1 s</td></tr>
+    <tr><td>"Compare the cerebellum and the medulla"</td><td>concept search first</td><td class="num">1</td><td class="num">3.6 s</td></tr>
+    <tr><td>"What's my name?"</td><td>skipped (memory); answered from thread memory, no search</td><td class="num">1</td><td class="num">2.0 s</td></tr>
+    <tr><td>"Quiz me on this"</td><td>skipped; the model chose the quiz tool</td><td class="num">2</td><td class="num">3.1 s</td></tr>
+  </table>
+  <p>Short follow-ups still take the two-call path (6.1 s here). Searching first with the previous turn's topic added to the query would cover them; not built.</p>
+</section>
+</main>
+<footer>Numbers come from <code>chat_quality/results/conversations.jsonl</code> and <code>latency_lab.jsonl</code> (runs of 27 November 2026); the old code is in <code>chat_quality/baseline/</code>. Judging was done by reading the replies, not by a model.</footer>
+</body>
+</html>

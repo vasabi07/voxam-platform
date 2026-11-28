@@ -179,9 +179,12 @@ async def list_messages(thread_id: str) -> list[dict]:
     def _q():
         res = (
             sb.table("ChatMessage")
-            .select("id, role, content, toolCalls, createdAt")
+            .select("id, role, content, toolCalls, quote, createdAt")
             .eq("threadId", thread_id)
             .order("createdAt", desc=False)
+            # A turn's user and assistant rows share one timestamp; 'user' sorts after
+            # 'assistant', so desc puts the question before its answer.
+            .order("role", desc=True)
             .execute()
         )
         return res.data or []
@@ -222,7 +225,9 @@ def row_to_base_message(row: dict) -> BaseMessage:
     msg_id = row["id"]
 
     if role == "user":
-        msg = HumanMessage(content=content, id=msg_id)
+        quote = row.get("quote")
+        msg = HumanMessage(content=content, id=msg_id,
+                           additional_kwargs={"quote": quote} if quote else {})
     else:
         msg = AIMessage(content=content, id=msg_id)
         tool_calls = row.get("toolCalls") or []
@@ -248,12 +253,17 @@ async def persist_turn(
     prev_summary: Optional[str],
     prev_working_context: Optional[str],
     prev_summary_message_index: Optional[int],
-) -> None:
+    new_memory: Optional[dict] = None,
+    prev_memory: Optional[dict] = None,
+    new_summarized_through_id: Optional[str] = None,
+    prev_summarized_through_id: Optional[str] = None,
+) -> list[dict]:
     """Atomically write the user msg + assistant msg + thread metadata.
 
     `new_*` values are read from the post-stream checkpoint. We mirror
-    them only if they actually changed (summarization runs only every
-    ~20 turns, working_context evolves rarely).
+    them only if they actually changed (the memory updates every ~2 turns,
+    working_context evolves rarely). Returns the two message rows written
+    (the caller embeds them for recall).
     """
     sb = get_supabase_admin()
     now = _now_iso()
@@ -265,6 +275,7 @@ async def persist_turn(
         "role": "user",
         "content": user_message.content or "",
         "toolCalls": None,
+        "quote": (getattr(user_message, "additional_kwargs", None) or {}).get("quote"),
         "createdAt": now,
     }
 
@@ -291,6 +302,10 @@ async def persist_turn(
         and new_summary_message_index != prev_summary_message_index
     ):
         thread_update["summaryMessageIndex"] = new_summary_message_index
+    if new_memory is not None and new_memory != prev_memory:
+        thread_update["memory"] = new_memory
+    if new_summarized_through_id and new_summarized_through_id != prev_summarized_through_id:
+        thread_update["summarizedThroughId"] = new_summarized_through_id
 
     def _q():
         # supabase-py doesn't expose multi-statement transactions; do these
@@ -303,6 +318,7 @@ async def persist_turn(
         ).execute()
 
     await _run_sync(_q)
+    return [user_row, assistant_row]
 
 
 async def update_thread_title(thread_id: str, title: str) -> None:

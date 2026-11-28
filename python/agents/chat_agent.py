@@ -7,16 +7,22 @@ Architecture: Agentic RAG (loop, not pipeline)
 - Multi-step reasoning: Cypher for structure → RAG for content → Response
 
 Flow:
-  START → credit_check → [summarize?] → agent_node (LLM with ALL tools)
-                                           ↓
-                              ┌────────────┴────────────┐
-                              ↓                         ↓
-                        tool_calls?                  no tools
-                              ↓                         ↓
-                         tool_node                    END
-                         (execute)
+  START → credit_check → agent_node (LLM with ALL tools)
                               ↓
-                         agent_node ← loop back for follow-up
+                 ┌────────────┴────────────┐
+                 ↓                         ↓
+           tool_calls?              no tools / form tool
+                 ↓                         ↓
+            tool_node              [memory update?] → END
+            (execute)              (every 2 turns, after the answer)
+                 ↓
+            agent_node ← loop back for follow-up
+
+Memory (agents/chat_history.py, agents/thread_memory.py, services/chat_recall.py):
+  - the model sees the last 8 earlier turns as conversation only + the current turn in full
+  - THREAD MEMORY (structured: facts, checked answers, lists given, open items, summary) is
+    always in the prompt and mirrored to ChatThread.memory
+  - recall_history searches all of the student's saved messages on demand
 
 Tools:
   - search_documents: Hybrid search (vector + keyword) for content retrieval
@@ -24,18 +30,22 @@ Tools:
   - get_questions: Retrieve generated questions from QuestionSet nodes
   - request_qp_form, request_upload_ui, request_learn_form: UI tools
   - web_search: Fallback web search (with user confirmation)
+  - recall_history: search the student's saved chats (this one or all)
 """
 
 import os
 import re
+from pathlib import Path
+import time
 import uuid
+from datetime import datetime, timezone
 from typing import Optional, List, Literal
 from langchain_core.runnables import RunnableConfig
 from pydantic import BaseModel, Field
 from langgraph.graph import StateGraph, END, START, MessagesState
 from langgraph.prebuilt import ToolNode
 from langgraph.types import interrupt
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage, RemoveMessage
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.redis import AsyncRedisSaver
@@ -55,6 +65,8 @@ from agents.chat_tools import (
     get_questions,
     get_rules,
 )
+from agents.chat_history import build_llm_history, split_turns
+from agents import thread_memory as tm
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 CEREBRAS_API_KEY = os.getenv("CEREBRAS_API_KEY")
@@ -117,11 +129,13 @@ LLM_BASE_URL = CHAT_BASE_URL
 # ============================================================
 # STATE DEFINITION
 # ============================================================
-# Summarization thresholds
-SUMMARIZATION_TRIGGER_THRESHOLD = 20   # Summarize when unsummarized messages exceed this
-SUMMARIZATION_CHAR_THRESHOLD = 8000    # Or when unsummarized chars exceed this (~2000 tokens)
-CONTEXT_MESSAGES_TO_LLM = 16           # Only pass last N messages to LLM (increased for multi-turn tool conversations)
-MAX_MESSAGES_IN_REDIS = 50             # Trim oldest messages beyond this (storage limit)
+# Memory (docs/topics/chat_memory_and_fixes_plan.html). The model sees the last
+# CONTEXT_TURNS_TO_LLM earlier turns as conversation only (user message + final answer + a
+# one-line note of the tools used), plus the current turn in full. Before this change it saw
+# the last 16 raw messages, about three search turns. Older turns reach it through the thread
+# memory (always in the prompt) and the recall_history tool (on demand).
+CONTEXT_TURNS_TO_LLM = 8
+MAX_TURNS_IN_REDIS = 30                # older turns already folded into memory are removed from the checkpoint
 
 
 class ChatState(MessagesState):
@@ -136,8 +150,12 @@ class ChatState(MessagesState):
     doc_id: Optional[str] = None                # Active document ID (for scoped retrieval)
     user_id: Optional[str] = None               # User ID for document isolation
     # Summarization fields
-    conversation_summary: Optional[str] = None      # Running summary of older history
-    summary_message_index: Optional[int] = None     # Index up to which messages are summarized
+    conversation_summary: Optional[str] = None      # Running summary (= thread_memory["narrative"])
+    summary_message_index: Optional[int] = None     # legacy, no longer used (positions differ between Redis and Postgres)
+    # Structured thread memory (agents/thread_memory.py) and the id of the last folded user message
+    thread_memory: Optional[dict] = None
+    summarized_through_id: Optional[str] = None
+    memory_error: Optional[str] = None              # last memory-update failure, kept visible for the logs/tests
     # Working memory - tracks current task/intent across clarifying questions
     working_context: Optional[str] = None           # e.g., "User wants sections for document X"
 
@@ -171,16 +189,21 @@ if _fallback_provider and _fallback_provider in _PROVIDER_PRESETS:
         _base_llm = _base_llm.with_fallbacks([_fallback_llm])
         print(f"[chat_agent] fallback provider={_fallback_provider} model={_fb_model}")
 
-# Summarization LLM - keep on Cerebras/Groq llama-3.1-8b for speed (cheap, fast).
-# This is independent of the agent LLM.
-_sum_key = CEREBRAS_API_KEY or GROQ_API_KEY
-_sum_url = "https://api.cerebras.ai/v1" if CEREBRAS_API_KEY else "https://api.groq.com/openai/v1"
-_summary_model = "llama3.1-8b" if CEREBRAS_API_KEY else "llama-3.1-8b-instant"
+# Summarization + thread-title LLM. Was Cerebras llama3.1-8b, which Cerebras retired: every call
+# returned 404, the summary node swallowed the error, and long chats lost their early turns
+# (docs/decisions/0022). Now gpt-4.1-mini, the model used everywhere for the demo (0026), overridable
+# with CHAT_SUMMARY_MODEL. If a gpt-6 model is set there, it gets reasoning_effort "none" and no
+# temperature (gpt-6 models are reasoning models).
+_summary_model = os.getenv("CHAT_SUMMARY_MODEL", "gpt-4.1-mini")  # docs/decisions/0026
+_summary_kwargs = (
+    {"model_kwargs": {"reasoning_effort": "none"}} if _summary_model.startswith("gpt-6")
+    else {"temperature": 0}
+)
 summarization_llm = ChatOpenAI(
     model=_summary_model,
-    api_key=_sum_key,
-    base_url=_sum_url,
-    temperature=0,
+    api_key=OPENAI_API_KEY,
+    base_url="https://api.openai.com/v1",
+    **_summary_kwargs,
 )
 
 
@@ -214,12 +237,70 @@ async def generate_thread_title(user_message: str, assistant_message: str) -> st
 # Checks user's chat message credits before processing.
 # Deducts 1 message on each user query.
 
+# ============================================================
+# SEARCH FIRST
+# ============================================================
+# A content question used to take two LLM calls in a row: one that only decided "call
+# search_documents", then the answer. With SEARCH_FIRST (default on) the search runs on the
+# student's message before the first LLM call and is added as an already-made tool call, so the
+# model can answer in one call (and can still call another tool if the result does not fit).
+# Measured on gpt-4.1-mini: first word 4.3 s -> 2.0 s median (chat report section 13).
+# Skipped when the message is not a document question, so the model routes those itself.
+SEARCH_FIRST = os.getenv("CHAT_SEARCH_FIRST", "1") == "1"
+_SKIP_SEARCH_FIRST = re.compile(
+    r"\b(hi|hello|hey|thanks|thank you|bye|ok|okay|quiz|test me|practice|upload|exam|question paper|"
+    r"voice|session|my name|earlier|before|yesterday|ago|you said|i said|remember|recap|"
+    r"summari[sz]e|summary|overview|outline|chapters?|sections?|web|internet|online)\b", re.I)
+_PRONOUN = re.compile(r"\b(it|its|that|this|they|them|those|these|he|she|there|more)\b", re.I)
+_COMPARISON = re.compile(r"\b(compare|comparison|vs|versus|difference|differ|different|relate|"
+                         r"relationship|connection|contrast)\b", re.I)
+
+
+def search_first_query(state: "ChatState", config: RunnableConfig = None) -> Optional[str]:
+    """The query to search before the first LLM call, or None to let the model route."""
+    if not SEARCH_FIRST:
+        return None
+    _, doc_id = get_user_context_from_config(config)
+    messages = state.get("messages", [])
+    if not doc_id or not messages or not isinstance(messages[-1], HumanMessage):
+        return None
+    last = messages[-1]
+    text = last.content if isinstance(last.content, str) else ""
+    words = text.split()
+    if last.additional_kwargs.get("quote") or len(words) < 3 or _SKIP_SEARCH_FIRST.search(text):
+        return None
+    has_history = any(isinstance(m, AIMessage) for m in messages[:-1])
+    if has_history and _PRONOUN.search(text) and len(words) < 10:
+        return None  # a short follow-up ("tell me more about it") needs the model to resolve it
+    return text.strip()
+
+
+async def search_first_node(state: "ChatState", config: RunnableConfig = None) -> dict:
+    query = search_first_query(state, config)
+    if not query:
+        return {}
+    tool_fn = search_documents_concept if _COMPARISON.search(query) else search_documents
+    t0 = time.time()
+    try:
+        result = await tool_fn.ainvoke({"query": query}, config=config)
+    except Exception as e:  # never block the answer: the model can still search itself
+        print(f"⚠️ search-first failed, model will route: {e}")
+        return {}
+    call_id = f"search_first_{uuid.uuid4().hex[:8]}"
+    print(f"🔎 search-first {tool_fn.name}({query[:60]!r}) in {time.time() - t0:.2f}s")
+    return {"messages": [
+        AIMessage(content="", id=str(uuid.uuid4()),
+                  tool_calls=[{"id": call_id, "name": tool_fn.name, "args": {"query": query}}]),
+        ToolMessage(content=str(result), tool_call_id=call_id, name=tool_fn.name, id=str(uuid.uuid4())),
+    ]}
+
+
 def credit_check_node(state: ChatState, config: RunnableConfig = None) -> dict:
     """
-    Check and deduct chat message credits before processing.
+    Check chat message credits before processing (the deduction runs after the reply).
     Returns error message if user has no credits remaining.
     """
-    from credits import check_chat_messages, deduct_chat_message
+    from credits import check_chat_messages
 
     # Get user_id from config (reuse helper function)
     user_id, _ = get_user_context_from_config(config)
@@ -229,8 +310,10 @@ def credit_check_node(state: ChatState, config: RunnableConfig = None) -> dict:
         print("⚠️ No user_id in thread_id, skipping credit check")
         return {"credit_check_passed": True}
 
-    # Check credits
-    has_credits, remaining = check_chat_messages(user_id)
+    # Check credits. /chat/stream starts this Supabase read in parallel with the thread lookup and
+    # passes the result in config; otherwise read it here.
+    pre = (config or {}).get("configurable", {}).get("credits_precheck")
+    has_credits, remaining = pre if pre is not None else check_chat_messages(user_id)
 
     if not has_credits:
         print(f"❌ User {user_id} has no chat credits remaining")
@@ -242,9 +325,9 @@ def credit_check_node(state: ChatState, config: RunnableConfig = None) -> dict:
             )]
         }
 
-    # Deduct 1 message credit
-    deduct_chat_message(user_id, count=1)
-    print(f"💬 Deducted 1 chat message from user {user_id}. Remaining: {remaining - 1}")
+    # The deduction (another Supabase round trip, 0.3 to 0.9 s from the test machine) happens after
+    # the reply, in services/chat_turn.after_reply, so it is no longer on the way to the first token.
+    print(f"💬 Chat credits ok for user {user_id}: {remaining} remaining before this message")
 
     return {"credit_check_passed": True}
 
@@ -259,9 +342,10 @@ def credit_check_node(state: ChatState, config: RunnableConfig = None) -> dict:
 @tool
 def request_qp_form(doc_id: Optional[str] = None) -> str:
     """
-    Display a form to create a question paper.
-    Use this when the user wants to generate a quiz, exam, test, or question paper.
-    The frontend will render an interactive form to collect exam parameters.
+    Show the form that creates a timed voice exam (question paper) from a document.
+    Use ONLY when the student asks to create or take an exam, test or question paper.
+    Do NOT use for "quiz me", "ask me questions", "help me revise" or "test my
+    understanding" in the chat: ask the questions yourself in the conversation instead.
     """
     return f"Displaying QP Form for document: {doc_id or 'user will select'}"
 
@@ -269,9 +353,8 @@ def request_qp_form(doc_id: Optional[str] = None) -> str:
 @tool
 def request_upload_ui() -> str:
     """
-    Display a file upload interface.
-    Use this when the user wants to upload, ingest, or add a document/file.
-    The frontend will render a file upload dropzone.
+    Show the document upload form.
+    Use ONLY when the student asks to upload or add a new document or file.
     """
     return "Displaying Upload UI"
 
@@ -279,10 +362,11 @@ def request_upload_ui() -> str:
 @tool
 def request_learn_form(doc_id: Optional[str] = None) -> str:
     """
-    Display a form to create a learn/study session.
-    Use this when the user wants to study, learn, get tutored, review topics,
-    start a learning session, or understand their course material better.
-    The frontend will render an interactive form to select topics for learning.
+    Show the form that starts a separate spoken (voice) tutoring session.
+    Use ONLY when the student explicitly asks for a voice session, a learning session or
+    a learn pack. Do NOT use for "help me revise", "let's study X", "explain X", "go
+    through this chapter" or any other request you can handle by answering in the chat:
+    answer those in the chat (search the document and teach).
     """
     return f"Displaying Learn Pack Form for document: {doc_id or 'user will select'}"
 
@@ -382,8 +466,55 @@ Please provide a response based on your general knowledge."""
 Please provide a response based on your general knowledge."""
 
 
+def _chat_thread_pk(config) -> Optional[str]:
+    """The ChatThread id of this conversation (Postgres), from the graph config."""
+    conf = (config or {}).get("configurable", {})
+    if conf.get("chat_thread_id"):
+        return conf["chat_thread_id"]
+    tid = conf.get("thread_id") or ""
+    return tid[len("chat-"):] if tid.startswith("chat-") else None
+
+
+@tool
+async def recall_history(
+    question: str,
+    config: RunnableConfig,
+    scope: Literal["this_chat", "all_chats"] = "this_chat",
+    after: Optional[str] = None,
+    before: Optional[str] = None,
+) -> str:
+    """
+    Search the student's saved chat history and answer a question about it.
+    Use when the student refers to something said earlier that is NOT in the recent
+    messages or in THREAD MEMORY: "what did I get wrong last week", "the list you gave
+    me at the start", "what did we discuss 4 days ago", "in my other chat".
+
+    Args:
+        question: what to find, self-contained (no pronouns), e.g. "what the student got wrong about the medulla".
+        scope: "this_chat" for this conversation; "all_chats" for other chats or other days.
+        after: optional start date YYYY-MM-DD (inclusive), computed from TODAY in the prompt.
+        before: optional end date YYYY-MM-DD (exclusive).
+    """
+    from services.chat_recall import recall
+    user_id, _ = get_user_context_from_config(config)
+    if not user_id:
+        return "Recall is not available (no signed-in user)."
+    try:
+        res = await recall(summarization_llm, user_id=user_id, question=question,
+                           current_thread_id=_chat_thread_pk(config), scope=scope,
+                           after=after, before=before)
+    except Exception as e:
+        print(f"❌ recall_history failed: {type(e).__name__}: {e}")
+        return "Recall failed; the saved history could not be searched right now."
+    print(f"🧠 recall_history scope={scope} hits={len(res['hits'])} found={res['found']}")
+    if not res["found"]:
+        where = "this chat" if scope == "this_chat" else "any of the student's saved chats"
+        return f"Nothing in {where} answers that."
+    return f"From the student's saved chats: {res['answer']}"
+
+
 # Response tools - return data, LLM generates follow-up response
-response_tools = [web_search]
+response_tools = [web_search, recall_history]
 
 # ============================================================
 # UNIFIED AGENT LLM (All Tools)
@@ -391,8 +522,17 @@ response_tools = [web_search]
 # Agentic RAG: LLM has all tools and decides which to use.
 # No router - the LLM is intelligent enough to pick the right tool.
 
+# Formatting rules (citations, math, style). They used to be fetched with the get_rules tool, which
+# the prompt told the model to call before every search: one extra LLM round trip per turn on models
+# that obey it. With RULES_INLINE (default on) they are part of the system prompt instead, placed in
+# its static part so OpenAI's prompt cache covers them, and get_rules is not offered
+# (docs/topics/chat_memory_and_fixes_plan.html section 13).
+RULES_INLINE = os.getenv("CHAT_RULES_INLINE", "1") == "1"
+
 # All tools available to the agent
 all_agent_tools = knowledge_tools + ui_tools + response_tools
+if RULES_INLINE:
+    all_agent_tools = [t for t in all_agent_tools if t.name != "get_rules"]
 
 # Unified agent LLM with all tools bound
 agent_llm = _base_llm.bind_tools(all_agent_tools)
@@ -438,8 +578,9 @@ TOOLS:
 - get_rules(topics): Get formatting rules - call with ["math"], ["sources"], ["style"], or ["tools"]
 - request_qp_form(): Show form to create an exam/quiz/test
 - request_upload_ui(): Show form to upload a new document
-- request_learn_form(): Show form to start a learning session
+- request_learn_form(): Show form to start a separate voice learning session (only when asked for one)
 - web_search(query): Search web (only after user confirms)
+- recall_history(question, scope, after?, before?): Search the student's saved chats (this one or all)
 
 WORKFLOW:
 1. If query involves math/equations → call get_rules(["math"]) first
@@ -458,7 +599,11 @@ DECISION PROCESS — pick ONE retrieval tool per turn based on query intent:
   "Outline the document", "list all sections"            → list_chapter_contents
 - "How many chapters?", "List definitions", count/list   → query_structure
 - "Quiz me" / practice                                   → get_questions
-- "Upload" / "create exam" / UI actions                  → request_*_form tools
+- "Upload a file" / "create an exam" / "start a voice
+  learning session" (explicit requests only)             → request_*_form tools
+- "Help me revise X", "let's go through X"               → answer in the chat (search, then teach)
+- Something from earlier that is not in the recent
+  messages or THREAD MEMORY                              → recall_history
 
 ROUTING DISCIPLINE: do NOT default to search_documents for comparison queries.
 If the query has comparison/relationship language or names 2+ concepts, you
@@ -481,6 +626,8 @@ QUERY CONSTRUCTION (CRITICAL for both search tools):
 - Example: if the user just discussed the ICJ and now asks "what about its
   jurisdiction?", pass "ICJ jurisdiction" — not "its jurisdiction".
 
+TODAY: {today}
+
 {user_documents_section}
 {active_document_section}
 {summary_section}
@@ -497,8 +644,56 @@ CORE RULES:
    - If answering from search_documents results → include the sources marker (<!-- SOURCES: [...] -->)
    - If answering from general knowledge (topic not found in documents or no document selected) → end response with:
      "*This answer is from general knowledge, not your documents.*"
+6. GROUNDING: when you answer from retrieved passages, state only what those passages
+   support. Do not add facts, examples, numbers or explanations that are not in the
+   retrieved text, even if you know them to be true. If the passages answer only part
+   of the question, answer that part and say plainly which part the document does not
+   cover. If they do not answer it at all, say so in your first sentence instead of
+   presenting general knowledge as if it came from the document.
+7. MEMORY: THREAD MEMORY (when present) holds what was established earlier in this chat:
+   facts the student told you, their answers you checked, lists you gave. For a question about
+   earlier in this conversation, look there and in the recent messages first; if the answer is
+   there, answer directly with no tool call. Only if it is in neither, call recall_history
+   before saying you don't know; never claim you "can't see" earlier messages without trying
+   it. Questions about other chats or other days ("yesterday", "4 days ago", "in my other
+   chat") always need recall_history with scope "all_chats"; compute after/before from TODAY.
+8. Earlier assistant messages end with a line "[turn note: ...]" recording the tools used and
+   pages cited in that turn. It is a note for you; never write such a line yourself.
+9. QUOTES: a student message may start with "[The student highlighted this part of ...]".
+   That highlighted text is exactly what the question is about: answer about it, and if you need
+   the document passage behind it, search using its key terms.
 
 Respond based on the conversation history and working context above."""
+
+
+def _with_inline_rules(prompt: str) -> str:
+    """AGENT_PROMPT with the rule files inlined and the per-turn sections moved to the end.
+
+    Static text first (tool guide, routing, core rules, the rules themselves) and the parts that
+    change per user or per turn (date, documents, memory, working context) last, so the long
+    static prefix is identical on every call and OpenAI caches it."""
+    rules_dir = Path(__file__).parent / "rules"
+    rules = "\n\n".join(
+        f"## Rules for: {topic}\n\n{(rules_dir / name).read_text()}"
+        for topic, name in [("sources", "source_citation.md"), ("math", "math_formatting.md"),
+                            ("style", "response_style.md")])
+    rules = rules.replace("{", "{{").replace("}", "}}")  # the prompt is a str.format template
+    p = prompt.replace('- get_rules(topics): Get formatting rules - call with ["math"], ["sources"], ["style"], or ["tools"]\n', "")
+    p = re.sub(r"1\. If query involves math/equations.*?\n2\. If you'll use any search tool.*?\n"
+               r"3\. Use the appropriate tool for the task\n4\. Follow the retrieved rules exactly",
+               "1. Use the appropriate tool for the task\n2. Follow the RULES section below exactly "
+               "(citation format, math, style)", p, flags=re.S)
+    dynamic = re.search(r"TODAY: \{today\}.*?WORKING CONTEXT:\n\{working_context\}\n", p, flags=re.S)
+    if not dynamic:
+        raise RuntimeError("AGENT_PROMPT layout changed; update _with_inline_rules")
+    p = p.replace(dynamic.group(0), "").replace(
+        "Respond based on the conversation history and working context above.", "")
+    return (p.rstrip() + "\n\nRULES:\n" + rules + "\n\n" + dynamic.group(0)
+            + "\nRespond based on the conversation history and working context above.")
+
+
+if RULES_INLINE:
+    AGENT_PROMPT = _with_inline_rules(AGENT_PROMPT)
 
 
 # Per-user TTL cache. The docs list rarely changes within a chat session and
@@ -532,16 +727,18 @@ async def get_user_documents_list(user_id: str) -> str:
 
     from ingestion_workflow import get_neo4j_driver
 
-    try:
-        driver = get_neo4j_driver()
-        with driver.session() as session:
+    def _query():  # sync Neo4j driver: run in a thread so it never stalls the event loop
+        with get_neo4j_driver().session() as session:
             result = session.run("""
                 MATCH (u:User {id: $user_id})-[:UPLOADED]->(d:Document)
                 RETURN d.title AS title, d.documentId AS doc_id
                 ORDER BY d.title
                 LIMIT 10
             """, user_id=user_id)
-            docs = [{"title": r["title"], "doc_id": r["doc_id"]} for r in result]
+            return [{"title": r["title"], "doc_id": r["doc_id"]} for r in result]
+
+    try:
+        docs = await asyncio.to_thread(_query)
 
         if not docs:
             payload = "No documents uploaded yet."
@@ -617,7 +814,7 @@ async def agent_node(state: ChatState, config: RunnableConfig = None) -> dict:
     - Ambiguous → asks clarifying question in response
     """
     messages = state.get("messages", [])
-    conversation_summary = state.get("conversation_summary", "")
+    thread_memory = state.get("thread_memory") or tm.legacy_memory(state.get("conversation_summary"))
 
     # Get user_id and doc_id from config's thread_id
     user_id, doc_id = get_user_context_from_config(config)
@@ -635,40 +832,28 @@ async def agent_node(state: ChatState, config: RunnableConfig = None) -> dict:
     else:
         active_document_section = "ACTIVE DOCUMENT: None selected (general chat mode)"
 
-    if conversation_summary:
+    memory_block = tm.render_memory(thread_memory)
+    if memory_block:
         summary_section = f"""
-CONVERSATION SUMMARY (background context, do NOT repeat):
-{conversation_summary}
+THREAD MEMORY (established earlier in this chat; background, do NOT repeat unprompted):
+{memory_block}
 """
     else:
         summary_section = ""
 
-    # Build the system prompt
+    now = datetime.now(timezone.utc)
     system_content = AGENT_PROMPT.format(
+        today=f"{now.date().isoformat()} ({now.strftime('%A')})",
         user_documents_section=user_documents_section,
         active_document_section=active_document_section,
         summary_section=summary_section,
         working_context=working_context
     )
 
-    # Prepare messages for LLM
+    # Earlier turns as conversation only (user message + final answer + a one-line tool note),
+    # the current turn in full; unanswered form calls get a synthetic reply (agents/chat_history.py).
     llm_messages = [SystemMessage(content=system_content)]
-
-    # Add recent conversation messages - INCLUDE ToolMessage for tool results
-    # The agent needs to see tool results to know when to stop or try alternatives.
-    recent_messages = []
-    for m in messages[-CONTEXT_MESSAGES_TO_LLM:]:
-        if isinstance(m, HumanMessage):
-            recent_messages.append(HumanMessage(content=m.content))
-        elif isinstance(m, AIMessage):
-            # Include AIMessage even if content is empty (it may have tool_calls)
-            recent_messages.append(m)
-        elif isinstance(m, ToolMessage):
-            # Include tool results so agent sees what tools returned
-            recent_messages.append(m)
-
-    # Take last N conversation messages
-    llm_messages.extend(recent_messages[-CONTEXT_MESSAGES_TO_LLM:])
+    llm_messages.extend(build_llm_history(messages, CONTEXT_TURNS_TO_LLM))
 
     # Stream response using unified agent_llm (has all tools)
     full_response = None
@@ -689,137 +874,72 @@ CONVERSATION SUMMARY (background context, do NOT repeat):
 
 
 # ============================================================
-# CONVERSATION SUMMARIZATION
+# THREAD MEMORY UPDATE (after the answer)
 # ============================================================
-def should_update_summary(state: ChatState) -> bool:
-    """
-    Check if we need to update the conversation summary.
-    Triggers when unsummarized messages exceed threshold OR char limit.
-    Does NOT delete messages - just updates the summary.
-    Only counts actual conversation messages (Human + AI with content), not tool messages.
-    """
-    messages = state.get("messages", [])
-    summary_index = state.get("summary_message_index", 0)
+# Replaces the old summarization node, which ran before the agent (adding its latency to the
+# turn), only after 20 conversation messages, cut its input to the last 4000 characters, kept
+# 3-5 sentences about topics, failed silently, and "trimmed" by assigning a shorter list to a
+# reducer field (a no-op). See agents/thread_memory.py.
 
-    # Filter to only conversation messages (Human + AI with actual content)
-    # Excludes: SystemMessage, ToolMessage, AIMessage with empty content (tool calls)
-    unsummarized_msgs = [
-        m for m in messages[summary_index:]
-        if isinstance(m, (HumanMessage, AIMessage)) and m.content
-    ]
+# The thread-memory update (about 2.5 s, every second turn) used to run as a graph node
+# after the answer. The answer was already streamed, but the HTTP stream only closed after it, and
+# the chat page keeps the input disabled until the stream closes. With MEMORY_AFTER_REPLY (default
+# on) the turn ends at the answer and /chat/stream runs update_memory_after_reply() in the
+# background (services/chat_turn.after_reply), with persistence, embedding and the credit deduction.
+MEMORY_AFTER_REPLY = os.getenv("CHAT_MEMORY_AFTER_REPLY", "1") == "1"
 
-    unsummarized_count = len(unsummarized_msgs)
-    if unsummarized_count < SUMMARIZATION_TRIGGER_THRESHOLD:
+
+async def update_memory_after_reply(graph, config) -> bool:
+    """Run the memory update for a finished turn if one is due. Returns True if memory changed.
+    Written as the `memory` node (its only edge is to END), so no step is left pending.
+    Must not run concurrently with a turn on the same thread (chat_turn.thread_lock)."""
+    snap = await graph.aget_state(config)
+    state = snap.values if snap else None
+    if not state or not should_update_summary(state):
         return False
-
-    # Check char count of conversation messages only
-    unsummarized_chars = sum(len(m.content) for m in unsummarized_msgs)
-
-    if unsummarized_chars >= SUMMARIZATION_CHAR_THRESHOLD:
-        print(f"📊 Summarization triggered: {unsummarized_chars} chars >= {SUMMARIZATION_CHAR_THRESHOLD}")
-        return True
-
-    if unsummarized_count >= SUMMARIZATION_TRIGGER_THRESHOLD:
-        print(f"📊 Summarization triggered: {unsummarized_count} conversation messages >= {SUMMARIZATION_TRIGGER_THRESHOLD}")
-        return True
-
-    return False
+    update = await memory_update_node(state, config)
+    await graph.aupdate_state(config, update, as_node="memory")
+    return "thread_memory" in update
 
 
-SUMMARIZATION_PROMPT = """You are a conversation summarizer for an educational chat assistant.
-
-{existing_summary_section}
-
-RECENT CONVERSATION TO SUMMARIZE:
-{conversation}
-
-INSTRUCTIONS:
-1. Create a concise summary that captures:
-   - What the user is trying to accomplish (their current goal/task)
-   - Key topics discussed (educational concepts, questions asked)
-   - Important clarifications made (document selection, chapter choices)
-   - Any pending actions (agent asked for clarification, waiting for response)
-2. Keep it brief (3-5 sentences max)
-3. Focus on information useful for continuing the conversation
-4. If extending an existing summary, incorporate new information seamlessly
-
-SUMMARY:"""
+def should_update_summary(state: ChatState) -> bool:
+    """Kept for callers/tests of the old name: True when enough turns wait to be folded."""
+    return tm.should_update_memory(state.get("messages", []), state.get("summarized_through_id"))
 
 
-async def summarization_node(state: ChatState, config) -> dict:
-    """
-    Updates the conversation summary with newly unsummarized messages.
-    Does NOT delete messages - they stay in Redis for UI scroll-back.
-    Only trims messages if they exceed MAX_MESSAGES_IN_REDIS.
-    """
+async def memory_update_node(state: ChatState, config: RunnableConfig = None) -> dict:
+    """Fold completed turns into the structured thread memory; trim the checkpoint."""
+    import time as _time
     messages = state.get("messages", [])
-    existing_summary = state.get("conversation_summary", "")
-    summary_index = state.get("summary_message_index", 0)
-
-    # Messages to add to summary (from last summary point to N messages before end)
-    end_index = max(0, len(messages) - CONTEXT_MESSAGES_TO_LLM)
-    messages_to_summarize = messages[summary_index:end_index]
-
-    if not messages_to_summarize:
-        print("⏭️ No messages to summarize")
-        return {}
-
-    # Build conversation text (exclude tool calls to prevent "upload", "create exam" pollution)
-    convo_lines = []
-    for m in messages_to_summarize:
-        if isinstance(m, HumanMessage):
-            convo_lines.append(f"User: {m.content}")
-        elif isinstance(m, AIMessage) and m.content:
-            # Skip messages that are primarily tool calls (no meaningful text content)
-            # These pollute the summary with "upload", "create exam" mentions
-            if hasattr(m, 'tool_calls') and m.tool_calls and len(m.content) < 50:
-                continue
-            convo_lines.append(f"Assistant: {m.content[:500]}")  # Truncate long responses
-
-    convo_text = "\n".join(convo_lines)
-
-    # Skip summarization if no meaningful conversation after filtering
-    if not convo_lines:
-        print("⏭️ No meaningful conversation to summarize (only tool calls)")
-        return {}
-
-    # Build existing summary section
-    if existing_summary:
-        existing_summary_section = f"""EXISTING SUMMARY OF EARLIER CONVERSATION:
-{existing_summary}
-
-Now extend this summary with the new conversation below:"""
-    else:
-        existing_summary_section = "This is the first summarization of this conversation."
-
-    # Generate summary
-    prompt = SUMMARIZATION_PROMPT.format(
-        existing_summary_section=existing_summary_section,
-        conversation=convo_text[-4000:]  # Limit input to avoid context overflow
-    )
-
-    try:
-        response = await summarization_llm.ainvoke([SystemMessage(content=prompt)])
-        new_summary = response.content.strip()
-        if not new_summary:
-            print("⚠️ Empty summary returned, keeping existing state")
-            return {}
-        print(f"✂️ Summarized {len(messages_to_summarize)} messages into {len(new_summary)} chars")
-    except Exception as e:
-        print(f"⚠️ Summarization failed: {e}")
-        return {}
-
+    memory = state.get("thread_memory") or tm.legacy_memory(state.get("conversation_summary"))
+    boundary = state.get("summarized_through_id")
+    turns = tm.pending_turns(messages, boundary)
+    t0 = _time.time()
+    new_mem, new_boundary, err = await tm.update_memory(summarization_llm, memory, turns)
+    if err:
+        # Loud, and the boundary stays put so these turns are retried next time.
+        return {"memory_error": err}
+    print(f"🧠 Thread memory updated: {len(turns[:tm.MAX_TURNS_PER_UPDATE])} turn(s) folded in "
+          f"{_time.time() - t0:.1f}s; checks={len(new_mem['checks'])} facts={len(new_mem['student_facts'])} "
+          f"points={len(new_mem['key_points'])}")
     result = {
-        "conversation_summary": new_summary,
-        "summary_message_index": end_index,
+        "thread_memory": new_mem,
+        "conversation_summary": new_mem.get("narrative") or state.get("conversation_summary"),
+        "summarized_through_id": new_boundary,
+        "memory_error": None,
     }
-
-    # Optionally trim very old messages (beyond MAX_MESSAGES_IN_REDIS)
-    if len(messages) > MAX_MESSAGES_IN_REDIS:
-        trimmed_messages = messages[-MAX_MESSAGES_IN_REDIS:]
-        result["messages"] = trimmed_messages
-        print(f"🗑️ Trimmed messages from {len(messages)} to {len(trimmed_messages)}")
-
+    # Trim: remove whole turns that are both folded into memory and older than MAX_TURNS_IN_REDIS.
+    # Postgres keeps every message, so recall_history can still find them. RemoveMessage is
+    # needed because `messages` uses the add_messages reducer (assigning a shorter list is a no-op).
+    all_turns = split_turns(messages)
+    boundary_idx = next((i for i, t in enumerate(all_turns)
+                         if isinstance(t[0], HumanMessage) and t[0].id == new_boundary), None)
+    if boundary_idx is not None and len(all_turns) > MAX_TURNS_IN_REDIS:
+        cut = min(boundary_idx, len(all_turns) - MAX_TURNS_IN_REDIS)
+        removals = [RemoveMessage(id=m.id) for t in all_turns[:cut] for m in t if m.id]
+        if removals:
+            result["messages"] = removals
+            print(f"🗑️ Removed {len(removals)} folded messages ({cut} turns) from the checkpoint")
     return result
 
 
@@ -831,17 +951,22 @@ def should_continue(state: ChatState) -> str:
     Check if we should execute tools or end.
 
     - Knowledge tools (search_documents, query_structure, get_questions, get_rules) → execute → loop back
-    - Response tools (web_search) → execute → loop back
+    - Response tools (web_search, recall_history) → execute → loop back
     - UI tools (request_*_form) → END (frontend handles)
     - No tools → END
+    The turn is over in the last two cases; "memory" runs the thread-memory update first when
+    enough turns are waiting.
     """
     messages = state.get("messages", [])
     if not messages:
         return "end"
 
+    def _finish() -> str:
+        return "memory" if (not MEMORY_AFTER_REPLY and should_update_summary(state)) else "end"
+
     last_message = messages[-1]
     if not hasattr(last_message, 'tool_calls') or not last_message.tool_calls:
-        return "end"
+        return _finish()
 
     # UI tools that frontend handles (no execution needed)
     # NOTE: show_sources removed - sources are now embedded in response text
@@ -856,6 +981,7 @@ def should_continue(state: ChatState) -> str:
         "get_questions",
         "get_rules",
         "web_search",
+        "recall_history",
     }
 
     for tc in last_message.tool_calls:
@@ -866,7 +992,7 @@ def should_continue(state: ChatState) -> str:
 
     # All tool calls are UI tools - frontend handles them
     print(f"🎨 UI tools detected: {[tc.get('name') for tc in last_message.tool_calls]} - ending")
-    return "end"
+    return _finish()
 
 
 def create_chat_workflow():
@@ -874,38 +1000,28 @@ def create_chat_workflow():
     Create the Unified Agent chat workflow (uncompiled).
 
     Flow:
-      START → credit_check → [summarize?] → agent_node (LLM with ALL tools)
-                                               ↓
-                                  ┌────────────┴────────────┐
-                                  ↓                         ↓
-                            tool_calls?                  no tools
-                                  ↓                         ↓
-                             tool_node                    END
-                             (execute)
-                                  ↓
-                             agent_node ← loop back for follow-up
+      START → credit_check → agent ⇄ tools → [memory] → END
+      (memory = thread-memory update after the answer, every 2 completed turns)
 
     Unified agent LLM has ALL tools:
       - Knowledge tools: search_documents, query_structure, get_questions, get_rules
       - UI tools: request_qp_form, request_upload_ui, request_learn_form
-      - Response tools: web_search
+      - Response tools: web_search, recall_history
     """
     workflow = StateGraph(ChatState)
 
     # Add nodes
     workflow.add_node("credit_check", credit_check_node)
-    workflow.add_node("summarization", summarization_node)
+    workflow.add_node("search_first", search_first_node)
+    workflow.add_node("memory", memory_update_node)
     workflow.add_node("agent", agent_node)
     workflow.add_node("tools", agent_tool_node)
 
     # Routing after credit check
     def route_after_credit_check(state: ChatState) -> str:
-        """Credit check passed - check if summarization needed before agent."""
         if not state.get("credit_check_passed", True):
             return "end"
-        if should_update_summary(state):
-            return "summarization"
-        return "agent"
+        return "search_first"
 
     # START → Credit check
     workflow.add_edge(START, "credit_check")
@@ -915,14 +1031,11 @@ def create_chat_workflow():
         "credit_check",
         route_after_credit_check,
         {
-            "summarization": "summarization",
-            "agent": "agent",
+            "search_first": "search_first",
             "end": END,
         }
     )
-
-    # Summarization → Agent
-    workflow.add_edge("summarization", "agent")
+    workflow.add_edge("search_first", "agent")
 
     # Agent → Conditional: tools (if tool calls) OR END (no tools / UI tools)
     workflow.add_conditional_edges(
@@ -930,9 +1043,11 @@ def create_chat_workflow():
         should_continue,
         {
             "tools": "tools",
+            "memory": "memory",
             "end": END,
         }
     )
+    workflow.add_edge("memory", END)
 
     # Tools → Agent (loop back for follow-up after tool execution)
     workflow.add_edge("tools", "agent")

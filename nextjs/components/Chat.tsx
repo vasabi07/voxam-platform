@@ -1,17 +1,50 @@
 'use client'
 
 import { useEffect, useRef, useState, FormEvent, useCallback } from 'react'
-import { useChatStream, Message, ToolCall } from '@/hooks/useChatStream'
+import { useChatStream, Message, ToolCall, Quote } from '@/hooks/useChatStream'
 import { QPForm } from '@/components/copilot/QPForm'
 import { IngestionUpload } from '@/components/copilot/IngestionUpload'
 import { LearnPackForm } from '@/components/copilot/LearnPackForm'
 import { cn } from '@/lib/utils'
-import { Send, Loader2, AlertCircle, Paperclip, Mic } from 'lucide-react'
+import { Send, Loader2, AlertCircle, Paperclip, Mic, CornerDownRight, X, MessageSquareQuote } from 'lucide-react'
 import { MarkdownContent, ParsedSource } from '@/components/MarkdownContent'
 import { useCredits } from '@/hooks/useCredits'
 import { QuotaExhaustedModal } from '@/components/QuotaExhaustedModal'
 
 type ChatVariant = 'general' | 'study'
+
+const QUOTE_MAX_CHARS = 1000
+
+// ─────────────────────────────────────────────────────────
+// Quote block — the highlighted text a user message asks about
+// ─────────────────────────────────────────────────────────
+function QuoteBlock({ quote, compact }: { quote: Quote; compact?: boolean }) {
+  return (
+    <div
+      className="flex items-start gap-1.5"
+      style={{
+        borderLeft: '2px solid var(--ws-accent-ink)',
+        padding: compact ? '2px 8px' : '4px 10px',
+        marginBottom: compact ? 0 : 6,
+        fontSize: 12,
+        color: 'var(--ws-ink-soft)',
+        lineHeight: 1.45,
+      }}
+    >
+      <CornerDownRight className="w-3 h-3 shrink-0" style={{ marginTop: 2, color: 'var(--ws-accent-ink)' }} />
+      <span
+        style={{
+          display: '-webkit-box',
+          WebkitLineClamp: compact ? 2 : 4,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
+        }}
+      >
+        {quote.text}
+      </span>
+    </div>
+  )
+}
 
 interface PageSuggestions {
   page: number
@@ -226,8 +259,11 @@ function MessageBubble({ message, docId, onPageClick, variant }: MessageBubblePr
         )}
       </div>
 
-      {/* Body: the user's messages sit on the right in a bubble, voxam's on the left */}
+      {/* Body: the user's messages sit on the right in a bubble, voxam's on the left.
+          data-msg-* lets the highlight-and-ask handler find which message a selection is in. */}
       <div
+        data-msg-id={message.id}
+        data-msg-role={message.role}
         style={{
           fontSize: variant === 'study' ? 13.5 : 14,
           color: 'var(--ws-ink)',
@@ -244,6 +280,7 @@ function MessageBubble({ message, docId, onPageClick, variant }: MessageBubblePr
             : { width: '100%' }),
         }}
       >
+        {isUser && message.quote && <QuoteBlock quote={message.quote} />}
         {message.content && (
           <MarkdownContent
             content={message.content}
@@ -300,8 +337,63 @@ export function Chat({
   const { credits, planState, refetch: refetchCredits } = useCredits()
   const [input, setInput] = useState('')
   const [quotaModalOpen, setQuotaModalOpen] = useState(false)
+  // Highlight-and-ask: `selection` is the floating "Ask about this" button for the current text
+  // selection; `quote` is the selection the user chose to ask about (sent with the next message).
+  const [selection, setSelection] = useState<{ quote: Quote; top: number; left: number } | null>(null)
+  const [quote, setQuote] = useState<Quote | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+
+  const readSelection = useCallback(() => {
+    const sel = typeof window !== 'undefined' ? window.getSelection() : null
+    const text = sel?.toString().trim() || ''
+    if (!sel || sel.rangeCount === 0 || !text) {
+      setSelection(null)
+      return
+    }
+    const elementOf = (n: Node | null) => (n instanceof Element ? n : n?.parentElement) || null
+    const startBubble = elementOf(sel.anchorNode)?.closest('[data-msg-id]')
+    const endBubble = elementOf(sel.focusNode)?.closest('[data-msg-id]')
+    // Only selections inside one message of this chat
+    if (!startBubble || startBubble !== endBubble || !scrollRef.current?.contains(startBubble)) {
+      setSelection(null)
+      return
+    }
+    const rect = sel.getRangeAt(0).getBoundingClientRect()
+    setSelection({
+      quote: {
+        messageId: startBubble.getAttribute('data-msg-id') || '',
+        role: startBubble.getAttribute('data-msg-role') === 'user' ? 'user' : 'assistant',
+        text: text.replace(/\s+/g, ' ').slice(0, QUOTE_MAX_CHARS),
+      },
+      top: Math.max(8, rect.top - 38),
+      left: rect.left + rect.width / 2,
+    })
+  }, [])
+
+  const askAboutSelection = useCallback(() => {
+    if (!selection) return
+    setQuote(selection.quote)
+    setSelection(null)
+    window.getSelection()?.removeAllRanges()
+    inputRef.current?.focus()
+  }, [selection])
+
+  // The floating button follows the selection; it goes away when the selection is cleared or the
+  // list scrolls (its position would be stale).
+  useEffect(() => {
+    const onSelectionChange = () => {
+      if (!window.getSelection()?.toString().trim()) setSelection(null)
+    }
+    document.addEventListener('selectionchange', onSelectionChange)
+    const el = scrollRef.current
+    const onScroll = () => setSelection(null)
+    el?.addEventListener('scroll', onScroll)
+    return () => {
+      document.removeEventListener('selectionchange', onSelectionChange)
+      el?.removeEventListener('scroll', onScroll)
+    }
+  }, [])
 
   // Pre-flight: returns true if user has chat credit and the send should proceed.
   // Unlimited (-1) always passes; otherwise blocks at 0 remaining.
@@ -355,8 +447,9 @@ export function Chat({
     e.preventDefault()
     if (!input.trim() || isStreaming) return
     if (!guardChatCredit()) return
-    sendMessage(input, onThreadCreated)
+    sendMessage(input, onThreadCreated, quote)
     setInput('')
+    setQuote(null)
     // Optimistic: refetch shortly after to update the navbar chip post-deduction.
     setTimeout(() => refetchCredits(), 1500)
   }
@@ -382,7 +475,13 @@ export function Chat({
   return (
     <div className="flex flex-col h-full min-h-0" style={{ background: 'var(--ws-paper)' }}>
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto" style={{ padding: '24px 0' }}>
+      <div
+        ref={scrollRef}
+        className="flex-1 min-h-0 overflow-y-auto"
+        style={{ padding: '24px 0' }}
+        onMouseUp={() => setTimeout(readSelection, 0)}
+        onKeyUp={(e) => { if (e.shiftKey) readSelection() }}
+      >
         <div
           className="mx-auto flex flex-col"
           style={{
@@ -480,6 +579,31 @@ export function Chat({
         </div>
       </div>
 
+      {selection && !isStreaming && (
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault() /* keep the selection while clicking */}
+          onClick={askAboutSelection}
+          className="ws-mono inline-flex items-center gap-1.5"
+          style={{
+            position: 'fixed',
+            top: selection.top,
+            left: selection.left,
+            transform: 'translateX(-50%)',
+            zIndex: 50,
+            padding: '5px 10px',
+            borderRadius: 6,
+            fontSize: 11,
+            background: 'var(--ws-navy)',
+            color: 'var(--ws-cyan)',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.18)',
+          }}
+        >
+          <MessageSquareQuote className="w-3.5 h-3.5" />
+          Ask about this
+        </button>
+      )}
+
       {/* Composer */}
       <div
         style={{
@@ -520,6 +644,33 @@ export function Chat({
             </div>
           )}
 
+          {quote && (
+            <div
+              className="flex items-start justify-between gap-2 mb-2"
+              style={{
+                padding: '6px 8px',
+                background: 'var(--ws-paper-sunken)',
+                border: '1px solid var(--ws-rule)',
+                borderRadius: 8,
+              }}
+            >
+              <div className="min-w-0 flex-1">
+                <div className="ws-mono" style={{ fontSize: 10, color: 'var(--ws-ink-faint)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 2 }}>
+                  asking about {quote.role === 'user' ? 'your message' : "voxam's answer"}
+                </div>
+                <QuoteBlock quote={quote} compact />
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuote(null)}
+                aria-label="Remove quote"
+                style={{ color: 'var(--ws-ink-faint)', padding: 2 }}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
           <form
             onSubmit={handleSubmit}
             className="flex items-end gap-2.5"
@@ -539,8 +690,9 @@ export function Chat({
                   e.preventDefault()
                   handleSubmit(e)
                 }
+                if (e.key === 'Escape' && quote) setQuote(null)
               }}
-              placeholder={composerHint}
+              placeholder={quote ? 'Ask about the highlighted text…' : composerHint}
               disabled={isStreaming}
               rows={1}
               className={cn(

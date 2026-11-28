@@ -362,6 +362,7 @@ class TestAgentPrompt:
     def test_prompt_formatting(self):
         """AGENT_PROMPT should format correctly with all placeholders."""
         formatted = AGENT_PROMPT.format(
+            today="2026-11-27 (Friday)",
             user_documents_section="USER'S DOCUMENTS:\n- physics-ch1\n- physics-ch2",
             active_document_section="ACTIVE DOCUMENT: physics-ch1",
             summary_section="Previous discussion covered Ohm's Law.",
@@ -372,6 +373,7 @@ class TestAgentPrompt:
         assert "Ohm's Law" in formatted
         assert "current electricity" in formatted
         assert "{working_context}" not in formatted  # Placeholder replaced
+        assert "TODAY: 2026-11-27" in formatted
 
 
 # ============================================================

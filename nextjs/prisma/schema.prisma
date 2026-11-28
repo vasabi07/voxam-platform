@@ -2,12 +2,14 @@
 // Simplified for MVP - no institution/teacher models (v2)
 
 generator client {
-  provider = "prisma-client-js"
-  output   = "../app/generated/prisma"
+  provider        = "prisma-client-js"
+  output          = "../app/generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider = "postgresql"
+  provider   = "postgresql"
+  extensions = [vector]
 }
 
 // ========== CORE USER ==========
@@ -416,7 +418,13 @@ model ChatThread {
   // Mirrored from ChatState on each turn (rehydration needs these)
   summary             String? @db.Text
   workingContext      String? @db.Text
-  summaryMessageIndex Int     @default(0)
+  summaryMessageIndex Int     @default(0) // legacy position counter; summarizedThroughId replaces it
+  // Structured thread memory (python/agents/thread_memory.py): goal, facts, checks,
+  // corrections, pending items. Always shown to the agent; survives Redis expiry.
+  memory              Json?
+  // Id of the last ChatMessage already folded into summary + memory. An id, not a
+  // position, because Redis and Postgres hold different message lists.
+  summarizedThroughId String?
 
   // Sort key for sidebar
   lastMessageAt DateTime @default(now())
@@ -436,6 +444,9 @@ model ChatMessage {
   role      String // "user" | "assistant"
   content   String @db.Text
   toolCalls Json? // [{id, name, args}] — for UI tools (forms, upload)
+  quote     Json? // {messageId, role, text}: text the user highlighted and asked about
+  // text-embedding-3-small of the message, for recall_history (search over past chats)
+  embedding Unsupported("vector(1536)")?
 
   createdAt DateTime @default(now())
 
