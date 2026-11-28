@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOXAM daily GK scraper: how it works and what the stored runs show</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --ink:#1d1b18; --mute:#6b665e; --rule:#e4e0d6; --card:#ffffff;
+    --accent:#1f5f4a; --accent-soft:#e3f0ea; --warn:#9a4b0f; --warn-soft:#fbeedd; --bad:#9b2c2c; --bad-soft:#f8e3e3;
+    --blue:#2b4f81; --blue-soft:#e6edf7; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16150f; --ink:#ece8de; --mute:#a39d90; --rule:#34312a; --card:#1e1c15;
+      --accent:#6fc2a2; --accent-soft:#1d3029; --warn:#e3a35e; --warn-soft:#33281a; --bad:#e08585; --bad-soft:#3a2323; --blue:#8fb2e6; --blue-soft:#1c2738; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{padding:48px 24px 24px;max-width:1000px;margin:0 auto}
+  header h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+  header p{color:var(--mute);margin:0;max-width:760px}
+  nav{max-width:1000px;margin:0 auto;padding:0 24px 8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+  nav a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+  nav a:hover{border-bottom-color:var(--accent)}
+  main{max-width:1000px;margin:0 auto;padding:0 24px 80px}
+  section{padding-top:36px}
+  h2{font-size:24px;margin:0 0 6px;letter-spacing:-.005em}
+  h2 .n{color:var(--mute);font-weight:400;margin-right:8px}
+  h3{font-size:17px;margin:26px 0 6px}
+  p{margin:8px 0}
+  .lede{color:var(--mute);margin-bottom:14px}
+  code,.mono{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+  a{color:var(--blue)}
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:12px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+  th,td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left;vertical-align:top}
+  th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+  ol.steps li{counter-increment:s;position:relative;padding:8px 0 8px 44px;border-bottom:1px solid var(--rule)}
+  ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:4px;white-space:nowrap}
+  .tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.bad{background:var(--bad-soft);color:var(--bad)} .tag.blue{background:var(--blue-soft);color:var(--blue)}
+  svg{max-width:100%;height:auto;display:block}
+  svg text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:var(--ink)}
+  svg .box{fill:var(--card);stroke:var(--rule);stroke-width:1.5}
+  svg .box.a{fill:var(--accent-soft);stroke:var(--accent)} svg .box.b{fill:var(--blue-soft);stroke:var(--blue)} svg .box.w{fill:var(--warn-soft);stroke:var(--warn)}
+  svg .sub{font-size:11.5px;fill:var(--mute)} svg .t{font-size:13.5px;font-weight:600} svg .lbl{font-size:11px;fill:var(--mute)}
+  svg .ln{stroke:var(--mute);stroke-width:1.5;fill:none} svg .ln.a{stroke:var(--accent)}
+  .bar{height:12px;border-radius:6px;background:var(--rule);position:relative;margin:3px 0 8px;overflow:hidden}
+  .bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:6px}
+  .bar.bad>i{background:var(--bad)} .bar.mute>i{background:var(--mute)}
+  .kpi{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+  .kpi div{flex:1 1 200px;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+  .kpi b{display:block;font-size:26px;letter-spacing:-.01em} .kpi span{color:var(--mute);font-size:13.5px}
+  .say li{margin:4px 0}
+  .small{font-size:13.5px;color:var(--mute)}
+  td .ev{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+  footer{max-width:1000px;margin:0 auto;padding:0 24px 48px;color:var(--mute);font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>The VOXAM daily GK scraper</h1>
+  <p>What it does every morning, the guardrails it has, and what 12 of its stored runs (April to November 2026) show when read closely. Written 25 November 2026 from the code in <code>portfolio/backend-fixes</code> and the stored audit files. The scraper was not run for this page.</p>
+</header>
+<nav>
+  <a href="#short">The short version</a><a href="#map">System map</a><a href="#pipeline">The pipeline</a><a href="#guard">Guardrails</a><a href="#data">What the stored runs show</a>
+  <a href="#yday">Yesterday, nugget by nugget</a><a href="#issues">Issues to work on</a><a href="#fixes">Fixes made since</a><a href="#fine">What looks fine</a><a href="#claims">What to claim</a><a href="#rerun">Re-run tomorrow</a><a href="#files">Where the code is</a>
+</nav>
+<main>
+<div class="card" style="border-color:var(--warn)"><span class="tag warn">Update, later on 25 November</span>
+  Sections 1 to 7 describe the scraper as committed and as it ran. Since then the main problems found here were fixed in the worktree (not committed, not yet run end to end): section 8. The one open item is the judge model: wired in, but the model chosen for it does not answer within its token limit (section 8).</div>
+
+<section id="short">
+  <h2><span class="n">1</span>The short version</h2>
+  <ul>
+    <li><b>What it does.</b> At 4:00 AM IST a Celery job reads 13 news RSS feeds (about 630 articles), picks about 10 stories, writes one study card and one multiple-choice question for each, adds one or two "static GK" cards on a curriculum topic, saves everything to Neo4j, draws 1080x1080 cards, and tries to post them to Instagram. The web app shows the same cards with a quiz on <code>/clat/daily</code>.</li>
+    <li><b>How long.</b> 45 to 94 seconds per run (median 70 s) across the 12 stored runs, then about 26 s to draw the cards.</li>
+    <li><b>The headline finding.</b> The pipeline runs reliably, but the content has real problems that the current guardrails do not catch: the curator only ever sees two publishers, since 18 April almost every article is replaced by search-engine text, and in yesterday's run 4 of 9 news cards had a fact that the stored source text does not support or contradicts. Details and evidence are in sections 5 to 7.</li>
+    <li><b>One thing to correct.</b> The code and several notes say a stronger "judge" model (Qwen3.5-397B on DeepInfra) reviews the stories. In the committed code it is created but <b>never called</b>: it was added in the first commit (22 April) and no version since has used it. Every language-model step uses one model, gpt-oss-120b on Cerebras. The worktree now calls it as a real step; see section 8 for its first test. Do not say a judge reviews the output until that works.</li>
+  </ul>
+  <div class="kpi">
+    <div><b>12</b><span>stored runs read: 10 in April, 15 June, 24 November</span></div>
+    <div><b>122</b><span>cards and questions analysed (94 news, 28 static GK)</span></div>
+    <div><b>2 of 13</b><span>feeds ever reach the curator (The Hindu national, Bar and Bench)</span></div>
+    <div><b>75%</b><span>of the correct answers are option B</span></div>
+  </div>
+</section>
+
+<section id="map">
+  <h2><span class="n">2</span>System map</h2>
+  <p class="lede">Green is the scraper run. Blue is what happens to its output. Amber is a paid or third-party service.</p>
+  <svg viewBox="0 0 960 520" role="img" aria-label="System map of the GK scraper">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker>
+          <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
+    <text x="10" y="20" class="lbl">TRIGGER</text>
+    <rect class="box a" x="10" y="30" width="170" height="70" rx="10"/><text x="22" y="54" class="t">Celery beat</text><text x="22" y="72" class="sub">04:00 IST, queue ingestion</text><text x="22" y="88" class="sub">tasks/gk_scraper.py</text>
+    <rect class="box a" x="215" y="30" width="170" height="70" rx="10"/><text x="227" y="54" class="t">Celery task</text><text x="227" y="72" class="sub">run, then render, then post</text><text x="227" y="88" class="sub">retries twice on error</text>
+    <path class="ln a" d="M180 65H211" marker-end="url(#ag)"/>
+    <text x="10" y="132" class="lbl">THE PIPELINE (LangGraph, agents/gk_scraper_agent.py)</text>
+    <rect class="box a" x="10" y="142" width="108" height="64" rx="10"/><text x="20" y="166" class="t">1 History</text><text x="20" y="184" class="sub">covered topics,</text><text x="20" y="198" class="sub">active stories</text>
+    <rect class="box a" x="128" y="142" width="112" height="64" rx="10"/><text x="138" y="166" class="t">2 Fetch + pick</text><text x="138" y="184" class="sub">13 feeds, Tavily</text><text x="138" y="198" class="sub">gap-fill, 1 LLM</text>
+    <rect class="box a" x="250" y="142" width="108" height="64" rx="10"/><text x="260" y="166" class="t">3 Full text</text><text x="260" y="184" class="sub">Crawl4AI, paywall</text><text x="260" y="198" class="sub">fallback: Tavily</text>
+    <rect class="box a" x="368" y="142" width="108" height="64" rx="10"/><text x="378" y="166" class="t">4 Static GK</text><text x="378" y="184" class="sub">1 uncovered topic,</text><text x="378" y="198" class="sub">2 Tavily searches</text>
+    <rect class="box a" x="486" y="142" width="108" height="64" rx="10"/><text x="496" y="166" class="t">5 Write cards</text><text x="496" y="184" class="sub">1 LLM call per</text><text x="496" y="198" class="sub">story + 1 static</text>
+    <rect class="box a" x="604" y="142" width="108" height="64" rx="10"/><text x="614" y="166" class="t">6 Quality gate</text><text x="614" y="184" class="sub">regex rules,</text><text x="614" y="198" class="sub">drops bad cards</text>
+    <rect class="box a" x="722" y="142" width="108" height="64" rx="10"/><text x="732" y="166" class="t">7 Match</text><text x="732" y="184" class="sub">link to open</text><text x="732" y="198" class="sub">stories (cosine)</text>
+    <rect class="box a" x="840" y="142" width="110" height="64" rx="10"/><text x="850" y="166" class="t">8 Persist</text><text x="850" y="184" class="sub">Neo4j + audit JSON</text><text x="850" y="198" class="sub">+ Redis date key</text>
+    <path class="ln a" d="M118 174H124M240 174H246M358 174H364M476 174H482M594 174H600M712 174H718M830 174H836" marker-end="url(#ag)"/>
+    <path class="ln a" d="M300 100L184 140" marker-end="url(#ag)"/>
+    <text x="10" y="248" class="lbl">EXTERNAL SERVICES (and the steps that call them)</text>
+    <rect class="box w" x="10" y="258" width="150" height="62" rx="10"/><text x="20" y="282" class="t">13 RSS feeds</text><text x="20" y="300" class="sub">step 2; 3 failed 24 Nov</text>
+    <rect class="box w" x="175" y="258" width="150" height="62" rx="10"/><text x="185" y="282" class="t">Tavily search</text><text x="185" y="300" class="sub">steps 2, 3, 4; ~16 credits</text>
+    <rect class="box w" x="340" y="258" width="170" height="62" rx="10"/><text x="350" y="282" class="t">Cerebras gpt-oss-120b</text><text x="350" y="300" class="sub">steps 2 and 5, IG caption</text>
+    <rect class="box w" x="525" y="258" width="170" height="62" rx="10"/><text x="535" y="282" class="t">OpenAI embeddings</text><text x="535" y="300" class="sub">steps 7 and 8</text>
+    <rect class="box w" x="710" y="258" width="150" height="62" rx="10"/><text x="720" y="282" class="t">Crawl4AI</text><text x="720" y="300" class="sub">step 3, Chromium</text>
+    
+    <text x="10" y="352" class="lbl">WHAT HAPPENS TO THE OUTPUT</text>
+    <rect class="box b" x="10" y="362" width="190" height="78" rx="10"/><text x="22" y="386" class="t">Neo4j</text><text x="22" y="404" class="sub">Document a day, ContentBlock</text><text x="22" y="420" class="sub">per card, Question, GKStory</text>
+    <rect class="box b" x="225" y="362" width="190" height="78" rx="10"/><text x="237" y="386" class="t">Audit JSON</text><text x="237" y="404" class="sub">tests/gk_audit/audit_DATE.json</text><text x="237" y="420" class="sub">Docker volume gk-audit</text>
+    <rect class="box b" x="440" y="362" width="190" height="78" rx="10"/><text x="452" y="386" class="t">Renderer</text><text x="452" y="404" class="sub">Express + Remotion, max 10</text><text x="452" y="420" class="sub">cards, uploads PNGs to R2</text>
+    <rect class="box b" x="655" y="362" width="140" height="78" rx="10"/><text x="667" y="386" class="t">Instagram</text><text x="667" y="404" class="sub">Graph API carousel</text><text x="667" y="420" class="sub">token expired 20 Jun</text>
+    <rect class="box b" x="820" y="362" width="130" height="78" rx="10"/><text x="832" y="386" class="t">Web page</text><text x="832" y="404" class="sub">/clat/daily, cards</text><text x="832" y="420" class="sub">then a quiz slide</text>
+    <path class="ln" d="M905 206V338H105V358" marker-end="url(#ar)"/><path class="ln" d="M320 338V358" marker-end="url(#ar)"/>
+    <path class="ln" d="M415 401H436" marker-end="url(#ar)"/><path class="ln" d="M630 401H651" marker-end="url(#ar)"/>
+    <path class="ln" d="M105 440V478H885V444" marker-end="url(#ar)"/><text x="400" y="494" class="lbl">API /gk/daily reads Neo4j; /gk-cards/DATE/post_NN.png proxies R2</text>
+  </svg>
+  <p class="small">The cards are drawn from the audit JSON, not from Neo4j: Neo4j does not store the headline, the accent line or the stats, so without the audit file a card cannot be re-drawn.</p>
+</section>
+
+<section id="pipeline">
+  <h2><span class="n">3</span>The pipeline, step by step</h2>
+  <ol class="steps">
+    <li><b>History</b> (<code>load_history</code>). Reads which curriculum subtopics are already covered and which stories are still "active" from Neo4j. The covered list lives only in Neo4j.</li>
+    <li><b>Fetch and pick</b> (<code>fetch_and_curate</code>). Reads the 13 feeds (keeps items from the last 48 hours, drops unsafe titles), adds up to 12 Tavily results for thin categories, then shows <b>the first 40 articles</b> to the worker model and asks for 12 to 15 stories with a category. Code then enforces a per-category mix and keeps at most 10.</li>
+    <li><b>Full text</b> (<code>extract_content</code>). Crawls up to 20 article URLs with a headless browser, keeps the first 5,000 characters, and checks the first 1,000 for paywall wording. A paywalled page is replaced by a Tavily search on the story title, with Tavily's own written answer put first.</li>
+    <li><b>Static GK</b> (<code>research_static_gk</code>). Takes the next uncovered subtopic from the weakest domain, runs 2 Tavily searches, keeps up to 6 results plus Tavily's answers.</li>
+    <li><b>Write the cards</b> (<code>generate_nuggets</code>). One call per story: headline, accent line, 4 to 5 key facts, optional stats, a "why this matters for CLAT" line with the Articles and Acts, 150 to 300 words of context, and one 4-option question with an explanation. Stories with under 400 characters of text are skipped. One more call writes the static GK cards.</li>
+    <li><b>Quality gate</b> (<code>quality_gate</code>). Seven rules, all string matching on the generated text (section 4).</li>
+    <li><b>Match</b> (<code>match_stories</code>). Embeds each card and links it to an active story when cosine similarity is at least 0.85. The card is still saved as a new card.</li>
+    <li><b>Persist</b> (<code>persist</code>). Writes the day's Document, one ContentBlock per card (with an embedding), Chapter and Section nodes, the questions, GKStory nodes, marks stories dormant after 30 days, and saves the audit JSON. A second run for the same date is skipped.</li>
+  </ol>
+  <p>After the pipeline, the Celery task calls the renderer (cards for the first 10 cards only, uploaded to R2) and then posts a carousel to Instagram with a caption written by the same Cerebras model. Render and Instagram failures are recorded but do not fail the run.</p>
+  <h3>Models and services</h3>
+  <table>
+    <tr><th>Step</th><th>Model or service</th><th>Note</th></tr>
+    <tr><td>Pick stories, write cards, write the Instagram caption</td><td>gpt-oss-120b on Cerebras</td><td>The only language model that runs. Temperature 0, JSON output.</td></tr>
+    <tr><td>"Judge" (curation and quality review)</td><td>Qwen3.5-397B on DeepInfra</td><td><span class="tag bad">defined, never called</span> line 69 of the agent; no code path uses it.</td></tr>
+    <tr><td>Embeddings (story matching, ContentBlock vectors)</td><td>OpenAI text-embedding-3-small</td><td>One call per card plus one per new story.</td></tr>
+    <tr><td>Gap-fill, paywall fallback, static GK</td><td>Tavily (search plus a written answer)</td><td>About 16 credits in the measured run.</td></tr>
+    <tr><td>Full text</td><td>Crawl4AI with headless Chromium</td><td>Needs the Playwright layer in the Docker image.</td></tr>
+  </table>
+</section>
+
+<section id="guard">
+  <h2><span class="n">4</span>The guardrails, and how each one behaves</h2>
+  <p class="lede">Tested by reading the code and by running the safety filter on sample headlines. "Not seen firing" means in the 4 stored runs that recorded the gate, 45 cards went in and 45 came out.</p>
+  <table>
+    <tr><th>Guardrail</th><th>Where</th><th>What it does</th><th>What I found</th></tr>
+    <tr><td>Content safety (for 16 to 17 year olds)</td><td><code>is_content_safe</code>, lines 139-160</td><td>Drops RSS and Tavily items whose title or snippet contains a blocked word.</td>
+      <td><span class="tag bad">both ways wrong</span> Substring matching: "graphic" blocks <i>Geographical Indication tag</i>, <i>demographic dividend</i>, <i>photographic evidence</i>; "explicit" blocks <i>explicit approval</i>. Phrases like "rape detail" and "molestation detail" never occur in a real headline, so a headline about a marital-rape case or child sexual abuse material passes.</td></tr>
+    <tr><td>Paywall detection</td><td><code>is_paywall</code>, line 162</td><td>Two or more paywall phrases in the first 1,000 characters.</td>
+      <td><span class="tag warn">works, side effect</span> It works so well on The Hindu that 40 of 45 curated articles since 18 April were replaced by search text (section 5).</td></tr>
+    <tr><td>Thin content skip</td><td>line 767</td><td>Skips a story with under 400 characters of text.</td><td><span class="tag">fine</span> Fired once in the last run (1 of 11 articles).</td></tr>
+    <tr><td>Indian Kanoon rule</td><td>quality gate, line 953</td><td>Drops raw case-database listings.</td>
+      <td><span class="tag bad">cannot fire</span> It only drops when <code>why_clat_relevant</code> is empty, and the prompt always fills it.</td></tr>
+    <tr><td>Paywall residue, partisan, minor in a sensitive story</td><td>quality gate</td><td>String matching on the generated text.</td><td><span class="tag warn">not seen firing</span> 0 of 45 dropped in the recorded runs.</td></tr>
+    <tr><td>Hyperlocal rule</td><td>quality gate, line 974</td><td>A comment only; nothing is implemented. The curation prompt asks the model to skip single-city stories.</td><td><span class="tag bad">not implemented</span> Karnataka session security, an NTPC exam and a temple board scheme all got through.</td></tr>
+    <tr><td>Truncated or missing fields</td><td>quality gate, line 980</td><td>Needs a title, 80+ characters of content, 2+ key facts, a 20+ character CLAT line.</td><td><span class="tag warn">weak</span> It never looks at the question: no check for 4 options, for the answer being one of them, or for a question at all.</td></tr>
+    <tr><td>Category mix</td><td>fetch_and_curate, line 483</td><td>Per-category caps, at most 10 stories.</td><td><span class="tag">works</span> The last three runs respected the 0 to 1 legal cap. Static GK cards use their own domain names as categories (section 5).</td></tr>
+    <tr><td>De-duplication</td><td>constant at line 56</td><td><code>DEDUP_COSINE_THRESHOLD = 0.92</code></td><td><span class="tag bad">unused</span> Defined, never read. Continuation matching at 0.85 links a card to a story but still saves it.</td></tr>
+    <tr><td>Grounding</td><td>(none)</td><td>The writing prompt says "use ONLY facts from the source content".</td><td><span class="tag bad">nothing checks it</span> No step compares the card with its source text (section 6).</td></tr>
+  </table>
+</section>
+
+<section id="data">
+  <h2><span class="n">5</span>What the 12 stored runs show</h2>
+  <p class="lede">Source: the audit JSON files in <code>python/tests/gk_audit/</code> in the main checkout (10 from 9 to 23 April, one from 15 June) plus yesterday's from the Docker volume. Neo4j holds only yesterday's day, so the older runs survive only in these files. Each audit has the final cards, the story picks, the crawl results and the first 500 characters of the source text behind each card. I read them myself; no model was used to judge them.</p>
+
+  <h3>The curator only ever sees two publishers</h3>
+  <p>Each run fetches about 630 articles in feed order, but only <code>articles[:40]</code> (line 437) are shown to the worker model. Those 40 are The Hindu national feed plus Bar and Bench (plus Indian Kanoon in April, when it was a feed). The Tavily gap-fill articles are appended at the end, so they are never shown either.</p>
+  <table>
+    <tr><th>Publisher of the 97 curated articles, all 12 runs</th><th class="num">Articles</th><th style="width:38%"></th></tr>
+    <tr><td>The Hindu, crawled directly</td><td class="num">32</td><td><div class="bar"><i style="width:33%"></i></div></td></tr>
+    <tr><td>The Hindu, replaced by Tavily search text (from 18 April)</td><td class="num">40</td><td><div class="bar bad"><i style="width:41%"></i></div></td></tr>
+    <tr><td>Bar and Bench</td><td class="num">22</td><td><div class="bar"><i style="width:23%"></i></div></td></tr>
+    <tr><td>Indian Kanoon (April only)</td><td class="num">3</td><td><div class="bar mute"><i style="width:3%"></i></div></td></tr>
+    <tr><td>Indian Express, NDTV, HT, PIB, Mint, ET, international, science, environment, Tavily gap-fill</td><td class="num">0</td><td><div class="bar mute"><i style="width:0%"></i></div></td></tr>
+  </table>
+
+  <h3>Since 18 April the full text is search-engine text, not the article</h3>
+  <p>Through 17 April the Hindu pages crawled fine. From 18 April on, every Hindu page is flagged as paywalled and replaced: 40 of 45 curated articles (89%) in the 5 runs since. The cards are then written from Tavily's summary of a title search, and still list the Hindu URL as the source.</p>
+
+  <h3>The question and answer format</h3>
+  <table>
+    <tr><th>Correct answer is option</th><th class="num">Count of 122</th><th style="width:38%"></th></tr>
+    <tr><td>A</td><td class="num">10 (8%)</td><td><div class="bar"><i style="width:8%"></i></div></td></tr>
+    <tr><td><b>B</b></td><td class="num"><b>92 (75%)</b></td><td><div class="bar bad"><i style="width:75%"></i></div></td></tr>
+    <tr><td>C</td><td class="num">17 (14%)</td><td><div class="bar"><i style="width:14%"></i></div></td></tr>
+    <tr><td>D</td><td class="num">3 (2%)</td><td><div class="bar"><i style="width:2%"></i></div></td></tr>
+  </table>
+  <p>B is the most common correct answer in 11 of the 12 runs (the exception, 10 April, had B 4 and C 5). A student who always picks B scores about 75%. The format is also inconsistent: the answer is a letter in 52 questions and the option text in 70, and 208 of 488 options carry an "A." or "B)" prefix.</p>
+
+  <h3>Other measurements</h3>
+  <table>
+    <tr><th>What</th><th class="num">Result</th><th>Note</th></tr>
+    <tr><td>"What every CLAT aspirant must know." as the gold accent line</td><td class="num">67 of 122</td><td>The prompt's own example, copied. Another 21 are close variants.</td></tr>
+    <tr><td>Context length: asked for 150 to 300 words</td><td class="num">median 124, max 171</td><td>110 of 122 are under 150. The gate only needs 80 characters.</td></tr>
+    <tr><td>Cards citing IPC, CrPC or the Evidence Act</td><td class="num">18 of 122</td><td>Replaced by BNS, BNSS and BSA on 1 July 2024. Only one card mentions a "Bharatiya" law.</td></tr>
+    <tr><td>Article citations that look wrong (93 distinct article and label pairs)</td><td class="num">about 14</td><td>By my reading of the Constitution, for example: Art 19(1)(a) "Freedom of Religion"; Art 73 "Treaties" (that is Art 253); Art 74 "President's role in foreign policy" (it is the Council of Ministers); Art 104 "women's reservation"; Art 170 "composition of Lok Sabha" (that is Art 81); Art 172 "Governor's role in appointing a ministry"; Art 233 "High Court judges" (district judges); Art 246(2) "State List" (it is the Concurrent List); "Art 295A" is IPC section 295A, not an Article.</td></tr>
+    <tr><td>Act names that look invalid</td><td class="num">4 to 5</td><td>"Public Service Commission Act, 1950" (I know of none); "Space Activities Act, 2023" (I believe it is still a bill); "State River Water Disputes Act" (the real one is Inter-State); "Census of India Act" (Census Act, 1948); "Finance Commission Act, 1990". To be checked by someone with the statute books.</td></tr>
+    <tr><td>Literal asterisks in the context text</td><td class="num">34 of 122</td><td>Italic and bold markers (<code>*...*</code>, <code>**...**</code>) that the cards print as they are (see the RBI card below).</td></tr>
+    <tr><td>Category labels in use</td><td class="num">14</td><td>9 are defined. Static GK cards use curriculum domain names ("Indian Economy", "Indian Polity &amp; Constitution", "International Organizations &amp; Frameworks", and so on).</td></tr>
+    <tr><td>Cards without a rendered image</td><td class="num">8 in 5 runs</td><td>The renderer draws 10. Runs with 11, 11, 13, 12 and 11 cards lose the extras (and Instagram only takes 10).</td></tr>
+    <tr><td>Static GK sources (28 cards)</td><td class="num">mostly coaching sites</td><td>testbook (11 links), Wikipedia, edurev, vajiramandravi, pw.live, clearias, byjus, Scribd, and 4 Instagram or Facebook pages. Facts on the card come from these.</td></tr>
+    <tr><td>Quality gate drops</td><td class="num">0 of 45</td><td>The 4 runs that recorded it (21 April on).</td></tr>
+    <tr><td>Earlier runs and the guardrails</td><td class="num">n/a</td><td>The 9 and 10 April runs include a "Marriage Doesn't Shield Rape Accused" card and a "Chest-Staring Not Voyeurism" card. The safety filter and quality gate were added later, so this is history, not a current bug.</td></tr>
+  </table>
+</section>
+
+<section id="yday">
+  <h2><span class="n">6</span>Yesterday's run, nugget by nugget (24 November 2026)</h2>
+  <p class="lede">The run stored 11 cards. For each news card I compared it with the source text the model was given (kept in the audit file). For 10 of the 11 crawled articles that text was a Tavily summary, not the article.</p>
+  <table>
+    <tr><th>#</th><th>Card</th><th>What I found</th></tr>
+    <tr><td>1</td><td>SP offers Congress 26 seats for the 2027 UP elections<span class="tag bad">wrong fact</span></td><td>The key fact says the elections are "scheduled for February-March 2025". The source says "February-March next year" (2027). The card's headline says 2027, its fact says 2025.</td></tr>
+    <tr><td>2</td><td>Chief Justice of India will not back any party<span class="tag bad">likely misattributed</span></td><td>The source text says it cannot tell whether the statement refers to the Chief Justice of India or "another individual named Abhijeet Dipke", and the Hindu URL begins <code>cjp-wont-stand-with...</code>. The card states flatly that the CJI said it. Verify before this is shown to anyone.</td></tr>
+    <tr><td>3</td><td>Government says no defence data breach<span class="tag bad">other story</span></td><td>The source text is about the US Department of Defense and its Defense Manpower Data Center (credit monitoring offered). The card presents it as an Indian government story and then asks about Section 43A of the IT Act.</td></tr>
+    <tr><td>4</td><td>7,000 police at the Karnataka winter session<span class="tag warn">embellished, local</span></td><td>The source cites a local outlet and says the number is "not specified" in another post. The card calls it "the largest police presence reported for a state legislative session" (not in the source), names two obscure outlets, and cites Section 151 CrPC (now BNSS). A single state's security arrangement is the hyperlocal case the prompt says to skip.</td></tr>
+    <tr><td>5</td><td>NTPC cancels an exam<span class="tag blue">faithful</span></td><td>Matches the source. Category "Economy &amp; Finance" and the CLAT hook ("Public Service Commission Act, 1950") are weak or invalid.</td></tr>
+    <tr><td>6</td><td>Tribe Money Pools app<span class="tag bad">unrelated story</span></td><td>The real story was "Karnataka to launch a dedicated mobile app for Scheduled Tribe welfare schemes". The source text says "the sources do not provide information about" that, and describes a different payments app. The card is about the payments app, says it launches on 9 January 2025, and cites Article 46 (Scheduled Tribes) because of the word "Tribe". It was drawn as a card.</td></tr>
+    <tr><td>7</td><td>TTD pilgrim insurance<span class="tag warn">old news</span></td><td>"Sanctioned on September 9, 2024" in a November 2026 digest. Search results carry no date filter. Category "Government Schemes" for a temple board scheme.</td></tr>
+    <tr><td>8</td><td>India-France space contract<span class="tag warn">check Act</span></td><td>Reads consistently with its source. Cites "Space Activities Act, 2023", which I believe does not exist as an Act.</td></tr>
+    <tr><td>9</td><td>Telangana El Nino plan<span class="tag blue">no problem found</span></td><td>Consistent with its source.</td></tr>
+    <tr><td>10</td><td>RBI functions and tools (static GK)<span class="tag bad">answer key</span></td><td>The question is "which instrument is used to control the amount of money banks can lend"; the key is Repo Rate. The card's own trap box says the Repo Rate sets the <i>cost</i> of borrowing and CRR affects <i>liquidity</i>, so CRR is the better answer. The accent line says "4 tools" over a list of 6. The subtitle and trap box show literal <code>*...*</code> and <code>**...**</code>.</td></tr>
+    <tr><td>11</td><td>Current RBI rates (static GK)<span class="tag warn">repeat</span></td><td>Same subtopic as card 10 (two cards from one research pass). The RBI topic was also covered on 9 April, because Neo4j's "covered" list was reset. The rates are internally consistent; I cannot check them.</td></tr>
+  </table>
+  <p>So 4 of the 9 news cards (1, 2, 3, 6) have a fact the stored source does not support or contradicts, and 2 more (4, 7) are embellished or stale. The cause is in the fallback (issue 1 below), not in the model prompt.</p>
+</section>
+
+<section id="issues">
+  <h2><span class="n">7</span>Issues to work on, in order</h2>
+  <p class="lede">Severity is about what reaches students or the Instagram page. "Where" is the line in the current code.</p>
+  <table>
+    <tr><th>#</th><th>Issue</th><th>Evidence</th><th>Where</th></tr>
+    <tr><td><span class="tag bad">1</span></td><td><b>The paywall fallback feeds unrelated or "no information" text to the writer.</b> The Tavily answer is put first, whatever it says, and nothing checks that it is about the story.</td>
+      <td>Cards 2, 3, 6 of yesterday. 40 of 45 curated articles since 18 April go through it.</td><td><code>extract_content</code>, lines 596-640 (<code>include_answer=True</code>, line 620; answer inserted at 626)</td></tr>
+    <tr><td><span class="tag bad">2</span></td><td><b>No grounding check.</b> A card can contradict its source (wrong year) or come from another story, and every rule in the gate still passes.</td><td>Card 1; 0 of 45 dropped by the gate.</td><td><code>quality_gate</code>, lines 936-1015</td></tr>
+    <tr><td><span class="tag bad">3</span></td><td><b>Answer keys.</b> 75% of the correct answers are B; the format alternates between letter and text; at least one key looks wrong; the gate does not look at the question at all.</td><td>122 questions; card 10.</td><td>prompt, lines 784-830; gate, line 980</td></tr>
+    <tr><td><span class="tag bad">4</span></td><td><b>The Hindu has not been crawlable since 18 April.</b> The scraper degrades silently to search text. Nothing records it.</td><td>Section 5.</td><td><code>extract_content</code>, line 596</td></tr>
+    <tr><td><span class="tag warn">5</span></td><td><b>The curator sees only the first 40 of about 630 articles</b>, from 1 to 2 publishers. Gap-fill articles are never shown.</td><td>12 of 12 runs.</td><td><code>fetch_and_curate</code>, line 437</td></tr>
+    <tr><td><span class="tag warn">6</span></td><td><b>Invented legal hooks.</b> The prompt asks for specific Articles and Acts but also says "use only facts from the source". The model fills the hook from memory: about 14 of 93 Article labels wrong, invalid Act names, IPC and CrPC in 15% of cards. There is a verified statute file for legal passages (<code>scripts/clat_legal_reference.json</code>) that this path does not use.</td><td>Section 5; cards 3, 4, 5, 6, 8. Article 324 is in 11 of 122 cards and Article 170 in 4: the two Articles in the prompt's own example.</td><td>prompt, lines 789-791</td></tr>
+    <tr><td><span class="tag warn">7</span></td><td><b>No date check on Tavily text.</b> Only RSS items are limited to 48 hours.</td><td>Cards 6 and 7 (2024 and 2025 dates).</td><td><code>fetch_and_curate</code>, line 327; <code>extract_content</code></td></tr>
+    <tr><td><span class="tag warn">8</span></td><td><b>The safety filter blocks legitimate topics and misses the ones it targets.</b></td><td>Section 4, sample headlines.</td><td>lines 139-160</td></tr>
+    <tr><td><span class="tag warn">9</span></td><td><b>Cards the page cannot show:</b> literal markdown on cards, "4 tools" over 6 bullets, 14 category labels, a single accent line copied from the prompt, context 25% shorter than asked.</td><td>Sections 5 and 6.</td><td>prompts; renderer text handling</td></tr>
+    <tr><td><span class="tag blue">10</span></td><td><b>Dead or missing guardrail code:</b> the judge model, the Kanoon rule, the dedupe threshold, the hyperlocal rule.</td><td>Section 4.</td><td>lines 56, 69, 953, 974</td></tr>
+    <tr><td><span class="tag blue">11</span></td><td><b>The run date is the UTC date.</b> At 04:00 IST that is 22:30 UTC the day before, so by code reading a morning run is labelled with the previous day's date. All stored runs were manual, so I could not confirm it in data.</td><td>Code reading only.</td><td><code>tasks/gk_scraper.py</code> line 51</td></tr>
+    <tr><td><span class="tag blue">12</span></td><td><b>Operations.</b> The Instagram token expired on 20 June with no refresh job, and the public card URLs point at an old host. RSS failures (3 of 13 feeds on 24 November) are printed, not recorded in the audit. Cards can only be re-drawn from the audit file, which lives in an untracked folder and one Docker volume. A retry after a partly saved run is skipped as "already ran". The "covered topics" list lives only in Neo4j.</td><td>Earlier checks in this sprint; sections 2 and 5.</td><td><code>services/instagram.py</code>; <code>run_gk_scraper</code>, line 1267</td></tr>
+  </table>
+</section>
+
+<section id="fixes">
+  <h2><span class="n">8</span>Fixes made since (uncommitted)</h2>
+  <p class="lede">Found by looking at what the pages really contain. Code: <code>python/lib/article_text.py</code>, <code>python/lib/gk_guards.py</code>, <code>python/agents/gk_scraper_agent.py</code>, <code>python/tasks/gk_scraper.py</code>. Tests: 62 new, all pass.</p>
+  <h3>The cause of issues 1 and 4: a false paywall alarm</h3>
+  <p>The Hindu's pages start with a hidden account dialog: "You are logged in ... You don't have any Active Subscription. Subscribe now". The check looked for paywall phrases in the first 1,000 characters of the page, found three, and flagged <b>every</b> Hindu article. The articles themselves were fine: on 10 pages from today's feeds the body text was 0.8 to 3.7 thousand characters and ended where the article ends. Tavily was only ever the fallback for that false alarm. It is not run on every article by design.</p>
+  <table>
+    <tr><th>Issue</th><th>What changed</th><th>Checked how</th></tr>
+    <tr><td>1, 4 &nbsp; paywall false alarm and the Tavily fallback</td><td>The article body is cut out of the page HTML and the paywall check runs on that body. The Tavily title-search fallback is gone. A story whose article cannot be read is skipped and the next of 5 backup picks is tried, so no card is written from text about another story.</td>
+      <td>Ran the real step on live pages from 8 publishers: 10 stories kept with real text (Hindu, Indian Express, HT, Mint, ET, Bar and Bench), a dead link skipped.</td></tr>
+    <tr><td>5 &nbsp; two publishers only</td><td>The curator is shown 80 articles taken in turns across all feeds (and the Tavily gap-fill), not the first 40 in feed order.</td><td>Unit test; not yet seen in a live run.</td></tr>
+    <tr><td>3 &nbsp; answer keys</td><td>Options lose "A." prefixes, the key becomes the option text, options are shuffled with a seed per card (unless an option says "all of the above"), and a card without a usable question is dropped by the quality gate.</td><td>Unit tests: over 400 seeds each position holds 15 to 35% of the keys.</td></tr>
+    <tr><td>2 &nbsp; no grounding check</td><td>New step 6, the judge (below). Each card keeps the text it was written from (up to 6,000 characters) in the audit file, so it can be reviewed later; the audit used to keep only 500.</td><td>See the judge test.</td></tr>
+    <tr><td>8 &nbsp; safety filter</td><td>Matches at word starts, so "geographic", "demographic" and "photographic" pass; "graphic" and "explicit" were narrowed to "graphic violence", "sexually explicit" and similar. The phrases that never match a headline ("rape detail") and the policy question of marital-rape or child-abuse headlines are unchanged: that is your call.</td><td>Unit tests on the sample headlines.</td></tr>
+    <tr><td>11 &nbsp; run date</td><td>The digest is dated by the Indian calendar day (the task and the agent both used the UTC date).</td><td>Code only.</td></tr>
+    <tr><td>12 &nbsp; operations</td><td>The audit now records the health of every RSS feed (entries, kept, or the error).</td><td>Code only.</td></tr>
+  </table>
+  <h3>The judge (step 6): wired in, first test not clean</h3>
+  <p>It runs between writing and the quality gate. For each card it is given the story title, the source text, the card and the years and numbers on the card that the source does not contain. It answers four yes/no checks (same story, grounded, question and key right, legal references right) with a list of problems. The policy is in code: not the same story, not grounded, or a wrong key drops the card; a wrong legal reference is replaced by the judge's corrected line; if the judge cannot be reached the card is dropped (set <code>GK_JUDGE_FAIL_OPEN=1</code> to keep it, marked unverified). Verdicts, reasons and the estimated cost are in the audit file.</p>
+  <p><b>First test, on yesterday's 11 cards</b> (the stored source previews, 500 characters, as evidence):</p>
+  <ul>
+    <li>9 of 11 calls failed: Qwen3.5-397B spends all 4,096 allowed tokens "thinking" before it writes any JSON (<code>/no_think</code> has no effect on this model), so the reply is cut off. Each failed call costs about $0.013, and the 11 cards took 11 minutes.</li>
+    <li>The 2 calls that returned were right on the points I had flagged: the "Space Activities Act, 2023" does not exist (the Indian Space Policy 2023 is the instrument), there is no "Public Service Commission Act, 1950", and Article 16 fits public-employment equality better than Article 19(1)(g). Both cards were also flagged "not grounded" for facts beyond the 500-character preview, which is a limit of this test, not of the judge.</li>
+    <li><b>Open:</b> choose a judge model that answers in time and cost (a non-thinking model, or thinking switched off), then repeat the test on the same cards. The four bad cards (1, 2, 3, 6) have not yet been through a working judge.</li>
+  </ul>
+  <h3>Not changed</h3>
+  <p>Prompt example leakage (the repeated accent line, the copied Article 324 example), cards 25% shorter than asked, literal markdown on cards, the 14 category labels, the Kanoon and hyperlocal rules, the 10-card cap, the Instagram token and public URL, and keeping the audit file somewhere durable.</p>
+</section>
+
+<section id="fine">
+  <h2><span class="n">9</span>What looks fine</h2>
+  <ul>
+    <li><b>It runs.</b> All 12 stored runs finished in 45 to 94 seconds with no recorded errors, and nothing was saved twice.</li>
+    <li><b>No repeats across the runs I have.</b> Comparing titles and source links across different days found no near-duplicate news cards. The 12 runs are not consecutive days, so this is a weak test.</li>
+    <li><b>Every card has a question, 4 options and an explanation</b> (122 of 122), and 4 to 6 key facts.</li>
+    <li><b>The category caps work now:</b> the last three runs respected the 0 to 1 legal cap (April had 2 to 4 legal cards a day, before the cap).</li>
+    <li><b>Idempotency, queueing and the render step</b> behave as written: a second run for a date is skipped, the job sits on the long-running queue, and a render or Instagram failure does not fail the run.</li>
+    <li><b>The facts that are only about the Constitution or RBI rates</b> were mostly right where I could check them (Article 324, 21, 14, 368 and the CRR, SLR and Bank Rate figures on the RBI card).</li>
+  </ul>
+</section>
+
+<section id="claims">
+  <h2><span class="n">10</span>What the video and the portfolio page can claim</h2>
+  <div class="grid2">
+    <div class="card"><span class="tag">Backed by the code and the stored runs</span>
+      <ul class="say">
+        <li>A scheduled agent that reads 13 news feeds, picks about 10 stories, writes a card and a quiz question for each and adds a static GK card, in about 70 seconds.</li>
+        <li>An eight-step LangGraph pipeline with a quality gate, story matching and an audit trail of every run.</li>
+        <li>Cards drawn by a Remotion renderer, shown on the Daily GK page with a quiz, and built to post as an Instagram carousel.</li>
+        <li>Content stored in Neo4j in its own subgraph, with embeddings, separate from user documents.</li>
+        <li>It ran 12 times in the stored audit trail (9 April to 24 November). Say "posted daily for N days" only with N read from the Instagram page.</li>
+      </ul></div>
+    <div class="card"><span class="tag bad">Do not claim</span>
+      <ul class="say">
+        <li>That a judge model reviews the stories (wired in the worktree, but its first test failed; see section 8).</li>
+        <li>That the content is verified or accurate: yesterday 4 of 9 news cards had a problem against their own source text.</li>
+        <li>That it draws on 13 feeds, or on a broad set of publishers: the curator sees 1 to 2.</li>
+        <li>That it reads the full articles: since 18 April the text is search-engine text for most stories.</li>
+        <li>That the guardrails stop unsafe or wrong content: sections 4 and 6.</li>
+        <li>That posting works today: the Instagram token is expired and the card links are stale.</li>
+        <li>Speed or cost beyond the measured run (about 90 s, about 16 Tavily credits).</li>
+      </ul></div>
+  </div>
+</section>
+
+<section id="rerun">
+  <h2><span class="n">11</span>Re-running tomorrow, once OpenAI credits are back</h2>
+  <p>The scraper needs OpenAI only for embeddings (about 20 small calls), plus Cerebras and Tavily. Run the agent directly, <b>never the Celery task or <code>/admin/trigger-gk-scrape</code></b>, because those post to the live Instagram page. It writes a new Document for that date into the real Neo4j, so say first.</p>
+  <ol class="steps">
+    <li>Run <code>docker exec python-celery-1 /app/.venv/bin/python -m agents.gk_scraper_agent --date YYYY-MM-DD</code> with a date that has no Document yet (the run is skipped otherwise). The container already has the fixed code copied in, but not the image.</li>
+    <li>Copy the new <code>audit_DATE.json</code> out of the <code>gk-audit</code> volume before anything else; it is the only copy.</li>
+    <li>Re-read it the way sections 5 and 6 did: which publishers were in the first 40, how many articles came "via Tavily", every card against its stored source preview, the answer positions, the Article and Act citations.</li>
+    <li>After the fixes, repeat on a fresh date and compare with this page.</li>
+  </ol>
+</section>
+
+<section id="files">
+  <h2><span class="n">12</span>Where the code is</h2>
+  <table>
+    <tr><th>Part</th><th>File</th></tr>
+    <tr><td>The pipeline, guardrails, prompts</td><td><code>python/agents/gk_scraper_agent.py</code> (1,298 lines)</td></tr>
+    <tr><td>Celery task, schedule</td><td><code>python/tasks/gk_scraper.py</code>, <code>python/celery_app.py</code></td></tr>
+    <tr><td>Instagram posting and caption</td><td><code>python/services/instagram.py</code></td></tr>
+    <tr><td>Card renderer</td><td><code>marketing/remotion/server.mjs</code> and <code>src/</code> (Express + Remotion, port 3100)</td></tr>
+    <tr><td>API</td><td><code>python/api.py</code>: <code>/gk/daily</code>, <code>/gk/dates</code>, <code>/gk/stories</code>, <code>/gk-cards/{date}/{file}</code>, <code>/admin/trigger-gk-scrape</code></td></tr>
+    <tr><td>Web page</td><td><code>nextjs/app/clat/(app)/daily/page.tsx</code>, <code>nextjs/components/clat/GKStoryViewer.tsx</code></td></tr>
+    <tr><td>Stored runs</td><td><code>python/tests/gk_audit/</code> (main checkout, untracked) and the Docker volume <code>gk-audit</code>; cards in <code>marketing/output/DATE/</code></td></tr>
+    <tr><td>History and decisions</td><td><code>docs/evolution/07-qp-learn-gk.md</code>, <code>docs/decisions/0009</code></td></tr>
+  </table>
+</section>
+
+</main>
+<footer>Based on 12 stored runs (122 cards) and the code as of 25 November 2026. Read and judged by hand; no model API was used for the analysis. The scraper itself was not run for this page.</footer>
+</body>
+</html>

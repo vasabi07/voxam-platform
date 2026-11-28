@@ -11,6 +11,7 @@ import os
 import traceback
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import httpx
 import redis
@@ -48,7 +49,8 @@ def _update_progress(task_id: str, status: str, progress: int, details: str = ""
 def run_daily_gk_scrape(self, scrape_date: str | None = None):
     """Run the daily GK scraper agent."""
     if not scrape_date:
-        scrape_date = datetime.utcnow().strftime("%Y-%m-%d")
+        # The digest is dated by the Indian calendar day. At 04:00 IST the UTC date is still yesterday.
+        scrape_date = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
 
     task_id = self.request.id or "manual"
     _update_progress(task_id, "started", 0, f"Starting GK scrape for {scrape_date}")

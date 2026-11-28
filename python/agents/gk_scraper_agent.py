@@ -2,18 +2,19 @@
 CLAT GK/Current Affairs Daily Scraper Agent.
 
 Simple architecture:
-  1. Fetch RSS feeds -> get today's articles
-  2. LLM curates top 5-8 most CLAT-relevant stories (no Tavily needed)
-  3. Crawl4AI extracts full text for curated articles
-  4. Tavily searches for 1 static GK subtopic (2-3 calls only)
-  5. LLM generates nuggets + MCQs
-  6. Match stories, persist to Neo4j
-
-~5 Tavily credits/day, ~10 nuggets/day, ~3 min runtime.
+  1. Fetch RSS feeds, sample them across feeds for the curator
+  2. Worker LLM picks stories (the best 10 plus backups)
+  3. Crawl4AI reads each story's article; a story whose article cannot be read is replaced by the
+     next backup (never written from other text)
+  4. Tavily searches for 1 static GK subtopic (2 calls)
+  5. Worker LLM writes nuggets + MCQs; questions are repaired and shuffled in code
+  6. Judge LLM fact-checks every nugget against the source text it was written from
+  7. Quality gate (rules), match stories, persist to Neo4j
 
 LLMs:
-  - Judge (curate + evaluate): Qwen3.5-397B-A17B on DeepInfra
-  - Worker (generate nuggets): gpt-oss-120b on Groq (free)
+  - Worker (pick stories, write nuggets, Instagram caption): gpt-oss-120b on Cerebras
+  - Judge (fact-check, step 6): Qwen3.5-397B-A17B on DeepInfra (GK_JUDGE_MODEL to change).
+    If the judge is unreachable the nuggets are dropped, unless GK_JUDGE_FAIL_OPEN=1.
 
 Usage:
     uv run python agents/gk_scraper_agent.py                    # Run for today
@@ -26,7 +27,10 @@ import hashlib
 import json
 import os
 import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Annotated
 
@@ -37,6 +41,16 @@ from langgraph.graph import END, StateGraph
 from neo4j import GraphDatabase
 from openai import OpenAI
 from pydantic import BaseModel, Field
+
+from lib.gk_guards import (
+    build_judge_prompt,
+    is_content_safe,
+    judge_decision,
+    normalize_question,
+    parse_judge_result,
+    question_problem,
+    select_for_curation,
+)
 
 load_dotenv()
 
@@ -65,9 +79,10 @@ _audit_data: dict = {}
 
 DEEPINFRA_BASE_URL = "https://api.deepinfra.com/v1/openai"
 
-# Judge: curate top stories, evaluate quality
+# Judge: fact-checks every nugget against its source text (node judge_nuggets)
+JUDGE_MODEL = os.getenv("GK_JUDGE_MODEL", "Qwen/Qwen3.5-397B-A17B")
 llm_judge = ChatOpenAI(
-    model="Qwen/Qwen3.5-397B-A17B",
+    model=JUDGE_MODEL,
     base_url=DEEPINFRA_BASE_URL,
     api_key=DEEPINFRA_API_KEY,
     temperature=0,
@@ -85,6 +100,13 @@ llm_worker = ChatOpenAI(
     max_tokens=4096,
     model_kwargs={"response_format": {"type": "json_object"}},
 )
+
+# Curation window and extraction targets
+CURATION_WINDOW = 80      # articles shown to the curator, taken in turns across feeds
+TARGET_STORIES = 10       # stories that become cards (Instagram carousels hold 10)
+CANDIDATE_BACKUPS = 5     # extra picks kept in case an article cannot be read
+MAX_CRAWL_URLS = 25
+IST = ZoneInfo("Asia/Kolkata")  # the digest is dated by the Indian calendar day
 
 # ---- RSS Feed Configuration ------------------------------------------------
 
@@ -136,34 +158,7 @@ PAYWALL_MARKERS = [
     "membership required", "create an account to read",
 ]
 
-BLOCKED_KEYWORDS = [
-    # Sexual content / assault details
-    "voyeurism", "sexual assault", "rape detail", "molestation detail",
-    "obscene", "pornograph", "sexual harassment detail", "indecent",
-    "staring", "groping", "stalking victim",
-    # Graphic violence
-    "murder detail", "dismember", "torture detail", "graphic",
-    "mutilat", "beheading",
-    # Drugs
-    "drug cartel", "narco",
-    # Other inappropriate for minors
-    "strip search", "nude", "explicit",
-]
-
-def is_content_safe(title: str, snippet: str = "") -> bool:
-    """Check if content is appropriate for minor students (16-17 year olds)."""
-    text = f"{title} {snippet}".lower()
-    for keyword in BLOCKED_KEYWORDS:
-        if keyword.lower() in text:
-            return False
-    return True
-
-
-def is_paywall(text: str) -> bool:
-    """Detect paywall boilerplate in crawled content."""
-    lower = text[:1000].lower()
-    hits = sum(1 for marker in PAYWALL_MARKERS if marker in lower)
-    return hits >= 2
+# Content safety (word-boundary matching, for 16-17 year olds) lives in lib/gk_guards.py: is_content_safe.
 
 # ---- Pydantic Models --------------------------------------------------------
 
@@ -327,9 +322,11 @@ def fetch_and_curate(state: GKScraperState) -> dict:
     cutoff = datetime.now(timezone.utc) - timedelta(hours=48)
     articles = []
     seen_urls = set()
+    feed_status: dict[str, dict] = {}
 
     # --- Step 1: Fetch all RSS feeds ---
     for feed_cfg in RSS_FEEDS:
+        before = len(articles)
         try:
             data = fastfeedparser.parse(feed_cfg["url"])
             for entry in data.get("entries", []):
@@ -361,8 +358,10 @@ def fetch_and_curate(state: GKScraperState) -> dict:
                     "source": feed_cfg["url"].split("/")[2],
                     "category": feed_cfg["category"],
                 })
+            feed_status[feed_cfg["url"]] = {"entries": len(data.get("entries", [])), "kept": len(articles) - before}
         except Exception as e:
             print(f"  RSS error ({feed_cfg['url'].split('/')[2]}): {e}")
+            feed_status[feed_cfg["url"]] = {"error": str(e)[:120]}
             continue
 
     print(f"  RSS: {len(articles)} articles fetched")
@@ -420,6 +419,7 @@ def fetch_and_curate(state: GKScraperState) -> dict:
             print(f"  Tavily gap-fill error: {e}")
 
     # Audit
+    _audit_data["feed_status"] = feed_status
     _audit_data["rss_articles"] = [
         {"title": a["title"], "url": a["url"], "source": a["source"], "category": a["category"]}
         for a in articles[:50]
@@ -433,9 +433,9 @@ def fetch_and_curate(state: GKScraperState) -> dict:
         return {"rss_articles": [], "curated_stories": []}
 
     # --- Step 4: Worker LLM picks top 12-15 stories ---
-    article_list = []
-    for i, a in enumerate(articles[:40]):
-        article_list.append(f"[{i}] [{a['category']}] {a['title']}")
+    # Show articles from every feed, taking turns (the first 40 in feed order were only 1-2 publishers).
+    shown = select_for_curation(articles, limit=CURATION_WINDOW)
+    article_list = [f"[{i}] [{a['category']}] {a['title']}" for i, a in enumerate(shown)]
 
     articles_text = "\n".join(article_list)
 
@@ -502,18 +502,22 @@ Respond ONLY with JSON: {{"stories": [{{
                     used_titles.add(s.get("title"))
                     cat_counts[cat] = cat_counts.get(cat, 0) + 1
 
-        # Cap at 10
-        final_stories = final_stories[:10]
+        # Cap at TARGET_STORIES, then keep the rest of the picks as backups: a story whose article
+        # cannot be read is replaced by the next one instead of being written from other text.
+        final_stories = final_stories[:TARGET_STORIES]
+        chosen_titles = {s.get("title") for s in final_stories}
+        backups = [s for s in worker_stories if s.get("title") not in chosen_titles][:CANDIDATE_BACKUPS]
+        final_stories = final_stories + backups
 
-        print(f"  Balanced: {len(final_stories)} stories from {len(worker_stories)} picks")
+        print(f"  Balanced: {len(final_stories) - len(backups)} stories + {len(backups)} backups from {len(worker_stories)} picks")
 
     # Build curated stories with their articles
     curated = []
     for story in final_stories:
         story_articles = []
         for idx in story.get("article_indices", []):
-            if 0 <= idx < len(articles):
-                story_articles.append(articles[idx])
+            if isinstance(idx, int) and 0 <= idx < len(shown):
+                story_articles.append(shown[idx])
         if story_articles:
             curated.append({
                 "title": story.get("title", ""),
@@ -527,8 +531,10 @@ Respond ONLY with JSON: {{"stories": [{{
         "total_articles": len(articles),
         "rss_count": len(articles) - len(tavily_articles),
         "tavily_count": len(tavily_articles),
+        "shown_to_curator": len(shown),
+        "shown_by_source": dict(Counter(a.get("source", "") for a in shown).most_common(20)),
         "worker_picked": len(worker_stories),
-        "judge_selected": len(curated),
+        "candidates_for_extraction": len(curated),
         "curated_stories": [
             {"title": s["title"], "category": s["category"], "why": s["why_clat_relevant"]}
             for s in curated
@@ -548,119 +554,73 @@ Respond ONLY with JSON: {{"stories": [{{
 
 
 def extract_content(state: GKScraperState) -> dict:
-    """Crawl4AI extracts full text for curated articles only."""
+    """Read each candidate story's article and keep the first TARGET_STORIES that have real text.
+
+    The article body is cut out of the page HTML (lib/article_text.py) and the paywall check runs
+    on that body. Before, the check ran on the first 1,000 characters of the page, where The Hindu's
+    account dialog ("You are logged in ... Subscribe now") made every Hindu article look paywalled,
+    and the story was then written from a Tavily search on its title, sometimes about another story.
+    Now a story whose article cannot be read is skipped and the next backup is tried.
+    """
     import asyncio
 
-    async def _crawl(urls):
+    from lib.article_text import extract_article_text, looks_paywalled
+
+    async def _crawl_stories(stories):
         from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig
-        results = {}
-        browser_config = BrowserConfig(headless=True, verbose=False)
-        crawl_config = CrawlerRunConfig(cache_mode="bypass")
-        async with AsyncWebCrawler(config=browser_config) as crawler:
-            for url in urls:
-                try:
-                    result = await crawler.arun(url=url, config=crawl_config)
-                    if result.success and result.markdown:
-                        results[url] = result.markdown[:5000]
-                except Exception as e:
-                    print(f"    Crawl error ({url[:50]}): {e}")
-        return results
 
-    # Collect unique URLs from curated stories
-    urls = []
-    for story in state.curated_stories:
-        for article in story.get("articles", []):
-            if article.get("url") and article["url"] not in urls:
-                urls.append(article["url"])
+        kept, per_story, attempted = [], [], 0
+        async with AsyncWebCrawler(config=BrowserConfig(headless=True, verbose=False)) as crawler:
+            for story in stories:
+                if len(kept) >= TARGET_STORIES or attempted >= MAX_CRAWL_URLS:
+                    break
+                good, audit_articles = [], []
+                for article in story.get("articles", []):
+                    url = article.get("url")
+                    if not url or attempted >= MAX_CRAWL_URLS:
+                        continue
+                    attempted += 1
+                    status, body = "crawl_failed", ""
+                    try:
+                        result = await crawler.arun(url=url, config=CrawlerRunConfig(cache_mode="bypass"))
+                        if result.success:
+                            body = extract_article_text(result.html)
+                            status = "paywalled_or_thin" if looks_paywalled(body) else "ok"
+                    except Exception as e:
+                        print(f"    Crawl error ({url[:50]}): {e}")
+                    audit_articles.append({
+                        "url": url, "source": article.get("source", ""), "status": status,
+                        "has_full_text": status == "ok", "text_length": len(body), "text_preview": body[:300],
+                    })
+                    if status == "ok":
+                        good.append({**article, "full_text": body})
+                per_story.append({"title": story.get("title", ""), "kept": bool(good), "articles": audit_articles})
+                if good:
+                    kept.append({**story, "articles": good})
+        return kept, per_story, attempted
 
-    if not urls:
-        return {"enriched_stories": state.curated_stories}
+    if not state.curated_stories:
+        return {"enriched_stories": []}
 
-    print(f"  Extracting {len(urls)} URLs...")
+    print(f"  Reading articles for up to {TARGET_STORIES} of {len(state.curated_stories)} candidate stories...")
     try:
-        extracted = asyncio.run(_crawl(urls[:20]))  # Cap at 20 URLs
+        enriched, per_story, attempted = asyncio.run(_crawl_stories(state.curated_stories))
     except Exception as e:
         print(f"  Crawl4AI error: {e}")
-        extracted = {}
+        enriched, per_story, attempted = [], [], 0
 
-    print(f"  Extracted {len(extracted)}/{len(urls)} articles")
+    skipped = [s for s in per_story if not s["kept"]]
+    for s in skipped:
+        print(f"  Skipped (no readable article): {s['title'][:60]}")
+    print(f"  Kept {len(enriched)} stories with full text ({attempted} pages read, {len(skipped)} skipped)")
 
-    # Enrich stories with full text, detect paywalls
-    paywall_count = 0
-    paywall_titles = []
-    enriched = []
-    for story in state.curated_stories:
-        enriched_articles = []
-        for article in story.get("articles", []):
-            crawled = extracted.get(article["url"], "")
-            if crawled and not is_paywall(crawled):
-                full_text = crawled
-            else:
-                if crawled:
-                    paywall_count += 1
-                    paywall_titles.append(story.get("title", article.get("title", "")))
-                full_text = article.get("snippet", "")
-            enriched_articles.append({**article, "full_text": full_text})
-        enriched.append({**story, "articles": enriched_articles})
-
-    if paywall_count:
-        print(f"  Paywall detected: {paywall_count} URLs - searching Tavily for content")
-
-    # Tavily fallback for paywalled stories
-    if paywall_titles and TAVILY_API_KEY:
-        try:
-            from tavily import TavilyClient
-            client = TavilyClient(api_key=TAVILY_API_KEY)
-            tavily_recovered = 0
-
-            # Deduplicate titles
-            unique_titles = list(dict.fromkeys(paywall_titles))
-            for title in unique_titles:
-                try:
-                    resp = client.search(query=title, search_depth="basic", max_results=3, include_answer=True)
-                    tavily_content = []
-                    for r in resp.get("results", []):
-                        if r.get("content"):
-                            tavily_content.append(r["content"][:1500])
-                    if resp.get("answer"):
-                        tavily_content.insert(0, resp["answer"][:1000])
-
-                    if tavily_content:
-                        combined = "\n---\n".join(tavily_content)
-                        # Patch into the matching enriched story
-                        for story in enriched:
-                            if story.get("title") == title:
-                                for article in story["articles"]:
-                                    if len(article.get("full_text", "")) < 400:
-                                        article["full_text"] = combined
-                                        article["source"] = f"{article.get('source', '')} (via Tavily)"
-                                        tavily_recovered += 1
-                                        break
-                                break
-                    time.sleep(0.3)
-                except Exception as e:
-                    print(f"    Tavily fallback error ({title[:40]}): {e}")
-
-            print(f"  Tavily recovered: {tavily_recovered}/{len(unique_titles)} paywalled stories")
-        except Exception as e:
-            print(f"  Tavily fallback import error: {e}")
-
-    # Audit: save extraction results
     _audit_data["extraction"] = {
-        "urls_attempted": len(urls),
-        "urls_extracted": len(extracted),
-        "per_story": [
-            {
-                "title": s["title"],
-                "articles": [
-                    {"url": a["url"], "source": a["source"], "has_full_text": bool(a.get("full_text")), "text_length": len(a.get("full_text", "")), "text_preview": a.get("full_text", "")[:300]}
-                    for a in s["articles"]
-                ],
-            }
-            for s in enriched
-        ],
+        "urls_attempted": attempted,
+        "urls_extracted": sum(1 for s in per_story for a in s["articles"] if a["status"] == "ok"),
+        "stories_kept": len(enriched),
+        "stories_skipped": len(skipped),
+        "per_story": per_story,
     }
-
     return {"enriched_stories": enriched}
 
 
@@ -742,6 +702,17 @@ def research_static_gk(state: GKScraperState) -> dict:
 # ---- Node 5: Generate Nuggets ------------------------------------------------
 
 
+def _clean_questions(nugget: dict) -> None:
+    """Plain options, answer = option text, shuffled options. Unrepairable questions are dropped
+    (the quality gate then drops a card left without a question)."""
+    cleaned = []
+    for q in nugget.get("questions") or []:
+        fixed = normalize_question(q, seed=nugget.get("title", ""))
+        if fixed:
+            cleaned.append(fixed)
+    nugget["questions"] = cleaned
+
+
 def generate_nuggets(state: GKScraperState) -> dict:
     """Generate nuggets + MCQs from curated stories + static GK research."""
     all_nuggets = []
@@ -821,6 +792,9 @@ Respond ONLY with JSON:
             parsed = []
             for n in batch.get("nuggets", []):
                 if n.get("title") and n.get("content"):
+                    n["source_text"] = combined_content[:6000]  # what the writer saw; the judge checks against it
+                    n["source_title"] = story["title"]
+                    _clean_questions(n)
                     all_nuggets.append(n)
                     parsed.append(n)
 
@@ -895,6 +869,9 @@ Respond ONLY with JSON:
             batch = extract_json(raw) or {}
             for n in batch.get("nuggets", []):
                 if n.get("title") and n.get("content"):
+                    n["source_text"] = combined[:6000]
+                    n["source_title"] = subtopic["name"]
+                    _clean_questions(n)
                     all_nuggets.append(n)
 
             _audit_data.setdefault("generation_traces", []).append({
@@ -912,6 +889,83 @@ Respond ONLY with JSON:
 
 
 # ---- Node 6: Quality Gate ----------------------------------------------------
+
+# ---- Node 5b: Judge ----------------------------------------------------------
+
+JUDGE_WORKERS = 4
+JUDGE_ATTEMPTS = 2
+
+
+def _usage_cost(usage) -> float:
+    """Best-effort cost in dollars from a provider usage object or dict (DeepInfra reports estimated_cost)."""
+    value = usage.get("estimated_cost") if isinstance(usage, dict) else getattr(usage, "estimated_cost", None)
+    return float(value) if isinstance(value, (int, float)) else 0.0
+
+
+def _judge_one(nugget: dict) -> tuple[dict | None, str, float]:
+    """Ask the judge model to fact-check one nugget against the text it was written from.
+
+    Returns (result or None, error text, estimated dollars spent on the calls made)."""
+    prompt = build_judge_prompt(nugget, nugget.get("source_text", ""), nugget.get("source_title", ""))
+    error, cost = "", 0.0
+    for _ in range(JUDGE_ATTEMPTS):
+        try:
+            resp = llm_judge.invoke([{"role": "user", "content": prompt}])
+            cost += _usage_cost((getattr(resp, "response_metadata", None) or {}).get("token_usage"))
+            result = parse_judge_result(extract_json(resp.content))
+            if result:
+                return result, "", cost
+            error = "answer could not be parsed"
+        except Exception as e:
+            # A reply cut off at the token limit raises here; the usage is on the exception.
+            cost += _usage_cost(getattr(getattr(e, "completion", None), "usage", None))
+            error = f"{type(e).__name__}: {str(e)[:160]}"
+    return None, error, cost
+
+
+def judge_nuggets(state: GKScraperState) -> dict:
+    """Fact-check every nugget with the judge model; drop the ones that fail.
+
+    A nugget is dropped when its source text is about a different story, its facts are not
+    supported by that text, or its question/answer key is wrong. A wrong legal reference is
+    replaced by the judge's corrected line. If the judge cannot be reached the nugget is dropped
+    too (GK_JUDGE_FAIL_OPEN=1 keeps it, marked unverified). Everything is written to the audit.
+    """
+    if not state.nuggets:
+        return {}
+    fail_open = os.getenv("GK_JUDGE_FAIL_OPEN", "0") == "1"
+    with ThreadPoolExecutor(max_workers=JUDGE_WORKERS) as pool:
+        outcomes = list(pool.map(_judge_one, state.nuggets))
+
+    kept, dropped, repaired, unverified = [], [], 0, 0
+    total_cost = sum(cost for _, _, cost in outcomes)
+    for nugget, (result, error, _cost) in zip(state.nuggets, outcomes):
+        verdict, reasons = judge_decision(result)
+        record = {"verdict": verdict, "reasons": reasons, "error": error, **(result or {})}
+        if verdict == "unverified":
+            unverified += 1
+            if not fail_open:
+                verdict, reasons = "drop", ["judge unavailable"]
+        if verdict == "drop":
+            dropped.append({"title": nugget.get("title", ""), "reasons": reasons, "problems": record.get("problems", []), "error": error})
+            print(f"  JUDGE DROP: {nugget.get('title', '')[:50]} ({'; '.join(reasons)})")
+            continue
+        fixed = (result or {}).get("why_clat_fixed", "")
+        if result and not result["legal_refs_ok"] and len(fixed) >= 20:
+            record["why_clat_before"] = nugget.get("why_clat_relevant", "")
+            nugget["why_clat_relevant"] = fixed
+            repaired += 1
+        nugget["judge"] = record
+        kept.append(nugget)
+
+    print(f"  Judge ({JUDGE_MODEL}): {len(kept)} passed, {len(dropped)} dropped, {repaired} legal lines repaired, {unverified} unverified, ~${total_cost:.3f}")
+    _audit_data["judge"] = {
+        "model": JUDGE_MODEL, "input": len(state.nuggets), "passed": len(kept), "dropped": dropped,
+        "why_clat_repaired": repaired, "unverified": unverified, "fail_open": fail_open,
+        "estimated_cost_usd": round(total_cost, 4),
+    }
+    return {"nuggets": kept}
+
 
 # Indian Kanoon / raw case database patterns
 KANOON_PATTERNS = [
@@ -939,7 +993,7 @@ def quality_gate(state: GKScraperState) -> dict:
         return {}
 
     passed = []
-    dropped = {"kanoon": 0, "paywall": 0, "partisan": 0, "minor": 0, "hyperlocal": 0, "truncated": 0}
+    dropped = {"kanoon": 0, "paywall": 0, "partisan": 0, "minor": 0, "hyperlocal": 0, "truncated": 0, "bad_question": 0}
 
     for nugget in state.nuggets:
         title = nugget.get("title", "").lower()
@@ -982,6 +1036,12 @@ def quality_gate(state: GKScraperState) -> dict:
             has_clat = len(nugget.get("why_clat_relevant", "")) >= 20
             if not (has_title and has_content and has_facts and has_clat):
                 reason = "truncated"
+
+        # Rule 8: every card needs one usable question (4 different options, the key is one of them)
+        if not reason:
+            questions = nugget.get("questions") or []
+            if not questions or question_problem(questions[0]):
+                reason = "bad_question"
 
         if reason:
             dropped[reason] += 1
@@ -1231,6 +1291,7 @@ def build_gk_scraper_graph():
     graph.add_node("extract_content", extract_content)
     graph.add_node("research_static_gk", research_static_gk)
     graph.add_node("generate_nuggets", generate_nuggets)
+    graph.add_node("judge_nuggets", judge_nuggets)
     graph.add_node("quality_gate", quality_gate)
     graph.add_node("match_stories", match_stories)
     graph.add_node("persist", persist)
@@ -1240,7 +1301,8 @@ def build_gk_scraper_graph():
     graph.add_edge("fetch_and_curate", "extract_content")
     graph.add_edge("extract_content", "research_static_gk")
     graph.add_edge("research_static_gk", "generate_nuggets")
-    graph.add_edge("generate_nuggets", "quality_gate")
+    graph.add_edge("generate_nuggets", "judge_nuggets")
+    graph.add_edge("judge_nuggets", "quality_gate")
     graph.add_edge("quality_gate", "match_stories")
     graph.add_edge("match_stories", "persist")
     graph.add_edge("persist", END)
@@ -1253,7 +1315,7 @@ def build_gk_scraper_graph():
 
 def run_gk_scraper(scrape_date: str | None = None):
     if not scrape_date:
-        scrape_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        scrape_date = datetime.now(IST).strftime("%Y-%m-%d")
 
     print(f"\n{'='*60}")
     print(f"CLAT GK Scraper - {scrape_date}")
