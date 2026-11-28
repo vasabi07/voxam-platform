@@ -7,6 +7,7 @@ Optional Cohere reranking on top-K candidates is gated behind RAG_RERANK_ENABLED
 """
 
 import os
+import re
 import time
 import logging
 from typing import List, Dict, Any, Optional
@@ -206,50 +207,135 @@ ORDER BY score DESC
 LIMIT $limit
 """
 
-# HIERARCHY-AWARE RETRIEVAL QUERY
-# Supports optional chapter/section filtering for scoped queries
-RETRIEVAL_QUERY_HIERARCHY = """
-// Step 1: Get ContentBlocks owned by user, optionally filtered by chapter/section
+# USER-SCOPED HYBRID SEARCH (used by retrieve_context_with_sources)
+#
+# Two independent legs, each ranked INSIDE the user's own blocks, fused with
+# Reciprocal Rank Fusion in Python:
+#   vector  - exact cosine similarity over the user's blocks. The old code asked the
+#             global vector index for its top 15 and filtered to the user afterwards,
+#             so other people's / system content (CLAT passages) could crowd the user's
+#             documents out of the candidate list entirely.
+#   keyword - Lucene fulltext, over-fetched (the index is global, it cannot be scoped)
+#             and then scoped to the user's blocks, with the question sanitised first.
+# A leg that finds nothing no longer empties the whole result (the old single Cypher
+# query returned zero rows when either leg was empty). See docs/decisions/0020.
+RRF_K = 60                # RRF constant: score = 1 / (RRF_K + rank + 1)
+CANDIDATE_DEPTH_FACTOR = 3  # each leg keeps limit * 3 candidates before fusion
+# Minimum fused RRF score. A block found by only one leg scores at most 1/61 = 0.0164,
+# so the old default of 0.018 silently dropped every single-leg hit. 0.0 keeps them all.
+DEFAULT_MIN_RRF_SCORE = 0.0
+KEYWORD_OVERFETCH = 200   # global fulltext hits fetched before scoping to the user
+
+_SCOPE_MATCH = """
 MATCH (u:User {id: $user_id})-[:UPLOADED]->(d:Document)-[:HAS_CONTENT_BLOCK]->(cb:ContentBlock)
 WHERE ($doc_id = '' OR d.documentId = $doc_id)
   AND ($chapter = '' OR cb.chapter_title = $chapter)
   AND ($section = '' OR cb.section_title = $section)
   AND ($content_type = '' OR cb.content_type = $content_type)
-WITH collect(cb) AS userBlocks, collect(id(cb)) AS userBlockIds, $qvec AS qvec, $query_text AS qt, $min_vector_score AS minVecScore
-
-// Step 2: Vector Search
-CALL db.index.vector.queryNodes($index_name, $limit * 3, qvec)
-YIELD node, score AS vectorScore
-WHERE id(node) IN userBlockIds AND vectorScore >= minVecScore
-WITH userBlocks, userBlockIds, qt, collect({node: node, score: vectorScore}) AS vectorResults
-
-// Step 3: Keyword Search
-CALL db.index.fulltext.queryNodes('contentBlockFulltextIdx', qt, {limit: $limit * 3})
-YIELD node, score AS keywordScore
-WHERE id(node) IN userBlockIds
-WITH vectorResults, collect({node: node, score: keywordScore}) AS keywordResults
-
-// Step 4: RRF Fusion
-WITH [r IN vectorResults | r.node] AS vectorNodes,
-     [r IN keywordResults | r.node] AS keywordNodes
-UNWIND (vectorNodes + keywordNodes) AS candidate
-WITH DISTINCT candidate, vectorNodes, keywordNodes
-
-WITH candidate,
-     [x IN range(0, size(vectorNodes)-1) WHERE vectorNodes[x] = candidate][0] AS vRank,
-     [x IN range(0, size(keywordNodes)-1) WHERE keywordNodes[x] = candidate][0] AS kRank
-
-WITH candidate,
-     CASE WHEN vRank IS NOT NULL THEN 1.0 / (60 + vRank + 1) ELSE 0.0 END AS vScore,
-     CASE WHEN kRank IS NOT NULL THEN 1.0 / (60 + kRank + 1) ELSE 0.0 END AS kScore
-
-// Traverse to parent Document to get doc_id and title
-MATCH (d:Document)-[:HAS_CONTENT_BLOCK]->(candidate)
-
-RETURN candidate, (vScore + kScore) AS score, d.documentId AS doc_id, d.title AS doc_title
-ORDER BY score DESC
-LIMIT $limit
 """
+
+VECTOR_LEG_QUERY = _SCOPE_MATCH + """
+WITH cb, d, vector.similarity.cosine(cb.embedding, $qvec) AS leg_score
+WHERE leg_score >= $min_vector_score
+RETURN cb {.*, embedding: null} AS node, d.documentId AS doc_id, d.title AS doc_title, leg_score
+ORDER BY leg_score DESC
+LIMIT $depth
+"""
+
+KEYWORD_LEG_QUERY = """
+CALL db.index.fulltext.queryNodes('contentBlockFulltextIdx', $kw_query, {limit: $overfetch})
+YIELD node AS cb, score AS leg_score
+MATCH (u:User {id: $user_id})-[:UPLOADED]->(d:Document)-[:HAS_CONTENT_BLOCK]->(cb)
+WHERE ($doc_id = '' OR d.documentId = $doc_id)
+  AND ($chapter = '' OR cb.chapter_title = $chapter)
+  AND ($section = '' OR cb.section_title = $section)
+  AND ($content_type = '' OR cb.content_type = $content_type)
+RETURN cb {.*, embedding: null} AS node, d.documentId AS doc_id, d.title AS doc_title, leg_score
+ORDER BY leg_score DESC
+LIMIT $depth
+"""
+
+# Characters with meaning in Lucene query syntax. A raw question such as "V/I ratio",
+# "page 3/4" or "resistance [ohm]" is a syntax error and crashed the old keyword leg.
+_LUCENE_SPECIALS = re.compile(r'[+\-&|!(){}\[\]^"~*?:\\/]')
+_LUCENE_OPERATORS = re.compile(r"\b(AND|OR|NOT)\b")
+
+
+def sanitize_keyword_query(text: str) -> str:
+    """Turn free text into a safe Lucene query: an OR of its words.
+
+    Special characters become spaces and the boolean operators AND/OR/NOT are
+    lower-cased so they are searched as words instead of being parsed.
+    """
+    text = _LUCENE_SPECIALS.sub(" ", text or "")
+    text = _LUCENE_OPERATORS.sub(lambda m: m.group(1).lower(), text)
+    return " ".join(text.split())
+
+
+def _rows_to_hits(rows) -> List[Dict[str, Any]]:
+    hits = []
+    for r in rows:
+        node = {k: v for k, v in dict(r["node"]).items() if v is not None}
+        hits.append({
+            "node": node,
+            "doc_id": r["doc_id"],
+            "doc_title": r["doc_title"] or "Document",
+        })
+    return hits
+
+
+def fuse_rrf(vector_hits: List[Dict[str, Any]], keyword_hits: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Reciprocal Rank Fusion of two ranked hit lists (best first).
+
+    A block's score is the sum of 1 / (RRF_K + rank + 1) over the lists it appears
+    in (rank is 0-based). Blocks found by only one leg are kept. Returns hits sorted
+    by fused score, best first; ties keep vector-leg order.
+    """
+    fused: Dict[str, Dict[str, Any]] = {}
+    for leg in (vector_hits, keyword_hits):
+        for rank, hit in enumerate(leg):
+            key = hit["node"].get("block_id") or id(hit)
+            entry = fused.setdefault(key, {**hit, "score": 0.0})
+            entry["score"] += 1.0 / (RRF_K + rank + 1)
+    return sorted(fused.values(), key=lambda h: -h["score"])
+
+
+def _search_user_blocks(
+    driver,
+    query_text: str,
+    qvec: List[float],
+    *,
+    user_id: str,
+    doc_id: Optional[str],
+    chapter: Optional[str],
+    section: Optional[str],
+    content_type: Optional[str],
+    limit: int,
+    min_vector_score: float,
+) -> List[Dict[str, Any]]:
+    """Run both legs inside the user's blocks and return the fused top `limit` hits."""
+    scope = {
+        "user_id": user_id,
+        "doc_id": doc_id or "",
+        "chapter": chapter or "",
+        "section": section or "",
+        "content_type": content_type or "",
+    }
+    depth = limit * CANDIDATE_DEPTH_FACTOR
+    with driver.session() as session:
+        vector_hits = _rows_to_hits(session.run(
+            VECTOR_LEG_QUERY, qvec=qvec, min_vector_score=min_vector_score, depth=depth, **scope
+        ))
+        keyword_hits: List[Dict[str, Any]] = []
+        kw_query = sanitize_keyword_query(query_text)
+        if kw_query:
+            try:
+                keyword_hits = _rows_to_hits(session.run(
+                    KEYWORD_LEG_QUERY, kw_query=kw_query, overfetch=KEYWORD_OVERFETCH, depth=depth, **scope
+                ))
+            except Exception as e:  # degrade to vector-only rather than fail the whole search
+                print(f"⚠️ Keyword leg failed (continuing with vector only): {e}")
+    return fuse_rrf(vector_hits, keyword_hits)[:limit]
 
 
 def retrieve_context_with_sources(
@@ -261,7 +347,7 @@ def retrieve_context_with_sources(
     content_type: str = None,
     index_name: str = "contentBlockEmbeddingIdx",
     k: int = 8,
-    min_score: float = 0.018,
+    min_score: float = DEFAULT_MIN_RRF_SCORE,
     min_vector_score: float = 0.60,
     max_chars: int = 12000,
     expand_via_concepts: bool = False,
@@ -279,8 +365,8 @@ def retrieve_context_with_sources(
         content_type: Optional content type filter (definition, example, theorem, etc.)
         index_name: Name of Neo4j vector index
         k: Number of candidate results
-        min_score: Minimum RRF score threshold
-        min_vector_score: Minimum vector similarity
+        min_score: Minimum fused RRF score (default 0.0 = keep everything the legs found)
+        min_vector_score: Minimum vector similarity (cosine, 0-1 scale as the index reports it)
         max_chars: Character budget for context
 
     Returns:
@@ -296,47 +382,34 @@ def retrieve_context_with_sources(
     if not qvec:
         return "", []
 
-    # Use hierarchy-aware query if any hierarchy filters are specified
-    use_hierarchy = chapter or section or content_type
-    if user_id:
-        query = RETRIEVAL_QUERY_HIERARCHY if use_hierarchy else RETRIEVAL_QUERY
-    else:
-        query = RETRIEVAL_QUERY_NO_USER
-
-    with driver.session() as session:
-        try:
-            params = {
-                "qvec": qvec,
-                "query_text": query_text,
-                "index_name": index_name,
-                "limit": k,
-                "min_vector_score": min_vector_score,
-                "user_id": user_id or "",
-                "doc_id": doc_id or "",
-            }
-            # Add hierarchy params only for hierarchy query
-            if use_hierarchy:
-                params["chapter"] = chapter or ""
-                params["section"] = section or ""
-                params["content_type"] = content_type or ""
-
-            result = session.run(query, **params)
-
-            # Extract doc_id and doc_title directly from query results (graph traversal)
-            items = [
-                {
-                    "node": dict(record["candidate"]),
-                    "score": record["score"],
-                    "doc_id": record.get("doc_id"),
-                    "doc_title": record.get("doc_title") or "Document"
-                }
-                for record in result
-            ]
-            items = [item for item in items if item["score"] >= min_score]
-
-        except Exception as e:
-            print(f"❌ Neo4j query failed: {e}")
-            return "", []
+    try:
+        if user_id:
+            items = _search_user_blocks(
+                driver, query_text, qvec,
+                user_id=user_id, doc_id=doc_id, chapter=chapter, section=section,
+                content_type=content_type, limit=k, min_vector_score=min_vector_score,
+            )
+        else:
+            # Global testing mode (no user): original single-query path
+            with driver.session() as session:
+                result = session.run(
+                    RETRIEVAL_QUERY_NO_USER,
+                    qvec=qvec, query_text=query_text, index_name=index_name,
+                    limit=k, min_vector_score=min_vector_score,
+                )
+                items = [
+                    {
+                        "node": dict(record["candidate"]),
+                        "score": record["score"],
+                        "doc_id": record.get("doc_id"),
+                        "doc_title": record.get("doc_title") or "Document",
+                    }
+                    for record in result
+                ]
+        items = [item for item in items if item["score"] >= min_score]
+    except Exception as e:
+        print(f"❌ Neo4j query failed: {e}")
+        return "", []
     mark("vector+fulltext+RRF")
 
     # Optional rerank step (gated by RAG_RERANK_ENABLED env). Reorders/truncates

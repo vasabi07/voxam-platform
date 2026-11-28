@@ -1,6 +1,9 @@
 """
 Tests for section-sibling retrieval expansion (4 tests).
 
+The fake session answers by query (vector leg, keyword leg, sibling query) because the user-scoped
+search now runs the two legs separately (decision 0020).
+
 Covers: sibling fetching, deduplication across same-section chunks,
 graceful handling when no section_title, and non-fatal sibling query failure.
 """
@@ -31,18 +34,27 @@ def _make_neo4j_record(text_content, section_title=None, chunk_index=0,
 
 
 def _mock_main_query_result(items):
-    """Build mock Neo4j result records from list of (node_dict, score, doc_id, doc_title)."""
-    records = []
-    for node, score, doc_id, doc_title in items:
-        rec = MagicMock()
-        rec.__getitem__ = lambda self, key, _n=node, _s=score, _d=doc_id, _t=doc_title: {
-            "candidate": _n, "score": _s, "doc_id": _d, "doc_title": _t
-        }[key]
-        rec.get = lambda key, default=None, _n=node, _s=score, _d=doc_id, _t=doc_title: {
-            "candidate": _n, "score": _s, "doc_id": _d, "doc_title": _t
-        }.get(key, default)
-        records.append(rec)
-    return records
+    """Build the rows the vector leg returns from (node_dict, score, doc_id, doc_title) tuples."""
+    return [
+        {"node": node, "doc_id": doc_id, "doc_title": doc_title, "leg_score": score}
+        for node, score, doc_id, doc_title in items
+    ]
+
+
+def _routed_run(vector_rows, keyword_rows=None, sibling_rows=None, sibling_error=None):
+    """A fake session.run that answers by query: vector leg, keyword leg, or the sibling query."""
+    import retrieval
+
+    def run(query, **params):
+        if query is retrieval.VECTOR_LEG_QUERY:
+            return vector_rows
+        if query is retrieval.KEYWORD_LEG_QUERY:
+            return keyword_rows or []
+        if sibling_error is not None:
+            raise sibling_error
+        return sibling_rows or []
+
+    return run
 
 
 # -----------------------------------------------------------------------
@@ -71,11 +83,8 @@ def test_section_siblings_fetched():
     mock_driver.session.return_value.__enter__ = MagicMock(return_value=mock_session)
     mock_driver.session.return_value.__exit__ = MagicMock(return_value=False)
 
-    # First session.run → main query; second session.run → sibling query
-    mock_session.run.side_effect = [
-        main_results,  # main query
-        sibling_records,  # sibling query
-    ]
+    # vector leg -> main result; keyword leg -> nothing; anything else -> sibling query
+    mock_session.run.side_effect = _routed_run(main_results, sibling_rows=sibling_records)
 
     with (
         patch("retrieval.get_neo4j_driver", return_value=mock_driver),
@@ -118,7 +127,7 @@ def test_section_deduplication():
     mock_driver.session.return_value.__enter__ = MagicMock(return_value=mock_session)
     mock_driver.session.return_value.__exit__ = MagicMock(return_value=False)
 
-    mock_session.run.side_effect = [main_results, sibling_texts]
+    mock_session.run.side_effect = _routed_run(main_results, sibling_rows=sibling_texts)
 
     with (
         patch("retrieval.get_neo4j_driver", return_value=mock_driver),
@@ -150,7 +159,7 @@ def test_retrieval_graceful_when_no_sections():
     mock_session = MagicMock()
     mock_driver.session.return_value.__enter__ = MagicMock(return_value=mock_session)
     mock_driver.session.return_value.__exit__ = MagicMock(return_value=False)
-    mock_session.run.return_value = main_results
+    mock_session.run.side_effect = _routed_run(main_results)
 
     with (
         patch("retrieval.get_neo4j_driver", return_value=mock_driver),
@@ -163,8 +172,8 @@ def test_retrieval_graceful_when_no_sections():
         )
 
     assert "Plain text without sections" in context
-    # session.run should only be called once (main query, no sibling query)
-    assert mock_session.run.call_count == 1
+    # Only the two search legs ran (vector, keyword); no sibling query
+    assert mock_session.run.call_count == 2
 
 
 # -----------------------------------------------------------------------
@@ -185,7 +194,7 @@ def test_section_expansion_failure_nonfatal():
 
     # We need two separate session contexts: one for main, one for siblings
     main_session = MagicMock()
-    main_session.run.return_value = main_results
+    main_session.run.side_effect = _routed_run(main_results)
 
     sibling_session = MagicMock()
     sibling_session.run.side_effect = Exception("Neo4j sibling query exploded")
