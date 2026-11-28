@@ -21,6 +21,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 VOXAM is an AI-powered educational examination platform that enables students to upload study materials, automatically generate question papers, take interactive voice-based exams with AI proctoring, and receive instant AI-driven feedback.
 
+## Paid APIs: production only, never for Claude Code's own work
+
+OpenAI (and other metered model APIs) are for **production only**: the live
+agents (chat, exam, learn, correction, QP, GK scraper) and the ingestion
+pipeline. They are **never** used for the work done in a Claude Code session
+itself. The Claude plan already pays for that, and OpenAI credits are real
+money (the account ran dry mid-evaluation on 2026-11-25).
+
+**Judging is always done by Claude, by reading. Never use any API to judge or
+grade anything** (no LLM-as-judge on OpenAI, DeepInfra, Cerebras or any other
+provider, and not a cheaper "mini" model either). This covers the behaviour of
+every agent: chat, exam, learn, correction, QP, GK scraper.
+
+In a Claude Code session, Claude does all of the following itself, by reading
+and reasoning, not through an API call:
+- grading or judging answers and agent behaviour,
+- drafting test questions, expected answers, fixtures, labels or summaries,
+- classifying, rewriting or reviewing text and code.
+
+Running a live agent or the ingestion pipeline in order to test it is fine,
+because that is the thing under test. Before a large run (many questions, many
+documents), say roughly what it will cost and wait for a yes. Do not add
+new scripts or harnesses that call a model API for judging or generation.
+
 ## In-Progress Initiatives (CLAT go-live)
 
 Read these before touching CLAT exam, QP, correction, or payment code.
