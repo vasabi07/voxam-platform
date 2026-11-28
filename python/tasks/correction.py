@@ -4,7 +4,7 @@ Correction report generation Celery task.
 This task:
 1. Fetches QP from Redis
 2. Fetches conversation from LangGraph checkpointer
-3. Runs correction agent (Kimi-K2-Thinking) to analyze answers
+3. Runs correction agent (Kimi-K2.6, agents/correction_agent.CORRECTION_MODEL) to analyze answers
 4. Returns detailed report with Bloom's taxonomy breakdown
 5. Cleans up QP from Redis after completion
 
@@ -172,7 +172,7 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
             if not messages:
                 raise ValueError(f"No conversation found for thread_id: {thread_id}")
 
-        update_progress(task_id, 40, "analyzing", "Analyzing with Kimi-K2-Thinking...")
+        update_progress(task_id, 40, "analyzing", "Analyzing your answers...")
 
         # 3. Build input for correction agent
         input_data = CorrectionInput(

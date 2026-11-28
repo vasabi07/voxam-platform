@@ -47,6 +47,11 @@ if not DEEPGRAM_API_KEY:
 # Initialize TTS clients
 dg_tts_client = AsyncDeepgramClient(api_key=DEEPGRAM_API_KEY)
 
+# Flux end-of-turn confidence. Higher waits longer before deciding the student is done: in the
+# 2026-11-27 tests 0.85 took 2.6 s median from the last word, 0.7 took 1.5 s (docs/decisions/0025).
+# Lower risks cutting off a student who pauses mid-thought.
+FLUX_EOT_THRESHOLD = os.getenv("FLUX_EOT_THRESHOLD", "0.85")
+
 # Strong references to fire-and-forget turn tasks. asyncio only keeps weak
 # references, so an unreferenced task can be garbage-collected mid-turn.
 _turn_tasks: set[asyncio.Task] = set()
@@ -600,7 +605,7 @@ async def create_stt_handler(
             model="flux-general-en",
             encoding="linear16",
             sample_rate="48000",
-            eot_threshold="0.85",
+            eot_threshold=FLUX_EOT_THRESHOLD,
             eot_timeout_ms="5000",
         ) as connection:
 
@@ -774,7 +779,7 @@ async def create_stt_handler_with_prosody(
             model="flux-general-en",
             encoding="linear16",
             sample_rate="48000",
-            eot_threshold="0.85",
+            eot_threshold=FLUX_EOT_THRESHOLD,
             eot_timeout_ms="5000",
         ) as connection:
 

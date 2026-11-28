@@ -36,6 +36,7 @@ from agents.realtime_base import (
     send_data_message,
     convert_to_tanglish,
     open_tts_ws,
+    _spawn,
 )
 
 
@@ -201,6 +202,12 @@ def get_supabase_client():
 
 
 async def update_connected_time(session_id: str, connected: bool, user_connected_at: Optional[datetime] = None):
+    """Update session connected time in the database, in a thread (sync Supabase client; on the
+    event loop it held up the greeting and every other request on the API process)."""
+    await asyncio.to_thread(_update_connected_time_sync, session_id, connected)
+
+
+def _update_connected_time_sync(session_id: str, connected: bool):
     """
     Update session connected time in database.
 
@@ -275,7 +282,9 @@ async def monitor_credit_limit(
                 break
 
             # Get user's remaining minutes (1 DB query)
-            has_credits, remaining_minutes = check_voice_minutes(user_id, product)
+            # Supabase query in a thread, not on the event loop: it took 0.35 to 0.9 s from the
+            # test machine, and on the loop it stalls audio to Flux and TTS for that long.
+            has_credits, remaining_minutes = await asyncio.to_thread(check_voice_minutes, user_id, product)
 
             # Get current session time from local tracker (no DB query)
             total_seconds = tracker.get_total_seconds() if tracker else 0
@@ -404,7 +413,9 @@ async def start_exam_agent(
     # Select fastest LLM provider for this session (OpenAI vs Gemini, Cerebras backup)
     from agents.exam_agent import select_exam_llm, _provider_order
     import agents.exam_agent as _ea
-    _ea._provider_order = select_exam_llm()
+    # In a thread: this agent runs inside the API's event loop, so a sync call here would stall
+    # every other request and session on the server while the LLM ping is in flight.
+    _ea._provider_order = await asyncio.to_thread(select_exam_llm)
 
     # Connect to LiveKit room
     room = await connect_to_room(room_name, token)
@@ -793,7 +804,7 @@ async def start_exam_agent(
                         qids = [q.get("question_id") for q in all_qs if q.get("question_id")]
                         if qids:
                             from services.mastery_service import get_student_persona_for_qp
-                            student_persona = get_student_persona_for_qp(user_id, qids)
+                            student_persona = await asyncio.to_thread(get_student_persona_for_qp, user_id, qids)
                             if student_persona:
                                 print(f"🧠 Loaded student persona: mastery={student_persona.get('overall_mastery')}, "
                                       f"weak={len(student_persona.get('weak_concepts', []))}, "
@@ -887,6 +898,23 @@ async def start_exam_agent(
         """Serialize turns; see turn_lock."""
         async with turn_lock:
             await _process_turn(full_transcript, metadata)
+        _spawn(_summary_after_turn())
+
+    async def _summary_after_turn():
+        """Update the running summary once the reply is out (exam_agent.SUMMARY_AFTER_REPLY).
+
+        Takes turn_lock so it never runs alongside a turn on this thread; a turn that starts while
+        it runs waits for it."""
+        from agents.exam_agent import SUMMARY_AFTER_REPLY, update_summary_after_reply
+        if not SUMMARY_AFTER_REPLY:
+            return
+        async with turn_lock:
+            t = time_module.time()
+            try:
+                if await update_summary_after_reply(exam_agent_graph, {"configurable": {"thread_id": thread_id}}):
+                    print(f"✂️ Summary updated after reply in {(time_module.time() - t) * 1000:.0f}ms")
+            except Exception as e:
+                print(f"⚠️ Summary after reply failed: {e}")
 
     async def _process_turn(full_transcript: str, metadata: TurnMetadata):
         """
@@ -1145,6 +1173,8 @@ async def start_exam_agent(
                 # read aloud ("detected B").
                 import re as _re
                 if final_response:
+                    # Some models open with blank lines; match the tag after them, or it is spoken.
+                    final_response = final_response.strip()
                     _det_match = _re.match(r'\[DETECTED:\s*([A-D])\]\s*', final_response)
                     if _det_match:
                         _detected_opt = _det_match.group(1)

@@ -37,3 +37,10 @@ Status values: `Proposed` (waiting on a decision), `Accepted`,
 | [0017](0017-archive-not-delete.md) | Archive legacy code instead of deleting it | Accepted | 2026-10-22 |
 | [0018](0018-student-memory-model.md) | Student memory ("the brain"): misconceptions + EWMA mastery | Proposed | 2026-10-21 |
 | [0019](0019-portfolio-sprint-stack-and-vlm-ocr.md) | Portfolio sprint: cloud data services + Docker app processes; VLM OCR (Qwen3-VL-30B) instead of Mistral | Accepted (sprint) | 2026-11-24 |
+| [0020](0020-chat-retrieval-fixes.md) | Chat retrieval: score inside the user's blocks, never drop a leg, ground the answer | Accepted (sprint) | 2026-11-25 |
+| [0021](0021-gk-scraper-article-text-and-judge.md) | GK scraper: read the article body, back up stories, fact-check with a judge | Accepted (sprint); judge model open | 2026-11-25 |
+| [0022](0022-chat-summary-model-luna.md) | Chat summary and titles: gpt-6-luna instead of the retired Cerebras llama3.1-8b | Superseded by 0026 | 2026-11-26 |
+| [0023](0023-chat-memory-redesign.md) | Chat memory: conversation-only history, structured thread memory, recall over saved chats, highlight-and-ask | Accepted (sprint) | 2026-11-27 |
+| [0024](0024-exam-and-correction-models.md) | Voice exam and correction models: Luna summary, Kimi-K2.6 correction, selectable exam LLM (replacement for gpt-4.1-mini open) | Accepted (sprint); model choices superseded by 0026 | 2026-11-27 |
+| [0025](0025-work-after-the-reply.md) | Voice and chat: summaries, credit deductions and saves run after the reply, not on the way to it; Flux threshold configurable | Accepted (sprint); Flux 0.7 proposed | 2026-11-27 |
+| [0026](0026-gpt-4-1-mini-for-the-demo.md) | gpt-4.1-mini stays the model for the demo, helper calls included | Accepted (sprint) | 2026-11-27 |

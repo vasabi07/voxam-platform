@@ -1,5 +1,5 @@
 """
-Correction Agent using Kimi-K2.5 for deep exam analysis.
+Correction Agent: deep exam analysis on Kimi-K2.6 (DeepInfra), see CORRECTION_MODEL.
 
 This agent:
 1. Receives exam conversation + question paper
@@ -17,13 +17,19 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Kimi-K2.5 via DeepInfra
+# Kimi-K2.6 via DeepInfra. Was Kimi-K2.5, which DeepInfra deprecated in September 2026 with K2.6 as
+# its replacement (docs/decisions/0024). K2.6 is a reasoning model: it spends hundreds to thousands
+# of tokens thinking before the JSON, so the output cap is larger than K2.5's 8000.
+# CORRECTION_MODEL overrides the model (any DeepInfra OpenAI-compatible id).
+CORRECTION_MODEL = os.getenv("CORRECTION_MODEL", "moonshotai/Kimi-K2.6")
+CORRECTION_MAX_TOKENS = 16000
+CORRECTION_MAX_TOKENS_CLAT = 24000
 llm = ChatOpenAI(
-    model="moonshotai/Kimi-K2.5",
+    model=CORRECTION_MODEL,
     base_url="https://api.deepinfra.com/v1/openai",
     api_key=os.getenv("DEEPINFRA_API_KEY"),
     temperature=0.3,
-    max_tokens=8000,
+    max_tokens=CORRECTION_MAX_TOKENS,
 )
 
 
@@ -796,7 +802,7 @@ def _generate_text_correction(input_data: CorrectionInput) -> CorrectionReport:
           f"attempts={len(scored)}  attempted={seed['questions_attempted']}  "
           f"correct={seed['questions_correct']}  total={seed['total_score']}%")
 
-    call_llm = llm.bind(max_tokens=16000) if is_clat else llm
+    call_llm = llm.bind(max_tokens=CORRECTION_MAX_TOKENS_CLAT) if is_clat else llm
     response = call_llm.invoke(prompt)
 
     try:
@@ -852,14 +858,14 @@ def _generate_text_correction(input_data: CorrectionInput) -> CorrectionReport:
 
     # Metadata
     merged["generated_at"] = datetime.utcnow().isoformat()
-    merged["model_used"] = "Kimi-K2.5 (text-mode, deterministic scoring)"
+    merged["model_used"] = f"{CORRECTION_MODEL.split('/')[-1]} (text-mode, deterministic scoring)"
 
     return CorrectionReport(**merged)
 
 
 def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
     """
-    Generate a detailed correction report using Kimi-K2.5.
+    Generate a detailed correction report using CORRECTION_MODEL (Kimi-K2.6).
 
     Two paths:
     - voice (default): LLM grades from the message transcript.
@@ -912,9 +918,8 @@ def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
     print(f"   Exam type: {input_data.exam_type}, Questions: {len(input_data.questions)}, Messages: {len(input_data.messages)}")
 
     # CLAT reports are larger (passage breakdowns + concept results) — use higher token limit
-    call_llm = llm.bind(max_tokens=16000) if is_clat else llm
+    call_llm = llm.bind(max_tokens=CORRECTION_MAX_TOKENS_CLAT) if is_clat else llm
 
-    # Call Kimi-K2-Thinking
     response = call_llm.invoke(prompt)
     
     # Parse JSON response
@@ -933,7 +938,7 @@ def generate_correction_report(input_data: CorrectionInput) -> CorrectionReport:
         report_data["exam_id"] = input_data.exam_id
         report_data["user_id"] = input_data.user_id
         report_data["generated_at"] = datetime.utcnow().isoformat()
-        report_data["model_used"] = "Kimi-K2-Thinking"
+        report_data["model_used"] = CORRECTION_MODEL.split("/")[-1]
 
         report = CorrectionReport(**report_data)
         _normalize_question_indexes(report.question_results, len(input_data.questions))

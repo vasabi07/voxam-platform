@@ -23,9 +23,11 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 CEREBRAS_API_KEY = os.getenv("CEREBRAS_API_KEY")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-# Legacy — kept for summarization LLM (Cerebras llama3.1-8b is still cheapest for that)
-LLM_API_KEY = CEREBRAS_API_KEY or GROQ_API_KEY
-LLM_BASE_URL = "https://api.cerebras.ai/v1" if CEREBRAS_API_KEY else "https://api.groq.com/openai/v1"
+# Running-summary LLM. Was Cerebras llama3.1-8b with Groq llama-3.1-8b-instant as fallback; both
+# were retired (404), the node swallowed the error, and the agent kept only the last
+# CONTEXT_MESSAGES_TO_LLM messages. Now gpt-4.1-mini, the model used everywhere for the demo
+# (docs/decisions/0024, 0026). EXAM_SUMMARY_MODEL overrides it.
+EXAM_SUMMARY_MODEL = os.getenv("EXAM_SUMMARY_MODEL", "gpt-4.1-mini")
 
 # Rules directory for exam agent character/behavior
 RULES_DIR = Path(__file__).parent / "rules"
@@ -298,31 +300,64 @@ def preload_first_question(qp_id: str) -> tuple[dict, int]:
 tools = [advance_to_next_question, search_conversation_history, get_time_remaining]
 
 # ============================================================
-# MULTI-PROVIDER LLM — OpenAI + Gemini primary, Cerebras backup
+# EXAM LLM: one primary + one backup, picked by env var
 # ============================================================
-# All providers initialized at module load. `select_exam_llm()` pings
-# both primaries and picks the faster one. The agent falls through to
-# backups on failure.
+# EXAM_LLM picks the primary and EXAM_LLM_BACKUP the backup, from the presets
+# below. gpt-4.1-mini (the old hard-coded primary) shuts down on 2027-01-14;
+# the comparison that picks its replacement is docs/decisions/0024.
+# `select_exam_llm()` pings the primary at session start (it also warms the
+# connection) and puts the backup first if the ping fails. The agent falls
+# through to the backup on any call error.
 
-_PROVIDERS: list[dict] = []
+_CEREBRAS_URL = "https://api.cerebras.ai/v1"
+EXAM_LLM_PRESETS: dict[str, dict] = {
+    "gpt-4.1-mini": {"model": "gpt-4.1-mini", "key": OPENAI_API_KEY, "kwargs": {"temperature": 0}},
+    "cerebras-gpt-oss": {"model": "gpt-oss-120b", "key": CEREBRAS_API_KEY, "base_url": _CEREBRAS_URL,
+                         "kwargs": {"temperature": 0, "model_kwargs": {"reasoning_effort": "low"}}},
+    "cerebras-qwen": {"model": "qwen-3.8-27b", "key": CEREBRAS_API_KEY, "base_url": _CEREBRAS_URL,
+                      "kwargs": {"temperature": 0}},
+}
+EXAM_LLM_PRIMARY = os.getenv("EXAM_LLM", "gpt-4.1-mini")
+EXAM_LLM_BACKUP = os.getenv("EXAM_LLM_BACKUP", "cerebras-gpt-oss")
 
-if OPENAI_API_KEY:
-    _openai_llm = ChatOpenAI(model="gpt-4.1-mini", api_key=OPENAI_API_KEY, temperature=0, max_tokens=2048)
-    _PROVIDERS.append({"name": "gpt-4.1-mini", "llm": _openai_llm, "tools": _openai_llm.bind_tools(tools)})
 
-if CEREBRAS_API_KEY:
-    _cerebras_llm = ChatOpenAI(model="gpt-oss-120b", api_key=CEREBRAS_API_KEY, base_url="https://api.cerebras.ai/v1", temperature=0, max_tokens=2048)
-    _PROVIDERS.append({"name": "gpt-oss-120b (cerebras)", "llm": _cerebras_llm, "tools": _cerebras_llm.bind_tools(tools)})
+def _make_provider(name: str) -> Optional[dict]:
+    preset = EXAM_LLM_PRESETS.get(name)
+    if not preset:
+        print(f"⚠️ Unknown exam LLM preset '{name}' (known: {', '.join(EXAM_LLM_PRESETS)})")
+        return None
+    if not preset["key"]:
+        return None
+    m = ChatOpenAI(model=preset["model"], api_key=preset["key"], base_url=preset.get("base_url"),
+                   max_tokens=2048, **preset["kwargs"])
+    return {"name": name, "llm": m, "tools": m.bind_tools(tools)}
+
+
+_PROVIDERS: list[dict] = [p for p in (
+    _make_provider(EXAM_LLM_PRIMARY),
+    _make_provider(EXAM_LLM_BACKUP) if EXAM_LLM_BACKUP != EXAM_LLM_PRIMARY else None,
+) if p]
+
+
+def set_exam_llm(primary: str, backup: Optional[str] = None) -> None:
+    """Swap the providers at runtime (used by the comparison harness)."""
+    global _PROVIDERS, _provider_order, EXAM_MODEL, llm, llm_with_tools
+    backup = backup or EXAM_LLM_BACKUP
+    _PROVIDERS = [p for p in (_make_provider(primary),
+                              _make_provider(backup) if backup != primary else None) if p]
+    _provider_order = _PROVIDERS.copy()
+    EXAM_MODEL = _PROVIDERS[0]["name"] if _PROVIDERS else "none"
+    llm = _PROVIDERS[0]["llm"] if _PROVIDERS else None
+    llm_with_tools = _PROVIDERS[0]["tools"] if _PROVIDERS else None
 
 
 def select_exam_llm() -> list[dict]:
-    """Ping primary provider (OpenAI) and return ordered list with Cerebras as backup.
+    """Ping the primary and return [primary, backup], or [backup, primary] if the ping fails.
 
-    Called once before each exam session. Returns provider list with
-    OpenAI first, Cerebras last (backup only).
+    Called once before each exam session.
     """
-    primaries = [p for p in _PROVIDERS if "cerebras" not in p["name"]]
-    backups = [p for p in _PROVIDERS if "cerebras" in p["name"]]
+    primaries = _PROVIDERS[:1]
+    backups = _PROVIDERS[1:]
     ping_msg = [HumanMessage(content="hi")]
 
     timed = []
@@ -336,9 +371,8 @@ def select_exam_llm() -> list[dict]:
         except Exception as e:
             print(f"⚠️ Ping {p['name']} failed: {e}")
 
-    # Sort by latency, fastest first
-    timed.sort(key=lambda x: x[0])
     ordered = [p for _, p in timed] + backups
+    ordered += [p for p in primaries if p not in ordered]  # a failed primary goes last, not away
 
     if ordered:
         print(f"🎯 LLM provider order: {' → '.join(p['name'] for p in ordered)}")
@@ -992,6 +1026,18 @@ def should_update_summary(state: State) -> bool:
     return False
 
 
+_SUMMARY_LLM = None
+
+
+def _summary_llm() -> ChatOpenAI:
+    global _SUMMARY_LLM
+    if _SUMMARY_LLM is None:
+        kwargs = ({"model_kwargs": {"reasoning_effort": "none"}} if EXAM_SUMMARY_MODEL.startswith("gpt-6")
+                  else {"temperature": 0})
+        _SUMMARY_LLM = ChatOpenAI(model=EXAM_SUMMARY_MODEL, api_key=OPENAI_API_KEY, max_tokens=1024, **kwargs)
+    return _SUMMARY_LLM
+
+
 def summarization_node(state: State) -> dict:
     """
     Update running summary with newly unsummarized messages.
@@ -1025,14 +1071,7 @@ def summarization_node(state: State) -> dict:
 
     convo_text = "\n".join(convo_lines)
 
-    # Llama 3.1 8B for fast summarization - Cerebras primary, Groq fallback
-    summary_model = "llama3.1-8b" if CEREBRAS_API_KEY else "llama-3.1-8b-instant"
-    summary_llm = ChatOpenAI(
-        model=summary_model,
-        api_key=LLM_API_KEY,
-        base_url=LLM_BASE_URL,
-        temperature=0
-    )
+    summary_llm = _summary_llm()
 
     prompt = EXAM_SUMMARY_PROMPT.format(
         existing_summary=existing_summary or "None yet - this is the first summary.",
@@ -1903,11 +1942,37 @@ def check_if_exam_complete(state: State) -> Literal["cleanup", "__end__"]:
         return "__end__"
 
 # === Summarization routing ===
+# The running summary used to run as the first node of the student's turn, so on about one turn in
+# five the reply waited for it (2.5 to 4 s in the voice tests, docs/decisions/0025). With
+# SUMMARY_AFTER_REPLY (default on), the graph goes straight to the agent and the voice loop calls
+# update_summary_after_reply() once the reply is out. Off = the old in-turn behaviour.
+SUMMARY_AFTER_REPLY = os.getenv("EXAM_SUMMARY_AFTER_REPLY", "1") == "1"
+
+
 def route_summarization(state: State) -> str:
     """Decide if summarization needed before processing."""
-    if should_update_summary(state):
+    if not SUMMARY_AFTER_REPLY and should_update_summary(state):
         return "summarize"
     return "agent"
+
+
+async def update_summary_after_reply(graph, config) -> bool:
+    """Bring the running summary up to date after a turn. Returns True if it was updated.
+
+    Same thresholds and node as the in-turn path. The update is written as the `summary_update`
+    node, whose only edge is to END, so the checkpoint has no pending step and the next turn starts
+    from the top as usual. Callers must not run this concurrently with a turn on the same thread
+    (realtime_exam holds its turn_lock), or the turn's checkpoint can overwrite the summary.
+    """
+    snap = await graph.aget_state(config)
+    state = snap.values if snap else None
+    if not state or not should_update_summary(state):
+        return False
+    update = await asyncio.to_thread(summarization_node, state)
+    if not update:
+        return False
+    await graph.aupdate_state(config, update, as_node="summary_update")
+    return True
 
 
 # === Build the React-style graph ===
@@ -1918,6 +1983,7 @@ workflow.add_node("advance", advance_question)  # Custom advance node (Command-b
 workflow.add_node("tools", tool_node)
 workflow.add_node("check_completion", lambda state: state)  # Pass-through node for routing
 workflow.add_node("cleanup", cleanup_exam)
+workflow.add_node("summary_update", lambda state: {})  # target of update_summary_after_reply(); never routed to
 
 # Entry point: check if summarization needed first
 workflow.add_conditional_edges(
@@ -1940,6 +2006,7 @@ workflow.add_edge("tools", "agent")
 
 # After cleanup, end
 workflow.add_edge("cleanup", "__end__")
+workflow.add_edge("summary_update", "__end__")
 
 # Note: Entry point is handled by __start__ conditional edges above
 # Sync graph with in-memory checkpointer for tests/CLI.
