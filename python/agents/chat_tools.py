@@ -40,13 +40,14 @@ def get_user_context_from_config(config: RunnableConfig) -> tuple[Optional[str],
     configurable = config.get("configurable", {}) if config else {}
     return configurable.get("user_id"), configurable.get("doc_id")
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-
-# Lightweight LLM for Cypher generation
+# LLM that writes the Cypher for query_structure. Was Groq llama-3.1-8b-instant, which Groq has shut
+# down for non-enterprise keys; with GROQ_API_KEY empty the OpenAI client also fell back to
+# OPENAI_API_KEY and sent it to api.groq.com. Now gpt-4.1-mini on OpenAI, the model used everywhere
+# for the demo (docs/decisions/0026, 0028). CHAT_CYPHER_MODEL overrides it.
 cypher_llm = ChatOpenAI(
-    model="llama-3.1-8b-instant",
-    api_key=GROQ_API_KEY,
-    base_url="https://api.groq.com/openai/v1",
+    model=os.getenv("CHAT_CYPHER_MODEL", "gpt-4.1-mini"),
+    api_key=os.getenv("OPENAI_API_KEY"),
+    base_url="https://api.openai.com/v1",
     temperature=0,
     max_tokens=500
 )
