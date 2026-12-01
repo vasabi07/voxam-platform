@@ -31,10 +31,10 @@ from agents.realtime_base import (
     connect_to_room,
     publish_audio_track,
     create_stt_handler_with_prosody,
-    create_stt_handler_sarvam,
+    # create_stt_handler_sarvam,   # [SARVAM DISABLED 2026-11-30]
     generate_and_stream_tts,
     send_data_message,
-    convert_to_tanglish,
+    # convert_to_tanglish,          # [SARVAM DISABLED 2026-11-30]
     open_tts_ws,
     _spawn,
 )
@@ -392,7 +392,7 @@ async def start_exam_agent(
     Features:
     - Streaming response architecture with TTSQueue
     - Interruption handling with prosody classification
-    - Tamil/Indic language support via Sarvam
+    - English only (the Sarvam Tamil/Indic pipeline is disabled, 2026-11-30)
 
     Args:
         room_name: LiveKit room name
@@ -402,7 +402,7 @@ async def start_exam_agent(
         region: Geo region (kept for backward compat, not used for TTS routing)
         session_id: ExamSession database ID for tracking
         user_id: User ID for credit tracking
-        language: Language code ("en", "ta", "hi", etc.) — drives TTS provider selection
+        language: Language code. Only English is spoken; the Indic (Sarvam) routing is disabled, so this is stored but ignored.
         exam_type: Exam type ("general", "clat_legal_reasoning", etc.)
     """
     from livekit import rtc
@@ -434,7 +434,6 @@ async def start_exam_agent(
     async def speak_with_duration(text: str) -> float:
         """Speak text and return actual duration.
 
-        For Tamil sessions: converts English LLM response to Tanglish before TTS.
         Checks cancel_event before starting — skips stale messages after interruption.
         Uses persistent Deepgram WS when available, with auto-reconnect on failure.
         """
@@ -443,11 +442,11 @@ async def start_exam_agent(
         if tts_queue.cancel_event.is_set():
             return 0.0  # Cancelled, skip
 
-        # Convert to Tanglish for Tamil sessions
-        if language in ["ta", "ta-IN"]:
-            print(f"🇮🇳 Converting to Tanglish: '{text[:50]}...'")
-            text = await convert_to_tanglish(text)
-            print(f"   → '{text[:50]}...'")
+        # [SARVAM DISABLED 2026-11-30] Convert to Tanglish for Tamil sessions
+        # if language in ["ta", "ta-IN"]:
+        #     print(f"🇮🇳 Converting to Tanglish: '{text[:50]}...'")
+        #     text = await convert_to_tanglish(text)
+        #     print(f"   → '{text[:50]}...'")
 
         try:
             duration = await generate_and_stream_tts(
@@ -880,19 +879,21 @@ async def start_exam_agent(
                 import traceback
                 traceback.print_exc()
 
-    async def process_complete_transcript(full_transcript: str):
-        """
-        Simple transcript processor without prosody metadata.
-        Used for Sarvam STT which doesn't provide prosody info yet.
-        Creates default metadata and delegates to prosody version.
-        """
-        default_metadata = TurnMetadata(
-            duration_ms=1000,  # Assume 1 second
-            had_eager_end_of_turn=False,
-            had_turn_resumed=False,
-            word_count=len(full_transcript.split())
-        )
-        await process_complete_transcript_with_prosody(full_transcript, default_metadata)
+    # [SARVAM DISABLED 2026-11-30] Only the Sarvam STT path used this wrapper. It also built TurnMetadata with a
+    # keyword that does not exist (had_eager_end_of_turn), so it would have raised a TypeError.
+#     async def process_complete_transcript(full_transcript: str):
+#         """
+#         Simple transcript processor without prosody metadata.
+#         Used for Sarvam STT which doesn't provide prosody info yet.
+#         Creates default metadata and delegates to prosody version.
+#         """
+#         default_metadata = TurnMetadata(
+#             duration_ms=1000,  # Assume 1 second
+#             had_eager_end_of_turn=False,
+#             had_turn_resumed=False,
+#             word_count=len(full_transcript.split())
+#         )
+#         await process_complete_transcript_with_prosody(full_transcript, default_metadata)
 
     async def process_complete_transcript_with_prosody(full_transcript: str, metadata: TurnMetadata):
         """Serialize turns; see turn_lock."""
@@ -1287,30 +1288,42 @@ async def start_exam_agent(
 
         print(f"🎧 Received audio track from {participant.identity}")
 
-        # Choose STT handler based on language
-        # Tamil/Indic: Use Sarvam STT with translate mode (Tamil speech → English text)
-        # English: Use Deepgram Flux with prosody tracking
-        if language in ["ta", "ta-IN", "hi", "hi-IN", "te", "te-IN"]:
-            print(f"🎙️ Using Sarvam STT for {language}")
-            # Sarvam STT with translate mode - outputs English for LLM processing
-            asyncio.create_task(
-                create_stt_handler_sarvam(
-                    track=track,
-                    on_end_of_turn=process_complete_transcript,  # Use simple handler (no prosody)
-                    language=language if "-IN" in language else f"{language}-IN",
-                    mode="translate",  # Tamil → English for LLM
-                )
+        # English only: Deepgram Flux with prosody tracking.
+        # [SARVAM DISABLED 2026-11-30] The Tamil/Hindi/Telugu branch (Sarvam STT, translate mode) is commented out:
+        #
+#         # Choose STT handler based on language
+#         # Tamil/Indic: Use Sarvam STT with translate mode (Tamil speech → English text)
+#         # English: Use Deepgram Flux with prosody tracking
+#         if language in ["ta", "ta-IN", "hi", "hi-IN", "te", "te-IN"]:
+#             print(f"🎙️ Using Sarvam STT for {language}")
+#             # Sarvam STT with translate mode - outputs English for LLM processing
+#             asyncio.create_task(
+#                 create_stt_handler_sarvam(
+#                     track=track,
+#                     on_end_of_turn=process_complete_transcript,  # Use simple handler (no prosody)
+#                     language=language if "-IN" in language else f"{language}-IN",
+#                     mode="translate",  # Tamil → English for LLM
+#                 )
+#             )
+#         else:
+#             # English: Use Deepgram Flux with prosody tracking
+#             asyncio.create_task(
+#                 create_stt_handler_with_prosody(
+#                     track=track,
+#                     on_end_of_turn=process_complete_transcript_with_prosody,
+#                     on_partial=on_partial_speech,
+#                     keyterm_queue=keyterm_queue,
+#                 )
+#             )
+
+        asyncio.create_task(
+            create_stt_handler_with_prosody(
+                track=track,
+                on_end_of_turn=process_complete_transcript_with_prosody,
+                on_partial=on_partial_speech,
+                keyterm_queue=keyterm_queue,
             )
-        else:
-            # English: Use Deepgram Flux with prosody tracking
-            asyncio.create_task(
-                create_stt_handler_with_prosody(
-                    track=track,
-                    on_end_of_turn=process_complete_transcript_with_prosody,
-                    on_partial=on_partial_speech,
-                    keyterm_queue=keyterm_queue,
-                )
-            )
+        )
 
     # Check for participants who joined before handlers were registered (race condition)
     for p in room.remote_participants.values():

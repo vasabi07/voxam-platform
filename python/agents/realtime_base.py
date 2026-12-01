@@ -2,16 +2,15 @@
 Shared utilities for voice realtime agents.
 Contains TTS/STT setup, LiveKit connection, and audio processing.
 
-TTS providers:
-- Deepgram Aura 2: English (all regions)
-- Sarvam Bulbul: Indic languages (Tamil, Hindi, Telugu, etc.)
+TTS provider: Deepgram Aura 2 (English).
+[SARVAM DISABLED 2026-11-30] The Sarvam (Tamil/Hindi/Telugu) STT and TTS code is commented out below.
 """
 import asyncio
 import os
 import time
 import re
 import json
-import base64
+# import base64   # [SARVAM DISABLED 2026-11-30] only the Sarvam code used it
 from typing import Optional, Callable, Awaitable, Any
 from livekit import rtc
 from dotenv import load_dotenv
@@ -27,7 +26,7 @@ from deepgram.speak.v1.types import (
 from deepgram.speak.v1.socket_client import AsyncV1SocketClient
 from deepgram.listen.v2.types import ListenV2Configure
 import websockets
-import httpx
+# import httpx   # [SARVAM DISABLED 2026-11-30] only the Sarvam code used it
 
 # Load environment variables
 load_dotenv(dotenv_path=".env", override=False)
@@ -36,7 +35,7 @@ load_dotenv(dotenv_path=".env.local", override=True)
 # LiveKit configuration
 LIVEKIT_URL = os.getenv("LIVEKIT_URL")
 DEEPGRAM_API_KEY = os.getenv("DEEPGRAM_API_KEY")
-SARVAM_API_KEY = os.getenv("SARVAM_API_KEY")
+# SARVAM_API_KEY = os.getenv("SARVAM_API_KEY")   # [SARVAM DISABLED 2026-11-30]
 
 if not LIVEKIT_URL:
     raise ValueError("Missing LIVEKIT_URL environment variable. Please check your .env.local file.")
@@ -78,14 +77,14 @@ async def open_tts_ws() -> tuple[AsyncV1SocketClient, "Callable[[], Awaitable[No
     return ws, cleanup
 
 
-# Sarvam configuration for Tamil/Indic languages
-SARVAM_BASE_URL = "https://api.sarvam.ai"
-SARVAM_DEFAULT_SPEAKERS = {
-    "ta-IN": "priya",   # Tamil female
-    "hi-IN": "kavya",   # Hindi female
-    "te-IN": "shreya",  # Telugu female
-    "en-IN": "amelia",  # Indian English female
-}
+# [SARVAM DISABLED 2026-11-30] Sarvam configuration for Tamil/Indic languages
+# SARVAM_BASE_URL = "https://api.sarvam.ai"
+# SARVAM_DEFAULT_SPEAKERS = {
+#     "ta-IN": "priya",   # Tamil female
+#     "hi-IN": "kavya",   # Hindi female
+#     "te-IN": "shreya",  # Telugu female
+#     "en-IN": "amelia",  # Indian English female
+# }
 
 
 # ============================================================
@@ -102,11 +101,10 @@ async def generate_and_stream_tts(
 ) -> float:
     """
     Generate TTS audio and stream to LiveKit.
-    Routes based on language: Deepgram Aura for English, Sarvam Bulbul for Indic.
+    Always uses Deepgram Aura. [SARVAM DISABLED 2026-11-30] The language argument is ignored.
 
     For Deepgram (English): streams audio chunks to LiveKit as they arrive from the API
     (true chunk streaming — no waiting for full response).
-    For Sarvam (Indic): collects all audio, resamples 24kHz→48kHz, then sends as one frame.
 
     Args:
         text: Text to convert to speech
@@ -131,42 +129,47 @@ async def generate_and_stream_tts(
         lang_label = (language or "en").upper()
         print(f"🎵 Generating TTS [{lang_label}] for: '{text[:80]}...'")
 
-        # Route to appropriate TTS provider based on language
-        # English variants (en, en-IN, en-US) → Deepgram streaming
-        # Indic languages (ta, hi, te, etc.) → Sarvam batch
-        if language in ["ta", "ta-IN"]:
-            audio_data = await generate_tts_sarvam(text, language="ta-IN")
-        elif language in ["hi", "hi-IN"]:
-            audio_data = await generate_tts_sarvam(text, language="hi-IN")
-        elif language is not None and language != "" and not language.startswith("en"):
-            # Other Indic languages → Sarvam with language code
-            lang_code = language if "-IN" in language else f"{language}-IN"
-            audio_data = await generate_tts_sarvam(text, language=lang_code)
-        else:
-            audio_data = None  # Skip to Deepgram streaming below
+        # [SARVAM DISABLED 2026-11-30] Language routing is off: every language is spoken with Deepgram Aura.
+        # The original routing is kept below, commented out.
+        #
+#         # Route to appropriate TTS provider based on language
+#         # English variants (en, en-IN, en-US) → Deepgram streaming
+#         # Indic languages (ta, hi, te, etc.) → Sarvam batch
+#         if language in ["ta", "ta-IN"]:
+#             audio_data = await generate_tts_sarvam(text, language="ta-IN")
+#         elif language in ["hi", "hi-IN"]:
+#             audio_data = await generate_tts_sarvam(text, language="hi-IN")
+#         elif language is not None and language != "" and not language.startswith("en"):
+#             # Other Indic languages → Sarvam with language code
+#             lang_code = language if "-IN" in language else f"{language}-IN"
+#             audio_data = await generate_tts_sarvam(text, language=lang_code)
+#         else:
+#             audio_data = None  # Skip to Deepgram streaming below
+#
+#         # Sarvam succeeded → send batch frame
+#         if audio_data:
+#             if cancel_event and cancel_event.is_set():
+#                 return 0.0
+#
+#             frame = rtc.AudioFrame(
+#                 data=audio_data,
+#                 sample_rate=48000,
+#                 num_channels=1,
+#                 samples_per_channel=len(audio_data) // 2
+#             )
+#             await audio_source.capture_frame(frame)
+#
+#             duration_seconds = len(audio_data) / (48000 * 2)
+#             generation_time = time.time() - start_time
+#             print(f"✅ TTS sent [Sarvam]: {duration_seconds:.2f}s (in {generation_time:.2f}s)")
+#             return duration_seconds
+#
+#         # Sarvam returned None (English, or Sarvam fallback) → Deepgram streaming
+#         if audio_data is None and language is not None and language != "" and not language.startswith("en"):
+#             print(f"⚠️ Sarvam returned no audio, falling back to Deepgram streaming")
+#         print(f"🎵 TTS [{(language or 'en').upper()}] via Deepgram (streaming): '{text[:80]}...'")
 
-        # Sarvam succeeded → send batch frame
-        if audio_data:
-            if cancel_event and cancel_event.is_set():
-                return 0.0
-
-            frame = rtc.AudioFrame(
-                data=audio_data,
-                sample_rate=48000,
-                num_channels=1,
-                samples_per_channel=len(audio_data) // 2
-            )
-            await audio_source.capture_frame(frame)
-
-            duration_seconds = len(audio_data) / (48000 * 2)
-            generation_time = time.time() - start_time
-            print(f"✅ TTS sent [Sarvam]: {duration_seconds:.2f}s (in {generation_time:.2f}s)")
-            return duration_seconds
-
-        # Sarvam returned None (English, or Sarvam fallback) → Deepgram streaming
-        if audio_data is None and language is not None and language != "" and not language.startswith("en"):
-            print(f"⚠️ Sarvam returned no audio, falling back to Deepgram streaming")
-        print(f"🎵 TTS [{(language or 'en').upper()}] via Deepgram (streaming): '{text[:80]}...'")
+        print(f"🎵 TTS [EN] via Deepgram (streaming): '{text[:80]}...'")
 
         total_bytes = await generate_tts_deepgram(text, audio_source, cancel_event, dg_ws=dg_ws)
         if total_bytes == 0:
@@ -324,204 +327,206 @@ async def _generate_tts_deepgram_ws(
     return total_bytes
 
 
-async def generate_tts_sarvam_streaming(
-    text: str,
-    language: str = "ta-IN",
-    speaker: Optional[str] = None
-) -> Optional[bytes]:
-    """Generate TTS using Sarvam Bulbul v3 STREAMING WebSocket.
+# [SARVAM DISABLED 2026-11-30] The Indian-language (Sarvam) voice pipeline is switched off; everything below is
+# commented out and kept for reference. Voice is English only (Deepgram Flux + Aura).
+# async def generate_tts_sarvam_streaming(
+#     text: str,
+#     language: str = "ta-IN",
+#     speaker: Optional[str] = None
+# ) -> Optional[bytes]:
+#     """Generate TTS using Sarvam Bulbul v3 STREAMING WebSocket.
 
-    Uses WebSocket streaming for low TTFB (~250ms vs ~5000ms REST).
-    Collects all chunks and returns complete audio.
+#     Uses WebSocket streaming for low TTFB (~250ms vs ~5000ms REST).
+#     Collects all chunks and returns complete audio.
 
-    Args:
-        text: Text to convert (supports code-mixed Tanglish/Hinglish)
-        language: Language code (ta-IN, hi-IN, etc.)
-        speaker: Voice name (defaults per language)
+#     Args:
+#         text: Text to convert (supports code-mixed Tanglish/Hinglish)
+#         language: Language code (ta-IN, hi-IN, etc.)
+#         speaker: Voice name (defaults per language)
 
-    Returns:
-        24kHz LINEAR16 audio bytes (needs resampling to 48kHz for LiveKit)
-    """
-    if not SARVAM_API_KEY:
-        print("⚠️ SARVAM_API_KEY not set, falling back to Deepgram")
-        return None
+#     Returns:
+#         24kHz LINEAR16 audio bytes (needs resampling to 48kHz for LiveKit)
+#     """
+#     if not SARVAM_API_KEY:
+#         print("⚠️ SARVAM_API_KEY not set, falling back to Deepgram")
+#         return None
 
-    if not speaker:
-        speaker = SARVAM_DEFAULT_SPEAKERS.get(language, "priya")
+#     if not speaker:
+#         speaker = SARVAM_DEFAULT_SPEAKERS.get(language, "priya")
 
-    ws_url = "wss://api.sarvam.ai/text-to-speech/ws?model=bulbul:v3-beta&send_completion_event=true"
+#     ws_url = "wss://api.sarvam.ai/text-to-speech/ws?model=bulbul:v3-beta&send_completion_event=true"
 
-    try:
-        async with websockets.connect(
-            ws_url,
-            additional_headers={"Api-Subscription-Key": SARVAM_API_KEY}
-        ) as ws:
-            # Send config (max sample rate is 24000 for streaming)
-            config_msg = {
-                "type": "config",
-                "data": {
-                    "target_language_code": language,
-                    "speaker": speaker,
-                    "model": "bulbul:v3-beta",
-                    "pace": 1.0,
-                    "speech_sample_rate": "24000",
-                    "output_audio_codec": "linear16"
-                }
-            }
-            await ws.send(json.dumps(config_msg))
+#     try:
+#         async with websockets.connect(
+#             ws_url,
+#             additional_headers={"Api-Subscription-Key": SARVAM_API_KEY}
+#         ) as ws:
+#             # Send config (max sample rate is 24000 for streaming)
+#             config_msg = {
+#                 "type": "config",
+#                 "data": {
+#                     "target_language_code": language,
+#                     "speaker": speaker,
+#                     "model": "bulbul:v3-beta",
+#                     "pace": 1.0,
+#                     "speech_sample_rate": "24000",
+#                     "output_audio_codec": "linear16"
+#                 }
+#             }
+#             await ws.send(json.dumps(config_msg))
 
-            # Send text
-            await ws.send(json.dumps({"type": "text", "data": {"text": text}}))
-            await ws.send(json.dumps({"type": "flush"}))
+#             # Send text
+#             await ws.send(json.dumps({"type": "text", "data": {"text": text}}))
+#             await ws.send(json.dumps({"type": "flush"}))
 
-            # Collect audio chunks
-            audio_chunks = []
-            async for msg in ws:
-                data = json.loads(msg)
+#             # Collect audio chunks
+#             audio_chunks = []
+#             async for msg in ws:
+#                 data = json.loads(msg)
 
-                if data.get("type") == "audio":
-                    audio_b64 = data.get("data", {}).get("audio", "")
-                    if audio_b64:
-                        audio_chunks.append(base64.b64decode(audio_b64))
+#                 if data.get("type") == "audio":
+#                     audio_b64 = data.get("data", {}).get("audio", "")
+#                     if audio_b64:
+#                         audio_chunks.append(base64.b64decode(audio_b64))
 
-                elif data.get("type") == "event":
-                    if data.get("data", {}).get("event_type") == "final":
-                        break
+#                 elif data.get("type") == "event":
+#                     if data.get("data", {}).get("event_type") == "final":
+#                         break
 
-                elif data.get("type") == "error":
-                    print(f"⚠️ Sarvam streaming error: {data.get('data', {}).get('message')}")
-                    break
+#                 elif data.get("type") == "error":
+#                     print(f"⚠️ Sarvam streaming error: {data.get('data', {}).get('message')}")
+#                     break
 
-            if audio_chunks:
-                # Combine all chunks - this is 24kHz LINEAR16
-                audio_24k = b"".join(audio_chunks)
-                # Resample to 48kHz for LiveKit
-                return resample_audio(audio_24k, 24000, 48000)
+#             if audio_chunks:
+#                 # Combine all chunks - this is 24kHz LINEAR16
+#                 audio_24k = b"".join(audio_chunks)
+#                 # Resample to 48kHz for LiveKit
+#                 return resample_audio(audio_24k, 24000, 48000)
 
-            print("⚠️ Sarvam streaming returned no audio")
-            return None
+#             print("⚠️ Sarvam streaming returned no audio")
+#             return None
 
-    except Exception as e:
-        print(f"⚠️ Sarvam streaming error: {e}, falling back to Deepgram")
-        return None
-
-
-def resample_audio(audio_bytes: bytes, from_rate: int, to_rate: int) -> bytes:
-    """Resample LINEAR16 audio from one sample rate to another.
-
-    Simple linear interpolation - good enough for 24kHz->48kHz (2x).
-    """
-    import array
-
-    if from_rate == to_rate:
-        return audio_bytes
-
-    # Convert bytes to 16-bit samples
-    samples = array.array('h')
-    samples.frombytes(audio_bytes)
-
-    # Calculate ratio
-    ratio = to_rate / from_rate
-
-    if ratio == 2.0:
-        # Fast path for 2x upsampling - duplicate each sample
-        resampled = array.array('h')
-        for sample in samples:
-            resampled.append(sample)
-            resampled.append(sample)
-        return resampled.tobytes()
-
-    # General case - linear interpolation
-    new_length = int(len(samples) * ratio)
-    resampled = array.array('h', [0] * new_length)
-
-    for i in range(new_length):
-        src_idx = i / ratio
-        idx_floor = int(src_idx)
-        idx_ceil = min(idx_floor + 1, len(samples) - 1)
-        frac = src_idx - idx_floor
-
-        sample = int(samples[idx_floor] * (1 - frac) + samples[idx_ceil] * frac)
-        resampled[i] = max(-32768, min(32767, sample))
-
-    return resampled.tobytes()
+#     except Exception as e:
+#         print(f"⚠️ Sarvam streaming error: {e}, falling back to Deepgram")
+#         return None
 
 
-async def generate_tts_sarvam(
-    text: str,
-    language: str = "ta-IN",
-    speaker: Optional[str] = None
-) -> Optional[bytes]:
-    """Generate TTS using Sarvam Bulbul v3.
+# def resample_audio(audio_bytes: bytes, from_rate: int, to_rate: int) -> bytes:
+#     """Resample LINEAR16 audio from one sample rate to another.
 
-    Uses streaming WebSocket for low latency (~250ms TTFB).
-    Falls back to Deepgram on error.
-    """
-    return await generate_tts_sarvam_streaming(text, language, speaker)
+#     Simple linear interpolation - good enough for 24kHz->48kHz (2x).
+#     """
+#     import array
+
+#     if from_rate == to_rate:
+#         return audio_bytes
+
+#     # Convert bytes to 16-bit samples
+#     samples = array.array('h')
+#     samples.frombytes(audio_bytes)
+
+#     # Calculate ratio
+#     ratio = to_rate / from_rate
+
+#     if ratio == 2.0:
+#         # Fast path for 2x upsampling - duplicate each sample
+#         resampled = array.array('h')
+#         for sample in samples:
+#             resampled.append(sample)
+#             resampled.append(sample)
+#         return resampled.tobytes()
+
+#     # General case - linear interpolation
+#     new_length = int(len(samples) * ratio)
+#     resampled = array.array('h', [0] * new_length)
+
+#     for i in range(new_length):
+#         src_idx = i / ratio
+#         idx_floor = int(src_idx)
+#         idx_ceil = min(idx_floor + 1, len(samples) - 1)
+#         frac = src_idx - idx_floor
+
+#         sample = int(samples[idx_floor] * (1 - frac) + samples[idx_ceil] * frac)
+#         resampled[i] = max(-32768, min(32767, sample))
+
+#     return resampled.tobytes()
 
 
-async def convert_to_tanglish(english_text: str) -> str:
-    """Convert English text to Tanglish using Sarvam-M (FREE).
+# async def generate_tts_sarvam(
+#     text: str,
+#     language: str = "ta-IN",
+#     speaker: Optional[str] = None
+# ) -> Optional[bytes]:
+#     """Generate TTS using Sarvam Bulbul v3.
 
-    Used to convert LLM's English response to natural Tamil for TTS.
-    Falls back to original English if conversion fails.
-    """
-    if not SARVAM_API_KEY:
-        print("⚠️ SARVAM_API_KEY not set, returning English")
-        return english_text
+#     Uses streaming WebSocket for low latency (~250ms TTFB).
+#     Falls back to Deepgram on error.
+#     """
+#     return await generate_tts_sarvam_streaming(text, language, speaker)
 
-    system_prompt = """You are a Tamil language converter. Convert the English text to Tanglish.
 
-IMPORTANT: Output ONLY in Tamil script (தமிழ்) mixed with English technical terms. NOT Hindi. NOT Hinglish.
+# async def convert_to_tanglish(english_text: str) -> str:
+#     """Convert English text to Tanglish using Sarvam-M (FREE).
 
-Rules:
-- Use Tamil script (தமிழ் எழுத்துக்கள்) for all common words
-- Keep technical/legal terms in English (contract, consideration, section)
-- Sound like a Tamil teacher explaining to students
-- Be concise
+#     Used to convert LLM's English response to natural Tamil for TTS.
+#     Falls back to original English if conversion fails.
+#     """
+#     if not SARVAM_API_KEY:
+#         print("⚠️ SARVAM_API_KEY not set, returning English")
+#         return english_text
 
-Examples:
-English: "A contract without consideration is void under Section 25."
-Tanglish: "Section 25 படி consideration இல்லாத contract void ஆகும்."
+#     system_prompt = """You are a Tamil language converter. Convert the English text to Tanglish.
 
-English: "Good answer! Can you explain more?"
-Tanglish: "நல்ல answer! இன்னும் கொஞ்சம் explain பண்ணுங்க?"
+# IMPORTANT: Output ONLY in Tamil script (தமிழ்) mixed with English technical terms. NOT Hindi. NOT Hinglish.
 
-English: "Let's move to the next question."
-Tanglish: "அடுத்த question-க்கு போகலாம்."
+# Rules:
+# - Use Tamil script (தமிழ் எழுத்துக்கள்) for all common words
+# - Keep technical/legal terms in English (contract, consideration, section)
+# - Sound like a Tamil teacher explaining to students
+# - Be concise
 
-Output ONLY the Tanglish translation, nothing else."""
+# Examples:
+# English: "A contract without consideration is void under Section 25."
+# Tanglish: "Section 25 படி consideration இல்லாத contract void ஆகும்."
 
-    try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            response = await client.post(
-                f"{SARVAM_BASE_URL}/v1/chat/completions",
-                headers={
-                    "api-subscription-key": SARVAM_API_KEY,
-                    "Content-Type": "application/json"
-                },
-                json={
-                    "model": "sarvam-m",
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": english_text}
-                    ],
-                    "temperature": 0.2,
-                    "max_tokens": 300
-                }
-            )
+# English: "Good answer! Can you explain more?"
+# Tanglish: "நல்ல answer! இன்னும் கொஞ்சம் explain பண்ணுங்க?"
 
-            if response.status_code == 200:
-                data = response.json()
-                content = data.get("choices", [{}])[0].get("message", {}).get("content")
-                if content:
-                    return content.strip()
-            print(f"⚠️ Sarvam-M conversion failed, returning English")
-            return english_text
+# English: "Let's move to the next question."
+# Tanglish: "அடுத்த question-க்கு போகலாம்."
 
-    except Exception as e:
-        print(f"⚠️ Sarvam-M error: {e}, returning English")
-        return english_text
+# Output ONLY the Tanglish translation, nothing else."""
+
+#     try:
+#         async with httpx.AsyncClient(timeout=30) as client:
+#             response = await client.post(
+#                 f"{SARVAM_BASE_URL}/v1/chat/completions",
+#                 headers={
+#                     "api-subscription-key": SARVAM_API_KEY,
+#                     "Content-Type": "application/json"
+#                 },
+#                 json={
+#                     "model": "sarvam-m",
+#                     "messages": [
+#                         {"role": "system", "content": system_prompt},
+#                         {"role": "user", "content": english_text}
+#                     ],
+#                     "temperature": 0.2,
+#                     "max_tokens": 300
+#                 }
+#             )
+
+#             if response.status_code == 200:
+#                 data = response.json()
+#                 content = data.get("choices", [{}])[0].get("message", {}).get("content")
+#                 if content:
+#                     return content.strip()
+#             print(f"⚠️ Sarvam-M conversion failed, returning English")
+#             return english_text
+
+#     except Exception as e:
+#         print(f"⚠️ Sarvam-M error: {e}, returning English")
+#         return english_text
 
 
 def split_into_sentences(text: str) -> list[str]:
@@ -955,159 +960,161 @@ async def create_stt_handler_with_prosody(
         traceback.print_exc()
 
 
-# ============================================================
-# SARVAM STT UTILITIES (Tamil/Indic Languages)
-# ============================================================
+# [SARVAM DISABLED 2026-11-30] The Indian-language (Sarvam) voice pipeline is switched off; everything below is
+# commented out and kept for reference. Voice is English only (Deepgram Flux + Aura).
+# # ============================================================
+# # SARVAM STT UTILITIES (Tamil/Indic Languages)
+# # ============================================================
 
-async def create_stt_handler_sarvam(
-    track: rtc.Track,
-    on_end_of_turn: Callable[[str], Awaitable[None]],
-    on_start_of_turn: Optional[Callable[[], None]] = None,
-    language: str = "ta-IN",
-    mode: str = "translate",  # "transcribe" or "translate" (to English)
-) -> None:
-    """
-    Create Sarvam STT handler for Tamil/Indic language audio.
+# async def create_stt_handler_sarvam(
+#     track: rtc.Track,
+#     on_end_of_turn: Callable[[str], Awaitable[None]],
+#     on_start_of_turn: Optional[Callable[[], None]] = None,
+#     language: str = "ta-IN",
+#     mode: str = "translate",  # "transcribe" or "translate" (to English)
+# ) -> None:
+#     """
+#     Create Sarvam STT handler for Tamil/Indic language audio.
 
-    Uses the official Sarvam SDK for WebSocket streaming.
+#     Uses the official Sarvam SDK for WebSocket streaming.
 
-    Args:
-        track: LiveKit audio track to process
-        on_end_of_turn: Async callback when user finishes speaking (receives transcript)
-        on_start_of_turn: Optional callback when user starts speaking
-        language: Language code (ta-IN, hi-IN, etc.)
-        mode: "transcribe" (native script) or "translate" (to English)
-    """
-    if not SARVAM_API_KEY:
-        print("⚠️ SARVAM_API_KEY not set, falling back to Deepgram")
-        return await create_stt_handler(track, on_end_of_turn, on_start_of_turn)
+#     Args:
+#         track: LiveKit audio track to process
+#         on_end_of_turn: Async callback when user finishes speaking (receives transcript)
+#         on_start_of_turn: Optional callback when user starts speaking
+#         language: Language code (ta-IN, hi-IN, etc.)
+#         mode: "transcribe" (native script) or "translate" (to English)
+#     """
+#     if not SARVAM_API_KEY:
+#         print("⚠️ SARVAM_API_KEY not set, falling back to Deepgram")
+#         return await create_stt_handler(track, on_end_of_turn, on_start_of_turn)
 
-    from sarvamai import AsyncSarvamAI
-    client = AsyncSarvamAI(api_subscription_key=SARVAM_API_KEY)
+#     from sarvamai import AsyncSarvamAI
+#     client = AsyncSarvamAI(api_subscription_key=SARVAM_API_KEY)
 
-    # Audio buffer for collecting frames before sending
-    audio_buffer = bytearray()
-    BUFFER_SIZE = 16000 * 2  # 1 second of 16kHz mono PCM16
-    is_speaking = False
+#     # Audio buffer for collecting frames before sending
+#     audio_buffer = bytearray()
+#     BUFFER_SIZE = 16000 * 2  # 1 second of 16kHz mono PCM16
+#     is_speaking = False
 
-    try:
-        print(f"🎙️ Connecting to Sarvam STT ({language}, mode={mode})...")
+#     try:
+#         print(f"🎙️ Connecting to Sarvam STT ({language}, mode={mode})...")
 
-        async with client.speech_to_text_streaming.connect(
-            model="saaras:v3",
-            mode=mode,
-            language_code=language if mode != "translate" else "unknown",
-            sample_rate=16000,
-            input_audio_codec="pcm_s16le",
-            high_vad_sensitivity=True,
-            vad_signals=True,
-            flush_signal=True
-        ) as ws:
-            print(f"✅ Connected to Sarvam STT streaming")
+#         async with client.speech_to_text_streaming.connect(
+#             model="saaras:v3",
+#             mode=mode,
+#             language_code=language if mode != "translate" else "unknown",
+#             sample_rate=16000,
+#             input_audio_codec="pcm_s16le",
+#             high_vad_sensitivity=True,
+#             vad_signals=True,
+#             flush_signal=True
+#         ) as ws:
+#             print(f"✅ Connected to Sarvam STT streaming")
 
-            # Task to handle incoming messages from Sarvam
-            async def handle_sarvam_responses():
-                nonlocal is_speaking
-                try:
-                    async for message in ws:
-                        msg_type = getattr(message, 'type', None)
+#             # Task to handle incoming messages from Sarvam
+#             async def handle_sarvam_responses():
+#                 nonlocal is_speaking
+#                 try:
+#                     async for message in ws:
+#                         msg_type = getattr(message, 'type', None)
 
-                        if msg_type == 'events':
-                            signal = getattr(message.data, 'signal_type', None)
-                            if signal == 'START_SPEECH':
-                                print("🎤 Sarvam: Speech started")
-                                is_speaking = True
-                                if on_start_of_turn:
-                                    on_start_of_turn()
-                            elif signal == 'END_SPEECH':
-                                print("🔇 Sarvam: Speech ended")
-                                is_speaking = False
+#                         if msg_type == 'events':
+#                             signal = getattr(message.data, 'signal_type', None)
+#                             if signal == 'START_SPEECH':
+#                                 print("🎤 Sarvam: Speech started")
+#                                 is_speaking = True
+#                                 if on_start_of_turn:
+#                                     on_start_of_turn()
+#                             elif signal == 'END_SPEECH':
+#                                 print("🔇 Sarvam: Speech ended")
+#                                 is_speaking = False
 
-                        elif msg_type == 'data':
-                            transcript = getattr(message.data, 'transcript', '')
-                            if transcript:
-                                print(f"📝 Sarvam transcript: '{transcript}'")
-                                await on_end_of_turn(transcript)
+#                         elif msg_type == 'data':
+#                             transcript = getattr(message.data, 'transcript', '')
+#                             if transcript:
+#                                 print(f"📝 Sarvam transcript: '{transcript}'")
+#                                 await on_end_of_turn(transcript)
 
-                        elif msg_type == 'error':
-                            error = getattr(message.data, 'error', 'Unknown error')
-                            print(f"❌ Sarvam STT error: {error}")
+#                         elif msg_type == 'error':
+#                             error = getattr(message.data, 'error', 'Unknown error')
+#                             print(f"❌ Sarvam STT error: {error}")
 
-                except Exception as e:
-                    print(f"❌ Sarvam response handler error: {e}")
+#                 except Exception as e:
+#                     print(f"❌ Sarvam response handler error: {e}")
 
-            # Start response handler task
-            response_task = asyncio.create_task(handle_sarvam_responses())
+#             # Start response handler task
+#             response_task = asyncio.create_task(handle_sarvam_responses())
 
-            # Create audio stream from LiveKit track
-            from livekit import rtc as lk_rtc
-            audio_stream = lk_rtc.AudioStream(track)
-            frame_count = 0
+#             # Create audio stream from LiveKit track
+#             from livekit import rtc as lk_rtc
+#             audio_stream = lk_rtc.AudioStream(track)
+#             frame_count = 0
 
-            print(f"📊 Track info: kind={track.kind}, sid={track.sid}")
+#             print(f"📊 Track info: kind={track.kind}, sid={track.sid}")
 
-            try:
-                async for event in audio_stream:
-                    frame = event.frame
+#             try:
+#                 async for event in audio_stream:
+#                     frame = event.frame
 
-                    if frame_count == 0:
-                        print(f"🔍 First frame: rate={frame.sample_rate}Hz, ch={frame.num_channels}")
+#                     if frame_count == 0:
+#                         print(f"🔍 First frame: rate={frame.sample_rate}Hz, ch={frame.num_channels}")
 
-                    try:
-                        # Resample to 16kHz mono for Sarvam
-                        if frame.sample_rate != 16000 or frame.num_channels != 1:
-                            resampled = frame.remix_and_resample(16000, 1)
-                        else:
-                            resampled = frame
+#                     try:
+#                         # Resample to 16kHz mono for Sarvam
+#                         if frame.sample_rate != 16000 or frame.num_channels != 1:
+#                             resampled = frame.remix_and_resample(16000, 1)
+#                         else:
+#                             resampled = frame
 
-                        pcm_bytes = resampled.data.tobytes()
-                        audio_buffer.extend(pcm_bytes)
+#                         pcm_bytes = resampled.data.tobytes()
+#                         audio_buffer.extend(pcm_bytes)
 
-                        # Send when buffer is full (1 second of audio)
-                        if len(audio_buffer) >= BUFFER_SIZE:
-                            audio_b64 = base64.b64encode(bytes(audio_buffer)).decode('utf-8')
-                            await ws.transcribe(
-                                audio=audio_b64,
-                                sample_rate=16000,
-                                encoding="audio/wav"
-                            )
-                            audio_buffer.clear()
+#                         # Send when buffer is full (1 second of audio)
+#                         if len(audio_buffer) >= BUFFER_SIZE:
+#                             audio_b64 = base64.b64encode(bytes(audio_buffer)).decode('utf-8')
+#                             await ws.transcribe(
+#                                 audio=audio_b64,
+#                                 sample_rate=16000,
+#                                 encoding="audio/wav"
+#                             )
+#                             audio_buffer.clear()
 
-                            if frame_count == 0:
-                                print(f"✅ First audio chunk sent to Sarvam STT")
+#                             if frame_count == 0:
+#                                 print(f"✅ First audio chunk sent to Sarvam STT")
 
-                        frame_count += 1
+#                         frame_count += 1
 
-                        if frame_count % 500 == 0:
-                            print(f"📡 Sarvam STT: Frame {frame_count}")
+#                         if frame_count % 500 == 0:
+#                             print(f"📡 Sarvam STT: Frame {frame_count}")
 
-                    except Exception as e:
-                        print(f"❌ Error processing frame {frame_count}: {e}")
+#                     except Exception as e:
+#                         print(f"❌ Error processing frame {frame_count}: {e}")
 
-            except Exception as e:
-                print(f"❌ Audio stream error: {e}")
-                import traceback
-                traceback.print_exc()
+#             except Exception as e:
+#                 print(f"❌ Audio stream error: {e}")
+#                 import traceback
+#                 traceback.print_exc()
 
-            finally:
-                # Send remaining audio
-                if audio_buffer:
-                    audio_b64 = base64.b64encode(bytes(audio_buffer)).decode('utf-8')
-                    await ws.transcribe(audio=audio_b64, sample_rate=16000, encoding="audio/wav")
-                    await ws.flush()
+#             finally:
+#                 # Send remaining audio
+#                 if audio_buffer:
+#                     audio_b64 = base64.b64encode(bytes(audio_buffer)).decode('utf-8')
+#                     await ws.transcribe(audio=audio_b64, sample_rate=16000, encoding="audio/wav")
+#                     await ws.flush()
 
-                if response_task and not response_task.done():
-                    response_task.cancel()
+#                 if response_task and not response_task.done():
+#                     response_task.cancel()
 
-                print(f"📊 Sarvam STT: Total {frame_count} frames processed")
+#                 print(f"📊 Sarvam STT: Total {frame_count} frames processed")
 
-    except Exception as e:
-        print(f"❌ Sarvam STT connection error: {e}")
-        import traceback
-        traceback.print_exc()
-        # Fallback to Deepgram
-        print("🔄 Falling back to Deepgram STT...")
-        return await create_stt_handler(track, on_end_of_turn, on_start_of_turn)
+#     except Exception as e:
+#         print(f"❌ Sarvam STT connection error: {e}")
+#         import traceback
+#         traceback.print_exc()
+#         # Fallback to Deepgram
+#         print("🔄 Falling back to Deepgram STT...")
+#         return await create_stt_handler(track, on_end_of_turn, on_start_of_turn)
 
 
 # ============================================================

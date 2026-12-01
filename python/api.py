@@ -1023,7 +1023,7 @@ class ExamSessionRequest(BaseModel):
     session_id: str  # ExamSession database ID for tracking
     mode: str = "exam"  # "exam" or "learn"
     region: str = "global"  # Geo region (TTS routing is driven by language, not region)
-    language: str = "en"  # "en", "ta" (Tamil), "hi" (Hindi), etc. - drives TTS provider selection
+    language: str = "en"  # English only. [SARVAM DISABLED 2026-11-30] "ta"/"hi" etc. used to select the Sarvam pipeline
     exam_type: str = "general"  # "general" or "clat_legal_reasoning"
 
 
@@ -1060,7 +1060,8 @@ async def start_exam_session(request_data: ExamSessionRequest, user: dict = Depe
             return {"error": "mode must be 'exam' or 'learn'"}
 
         # Validate language
-        valid_languages = ["en", "ta", "hi", "te", "kn", "ml", "bn", "mr", "gu", "pa", "or"]
+        # [SARVAM DISABLED 2026-11-30] was: ["en", "ta", "hi", "te", "kn", "ml", "bn", "mr", "gu", "pa", "or"]
+        valid_languages = ["en"]
         if language not in valid_languages:
             return {"error": f"language must be one of: {', '.join(valid_languages)}"}
 
@@ -1758,7 +1759,7 @@ async def start_clat_beta_exam(request_data: CLATBetaExamRequest, user: dict = D
     try:
         user_id = user.get("sub")
         region = request_data.region
-        language = request_data.language
+        language = "en"  # [SARVAM DISABLED 2026-11-30] was request_data.language; only English is spoken
 
         if not CLAT_BETA_QP_ID or not CLAT_BETA_DOC_ID:
             return {"error": "CLAT beta not configured. Set CLAT_BETA_QP_ID and CLAT_BETA_DOC_ID env vars."}

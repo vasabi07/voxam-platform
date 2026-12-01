@@ -217,7 +217,7 @@ function Hero() {
           >
             Voxam is an AI examiner that listens to you explain concepts aloud,
             probes your reasoning, and remembers what you struggle with — across
-            every session, in your language.
+            every session.
           </p>
 
           <div className="flex flex-col md:flex-row gap-2 md:gap-3 mb-8 md:mb-10 md:items-center">
@@ -1140,133 +1140,6 @@ function Subjects() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MULTILINGUAL
-// ─────────────────────────────────────────────────────────────────────────────
-function Multilingual() {
-  const langs = [
-    { l: "English", s: "English", live: true },
-    { l: "Hindi", s: "हिन्दी", live: true },
-    { l: "Tamil", s: "தமிழ்", live: true },
-    { l: "Telugu", s: "తెలుగు", live: false },
-    { l: "Bengali", s: "বাংলা", live: false },
-    { l: "Kannada", s: "ಕನ್ನಡ", live: false },
-    { l: "Marathi", s: "मराठी", live: false },
-    { l: "Gujarati", s: "ગુજરાતી", live: false },
-  ]
-  return (
-    <section
-      className="border-b px-5 md:px-12 py-12 md:py-24"
-      style={{ borderColor: c.line }}
-    >
-      <SectionLabel left="// 08 — i18n" right="locale.set(student.tongue)" />
-
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-8 lg:gap-14 items-start lg:items-center">
-        <h2
-          className="text-[28px] md:text-[48px] lg:text-[64px]"
-          style={{
-            fontFamily: fSans,
-            fontWeight: 600,
-            lineHeight: 1.0,
-            letterSpacing: "-0.035em",
-            color: c.fg,
-            margin: 0,
-          }}
-        >
-          The exam is
-          <br />
-          <span style={{ color: c.accent }}>multilingual.</span>
-          <br />
-          Your answer is yours.
-        </h2>
-
-        <div>
-          <p
-            className="text-[13px] md:text-[16px]"
-            style={{
-              fontFamily: fSans,
-              lineHeight: 1.6,
-              color: c.fgDim,
-              margin: "0 0 24px",
-            }}
-          >
-            Hindi, Tamil, English — speak in the language you reason in. Voxam
-            transcribes, evaluates, and follows up in the same one.
-          </p>
-          <div
-            className="grid grid-cols-1 md:grid-cols-2"
-            style={{ border: `1px solid ${c.line}` }}
-          >
-            {langs.map((lang, i) => {
-              const isLastInDesktopRow = i % 2 === 1
-              const isInLastDesktopRow = i >= langs.length - 2
-              const isLastMobile = i === langs.length - 1
-              return (
-              <div
-                key={i}
-                className={`flex justify-between items-baseline ${
-                  isLastInDesktopRow ? "" : "md:border-r"
-                } ${isInLastDesktopRow ? "md:!border-b-0" : ""} ${
-                  isLastMobile ? "" : "border-b md:border-b"
-                }`}
-                style={{
-                  padding: "14px 18px",
-                  borderColor: c.line,
-                }}
-              >
-                <div className="flex gap-3 items-baseline">
-                  <span
-                    style={{
-                      fontFamily: fMono,
-                      fontSize: 11,
-                      color: lang.live ? c.ok : c.fgFaint,
-                      width: 12,
-                    }}
-                  >
-                    {lang.live ? "●" : "○"}
-                  </span>
-                  <span
-                    style={{
-                      fontFamily: fSans,
-                      fontSize: 14,
-                      color: lang.live ? c.fg : c.fgDim,
-                      fontWeight: 500,
-                    }}
-                  >
-                    {lang.l}
-                  </span>
-                  <span
-                    style={{
-                      fontFamily: fSerif,
-                      fontStyle: "italic",
-                      fontSize: 13,
-                      color: c.fgDim,
-                    }}
-                  >
-                    {lang.s}
-                  </span>
-                </div>
-                <span
-                  className="uppercase"
-                  style={{
-                    fontFamily: fMono,
-                    fontSize: 9,
-                    color: c.fgFaint,
-                    letterSpacing: "0.1em",
-                  }}
-                >
-                  {lang.live ? "live" : "soon"}
-                </span>
-              </div>
-              )
-            })}
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // PRICING
 // ─────────────────────────────────────────────────────────────────────────────
 function Pricing() {
@@ -1282,7 +1155,7 @@ function Pricing() {
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line, background: c.bgRaised }}
     >
-      <SectionLabel left="// 09 — pricing" right="credits, not subscriptions" />
+      <SectionLabel left="// 08 — pricing" right="credits, not subscriptions" />
       <SectionH2>Pay for minutes. Use any time.</SectionH2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
@@ -1405,7 +1278,7 @@ function CTA() {
             letterSpacing: "0.18em",
           }}
         >
-          {`// 10 — cta`}
+          {`// 09 — cta`}
         </div>
         <h2
           className="text-[44px] md:text-[64px] lg:text-[88px] text-center"
@@ -1522,7 +1395,7 @@ function HeroStats() {
   const stats = [
     { k: "response", v: "~1s" },
     { k: "follow-ups", v: "≤ 3 / Q" },
-    { k: "languages", v: "EN · HI · TA" },
+    { k: "formats", v: "VOICE · TEXT" },
     { k: "concepts", v: "∞" },
   ]
   const Cell = ({ s }: { s: { k: string; v: string } }) => (
@@ -1651,7 +1524,6 @@ export default function Home() {
       <BackedBy />
       <Mastery />
       <Subjects />
-      <Multilingual />
       <Pricing />
       <CTA />
       <Footer />

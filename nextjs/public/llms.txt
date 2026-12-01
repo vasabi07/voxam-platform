@@ -18,7 +18,7 @@ VOXAM is an AI-powered educational platform that helps students learn through vo
 - High school students (all subjects)
 
 ## Technology
-- Speech-to-Text: Deepgram Nova-3 (supports Indian languages: Tamil, Telugu, Kannada, etc.)
+- Speech-to-Text: Deepgram Flux
 - AI Models: Google Gemini, OpenAI
 - Real-time: LiveKit WebRTC
 - Built with: Next.js, FastAPI, LangGraph

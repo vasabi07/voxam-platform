@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
-import { ChevronLeft, ChevronRight, Check, FileText, Settings2, Sparkles, GraduationCap, Clock, BookOpen, Globe } from "lucide-react"
+import { ChevronLeft, ChevronRight, Check, FileText, Settings2, Sparkles, GraduationCap, Clock, BookOpen } from "lucide-react"
 import {
   createQuestionPaper,
   updateQuestionPaperStatus,
@@ -74,7 +74,7 @@ export default function ExamListPage() {
     bloomLevels: ["remember", "understand", "apply", "analyze", "evaluate"] as string[],
     typeOfQp: "regular",
     mode: "exam" as "exam" | "learn",
-    language: "en" as "en" | "ta" | "hi",  // Language for voice: English, Tamil, Hindi
+    language: "en" as "en",  // Voice is English only
   })
 
   // Fetch data on mount
@@ -549,36 +549,6 @@ export default function ExamListPage() {
                           className="bg-card border-border text-foreground"
                         />
                       </div>
-                    </div>
-
-                    {/* Language Selector */}
-                    <div className="space-y-2">
-                      <Label className="text-foreground font-medium flex items-center gap-2">
-                        <Globe className="w-4 h-4 text-muted-foreground" />
-                        Voice Language
-                      </Label>
-                      <p className="text-xs text-muted-foreground">Choose the language for the AI examiner&apos;s voice</p>
-                      <Select value={formData.language} onValueChange={(value) => handleSelectChange("language", value)}>
-                        <SelectTrigger className="bg-card border-border text-foreground">
-                          <SelectValue placeholder="Select language" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-card border-border">
-                          <SelectItem value="en" className="text-foreground hover:bg-secondary">
-                            English
-                          </SelectItem>
-                          <SelectItem value="ta" className="text-foreground hover:bg-secondary">
-                            Tamil (தமிழ்)
-                          </SelectItem>
-                          <SelectItem value="hi" className="text-foreground hover:bg-secondary">
-                            Hindi (हिंदी)
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                      {formData.language !== "en" && (
-                        <p className="text-xs text-primary">
-                          The examiner will speak in {formData.language === "ta" ? "Tanglish" : "Hinglish"} (mixed with English terms)
-                        </p>
-                      )}
                     </div>
                   </div>
                 )}
