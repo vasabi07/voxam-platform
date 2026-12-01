@@ -100,7 +100,7 @@ weaknesses, recommendations." Output was parsed by stripping code fences.
     ("Mhmm"), skips and answer changes;
   - **totals and breakdowns recomputed in code** from per-question scores
     ("don't trust LLM aggregation").
-  - **Rerun of the same session: 57.5/100** (`python/beta_correction_rerun.json`,
+  - **Rerun of the same session: 57.5/100** (`docs/notes/beta_correction_rerun.json`,
     `archive/scripts/rerun_beta_correction.py`).
 - That rerun file still showed:
   - **`question_index` 1-10, not 0-9.** The UI rendered Q2-Q11 (issue #19).
@@ -161,7 +161,7 @@ and flag signals went unused. The rebuild (`d806742`):
 | Measurement | Value | Source |
 |---|---|---|
 | First beta session, original report | **100/100** | `545f933` message |
-| Same session, blended rubric + recomputed totals | **57.5/100** | `python/beta_correction_rerun.json` |
+| Same session, blended rubric + recomputed totals | **57.5/100** | `docs/notes/beta_correction_rerun.json` |
 | "Correct" count shown, before / after the threshold fix | **4 → 8** of 10 (8 answers had the right option) | rerun file, `b0d98da` |
 | Prompt size on a 120-question mock | each passage about 10× → 1× | `d38f48f` |
 | Correction latency | **not measured.** Only "slow on DeepInfra" (#20) and "10-30 s blocking" before Celery. `processing_time` is recorded in every report now, so it can be measured from saved reports once the stack runs | - |

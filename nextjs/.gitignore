@@ -52,5 +52,3 @@ next-env.d.ts
 ../python/qp_output.json
 
 # Documentation (keep only essential ones)
-../AUDIO_BREAKING_FIX.md
-../FRONTEND_AUDIO_FIX.md

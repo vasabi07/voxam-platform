@@ -8,7 +8,7 @@ on:
 
 jobs:
   python-check:
-    name: Python - syntax check
+    name: Python - lint (errors only), tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -17,23 +17,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: python/uv.lock
 
-      - name: Syntax check - all Python files
-        run: |
-          python -m py_compile api.py
-          python -m py_compile security.py
-          python -m py_compile retrieval.py
-          python -m py_compile qp_agent.py
-          python -m py_compile ingestion_workflow.py
-          python -m py_compile celery_app.py
-          find agents/ tasks/ lib/ -name "*.py" -exec python -m py_compile {} +
-          echo "All files compile OK"
+      - name: Install Python and dependencies
+        run: uv sync --frozen --extra dev
+
+      # Only rules that find real bugs (syntax errors, undefined names, invalid
+      # comparisons). The wider style rules still report findings; they are fixed
+      # in separate commits, not enforced here yet.
+      - name: Lint (errors only)
+        run: uvx ruff@0.17.6 check . --exclude archive --select E9,F63,F7,F82
+
+      # tests/conftest.py sets dummy keys and mocks Redis, so no services are needed.
+      # Tests that need the Docker stack are skipped unless --run-integration is passed.
+      - name: Tests
+        run: uv run pytest -q -p no:cacheprovider
 
   nextjs-check:
-    name: Next.js - lint, build
+    name: Next.js - type check, tests, lint
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -60,6 +64,9 @@ jobs:
 
       - name: Type check
         run: npx tsc --noEmit
+
+      - name: Tests
+        run: pnpm exec vitest run
 
       - name: Lint
         run: pnpm lint

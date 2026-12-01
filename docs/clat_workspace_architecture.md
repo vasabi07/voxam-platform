@@ -1,6 +1,6 @@
 # CLAT × Workspace Product Architecture
 
-**Status:** Canonical plan as of 2026-05-12. Supersedes `PRICING.md`,
+**Status:** Canonical plan as of 2026-05-12. Supersedes `docs/notes/PRICING.md`,
 `docs/pricing_analysis.md`, `docs/razorpay_implementation.md`,
 `docs/launch_checklist.md`.
 
@@ -373,7 +373,7 @@ describe are not what we're building.
 
 | File | Why superseded |
 |---|---|
-| `PRICING.md` | Proposes ₹499/month *subscription* tiers; we shipped one-time packs. |
+| `docs/notes/PRICING.md` | Proposes ₹499/month *subscription* tiers; we shipped one-time packs. |
 | `docs/pricing_analysis.md` | Dec 2025 prepaid packs at different price points; no CLAT, no product split. |
 | `docs/razorpay_implementation.md` | Full Razorpay **Subscriptions API** plan; we use Razorpay **Orders** (one-time). |
 | `docs/launch_checklist.md` | Dec 25 2025 launch sequence tied to the dropped subscription model. |

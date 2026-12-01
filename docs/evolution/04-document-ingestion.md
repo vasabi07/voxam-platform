@@ -6,7 +6,7 @@ before landing on Mistral OCR. Sources: 13 commits (the Dec-Jan
 experiments landed together in the Jan 25 bundle, the Mistral path in the
 May 14 bundle), the OCR evaluation results in
 `python/archive/evaluation/results/`, the February pipeline review
-(`python/INGESTION_REMAINING_ISSUES.md`,
+(`docs/notes/INGESTION_REMAINING_ISSUES.md`,
 `python/agents/INGESTION_PIPELINE_ARCHITECTURE.md`), the `chapter1.pdf`
 comparison recorded in `CLAUDE.md`, and the October review.
 Decisions: `docs/decisions/0008`, `0009`.

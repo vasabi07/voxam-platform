@@ -201,7 +201,7 @@ After these fixes: **zero direct `.from(<table>)` table queries in `nextjs/` out
 - `docs/clat_workspace_migration_log.md` — this file
 
 **Superseded (banner added pointing to the architecture doc):**
-- `PRICING.md` — old ₹499/mo subscription proposal (never shipped)
+- `docs/notes/PRICING.md` — old ₹499/mo subscription proposal (never shipped)
 - `docs/pricing_analysis.md` — Dec 2025 prepaid packs at different price points
 - `docs/razorpay_implementation.md` — full Razorpay **Subscriptions API** plan (we use Orders)
 - `docs/launch_checklist.md` — Dec 25 2025 launch tied to dropped subscription model

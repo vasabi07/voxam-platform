@@ -312,7 +312,7 @@ The main groups:
   harnesses and `evaluation/`;
 - one-off scripts.
 
-Still in place but outdated: `python/COPILOTKIT_CORRECT_SETUP.md`,
+Still in place but outdated (moved to `docs/notes/`): `COPILOTKIT_CORRECT_SETUP.md`,
 `GRAPHRAG_IMPLEMENTATION.md`, `INGESTION_REMAINING_ISSUES.md`, `ISSUES.md`,
 `SCHEMA_REFERENCE.md` and `agents/*_ARCHITECTURE.md`. This file and
 `CLAUDE.md` supersede them for orientation.
