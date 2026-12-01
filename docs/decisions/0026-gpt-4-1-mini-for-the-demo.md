@@ -29,4 +29,4 @@ gpt-4.1-mini is the model for the chat agent, the voice exam agent and the helpe
 - Revisit before 2027-01-14.
 
 ## Evidence
-`docs/topics/voice_exam_pipeline_report.html` section 5; `docs/topics/chat_memory_and_fixes_plan.html` section 13; `chat_quality/results/latency_lab.jsonl`; `exam_quality/results/run1_*`.
+`docs/topics/voice_exam_correction_notes.html` section 6; `docs/topics/chat_memory_and_fixes_plan.html` section 13; `chat_quality/results/latency_lab.jsonl`; `exam_quality/results/run1_*`.

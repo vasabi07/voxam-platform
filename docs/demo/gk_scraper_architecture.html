@@ -69,9 +69,11 @@
 </header>
 <nav>
   <a href="#short">The short version</a><a href="#map">System map</a><a href="#pipeline">The pipeline</a><a href="#guard">Guardrails</a><a href="#data">What the stored runs show</a>
-  <a href="#yday">Yesterday, nugget by nugget</a><a href="#issues">Issues to work on</a><a href="#fixes">Fixes made since</a><a href="#fine">What looks fine</a><a href="#claims">What to claim</a><a href="#rerun">Re-run tomorrow</a><a href="#files">Where the code is</a>
+  <a href="#yday">Yesterday, nugget by nugget</a><a href="#issues">Issues to work on</a><a href="#fixes">Fixes made since</a><a href="#fine">What looks fine</a><a href="#claims">What to claim</a><a href="#rerun">Re-run tomorrow</a><a href="#files">Where the code is</a><a href="#now">13 How it works now</a><a href="#today">14 Paywalls and feeds today</a><a href="#suggest">15 Suggestions</a><a href="#qa">16 Interview Q&amp;A</a>
 </nav>
 <main>
+<div class="card" style="border-color:var(--accent);background:var(--accent-soft)"><span class="tag">Update, 1 December 2026</span>
+  New sections 13 to 16 at the end: how the scraper works after the fixes (with a diagram and a glossary), a measurement of paywalls and feed health <b>run today</b> on the real reading step, researched suggestions, and interview questions. The paywall fixes described in section 8 were committed on 28 November (commit 3697f70). Sections 1 to 7 still describe the old behaviour and stay as the record of that day. Short version: the paywall false alarm is fixed, but 4 of 13 feeds return errors, 4 of 20 Hindu pages carry the site's own "Premium" flag and still pass, and the judge model is still unchosen, which matters because a failed judge drops the card.</div>
 <div class="card" style="border-color:var(--warn)"><span class="tag warn">Update, later on 25 November</span>
   Sections 1 to 7 describe the scraper as committed and as it ran. Since then the main problems found here were fixed in the worktree (not committed, not yet run end to end): section 8. The one open item is the judge model: wired in, but the model chosen for it does not answer within its token limit (section 8).</div>
 
@@ -353,7 +355,138 @@
   </table>
 </section>
 
+<section id="now">
+  <h2><span class="n">13</span>How it works now, in plain words</h2>
+  <p class="lede">The code as committed on 28 November, with the fixes of section 8. Read this section first if sections 2 to 4 felt dense.</p>
+  <h3>One morning, in one picture</h3>
+  <svg viewBox="0 0 960 380" role="img" aria-label="The scraper pipeline after the fixes">
+    <text x="10" y="18" class="lbl">GREEN = our code. AMBER = a paid or outside service the step calls. RED OUTLINE = a place where a story or card can be dropped.</text>
+    <rect class="box a" x="0" y="30" width="160" height="92" rx="10"/><text x="12" y="54" class="t">1 History</text><text x="12" y="72" class="sub">Neo4j: topics already</text><text x="12" y="86" class="sub">covered, stories still</text><text x="12" y="100" class="sub">active</text>
+    <rect class="box a" x="200" y="30" width="160" height="92" rx="10"/><text x="212" y="54" class="t">2 Fetch feeds</text><text x="212" y="72" class="sub">13 RSS feeds, last 48 h,</text><text x="212" y="86" class="sub">unsafe titles removed,</text><text x="212" y="100" class="sub">80 taken in turns</text>
+    <rect class="box w" x="400" y="30" width="160" height="92" rx="10"/><text x="412" y="54" class="t">3 Pick stories</text><text x="412" y="72" class="sub">gpt-oss-120b (Cerebras)</text><text x="412" y="86" class="sub">best 10 + 5 backups,</text><text x="412" y="100" class="sub">category mix in code</text>
+    <rect class="box w" x="600" y="30" width="160" height="92" rx="10" style="stroke:var(--bad)"/><text x="612" y="54" class="t">4 Read the article</text><text x="612" y="72" class="sub">Crawl4AI, body cut out</text><text x="612" y="86" class="sub">of the page; short or</text><text x="612" y="100" class="sub">paywalled: next backup</text>
+    <rect class="box w" x="800" y="30" width="160" height="92" rx="10"/><text x="812" y="54" class="t">5 Static GK</text><text x="812" y="72" class="sub">1 uncovered topic,</text><text x="812" y="86" class="sub">2 Tavily searches</text>
+    <path class="ln a" d="M160 76H196M360 76H396M560 76H596M760 76H796" marker-end="url(#ag)"/>
+    <path class="ln a" d="M880 122V150H80V178" marker-end="url(#ag)"/>
+    <rect class="box w" x="0" y="180" width="160" height="104" rx="10"/><text x="12" y="204" class="t">6 Write cards</text><text x="12" y="222" class="sub">gpt-oss-120b, one call</text><text x="12" y="236" class="sub">per story: card + one</text><text x="12" y="250" class="sub">question; options fixed</text><text x="12" y="264" class="sub">and shuffled in code</text>
+    <rect class="box w" x="200" y="180" width="160" height="104" rx="10" style="stroke:var(--bad)"/><text x="212" y="204" class="t">7 Judge</text><text x="212" y="222" class="sub">Qwen3.5-397B</text><text x="212" y="236" class="sub">4 yes/no checks vs</text><text x="212" y="250" class="sub">the source text. Fails</text><text x="212" y="264" class="sub">closed: no reply = drop</text>
+    <rect class="box a" x="400" y="180" width="160" height="104" rx="10" style="stroke:var(--bad)"/><text x="412" y="204" class="t">8 Quality gate</text><text x="412" y="222" class="sub">string rules in code:</text><text x="412" y="236" class="sub">title, length, key facts,</text><text x="412" y="250" class="sub">a usable question</text>
+    <rect class="box a" x="600" y="180" width="160" height="104" rx="10"/><text x="612" y="204" class="t">9 Match</text><text x="612" y="222" class="sub">embeddings: link a</text><text x="612" y="236" class="sub">card to a running story</text><text x="612" y="250" class="sub">(cosine at least 0.85)</text>
+    <rect class="box b" x="800" y="180" width="160" height="104" rx="10"/><text x="812" y="204" class="t">10 Persist</text><text x="812" y="222" class="sub">Neo4j, audit JSON, Redis</text><text x="812" y="236" class="sub">date key; then cards are</text><text x="812" y="250" class="sub">drawn and posted by the</text><text x="812" y="264" class="sub">Celery task</text>
+    <path class="ln a" d="M160 232H196M360 232H396M560 232H596M760 232H796" marker-end="url(#ag)"/>
+    <text x="0" y="316" class="lbl">WHERE THINGS GET DROPPED</text>
+    <text x="0" y="334" class="sub">Step 4: unreadable page, under 600 characters of body, or paywall wording inside the body. Step 7: not the same story, not grounded in the source, or a wrong answer key.</text>
+    <text x="0" y="350" class="sub">Step 8: fails a rule. Nothing writes a card from text about another story any more (the old Tavily fallback is gone).</text>
+    <text x="0" y="366" class="sub">The step numbers here are the new order (judge added); sections 2 and 3 number the old pipeline.</text>
+  </svg>
+  <h3>Words used on this page</h3>
+  <table>
+    <tr><th>Word</th><th>Meaning here</th></tr>
+    <tr><td>RSS feed</td><td>A page a publisher keeps up to date with its latest article titles, links and short summaries. The scraper reads 13 of them. An RSS entry has a link but usually not the full article.</td></tr>
+    <tr><td>Crawl4AI</td><td>A library that opens a page in a headless Chromium browser (no window) and returns the HTML after the page's scripts ran. We need a browser because some sites build the article with JavaScript.</td></tr>
+    <tr><td>Body extraction</td><td><code>lib/article_text.py</code>: from the page HTML, drop menus and scripts, find the parent element that holds the most paragraph text, and keep that. This is how "the article" is separated from the page around it.</td></tr>
+    <tr><td>Paywall, metered paywall</td><td>A paywall hides the article behind a subscription. A <i>metered</i> paywall gives a number of free articles a month, then asks you to subscribe. A "teaser" is the first paragraphs shown before the wall.</td></tr>
+    <tr><td>Tavily</td><td>A paid web search API. It returns snippets and a written answer. It used to be the fallback for paywalled pages (the cause of the wrong cards in section 6); now it is used for the static GK topic and to fill thin categories.</td></tr>
+    <tr><td>Nugget</td><td>The code's word for one card: headline, key facts, a line on why it matters for CLAT, longer context and one multiple-choice question.</td></tr>
+    <tr><td>Judge</td><td>A second, different language model that reads the card and its source text and says whether the card is the same story, is supported by the text, has the right answer key and cites real laws. Different from the writer on purpose, so the two do not agree with each other by habit.</td></tr>
+    <tr><td>Fail closed</td><td>If the judge gives no answer, the card is dropped, not published. The opposite, "fail open", would publish unchecked cards. Set by <code>GK_JUDGE_FAIL_OPEN</code>.</td></tr>
+    <tr><td>Audit file</td><td>One JSON file per run (<code>audit_DATE.json</code>) with the stories, which pages were read and with what result, the judge verdicts and the cards. The only way to redraw a card, so it needs a safe home.</td></tr>
+    <tr><td>Celery beat</td><td>The scheduler that starts the run at 04:00 IST. Celery workers do the job.</td></tr>
+  </table>
+  <h3>Following one story through</h3>
+  <ol class="steps">
+    <li>An example: The Hindu publishes "Parliament winter session begins". Its feed lists the title, link and a two-line summary. The scraper keeps it (under 48 hours old, safe title).</li>
+    <li>The picker model sees the title and summary among 80 items from different feeds and puts the story in its best 10.</li>
+    <li>The scraper opens the link in the headless browser, cuts the article body out of the page and checks it: at least 600 characters and none of the "subscribe to continue" phrases. If it fails, the next backup story is read instead.</li>
+    <li>The writer model gets only that body text and writes the card and the question. Code cleans the options and shuffles them.</li>
+    <li>The judge gets the title, the body text and the card, and answers four yes/no checks. A card with a wrong key or invented facts is dropped.</li>
+    <li>The gate checks the card's fields, the matcher links it to an ongoing story, and it is saved with the audit file.</li>
+  </ol>
+</section>
+
+<section id="today">
+  <h2><span class="n">14</span>Paywalls and feeds, measured today (1 December 2026)</h2>
+  <div class="card" style="border-color:var(--accent)"><b>Short answer to "is most of what we fetch behind a paywall?"</b> Not now. Before 25 November every Hindu article was <i>wrongly</i> treated as paywalled (the hidden login dialog, section 8), so 40 of 45 curated articles were replaced by search text. After the fix, I ran the real reading step on 5 recent articles from each working feed: <b>45 of 45 were readable</b>, including 20 from The Hindu. But there are two problems that matter more than paywalls: 4 of the 13 feeds return errors, and The Hindu's own "Premium" articles still pass the check.</div>
+  <p><b>How this was measured.</b> I took the first 5 entries of each of the 13 feeds and ran the scraper's own steps on them inside the running worker container: Crawl4AI to load the page, <code>extract_article_text</code> to cut out the body and <code>looks_paywalled</code> to judge it. No language model was called, and no step tried to get past a paywall. One run, one afternoon, from the Docker container's network. The full pipeline has not been run since the fix: the last stored audit is 24 November, from the old code.</p>
+  <table>
+    <tr><th>Feed</th><th>Category</th><th class="num">Feed answered</th><th class="num">Articles readable (of 5)</th><th class="num">Median body, characters</th></tr>
+    <tr><td>The Hindu, national</td><td>National</td><td class="num">yes (60 items)</td><td class="num">5</td><td class="num">2,005</td></tr>
+    <tr><td>The Hindu, international</td><td>International</td><td class="num">yes</td><td class="num">5</td><td class="num">2,267</td></tr>
+    <tr><td>The Hindu, science</td><td>Science and tech</td><td class="num">yes</td><td class="num">5</td><td class="num">3,755</td></tr>
+    <tr><td>The Hindu, opinion</td><td>National</td><td class="num">yes</td><td class="num">5</td><td class="num">2,799</td></tr>
+    <tr><td>Indian Express, India</td><td>National</td><td class="num">yes (200)</td><td class="num">5</td><td class="num">1,001</td></tr>
+    <tr><td>Hindustan Times, India</td><td>National</td><td class="num">yes (100)</td><td class="num">5</td><td class="num">1,664</td></tr>
+    <tr><td>Mint, economy</td><td>Economy</td><td class="num">yes (35)</td><td class="num">5</td><td class="num">3,673</td></tr>
+    <tr><td>Economic Times, top stories</td><td>Economy</td><td class="num">yes (51)</td><td class="num">5</td><td class="num">2,554</td></tr>
+    <tr><td>Bar and Bench</td><td>Legal</td><td class="num">yes (13)</td><td class="num">5</td><td class="num">1,734</td></tr>
+    <tr><td><span class="tag bad">LiveLaw</span></td><td>Legal</td><td class="num">HTTP 500</td><td class="num">none</td><td class="num"></td></tr>
+    <tr><td><span class="tag bad">NDTV, India</span></td><td>National</td><td class="num">HTTP 403</td><td class="num">none</td><td class="num"></td></tr>
+    <tr><td><span class="tag bad">PIB (government)</span></td><td>Government</td><td class="num">HTTP 403</td><td class="num">none</td><td class="num"></td></tr>
+    <tr><td><span class="tag bad">Down To Earth</span></td><td>Environment</td><td class="num">HTTP 404</td><td class="num">none</td><td class="num"></td></tr>
+  </table>
+  <h3>What this says</h3>
+  <ul>
+    <li><b>The false paywall alarm is gone.</b> 45 of 45 readable, 20 of them Hindu pages loaded one after another in the same browser session, so the Hindu's monthly free-article meter did not block them in this run.</li>
+    <li><b>The real gap is the feeds.</b> Government news (PIB), environment (Down To Earth), a second legal source (LiveLaw) and NDTV give nothing. The 80 articles the curator sees are therefore from 9 feeds and 6 publishers, mostly The Hindu (4 feeds). The audit of 24 November also recorded 3 of 13 feeds failing.</li>
+    <li><b>The Hindu's "Premium" articles pass the check.</b> The Hindu marks its own paywalled stories in the page ("articleType: Premium"). 4 of 20 Hindu pages (20%) carried it and all 4 were accepted as readable. One of them, an op-ed on World AIDS Day, came back as only 2 paragraphs (621 characters, just above the 600 limit) that stop after the introduction: a teaser, accepted. The other three were 1,496 to 3,239 characters; I could not tell from the text whether they are complete. The scraper does not look at this flag today.</li>
+    <li><b>Short is not always paywalled.</b> The 9 shortest extractions (621 to 1,057 characters) were mostly short news items and a bank-holiday list. A fixed 600-character limit cannot tell a short brief from a teaser, which is why the site's own flag is the better signal.</li>
+    <li><b>Small noise in the text.</b> Two of the seven Hindu bodies I inspected end with the site's comment-box boilerplate ("If you do not have an account please register and login to post comments..."). The writer sees it as article text. The boilerplate filter only matches at the start of a paragraph.</li>
+  </ul>
+  <h3>Why the feeds fail</h3>
+  <table>
+    <tr><th>Feed</th><th>What I found</th><th>Likely fix (checked with a plain HTTP request, not yet in the code)</th></tr>
+    <tr><td>Down To Earth</td><td>The configured address <code>/rss</code> is gone (404).</td><td><code>https://www.downtoearth.org.in/stories.rss</code> answers 200, and the scraper's own parser reads it (5 items). The feed's XML names that address as its own.</td></tr>
+    <tr><td>PIB</td><td>The feed parser the scraper uses identifies itself as "fastfeedparser", and PIB answers it with 403. A request with an ordinary client name works. When I requested the configured address, it redirected to a feed whose titles are in Hindi.</td><td>Use <code>https://www.pib.gov.in/RssMain.aspx?ModId=6&amp;Lang=1&amp;Regid=3&amp;reg=3</code> (English titles, 200) and fetch it with our own HTTP client and an honest name, then parse the text.</td></tr>
+    <tr><td>NDTV</td><td>403 for every client name I tried. The site blocks automated readers of this feed.</td><td>Drop it. The Hindu, Indian Express and Hindustan Times already cover national news, and I do not suggest working around a block.</td></tr>
+    <tr><td>LiveLaw</td><td>500 from the server. The one other address I tried (a "top stories" path) is 404.</td><td>Keep Bar and Bench as the legal feed; look for a working LiveLaw feed on their site, or skip it.</td></tr>
+  </table>
+  <h3>What was not measured</h3>
+  <ul>
+    <li>The whole pipeline, the new sampling and the judge have not run together since the fix. Run it once on a fresh date before claiming anything about daily output (section 15, step 1).</li>
+    <li>Five articles per feed, one afternoon. A different day or a run from another network could differ, and the Hindu meter may behave differently over a month of daily runs.</li>
+    <li>Whether the three longer "Premium" Hindu pages were complete. That needs a person to open them.</li>
+  </ul>
+</section>
+
+<section id="suggest">
+  <h2><span class="n">15</span>Suggestions, with the evidence behind each</h2>
+  <p class="lede">Ordered by what matters for the demo video. Nothing here is changed in the code yet; you pick. "Evidence" says whether it comes from today's measurements, from the code, or from web research (links at the end of this section).</p>
+  <table>
+    <tr><th>#</th><th>Suggestion</th><th>Why</th><th>Evidence</th><th>Effort</th></tr>
+    <tr><td><span class="tag bad">1</span></td><td><b>Choose a judge that answers, then test it once on the 11 stored cards.</b> A non-thinking model; for example gpt-4.1-mini on OpenAI, which is not the writer's family. <code>GK_JUDGE_MODEL</code> only changes the model name on DeepInfra, so a non-thinking DeepInfra model needs no code change; moving the judge to OpenAI needs a small edit to its address and key.</td><td>The current judge (Qwen3.5-397B) used all 4,096 tokens thinking and returned no JSON on 9 of 11 cards. The code fails closed, so a day like that would drop nearly every card and the page would be nearly empty.</td><td>ADR 0021 test; section 8 above.</td><td>small, plus one test run</td></tr>
+    <tr><td><span class="tag bad">2</span></td><td><b>Read the site's own "Premium" flag.</b> For The Hindu, treat <code>articleType: Premium</code> as paywalled: skip it and take the next backup. Add a second rule for pages that stop after 2 to 3 paragraphs.</td><td>4 of 20 sampled Hindu pages were Premium and all passed. One was a 2-paragraph teaser, so a card could be written from half an op-ed.</td><td>Today's probe (section 14).</td><td>small</td></tr>
+    <tr><td><span class="tag bad">3</span></td><td><b>Repair the four dead feeds.</b> Down To Earth to <code>/stories.rss</code>; PIB to the <code>reg=3</code> address and fetch with our own client and an honest name; drop NDTV; keep Bar and Bench for legal. Then make the audit say loudly when more than 2 feeds fail.</td><td>With 4 of 13 feeds dead there is no government or environment news, and The Hindu dominates the 80 articles the curator sees.</td><td>Today's probe and plain HTTP checks (section 14).</td><td>small</td></tr>
+    <tr><td><span class="tag warn">4</span></td><td><b>Run the whole pipeline once on a fresh date, read the audit by hand, and use that run for the video.</b> Run the agent directly, not the Celery task (that posts to Instagram), as section 11 says.</td><td>Nothing about the fixed pipeline has been seen end to end. The last audit is from the old code.</td><td>Section 11; ADR 0021 "not yet run".</td><td>a run plus an hour of reading; it calls Cerebras, Tavily, the judge and OpenAI embeddings. The cost of a full run is not measured (the failed judge test alone cost $0.25 to $0.5, ADR 0021); say before running</td></tr>
+    <tr><td><span class="tag warn">5</span></td><td><b>Strip the comment-box boilerplate</b> ("If you do not have an account...") by matching it anywhere in a paragraph.</td><td>It reaches the writer as article text.</td><td>Today's probe: 2 of 7 bodies inspected.</td><td>tiny</td></tr>
+    <tr><td><span class="tag warn">6</span></td><td><b>Check each key fact on the card, not only the whole card.</b> Split the card into separate claims and test each against the source (the pattern in recent factuality papers).</td><td>A single "grounded: yes/no" can pass a card with one wrong year. Today's judge asks four yes/no questions per card.</td><td>Web research: CLATTER and RefChecker split claims first, and report better detection than checking whole sentences (RefChecker's own claim).</td><td>medium; after the demo</td></tr>
+    <tr><td><span class="tag warn">7</span></td><td><b>Keep shuffling options in code, and put the answer-position count in the audit.</b></td><td>The old data had 75% of correct answers on B. Research on generated multiple-choice questions finds models favour some positions and under-use D, and recommends shuffling after generation and checking the spread.</td><td>Sections 5 and 8; web research.</td><td>tiny (the shuffle is done)</td></tr>
+    <tr><td><span class="tag blue">8</span></td><td><b>Extraction library as a cross-check, not a replacement.</b> Trafilatura or newspaper4k could run beside the current extractor and flag pages where the two disagree strongly on length.</td><td>The current paragraph-density method read 45 of 45. Published comparisons put the leading extractors close together (F1 about 0.90 to 0.97 on different datasets), so a swap is unlikely to gain much.</td><td>Web research, with the caveat that no single benchmark compares them directly.</td><td>small; low priority</td></tr>
+    <tr><td><span class="tag blue">9</span></td><td><b>A Google News RSS search to reach publishers we have no feed for.</b> Not recommended before the demo.</td><td>It would widen coverage, but the links are Google redirects that need resolving, the format is only documented by third parties, and it adds another thing that can change.</td><td>Web research.</td><td>medium</td></tr>
+    <tr><td><span class="tag blue">10</span></td><td><b>Say plainly in the video that paywalled pages are skipped, never bypassed.</b> The Hindu has run a metered paywall since 2019 (10 free articles a month at launch; the current number is not confirmed). Do not claim anything about reading "all of The Hindu".</td><td>It is true of the code, and it avoids a claim an interviewer can poke at.</td><td>Code; web research (the Hindu's current limit was not found on an official page).</td><td>none</td></tr>
+  </table>
+  <h3>A plan for before recording</h3>
+  <ol class="steps">
+    <li>Pick the judge model and test it on the 11 stored cards (suggestion 1). Cost: small; the earlier failed judge test cost $0.25 to $0.5 on DeepInfra.</li>
+    <li>Fix the feeds and the Premium rule (2, 3, 5). Small edits; unit tests for each.</li>
+    <li>Run the whole pipeline once on a fresh date and read the audit (4).</li>
+    <li>Record the video from that day's cards. Say what is verified and what is not (section 10, updated by what the run shows).</li>
+  </ol>
+  <p class="small">Sources for this section: <a href="https://arxiv.org/html/2506.05243v1">CLATTER</a> (claim decomposition and entailment), <a href="https://aclanthology.org/2024.emnlp-main.395.pdf">RefChecker, EMNLP 2024</a>, <a href="https://arxiv.org/pdf/2605.01846">position bias in multiple-choice question generation</a> (2026), <a href="https://thunderbit.com/blog/article-extraction-libraries-compared">a small comparison of six article extractors</a> (one author, 22 fixtures), the <a href="https://pypi.org/project/newspaper4k/">newspaper4k</a> project's own benchmark, the <a href="https://indianprinterpublisher.com/?p=79194">Hindu's subscription story</a> (trade press), the <a href="https://www.pib.gov.in/ViewRss.aspx">PIB RSS page</a>, and community notes on <a href="https://www.aakashweb.com/articles/google-news-rss-feed-url/">Google News RSS</a>. The web search tool returned snippets; I did not open every paper in full, and the 2026 preprints are not peer reviewed.</p>
+</section>
+
+<section id="qa">
+  <h2><span class="n">16</span>Likely interview questions, with answers</h2>
+  <div class="card"><b>Q: What does the scraper do?</b> Every morning it reads news feeds, picks about 10 stories, reads each full article, writes a study card and a multiple-choice question for each, has a second model check the card against the article, and saves the result for the Daily GK page and an Instagram carousel. It is a LangGraph pipeline run by Celery.</div>
+  <div class="card"><b>Q: How do you stop the model making things up?</b> Three layers. The writer only sees the article text we extracted. A different model, the judge, checks each card against that text and the card is dropped if the story is wrong, a claim is unsupported or the answer key is wrong. Then rules in code check the fields. I also found that an earlier fallback fed search-engine text about other stories to the writer, and removed it. What is not done yet: checking every fact separately, and the judge model is still being chosen.</div>
+  <div class="card"><b>Q: How do you deal with paywalls?</b> I do not bypass them. The reading step extracts the article body and treats a short body or "subscribe to continue" wording as paywalled, then skips that story and tries a backup. I found that the old check looked at the whole page and The Hindu's hidden login dialog made every article look paywalled; fixing that matters: in the five runs since 18 April, 40 of 45 curated articles were replaced by search text, while in today's sample all 45 articles from the working feeds were readable. I also found The Hindu's own "Premium" flag still lets teasers through, which is next to fix.</div>
+  <div class="card"><b>Q: What was the biggest thing you found?</b> By reading stored runs against their source text I found 4 of 9 cards in one day had a fact the source did not support, and the cause was not the model but a fallback that replaced paywalled articles with search results about something else. The guardrails passed those cards. I changed the design (read the real body, skip what cannot be read, add a judge) and re-measured.</div>
+  <div class="card"><b>Q: Why a second model as judge?</b> If the same model writes and checks, it tends to agree with itself. A different model family is a cheap independent check. I chose to fail closed: no verdict means no card, because the cards go to students.</div>
+  <div class="card"><b>Q: What are its weak spots?</b> Four of 13 feeds return errors, so government and environment news are missing; the judge model is not settled; the checks are whole-card, not per-fact; the fixed pipeline has been tested in parts (62 unit tests, a live run of the reading step) but I will run it end to end before the demo; and the Instagram token has expired.</div>
+  <div class="card"><b>Q: How would you improve it?</b> Per-fact verification; a similarity-based de-duplication across days; an alert when feeds fail; a small gold set of cards with known source text so a change to the prompt or the judge can be scored; and moving the audit files to durable storage.</div>
+  <div class="card"><b>Q: How do you know the numbers on this page?</b> Stored audit files read by hand, plus a probe run today on the real reading step with no model calls. Each number says whether it is a count, a sample or a code reading.</div>
+</section>
+
 </main>
-<footer>Based on 12 stored runs (122 cards) and the code as of 25 November 2026. Read and judged by hand; no model API was used for the analysis. The scraper itself was not run for this page.</footer>
+<footer>Sections 1 to 12: 12 stored runs (122 cards) and the code as of 25 November 2026. Sections 13 to 16: the code as committed on 28 November and a probe run on 1 December 2026. Read and judged by hand; no model API was used for the analysis. The scraper itself was not run for this page.</footer>
 </body>
 </html>

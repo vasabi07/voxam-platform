@@ -40,4 +40,4 @@ Summary: gpt-6-luna (same as ADR 0022), 1.3 to 6.7 s per call. Correction: Kimi-
 - gpt-4.1-mini must be replaced before 2027-01-14. Revisit this record when the exam LLM is chosen.
 
 ## Evidence
-`docs/topics/voice_exam_pipeline_report.html`; harnesses and results in `exam_quality/` (git-excluded): `compare_exam_llms.py`, `voice_bot.py`, `correct_sessions.py`, `rulecheck.py`, `metrics.py`, `results/run1_*`, `results/voice1_*`.
+`docs/topics/voice_exam_correction_notes.html`; harnesses and results in `exam_quality/` (git-excluded): `compare_exam_llms.py`, `voice_bot.py`, `correct_sessions.py`, `rulecheck.py`, `metrics.py`, `results/run1_*`, `results/voice1_*`.
