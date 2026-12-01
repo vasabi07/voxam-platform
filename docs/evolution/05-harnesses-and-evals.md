@@ -41,6 +41,7 @@ modification dates, marked "file date".
 | May 14 | `tests/test_highlight_e2e_harness.py` | Passage highlights end to end | n/a |
 | **Aug 25** | `finetuning/evaluate_proctor.py`: 216 held-out examples, 8 behavioural metrics, base vs LoRA | Whether fine-tuning beats the base model | Its own keyword metric was wrong (below) |
 | **Oct 21-22** | Test tiers (`--run-integration`, `--run-live`), stale tests fixed, `tests/test_agent_entrypoints.py`, `test_static_scope.py`, `test_live_imports.py`, correction scoring and Cypher-gate unit tests | Runs offline in under a minute; catches the bug classes found in review | LLM behaviour (that's the eval tier) |
+| **Nov 30** | `python/evals/chat/` (decision 0027): gold page labels for 154 questions over 8 documents, retrieval metrics (hit@k, recall, MRR, MAP, nDCG) with a random baseline and bootstrap intervals, the real agent run end to end with every answer graded by reading, latency percentiles and cost per turn | Whether search ranks the right section first; whether answers are right and decline when the document is silent; first word 2.1 s median | One grader, labels by the builder, small easy corpus (7 to 41 sections per document), one run per question |
 
 ## 2. What each step taught
 - **Strip the I/O to test the brain.** The text-only harnesses (Feb 28)

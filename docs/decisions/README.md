@@ -44,3 +44,5 @@ Status values: `Proposed` (waiting on a decision), `Accepted`,
 | [0024](0024-exam-and-correction-models.md) | Voice exam and correction models: Luna summary, Kimi-K2.6 correction, selectable exam LLM (replacement for gpt-4.1-mini open) | Accepted (sprint); model choices superseded by 0026 | 2026-11-27 |
 | [0025](0025-work-after-the-reply.md) | Voice and chat: summaries, credit deductions and saves run after the reply, not on the way to it; Flux threshold configurable | Accepted (sprint); Flux 0.7 proposed | 2026-11-27 |
 | [0026](0026-gpt-4-1-mini-for-the-demo.md) | gpt-4.1-mini stays the model for the demo, helper calls included | Accepted (sprint) | 2026-11-27 |
+| [0027](0027-offline-chat-eval-gold-labels-no-judge.md) | Offline chat eval: gold page labels and hand grading, no LLM judge | Accepted | 2026-11-30 |
+| [0028](0028-chat-structure-query-model.md) | Chat structure queries: gpt-4.1-mini on OpenAI instead of the retired Groq llama | Accepted (sprint) | 2026-12-01 |

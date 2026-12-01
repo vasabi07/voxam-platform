@@ -1,0 +1,221 @@
+<section id="arch"><h2><span class="n">1</span>How the chat agent works (architecture)</h2>
+<p class="lede">Read this first. Everything the eval measures is a part of this picture, and every interview question about the eval turns into "where in the system is that?". File names are real; line numbers are left out on purpose because they move.</p>
+
+<h3>1.1 The whole system in one picture</h3>
+<div class="svgwrap"><svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chat agent system architecture">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>
+<!-- browser -->
+<rect class="u" x="20" y="30" width="240" height="160" rx="10"/>
+<text class="t h" x="34" y="54">Browser (Next.js, React)</text>
+<text class="s" x="34" y="76">components/Chat.tsx: messages, composer</text>
+<text class="s" x="34" y="94">useChatStream.ts: reads the events</text>
+<text class="s" x="34" y="112">MarkdownContent: maths, code, sources</text>
+<text class="s" x="34" y="130">Highlight text, then ask about it (quote)</text>
+<text class="s" x="34" y="148">Form cards: exam, upload, voice session</text>
+<text class="s" x="34" y="170">page: app/workspace/chat/page.tsx</text>
+<!-- next route -->
+<rect class="b" x="305" y="50" width="170" height="120" rx="10"/>
+<text class="t h" x="320" y="74">Next.js API route</text>
+<text class="s" x="320" y="94">/api/chat/stream</text>
+<text class="s" x="320" y="112">adds the Supabase login</text>
+<text class="s" x="320" y="128">token, passes the event</text>
+<text class="s" x="320" y="144">stream straight through</text>
+<!-- fastapi -->
+<rect class="a" x="520" y="30" width="420" height="160" rx="10"/>
+<text class="t h" x="534" y="54">FastAPI  POST /chat/stream  (api.py)</text>
+<text class="s" x="534" y="74">1 check the token, find or create the ChatThread</text>
+<text class="s" x="534" y="90">2 read the student's credits in parallel with step 1</text>
+<text class="s" x="534" y="106">3 wait for the previous turn's background work</text>
+<text class="s" x="534" y="122">4 if Redis lost the thread, reload it from Postgres</text>
+<text class="s" x="534" y="138">5 run the graph, send events: thread, token, tool_call, done</text>
+<text class="s" x="534" y="154">6 close the stream, then do the rest in the background</text>
+<text class="s" x="534" y="174">(services/chat_turn.py, services/chat_thread_service.py)</text>
+<line class="ln" x1="260" y1="95" x2="303" y2="95"/>
+<line class="ln" x1="475" y1="95" x2="518" y2="95"/>
+<line class="ln dash" x1="518" y1="140" x2="477" y2="140"/>
+<line class="ln dash" x1="303" y1="140" x2="262" y2="140"/>
+<text class="s" x="20" y="212">Solid arrows: requests. Dashed arrows: the answer streaming back.</text>
+<!-- graph -->
+<rect class="b" x="520" y="225" width="420" height="125" rx="10"/>
+<text class="t h" x="534" y="247">LangGraph graph  (agents/chat_agent.py)</text>
+<rect class="w" x="534" y="262" width="88" height="40" rx="6"/><text class="t" x="546" y="286">credit_check</text>
+<rect class="a" x="636" y="262" width="88" height="40" rx="6"/><text class="t" x="646" y="286">search_first</text>
+<rect class="a" x="738" y="262" width="76" height="40" rx="6"/><text class="t" x="758" y="286">agent</text>
+<rect class="a" x="828" y="262" width="100" height="40" rx="6"/><text class="t" x="852" y="286">tools</text>
+<line class="ln" x1="622" y1="282" x2="634" y2="282"/><line class="ln" x1="724" y1="282" x2="736" y2="282"/><line class="ln" x1="814" y1="282" x2="826" y2="282"/>
+<text class="s" x="534" y="326">gpt-4.1-mini answers and picks tools. The agent and tools nodes repeat</text>
+<text class="s" x="534" y="342">until the answer is complete (usually one pass, see 1.2).</text>
+<line class="ln" x1="730" y1="190" x2="730" y2="223"/>
+<!-- stores -->
+<line class="ln" x1="730" y1="350" x2="730" y2="378"/>
+<line x1="110" y1="378" x2="835" y2="378" stroke="var(--mute)" stroke-width="1.4"/>
+<line class="ln" x1="110" y1="378" x2="110" y2="404"/><line class="ln" x1="340" y1="378" x2="340" y2="404"/><line class="ln" x1="590" y1="378" x2="590" y2="404"/><line class="ln" x1="835" y1="378" x2="835" y2="404"/>
+<rect class="b" x="20" y="406" width="200" height="130" rx="10"/>
+<text class="t h" x="34" y="430">Redis</text>
+<text class="s" x="34" y="450">LangGraph checkpoint:</text><text class="s" x="34" y="466">every message of the</text><text class="s" x="34" y="482">thread, so the next turn</text><text class="s" x="34" y="498">resumes fast. 24 h sliding</text><text class="s" x="34" y="514">expiry, then it is rebuilt</text><text class="s" x="34" y="528">from Postgres.</text>
+<rect class="b" x="240" y="406" width="200" height="130" rx="10"/>
+<text class="t h" x="254" y="430">Postgres (Supabase)</text>
+<text class="s" x="254" y="450">ChatThread: title, memory,</text><text class="s" x="254" y="466">summary, document scope.</text><text class="s" x="254" y="482">ChatMessage: text, quote,</text><text class="s" x="254" y="498">form calls, embedding</text><text class="s" x="254" y="514">(vector 1536). Source of</text><text class="s" x="254" y="528">truth. Credits live here too.</text>
+<rect class="b" x="460" y="406" width="260" height="130" rx="10"/>
+<text class="t h" x="474" y="430">Neo4j (the documents)</text>
+<text class="s" x="474" y="450">User, UPLOADED, Document,</text><text class="s" x="474" y="466">Chapter, Section, ContentBlock</text><text class="s" x="474" y="482">(text + embedding + fulltext</text><text class="s" x="474" y="498">index). Concept nodes linked</text><text class="s" x="474" y="514">by TEACHES. Read only from</text><text class="s" x="474" y="528">chat; written by ingestion.</text>
+<rect class="u" x="740" y="406" width="200" height="130" rx="10"/>
+<text class="t h" x="754" y="430">Model APIs</text>
+<text class="s" x="754" y="450">OpenAI gpt-4.1-mini: answers,</text><text class="s" x="754" y="466">memory update, titles, recall</text><text class="s" x="754" y="482">reader. text-embedding-3-small:</text><text class="s" x="754" y="498">questions and chat messages.</text><text class="s" x="754" y="514">Fallback if OpenAI fails:</text><text class="s" x="754" y="528">MiniMax-M2.5 on DeepInfra.</text>
+<rect class="w dash" x="20" y="548" width="920" height="40" rx="8" style="stroke-dasharray:5 4"/>
+<text class="s" x="34" y="565">Optional or off: Tavily web search (only after the student says yes), Cohere rerank (code exists, off unless RAG_RERANK_ENABLED),</text>
+<text class="s" x="34" y="580">Text2Cypher for structure questions (gpt-4.1-mini, see 1.9).</text>
+</svg></div>
+<p class="lede">Why this shape: the browser never talks to the Python service directly, so the login token stays on the server side of the Next.js app. The graph is a loop, not a fixed pipeline: the model decides which tool to call and can call another one if the first result does not fit ("agentic RAG"). Redis is a speed cache; Postgres is the record, so a thread survives a Redis restart.</p>
+
+<h3>1.2 The graph, node by node</h3>
+<div class="svgwrap"><svg viewBox="0 0 960 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LangGraph graph">
+<rect class="b" x="10" y="130" width="70" height="40" rx="20"/><text class="t" x="27" y="155">START</text>
+<rect class="w" x="110" y="120" width="130" height="60" rx="8"/><text class="t h" x="124" y="144">credit_check</text><text class="s" x="124" y="162">has credits left?</text>
+<rect class="a" x="320" y="120" width="140" height="60" rx="8"/><text class="t h" x="334" y="144">search_first</text><text class="s" x="334" y="162">search before the LLM</text>
+<rect class="a" x="540" y="120" width="130" height="60" rx="8"/><text class="t h" x="554" y="144">agent</text><text class="s" x="554" y="162">LLM with all tools</text>
+<rect class="a" x="540" y="250" width="130" height="60" rx="8"/><text class="t h" x="554" y="274">tools</text><text class="s" x="554" y="292">runs the search</text>
+<rect class="b" x="760" y="30" width="190" height="56" rx="28"/><text class="t" x="785" y="62">END: answer text</text>
+<rect class="b" x="760" y="130" width="190" height="56" rx="28"/><text class="t" x="778" y="154">END: a form card</text><text class="s" x="778" y="172">the browser draws it</text>
+<rect class="b" x="90" y="250" width="170" height="56" rx="28"/><text class="t" x="104" y="274">END: out of credits</text><text class="s" x="104" y="292">fixed message, no model</text>
+<line class="ln" x1="80" y1="150" x2="108" y2="150"/>
+<line class="ln" x1="240" y1="150" x2="318" y2="150"/>
+<text class="s" x="258" y="142">credits ok</text>
+<line class="ln" x1="175" y1="180" x2="175" y2="248"/>
+<text class="s" x="184" y="218">none left</text>
+<line class="ln" x1="460" y1="150" x2="538" y2="150"/>
+<text class="s" x="476" y="142">search</text><text class="s" x="476" y="170">result</text>
+<line class="ln" x1="565" y1="180" x2="565" y2="248"/>
+<text class="s" x="470" y="214">tool call to run</text>
+<line class="ln dash" x1="645" y1="250" x2="645" y2="182"/>
+<text class="s" x="654" y="214">result goes back</text>
+<path class="ln" d="M670 134 H715 V58 H758"/>
+<text class="s" x="722" y="110">no tool call</text>
+<line class="ln" x1="670" y1="162" x2="758" y2="162"/>
+<text class="s" x="684" y="178">form tool</text>
+<text class="s" x="760" y="206">A form tool ends the turn:</text>
+<text class="s" x="760" y="222">request_qp_form,</text>
+<text class="s" x="760" y="238">request_upload_ui,</text>
+<text class="s" x="760" y="254">request_learn_form</text>
+<text class="s" x="10" y="340">After END, outside the graph (services/chat_turn.after_reply): deduct the credit, update thread memory every 2nd turn, save to Postgres, embed the two messages, title the first turn.</text>
+</svg></div>
+<table><tr><th>Node</th><th>What it does</th><th>Notes</th></tr>
+<tr><td><code>credit_check</code></td><td>Reads the student's remaining chat messages (already fetched in parallel by the API, passed in as <code>credits_precheck</code>). If none are left it ends the turn with a fixed message and no model call.</td><td>The deduction happens after the reply, not here, so it is off the path to the first word.</td></tr>
+<tr><td><code>search_first</code></td><td>For a content question, runs the document search itself before the first model call and adds it to the chat as if the model had called the tool. Comparison words pick the concept-aware search. Skipped for greetings, quiz or exam requests, "summarise", "earlier", web, or very short or pronoun-only follow-ups.</td><td>This is what turns two model calls into one. In the eval, 147 of 154 turns needed one model call. Switch: <code>CHAT_SEARCH_FIRST</code>.</td></tr>
+<tr><td><code>agent</code></td><td>Builds the system prompt, builds the model's view of the conversation, streams one model call. The reply is either text or tool calls.</td><td>Only tokens from this node are streamed to the browser.</td></tr>
+<tr><td><code>tools</code></td><td>Runs the knowledge tools and web or history tools, returns the result to <code>agent</code>.</td><td>Form tools are not run here: the call itself is the answer.</td></tr>
+<tr><td><code>memory</code></td><td>Folds finished turns into the thread memory (1.5).</td><td>Left in the graph, but by default it runs after the stream closes, outside the graph (<code>CHAT_MEMORY_AFTER_REPLY=1</code>), so the student can type again sooner.</td></tr></table>
+
+<h3>1.3 One question, start to finish</h3>
+<div class="svgwrap"><svg class="seq" viewBox="0 0 960 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence of one chat turn">
+<g class="t h"><text x="40" y="22">Browser</text><text x="230" y="22">Next.js route</text><text x="430" y="22">FastAPI</text><text x="620" y="22">Graph + model</text><text x="770" y="22">Neo4j / Postgres / Redis</text></g>
+<g stroke="var(--rule)" stroke-width="1.4"><line x1="75" y1="30" x2="75" y2="545"/><line x1="285" y1="30" x2="285" y2="545"/><line x1="470" y1="30" x2="470" y2="545"/><line x1="680" y1="30" x2="680" y2="545"/><line x1="880" y1="30" x2="880" y2="545"/></g>
+<line class="ln" x1="75" y1="58" x2="283" y2="58"/><text class="s" x="82" y="52">1 POST message, thread, document, highlighted text</text>
+<line class="ln" x1="285" y1="88" x2="468" y2="88"/><text class="s" x="292" y="82">2 same, plus the login token</text>
+<line class="ln" x1="470" y1="118" x2="878" y2="118"/><text class="s" x="476" y="112">3 thread lookup + credit read + wait for last turn's background work (in parallel)</text>
+<line class="ln" x1="470" y1="148" x2="878" y2="148"/><text class="s" x="476" y="142">4 Redis has the thread? If not, load messages and memory from Postgres</text>
+<line class="ln dash" x1="470" y1="178" x2="77" y2="178"/><text class="s" x="82" y="172">5 event "thread" (the id, so the page can update its URL)</text>
+<line class="ln" x1="470" y1="208" x2="678" y2="208"/><text class="s" x="476" y="202">6 run the graph</text>
+<line class="ln" x1="680" y1="238" x2="878" y2="238"/><text class="s" x="486" y="232">7 search_first: embed the question, vector + keyword search (median 1.11 s)</text>
+<path class="ln" d="M680 262 H722 V286 H682"/>
+<text class="s" x="486" y="262">8 agent: ONE model call, with the passages in its prompt</text>
+<line class="ln dash" x1="680" y1="304" x2="77" y2="304"/><text class="s" x="82" y="298">9 events "token", word by word (median first word 2.14 s)</text>
+<line class="ln dash" x1="470" y1="334" x2="77" y2="334"/><text class="s" x="82" y="328">10 event "done" (median whole answer 5.41 s); the input box unlocks</text>
+<rect class="w" x="470" y="360" width="410" height="170" rx="8"/>
+<g class="nohalo"><text class="t h" x="484" y="382">11 In the background, after the stream closed</text>
+<text class="s" x="484" y="404">a. take one credit off the student (0.3 to 0.9 s on the test machine)</text>
+<text class="s" x="484" y="422">b. update thread memory if 2 turns are waiting (about 2.5 s, every 2nd turn)</text>
+<text class="s" x="484" y="440">c. save the user message and answer to Postgres, with the memory</text>
+<text class="s" x="484" y="458">d. embed both messages (for recall_history), first turn: write a title</text>
+<text class="s" x="484" y="482">A per-thread lock stops the next question from reading a half-written</text>
+<text class="s" x="484" y="498">checkpoint: step 3 waits for it. In-process lock, so it assumes one API</text>
+<text class="s" x="484" y="514">process (see 1.9).</text></g>
+<text class="s" x="82" y="400">The student sees steps 1 to 10.</text><text class="s" x="82" y="418">The eval measures 6 to 10 (not 1 to 5,</text><text class="s" x="82" y="436">not 11): the same graph, run in code.</text>
+</svg></div>
+<p>Why "first word 2.14 s" is the headline: a student feels the wait until text appears. Of that, about 1.1 s is the search (the query embedding call plus two Neo4j searches) and the rest is the model starting to answer. Before the search-first change the model first spent a call deciding to search (median first word about 4.3 s on the same model, from the earlier harness).</p>
+
+<h3>1.4 Retrieval: what "search" does</h3>
+<div class="svgwrap"><svg viewBox="0 0 960 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Retrieval pipeline">
+<rect class="b" x="10" y="60" width="130" height="70" rx="8"/><text class="t h" x="22" y="84">Question</text><text class="s" x="22" y="102">self-contained text,</text><text class="s" x="22" y="118">no pronouns</text>
+<rect class="u" x="170" y="60" width="130" height="70" rx="8"/><text class="t h" x="182" y="84">Embed</text><text class="s" x="182" y="102">embedding-3-small</text><text class="s" x="182" y="118">1536 numbers</text>
+<rect class="a" x="340" y="20" width="270" height="70" rx="8"/><text class="t h" x="352" y="42">Vector leg</text><text class="s" x="352" y="60">cosine similarity, only the student's</text><text class="s" x="352" y="76">blocks, minimum 0.60, best 15</text>
+<rect class="a" x="340" y="105" width="270" height="70" rx="8"/><text class="t h" x="352" y="127">Keyword leg</text><text class="s" x="352" y="145">full-text index (Lucene), question cleaned</text><text class="s" x="352" y="161">first, 200 hits then scoped to the student, best 15</text>
+<rect class="a" x="650" y="60" width="150" height="70" rx="8"/><text class="t h" x="662" y="84">Fuse (RRF)</text><text class="s" x="662" y="102">1/(60+rank) from each</text><text class="s" x="662" y="118">list, added; keep top 5</text>
+<line class="ln" x1="140" y1="95" x2="168" y2="95"/>
+<path class="ln" d="M300 85 H320 V55 H338"/><path class="ln" d="M300 105 H320 V140 H338"/>
+<path class="ln" d="M610 55 H630 V85 H648"/><path class="ln" d="M610 140 H630 V105 H648"/>
+<path class="ln" d="M725 130 V200 H60 V228"/>
+<rect class="w" x="10" y="230" width="170" height="80" rx="8" style="stroke-dasharray:5 4"/><text class="t h" x="22" y="254">Rerank</text><text class="s" x="22" y="272">Cohere. OFF unless</text><text class="s" x="22" y="288">RAG_RERANK_ENABLED</text>
+<rect class="a" x="200" y="230" width="210" height="80" rx="8"/><text class="t h" x="212" y="254">Concept expansion</text><text class="s" x="212" y="272">only for the comparison tool:</text><text class="s" x="212" y="288">sibling blocks that teach the</text><text class="s" x="212" y="302">same Concept, up to 4 more</text>
+<rect class="a" x="450" y="230" width="220" height="80" rx="8"/><text class="t h" x="462" y="254">Section expansion</text><text class="s" x="462" y="272">each hit is replaced by its whole</text><text class="s" x="462" y="288">section (all chunks); a section is</text><text class="s" x="462" y="302">included once</text>
+<rect class="b" x="710" y="230" width="240" height="80" rx="8"/><text class="t h" x="722" y="254">What the model receives</text><text class="s" x="722" y="272">"Found N passages", each with</text><text class="s" x="722" y="288">[Doc page], up to 16,000 chars,</text><text class="s" x="722" y="302">then SOURCES_FOR_CITATION</text>
+<line class="ln" x1="180" y1="270" x2="198" y2="270"/><line class="ln" x1="410" y1="270" x2="448" y2="270"/><line class="ln" x1="670" y1="270" x2="708" y2="270"/>
+<text class="s" x="10" y="345">Code: python/agents/chat_tools.py (the two search tools) calls retrieval.py retrieve_context_with_sources(k=5, max_chars=16000).</text>
+<text class="s" x="10" y="363">The eval's retrieval part scores the output of the vector leg, keyword leg and fused list directly (that is the ablation).</text>
+</svg></div>
+<ul><li><b>Scoped inside the student's blocks.</b> The query starts at <code>(User)-[:UPLOADED]-&gt;(Document)-[:HAS_CONTENT_BLOCK]-&gt;(ContentBlock)</code>, so another user's documents, and the CLAT passages, are never candidates. An earlier version searched the shared index first and filtered afterwards, which let other content crowd the student's out (docs/decisions/0020).</li>
+<li><b>A leg that finds nothing no longer empties the result</b>, and a Lucene syntax character in the question ("V/I", "[ohm]") no longer crashes the keyword leg: the question is sanitised first.</li>
+<li><b>Two search tools, one body.</b> <code>search_documents</code> (facts) and <code>search_documents_concept</code> (comparisons, relationships) differ only in the concept-expansion step. In the eval 16 of 154 turns used the concept tool: all 11 comparison questions, plus 5 others (conceptual, numeric, multi-hop).</li></ul>
+
+<h3>1.5 Memory: three layers</h3>
+<div class="svgwrap"><svg viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chat memory layers">
+<rect class="a" x="10" y="20" width="200" height="110" rx="8"/><text class="t h" x="24" y="46">1 Recent turns</text><text class="s" x="24" y="66">always, automatic</text>
+<rect class="b" x="220" y="20" width="450" height="110" rx="8"/>
+<text class="s" x="234" y="42">The model sees the last 8 earlier turns as conversation only: the student's</text><text class="s" x="234" y="58">message and the final answer, plus a one-line "[turn note: tools, pages]".</text><text class="s" x="234" y="74">Tool results of old turns are dropped. The current turn is sent in full.</text><text class="s" x="234" y="96">Stored in the Redis checkpoint; trimmed past 30 turns once folded into memory.</text><text class="s" x="234" y="116">Code: agents/chat_history.py (build_llm_history).</text>
+<rect class="w" x="680" y="20" width="270" height="110" rx="8"/><text class="s" x="692" y="44">Fixes: a window of raw messages held</text><text class="s" x="692" y="60">only about 3 search turns, because one</text><text class="s" x="692" y="76">search turn is about 6 messages, and</text><text class="s" x="692" y="92">tool text was most of the tokens.</text>
+<rect class="a" x="10" y="150" width="200" height="110" rx="8"/><text class="t h" x="24" y="176">2 Thread memory</text><text class="s" x="24" y="196">always in the prompt</text>
+<rect class="b" x="220" y="150" width="450" height="110" rx="8"/>
+<text class="s" x="234" y="172">A typed record: goal, things the student said about themselves, topics,</text><text class="s" x="234" y="188">checks (answers the student gave, the verdict, the correction), key points,</text><text class="s" x="234" y="204">open items, a short narrative. After every 2nd turn one model call returns a</text><text class="s" x="234" y="220">delta (new or changed items) and CODE merges it, so the model can never</text><text class="s" x="234" y="236">delete an earlier fact. Copy kept in ChatThread.memory (survives Redis).</text><text class="s" x="234" y="252">Code: agents/thread_memory.py.</text>
+<rect class="w" x="680" y="150" width="270" height="110" rx="8"/><text class="s" x="692" y="174">Fixes: the old single summary needed</text><text class="s" x="692" y="190">20 messages, kept 3 to 5 sentences,</text><text class="s" x="692" y="206">and its model had been retired, so it</text><text class="s" x="692" y="222">failed silently (docs/decisions/0022,</text><text class="s" x="692" y="238">0023).</text>
+<rect class="a" x="10" y="280" width="200" height="110" rx="8"/><text class="t h" x="24" y="306">3 recall_history</text><text class="s" x="24" y="326">a tool, on demand</text>
+<rect class="b" x="220" y="280" width="450" height="110" rx="8"/>
+<text class="s" x="234" y="302">For "what did we discuss last week" or "in my other chat". Searches every</text><text class="s" x="234" y="318">saved message of the student in Postgres: full-text (ts_rank) and pgvector</text><text class="s" x="234" y="334">similarity, fused with RRF, top 8 plus the neighbouring message. A second model</text><text class="s" x="234" y="350">call reads the excerpts and answers, or says NOT_FOUND. Optional date range.</text><text class="s" x="234" y="372">Code: services/chat_recall.py; the tool is in agents/chat_agent.py.</text>
+<rect class="w" x="680" y="280" width="270" height="110" rx="8"/><text class="s" x="692" y="304">Not covered by the eval: none of the</text><text class="s" x="692" y="320">three memory layers was tested here.</text><text class="s" x="692" y="342">They have unit tests (tests/agents/)</text><text class="s" x="692" y="358">and a harness in chat_quality/.</text>
+</svg></div>
+
+<h3>1.6 Tools the model can call</h3>
+<table><tr><th>Tool</th><th>Kind</th><th>What it does and when</th></tr>
+<tr><td><code>search_documents</code></td><td>runs, then loops back</td><td>Hybrid search for a single fact or definition (1.4).</td></tr>
+<tr><td><code>search_documents_concept</code></td><td>runs, then loops back</td><td>Same search plus the concept hop; for compare, versus, relate, or two named concepts.</td></tr>
+<tr><td><code>list_chapter_contents</code></td><td>runs, then loops back</td><td>Outline of chapters and sections with no vector search; for "summarise" or "what is in this document".</td></tr>
+<tr><td><code>query_structure</code></td><td>runs, then loops back</td><td>Counts and lists ("how many chapters"). gpt-4.1-mini writes a Cypher query, a word check rejects anything that writes, and it runs in a read-only transaction. On any failure it falls back to a fixed structure query. Fixed in 1.9 (the old model had been retired).</td></tr>
+<tr><td><code>get_questions</code></td><td>runs, then loops back</td><td>Returns practice questions already generated for the document ("quiz me").</td></tr>
+<tr><td><code>recall_history</code></td><td>runs, then loops back</td><td>Searches the student's saved chats (1.5).</td></tr>
+<tr><td><code>web_search</code></td><td>runs, then loops back</td><td>Tavily. Only after the student confirms; the prompt tells the model to ask first. Needs <code>TAVILY_API_KEY</code>; without it the tool returns a "not configured" note and the model uses general knowledge.</td></tr>
+<tr><td><code>request_qp_form</code>, <code>request_upload_ui</code>, <code>request_learn_form</code></td><td>ends the turn</td><td>The tool call itself is the reply. The browser sees a <code>tool_call</code> event and draws the exam form, the upload box or the voice-session form. Only on an explicit request ("create an exam"), not for "quiz me".</td></tr>
+<tr><td><code>get_rules</code></td><td>not offered</td><td>The citation, maths and style rules used to be fetched with this tool (one more model round trip). They are now part of the system prompt (<code>CHAT_RULES_INLINE=1</code>).</td></tr>
+<tr><td><code>show_sources</code></td><td>not offered</td><td>Defined, but not given to the model. Sources travel inside the answer as a marker <code>&lt;!-- SOURCES: [...] --&gt;</code> that the browser turns into chips.</td></tr></table>
+
+<h3>1.7 What goes into the model's prompt</h3>
+<table><tr><th>Part</th><th>Content</th><th>Why it is there</th></tr>
+<tr><td>Static prefix</td><td>Role, tool guide, routing rules ("comparison words mean the concept tool"), the always-search rule, query rules (no pronouns), core rules (grounding, source transparency, memory, quotes), then the three rule files inlined (citations, maths, style)</td><td>Identical on every call, so OpenAI caches it. In the eval 34.5% of input tokens were cached.</td></tr>
+<tr><td>Per-turn part (last)</td><td>Today's date, the student's document list (cached 60 s), the active document id, thread memory, "working context" (the current message, or the clarifying question it answers)</td><td>Changes each turn, so it goes after the static part.</td></tr>
+<tr><td>Conversation</td><td>The view from 1.5 layer 1, then the current turn in full (including the search result)</td><td>About 9,000 input tokens and 325 output tokens per turn in the eval.</td></tr>
+<tr><td>Grounding rule</td><td>"State only what the passages support; if they answer part, say which part the document does not cover; if none, say so in the first sentence"</td><td>Added after the first eval round; it is why 8 of 9 not-covered questions were declined.</td></tr></table>
+
+<h3>1.8 Browser side</h3>
+<table><tr><th>Event from the server</th><th>What the browser does</th></tr>
+<tr><td><code>thread</code> {id}</td><td>Stores the thread id and updates the page address for a new chat.</td></tr>
+<tr><td><code>token</code> {content}</td><td>Appends text to the answer being drawn; <code>MarkdownContent</code> renders Markdown, KaTeX maths, code and Mermaid diagrams as it arrives.</td></tr>
+<tr><td><code>tool_call</code> {name, args}</td><td>Looks the name up in a table: exam form, upload box, voice-session form, or a "searching the web" line.</td></tr>
+<tr><td><code>done</code> / <code>error</code></td><td>Unlocks the input box / shows the error.</td></tr>
+<tr><td>Marker in the text</td><td><code>&lt;!-- SOURCES: [{page, title, doc}] --&gt;</code> is cut out and shown as clickable page chips; a click opens that page of the PDF beside the chat.</td></tr>
+<tr><td>Highlight and ask</td><td>Selecting text in any message shows an "ask" button; the selection is sent as <code>quote</code>, stored with the message, and the prompt tells the model that the highlighted text is what the question is about. Not covered by the eval.</td></tr></table>
+
+<h3>1.9 Known gaps and things to say before they are asked</h3>
+<div class="card ok"><b>Fixed: <code>query_structure</code> model (docs/decisions/0028).</b> It used <code>llama-3.1-8b-instant</code> on Groq, which Groq shut down for non-enterprise keys on 2026-08-16 (ADR 0024 records the 404). With the Groq key empty, the client would also have sent the OpenAI key to api.groq.com (checked offline with a dummy key). Now the Cypher is written by gpt-4.1-mini on OpenAI (<code>CHAT_CYPHER_MODEL</code> overrides it). The tool was not run against a live database after the change, because Docker is paused, and none of the 154 eval questions used it. Test it once before recording: ask "how many chapters does this have?" and look for "Text2Cypher generated" in the log.</div>
+<ul>
+<li><b>One API process.</b> The per-thread lock and the background task set live in memory, so several API workers would need a shared (Redis) lock.</li>
+<li><b>Answers are not split by sentence.</b> The text streams token by token from the model; only the voice agent splits into sentences.</li>
+<li><b>Model deprecation.</b> gpt-4.1-mini is announced for shutdown on 2027-01-14 (docs/decisions/0026). The model is one environment variable (<code>CHAT_LLM_PROVIDER</code>), but the eval would need rerunning on the replacement.</li>
+<li><b>Hybrid is not proven over vector alone</b> (sign test p = 0.14), and the eval corpus is small (report section 8, limits).</li>
+<li><b>Not evaluated:</b> long conversations, memory and recall, highlight and ask, concurrency, users with many documents.</li></ul>
+
+<h3>1.10 Where the eval touches this picture</h3>
+<table><tr><th>Part of the system</th><th>Eval part</th><th>How it was measured</th></tr>
+<tr><td>Vector leg, keyword leg, fused list (1.4)</td><td>Retrieval eval</td><td>Real Neo4j queries, scored against gold pages (hit, MRR, nDCG, ablation, typos, paraphrases, all documents).</td></tr>
+<tr><td>Search-first, agent, tools, prompt (1.2, 1.7)</td><td>End-to-end eval</td><td>The real graph run in code, one question at a time; answers graded by reading; time to first word and tokens recorded.</td></tr>
+<tr><td>Two-turn follow-ups (the pronoun rule in <code>search_first</code>)</td><td>Follow-up set</td><td>12 conversations.</td></tr>
+<tr><td>API route, Next.js, SSE, Redis, Postgres, background work (1.1, 1.3)</td><td>Not measured</td><td>The harness calls the graph directly, so browser, network and the work after the reply are outside the numbers.</td></tr>
+<tr><td>Memory, recall, highlight and ask, forms, web search (1.5, 1.6, 1.8)</td><td>Not measured</td><td>Listed as "not tested" in the report.</td></tr></table>
+</section>

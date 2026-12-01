@@ -1,0 +1,1883 @@
+[
+ {
+  "id": "B01",
+  "doc": "bio_control_coordination",
+  "q": "Which part of the hind-brain is responsible for precision of voluntary actions and for posture and balance?",
+  "gold_pages": [
+   5
+  ],
+  "expected": "",
+  "kind": "factoid",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B02",
+  "doc": "bio_control_coordination",
+  "q": "Which part of the brain controls heartbeat?",
+  "gold_pages": [
+   5
+  ],
+  "expected": "",
+  "kind": "trap",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B03",
+  "doc": "bio_control_coordination",
+  "q": "What is a reflex arc?",
+  "gold_pages": [
+   3
+  ],
+  "expected": "",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B04",
+  "doc": "bio_control_coordination",
+  "q": "How are the brain and the spinal cord protected?",
+  "gold_pages": [
+   6
+  ],
+  "expected": "",
+  "kind": "factoid",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B05",
+  "doc": "bio_control_coordination",
+  "q": "How do the leaves of the sensitive plant move when touched, given plants have no muscles?",
+  "gold_pages": [
+   7
+  ],
+  "expected": "",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B06",
+  "doc": "bio_control_coordination",
+  "q": "How does phototropism occur in plants?",
+  "gold_pages": [
+   9,
+   8
+  ],
+  "expected": "",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B07",
+  "doc": "bio_control_coordination",
+  "q": "Name the plant hormones in the chapter and say what each one does.",
+  "gold_pages": [
+   9
+  ],
+  "expected": "",
+  "kind": "list",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B08",
+  "doc": "bio_control_coordination",
+  "q": "How does the body respond when adrenaline is secreted into the blood?",
+  "gold_pages": [
+   10
+  ],
+  "expected": "",
+  "kind": "factoid",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B09",
+  "doc": "bio_control_coordination",
+  "q": "Why is iodised salt advisable?",
+  "gold_pages": [
+   11
+  ],
+  "expected": "",
+  "kind": "factoid",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B10",
+  "doc": "bio_control_coordination",
+  "q": "What causes dwarfism?",
+  "gold_pages": [
+   11
+  ],
+  "expected": "",
+  "kind": "factoid",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B11",
+  "doc": "bio_control_coordination",
+  "q": "How is the amount of insulin released controlled?",
+  "gold_pages": [
+   12,
+   11
+  ],
+  "expected": "",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B12",
+  "doc": "bio_control_coordination",
+  "q": "Compare the nervous system and the hormonal system as means of coordination in animals.",
+  "gold_pages": [
+   9,
+   12
+  ],
+  "expected": "",
+  "kind": "compare",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B13",
+  "doc": "bio_control_coordination",
+  "q": "Why can electrical signals alone not coordinate every cell in the body?",
+  "gold_pages": [
+   9
+  ],
+  "expected": "",
+  "kind": "paraphrase",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B14",
+  "doc": "bio_control_coordination",
+  "q": "According to Table 6.1, which hormone does the pituitary gland secrete and what does it do?",
+  "gold_pages": [
+   12
+  ],
+  "expected": "",
+  "kind": "table",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B15",
+  "doc": "bio_control_coordination",
+  "q": "In Activity 6.2 with the bean seeds, what happens to the shoots and the roots?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "",
+  "kind": "figure",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B16",
+  "doc": "bio_control_coordination",
+  "q": "How is walking in a straight line controlled, and how is that different from a reflex action?",
+  "gold_pages": [
+   5,
+   3
+  ],
+  "expected": "",
+  "kind": "multi-hop",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B17",
+  "doc": "bio_control_coordination",
+  "q": "What is the role of the myelin sheath in a neuron?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B19",
+  "doc": "bio_control_coordination",
+  "q": "Which of these is a plant hormone: insulin, thyroxin, oestrogen or cytokinin?",
+  "gold_pages": [
+   13,
+   9
+  ],
+  "expected": "",
+  "kind": "exercise",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "B20",
+  "doc": "bio_control_coordination",
+  "q": "What does the hypothalamus do?",
+  "gold_pages": [
+   11
+  ],
+  "expected": "",
+  "kind": "factoid",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ },
+ {
+  "id": "P01",
+  "doc": "physics_current_electricity",
+  "q": "State Ohm's law.",
+  "gold_pages": [
+   3
+  ],
+  "expected": "",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P02",
+  "doc": "physics_current_electricity",
+  "q": "How does the resistance of a conductor depend on its length and cross-sectional area?",
+  "gold_pages": [
+   4
+  ],
+  "expected": "",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P03",
+  "doc": "physics_current_electricity",
+  "q": "What is current density and what is its SI unit?",
+  "gold_pages": [
+   4
+  ],
+  "expected": "",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P04",
+  "doc": "physics_current_electricity",
+  "q": "What is drift velocity and what is the expression for it?",
+  "gold_pages": [
+   6
+  ],
+  "expected": "",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P05",
+  "doc": "physics_current_electricity",
+  "q": "What is meant by relaxation time?",
+  "gold_pages": [
+   6
+  ],
+  "expected": "",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P06",
+  "doc": "physics_current_electricity",
+  "q": "Estimate the drift speed of conduction electrons in a copper wire of cross-section 1.0e-7 m2 carrying 1.5 A.",
+  "gold_pages": [
+   7
+  ],
+  "expected": "",
+  "kind": "numeric-example",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P07",
+  "doc": "physics_current_electricity",
+  "q": "If drift speed is only a few mm per second, how is current established almost instantly when a circuit is closed?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P08",
+  "doc": "physics_current_electricity",
+  "q": "What is mobility and what is its SI unit?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P09",
+  "doc": "physics_current_electricity",
+  "q": "What are the limitations of Ohm's law?",
+  "gold_pages": [
+   9
+  ],
+  "expected": "",
+  "kind": "list",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P10",
+  "doc": "physics_current_electricity",
+  "q": "How does the resistivity of a semiconductor change with temperature and why?",
+  "gold_pages": [
+   10,
+   11
+  ],
+  "expected": "",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P11",
+  "doc": "physics_current_electricity",
+  "q": "Why are nichrome, manganin and constantan used in standard resistors?",
+  "gold_pages": [
+   10
+  ],
+  "expected": "",
+  "kind": "factoid",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P12",
+  "doc": "physics_current_electricity",
+  "q": "An electric toaster uses nichrome with resistance 75.3 ohm at 27 C and draws a steady 2.68 A on 230 V. What is the steady temperature of the element?",
+  "gold_pages": [
+   11
+  ],
+  "expected": "",
+  "kind": "numeric-example",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P13",
+  "doc": "physics_current_electricity",
+  "q": "What are the formulas for the power dissipated in a resistor?",
+  "gold_pages": [
+   12,
+   13
+  ],
+  "expected": "",
+  "kind": "formula",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P14",
+  "doc": "physics_current_electricity",
+  "q": "Why is electrical power transmitted at very high voltage?",
+  "gold_pages": [
+   13
+  ],
+  "expected": "",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P15",
+  "doc": "physics_current_electricity",
+  "q": "What is emf? Is it actually a force?",
+  "gold_pages": [
+   14
+  ],
+  "expected": "",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P16",
+  "doc": "physics_current_electricity",
+  "q": "What is the terminal voltage of a cell of emf e and internal resistance r when it supplies a current I?",
+  "gold_pages": [
+   14
+  ],
+  "expected": "",
+  "kind": "formula",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P17",
+  "doc": "physics_current_electricity",
+  "q": "The storage battery of a car has an emf of 12 V and internal resistance 0.4 ohm. What is the maximum current that can be drawn from it?",
+  "gold_pages": [
+   15
+  ],
+  "expected": "",
+  "kind": "numeric-exercise",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P18",
+  "doc": "physics_current_electricity",
+  "q": "What are the equivalent emf and internal resistance when two cells are connected in series and in parallel?",
+  "gold_pages": [
+   15,
+   16,
+   17
+  ],
+  "expected": "",
+  "kind": "formula",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P19",
+  "doc": "physics_current_electricity",
+  "q": "State Kirchhoff's junction rule and loop rule.",
+  "gold_pages": [
+   17,
+   18
+  ],
+  "expected": "",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P20",
+  "doc": "physics_current_electricity",
+  "q": "What is the balance condition of a Wheatstone bridge?",
+  "gold_pages": [
+   20,
+   21
+  ],
+  "expected": "",
+  "kind": "formula",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P21",
+  "doc": "physics_current_electricity",
+  "q": "In the Wheatstone bridge example with AB=100, BC=10, CD=5, DA=60 ohm and a 15 ohm galvanometer, 10 V across AC, what is the galvanometer current?",
+  "gold_pages": [
+   22
+  ],
+  "expected": "",
+  "kind": "numeric-example",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P22",
+  "doc": "physics_current_electricity",
+  "q": "What is the equivalent resistance of a cube of twelve 1 ohm resistors connected between diagonally opposite corners?",
+  "gold_pages": [
+   19
+  ],
+  "expected": "",
+  "kind": "numeric-example",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P23",
+  "doc": "physics_current_electricity",
+  "q": "A wire 15 m long with cross-section 6.0e-7 m2 has resistance 5.0 ohm. What is the resistivity of the material?",
+  "gold_pages": [
+   26,
+   4
+  ],
+  "expected": "",
+  "kind": "numeric-exercise",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P24",
+  "doc": "physics_current_electricity",
+  "q": "How do ohmic and non-ohmic conductors differ? Give examples.",
+  "gold_pages": [
+   9,
+   25
+  ],
+  "expected": "",
+  "kind": "compare",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P25",
+  "doc": "physics_current_electricity",
+  "q": "Is electric current a vector?",
+  "gold_pages": [
+   24
+  ],
+  "expected": "",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P26",
+  "doc": "physics_current_electricity",
+  "q": "What does equation (3.22) state?",
+  "gold_pages": [
+   6
+  ],
+  "expected": "",
+  "kind": "equation-ref",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P27",
+  "doc": "physics_current_electricity",
+  "q": "What does Lenz's law say?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P28",
+  "doc": "physics_current_electricity",
+  "q": "What does the resistivity ρ = m/(ne²τ) depend on?",
+  "gold_pages": [
+   11
+  ],
+  "expected": "",
+  "kind": "symbols",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P29",
+  "doc": "physics_current_electricity",
+  "q": "Why does the resistivity of a metal increase with temperature?",
+  "gold_pages": [
+   11
+  ],
+  "expected": "",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P30",
+  "doc": "physics_current_electricity",
+  "q": "What are the units and dimensions of resistivity?",
+  "gold_pages": [
+   24
+  ],
+  "expected": "",
+  "kind": "table",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "P31",
+  "doc": "physics_current_electricity",
+  "q": "Why do the electrons settle at a steady drift speed even though the electric field accelerates them?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a"
+ },
+ {
+  "id": "C01",
+  "doc": "chemistry_kinetics",
+  "q": "What is chemical kinetics, and why can thermodynamics alone not tell us how fast a reaction goes?",
+  "gold_pages": [
+   1
+  ],
+  "expected": "Chemical kinetics studies reaction rates and mechanisms; thermodynamics only says whether a reaction is feasible, not its rate (diamond to graphite is feasible but imperceptibly slow).",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C02",
+  "doc": "chemistry_kinetics",
+  "q": "Why is a minus sign used when the rate is written in terms of a reactant's concentration?",
+  "gold_pages": [
+   3
+  ],
+  "expected": "The change in reactant concentration is negative, so it is multiplied by -1 to make the rate positive.",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C03",
+  "doc": "chemistry_kinetics",
+  "q": "What units does the rate of reaction have, and what are they for gas-phase reactions measured as partial pressure?",
+  "gold_pages": [
+   3
+  ],
+  "expected": "mol L^-1 s^-1 (concentration per time); atm s^-1 for partial pressures.",
+  "kind": "factoid",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C04",
+  "doc": "chemistry_kinetics",
+  "q": "How do you find the instantaneous rate of a reaction from a concentration against time graph?",
+  "gold_pages": [
+   4,
+   5
+  ],
+  "expected": "Draw a tangent at that time; its slope is the instantaneous rate (limit of average rate as time interval goes to zero).",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C05",
+  "doc": "chemistry_kinetics",
+  "q": "How is the rate of 2HI -> H2 + I2 expressed using concentrations of the species?",
+  "gold_pages": [
+   5
+  ],
+  "expected": "Rate = -1/2 d[HI]/dt = d[H2]/dt = d[I2]/dt (divide by stoichiometric coefficients).",
+  "kind": "formula",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C06",
+  "doc": "chemistry_kinetics",
+  "q": "What is a rate law and what is the rate constant?",
+  "gold_pages": [
+   7
+  ],
+  "expected": "Rate law expresses rate as k[A]^x[B]^y in terms of reactant concentrations; k is the proportionality (rate) constant; exponents need not equal stoichiometric coefficients.",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C07",
+  "doc": "chemistry_kinetics",
+  "q": "From the table of initial rates for 2NO + O2 -> 2NO2, what is the rate equation and how was it worked out?",
+  "gold_pages": [
+   7
+  ],
+  "expected": "Rate = k[NO]^2[O2]; doubling NO quadruples rate, doubling O2 doubles rate.",
+  "kind": "table",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C08",
+  "doc": "chemistry_kinetics",
+  "q": "Can the rate law of a reaction be written just by looking at the balanced equation?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "No; it must be determined experimentally; examples where exponents differ from coefficients.",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C09",
+  "doc": "chemistry_kinetics",
+  "q": "What is the overall order of a reaction with the rate expression k[A]^(3/2)[B]^(-1)?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "Order = 3/2 + (-1) = 1/2, a half order reaction.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C10",
+  "doc": "chemistry_kinetics",
+  "q": "What is the difference between the order and the molecularity of a reaction?",
+  "gold_pages": [
+   10,
+   11
+  ],
+  "expected": "Order is experimental, can be zero or fractional, applies to elementary and complex reactions; molecularity is the number of species colliding in an elementary step, whole number 1-3, meaningless for complex reactions.",
+  "kind": "compare",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C11",
+  "doc": "chemistry_kinetics",
+  "q": "What is the rate determining step? Give an example.",
+  "gold_pages": [
+   10
+  ],
+  "expected": "The slowest step in the mechanism controls overall rate; example H2O2 + I- decomposition where the first step is slow.",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C12",
+  "doc": "chemistry_kinetics",
+  "q": "What are the units of the rate constant for zero order and first order reactions?",
+  "gold_pages": [
+   9
+  ],
+  "expected": "Zero order: mol L^-1 s^-1; first order: s^-1.",
+  "kind": "table",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C13",
+  "doc": "chemistry_kinetics",
+  "q": "Why are zero order reactions uncommon? Give an example.",
+  "gold_pages": [
+   12
+  ],
+  "expected": "They occur only under special conditions, e.g. ammonia decomposition on hot platinum at high pressure where the surface is saturated so rate is independent of concentration.",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C14",
+  "doc": "chemistry_kinetics",
+  "q": "What is the half-life of a first order reaction and how does it depend on the starting concentration?",
+  "gold_pages": [
+   16,
+   17
+  ],
+  "expected": "t1/2 = 0.693/k, independent of initial concentration (zero order t1/2 is proportional to [R]0).",
+  "kind": "formula",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C15",
+  "doc": "chemistry_kinetics",
+  "q": "A first order reaction has a rate constant of 5.5e-14 per second. What is its half-life?",
+  "gold_pages": [
+   17
+  ],
+  "expected": "About 1.26 x 10^13 s.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C16",
+  "doc": "chemistry_kinetics",
+  "q": "N2O5 decomposes first order; its concentration falls from 1.24e-2 to 0.20e-2 mol/L in 60 minutes at 318 K. What is the rate constant?",
+  "gold_pages": [
+   14
+  ],
+  "expected": "k = 0.0304 min^-1.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C17",
+  "doc": "chemistry_kinetics",
+  "q": "What is a pseudo first order reaction? Give an example.",
+  "gold_pages": [
+   18
+  ],
+  "expected": "A reaction that is actually higher order but behaves first order because one reactant (e.g. water) is in large excess; hydrolysis of ethyl acetate, inversion of cane sugar.",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C18",
+  "doc": "chemistry_kinetics",
+  "q": "What does the Arrhenius equation say, and what do A and Ea stand for?",
+  "gold_pages": [
+   19
+  ],
+  "expected": "k = A e^(-Ea/RT); A is the frequency (pre-exponential) factor, Ea the activation energy.",
+  "kind": "formula",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C19",
+  "doc": "chemistry_kinetics",
+  "q": "How does a catalyst change the rate and the equilibrium of a reaction?",
+  "gold_pages": [
+   22
+  ],
+  "expected": "Provides an alternate pathway with lower activation energy so rate increases; does not change Gibbs energy or equilibrium constant, only reaches equilibrium faster.",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C20",
+  "doc": "chemistry_kinetics",
+  "q": "According to collision theory, what makes a collision effective?",
+  "gold_pages": [
+   23
+  ],
+  "expected": "Molecules must collide with at least threshold energy and with proper orientation; steric factor P accounts for orientation.",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C21",
+  "doc": "chemistry_kinetics",
+  "q": "The rate constants of a reaction are 0.02 per second at 500 K and 0.07 per second at 700 K. What is the activation energy?",
+  "gold_pages": [
+   21
+  ],
+  "expected": "About 18,230 J/mol (about 18.2 kJ/mol).",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C22",
+  "doc": "chemistry_kinetics",
+  "q": "Roughly how much does the rate constant change when temperature rises by 10 degrees?",
+  "gold_pages": [
+   18
+  ],
+  "expected": "It nearly doubles.",
+  "kind": "factoid",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C23",
+  "doc": "chemistry_kinetics",
+  "q": "Why does the average rate of butyl chloride hydrolysis fall over time in the data table?",
+  "gold_pages": [
+   3,
+   4,
+   6
+  ],
+  "expected": "Because the concentration of the reactant decreases as the reaction proceeds, and rate depends on concentration.",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C24",
+  "doc": "chemistry_kinetics",
+  "q": "Show that for a first order reaction the time for 99.9% completion is about ten times the half-life.",
+  "gold_pages": [
+   17
+  ],
+  "expected": "t(99.9%) = 6.909/k and t1/2 = 0.693/k, ratio is 10.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C25",
+  "doc": "chemistry_kinetics",
+  "q": "How do I use log(k2/k1) with two temperatures to get the activation energy?",
+  "gold_pages": [
+   20,
+   21
+  ],
+  "expected": "log(k2/k1) = Ea/(2.303 R) x (1/T1 - 1/T2); rearrange for Ea using the two rate constants.",
+  "kind": "symbols",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C26",
+  "doc": "chemistry_kinetics",
+  "q": "What does equation 3.17 say?",
+  "gold_pages": [
+   16
+  ],
+  "expected": "t1/2 = 0.693/k for a first order reaction.",
+  "kind": "equation-ref",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C27",
+  "doc": "chemistry_kinetics",
+  "q": "What does this chapter say about Le Chatelier's principle?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C28",
+  "doc": "chemistry_kinetics",
+  "q": "What is the Nernst equation used for?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "M01",
+  "doc": "maths_real_numbers",
+  "q": "State the Fundamental Theorem of Arithmetic.",
+  "gold_pages": [
+   3
+  ],
+  "expected": "Every composite number can be expressed as a product of primes, and this factorisation is unique apart from the order of the primes.",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M02",
+  "doc": "maths_real_numbers",
+  "q": "Why can 4^n never end with the digit zero?",
+  "gold_pages": [
+   4
+  ],
+  "expected": "It would have to be divisible by 5, but the only prime in the factorisation of 4^n = 2^(2n) is 2 (uniqueness).",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M03",
+  "doc": "maths_real_numbers",
+  "q": "How do you find the HCF and LCM of two numbers by prime factorisation?",
+  "gold_pages": [
+   4
+  ],
+  "expected": "HCF = product of the smallest power of each common prime; LCM = product of the greatest power of each prime involved.",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M04",
+  "doc": "maths_real_numbers",
+  "q": "Find the HCF and LCM of 96 and 404 by the prime factorisation method.",
+  "gold_pages": [
+   4,
+   5
+  ],
+  "expected": "96 = 2^5 x 3, 404 = 2^2 x 101; HCF = 4; LCM = 9696.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M05",
+  "doc": "maths_real_numbers",
+  "q": "Is the product of three numbers equal to the product of their HCF and LCM?",
+  "gold_pages": [
+   5,
+   9
+  ],
+  "expected": "No. HCF x LCM = product holds for two numbers, not for three (6 x 72 x 120 differs from HCF x LCM).",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M06",
+  "doc": "maths_real_numbers",
+  "q": "What does Theorem 1.2 say about a prime dividing a square?",
+  "gold_pages": [
+   6
+  ],
+  "expected": "If a prime p divides a^2 then p divides a.",
+  "kind": "definition",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M07",
+  "doc": "maths_real_numbers",
+  "q": "How do you prove that the square root of 2 is irrational?",
+  "gold_pages": [
+   6,
+   7
+  ],
+  "expected": "Proof by contradiction: assume sqrt2 = a/b with a,b coprime; then 2b^2 = a^2 so 2 divides a, a = 2c, so 2 divides b too, contradicting coprimality.",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M08",
+  "doc": "maths_real_numbers",
+  "q": "How do we show that 5 minus root 3 is irrational?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "Assume it equals a/b rational; then root 3 = 5 - a/b is rational, contradicting that root 3 is irrational.",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M09",
+  "doc": "maths_real_numbers",
+  "q": "Who gave the first correct proof of the Fundamental Theorem of Arithmetic?",
+  "gold_pages": [
+   3
+  ],
+  "expected": "Carl Friedrich Gauss in Disquisitiones Arithmeticae.",
+  "kind": "factoid",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M10",
+  "doc": "maths_real_numbers",
+  "q": "Sonia drives round a circular field in 18 minutes and Ravi in 12 minutes. Starting together, after how many minutes do they next meet at the start?",
+  "gold_pages": [
+   5,
+   6
+  ],
+  "expected": "LCM(18,12) = 36 minutes.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M11",
+  "doc": "maths_real_numbers",
+  "q": "Given that HCF(306, 657) = 9, what is their LCM?",
+  "gold_pages": [
+   5
+  ],
+  "expected": "LCM = 306 x 657 / 9 = 22338.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M12",
+  "doc": "maths_real_numbers",
+  "q": "Why is 7 x 11 x 13 + 13 a composite number?",
+  "gold_pages": [
+   5
+  ],
+  "expected": "13 is a common factor: 13 x (77 + 1) = 13 x 78, so it has factors other than 1 and itself.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M13",
+  "doc": "maths_real_numbers",
+  "q": "How do I use Euclid's division algorithm to find the HCF of 135 and 225?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "S01",
+  "doc": "cs_searching",
+  "q": "What is the time complexity of merge sort?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "H01",
+  "doc": "history_nationalism_europe",
+  "q": "What role did Mahatma Gandhi play in the Non-Cooperation Movement?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "E01",
+  "doc": "macroeconomics_intro",
+  "q": "How is GDP calculated using the expenditure method?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "T01",
+  "doc": "tech_services_report",
+  "q": "What was the revenue of TCS in FY2025?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "S02",
+  "doc": "cs_searching",
+  "q": "What is the main difference in how linear search and binary search locate an item in a list?",
+  "gold_pages": [
+   2,
+   5,
+   6,
+   7,
+   8,
+   13,
+   14
+  ],
+  "expected": "Linear search checks each element one by one from start to end, while binary search repeatedly divides a sorted list in half, comparing the key to the middle element to decide which half to search next.",
+  "kind": "compare",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S03",
+  "doc": "cs_searching",
+  "q": "Why is it necessary for a list to be sorted before applying binary search?",
+  "gold_pages": [
+   5,
+   6
+  ],
+  "expected": "Binary search relies on the order of elements to decide which half of the list to eliminate after each comparison; without sorting, this process would not work correctly.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S04",
+  "doc": "cs_searching",
+  "q": "Describe what a 'collision' is in the context of hashing.",
+  "gold_pages": [
+   12,
+   13,
+   14
+  ],
+  "expected": "A collision occurs when two or more elements produce the same hash value and are assigned to the same position in the hash table.",
+  "kind": "definition",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S05",
+  "doc": "cs_searching",
+  "q": "If you search for the last element in a list using linear search, how many comparisons are made?",
+  "gold_pages": [
+   3,
+   4
+  ],
+  "expected": "The number of comparisons equals the number of elements in the list (n), since each element must be checked until the last one is found.",
+  "kind": "numeric",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S06",
+  "doc": "cs_searching",
+  "q": "Explain how the remainder method is used as a hash function for numeric values.",
+  "gold_pages": [
+   10,
+   11
+  ],
+  "expected": "The remainder method divides each element by the size of the hash table and uses the remainder as the index where the element will be stored.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S07",
+  "doc": "cs_searching",
+  "q": "List three applications where binary search is commonly used.",
+  "gold_pages": [
+   10
+  ],
+  "expected": "Binary search is used in searching dictionaries, finding minimum or maximum elements in sorted lists, and in database indexing.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S08",
+  "doc": "cs_searching",
+  "q": "When using binary search on a list of 15 elements, what is the minimum number of iterations required to find a key, and under what condition does this occur?",
+  "gold_pages": [
+   7,
+   8
+  ],
+  "expected": "The minimum number of iterations is one, which happens when the key is the middle element of the list.",
+  "kind": "numeric",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S09",
+  "doc": "cs_searching",
+  "q": "How does the time taken to search for an item using hashing compare to linear and binary search as the list size increases?",
+  "gold_pages": [
+   11,
+   13,
+   14
+  ],
+  "expected": "Hashing takes a constant amount of time regardless of list size, while linear search time increases with list size and binary search time increases logarithmically.",
+  "kind": "compare",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S10",
+  "doc": "cs_searching",
+  "q": "What does a perfect hash function guarantee?",
+  "gold_pages": [
+   13,
+   14
+  ],
+  "expected": "A perfect hash function ensures that every item maps to a unique index in the hash table, so collisions never occur.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S11",
+  "doc": "cs_searching",
+  "q": "How many comparisons does linear search make to find the key 12 in the list [2,3,9,7,-6,11,12,17,45,23,29,31,-37,41,43]?",
+  "gold_pages": [
+   2
+  ],
+  "expected": "Linear search will make 7 comparisons to find the key 12.",
+  "kind": "numeric",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S12",
+  "doc": "cs_searching",
+  "q": "What happens if the key being searched for is not present in the list when using linear search?",
+  "gold_pages": [
+   4
+  ],
+  "expected": "Linear search will check every element in the list and, after n comparisons, declare that the key is not found.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S13",
+  "doc": "cs_searching",
+  "q": "If two elements in a list have the same hash value, what must be done to store both in the hash table?",
+  "gold_pages": [
+   12,
+   13,
+   14
+  ],
+  "expected": "A collision resolution technique must be used to handle storing both elements, as they cannot occupy the same slot.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S14",
+  "doc": "cs_searching",
+  "q": "In the hash table generated from the list [34, 16, 2, 93, 80, 77, 51] using the hash function element % 10, what value is stored at index 4?",
+  "gold_pages": [
+   11,
+   12
+  ],
+  "expected": "The value at index 4 is 34.",
+  "kind": "table",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S15",
+  "doc": "cs_searching",
+  "q": "What information does an unsuccessful comparison in binary search provide about the key's possible location?",
+  "gold_pages": [
+   6,
+   14
+  ],
+  "expected": "It reveals whether the key would be before or after the current middle position, allowing the search area to be narrowed to one half of the list.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "E02",
+  "doc": "macroeconomics_intro",
+  "q": "How does macroeconomics differ from microeconomics in terms of the economic questions it addresses?",
+  "gold_pages": [
+   1
+  ],
+  "expected": "Macroeconomics addresses broad questions about the overall health of the economy, such as changes in general price levels, employment conditions, and indicators of economic well-being, while microeconomics focuses on individual markets and decision-makers.",
+  "kind": "compare",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E03",
+  "doc": "macroeconomics_intro",
+  "q": "Why do economists often use a 'representative good' in macroeconomic analysis?",
+  "gold_pages": [
+   2
+  ],
+  "expected": "Economists use a representative good to simplify analysis because the output, price, and employment levels of different goods tend to move together, allowing them to focus on aggregate trends rather than individual commodities.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E04",
+  "doc": "macroeconomics_intro",
+  "q": "List the three main types of commodities that can be used as representatives for all goods produced in an economy.",
+  "gold_pages": [
+   2
+  ],
+  "expected": "The three main types are agricultural goods, industrial goods, and services.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E05",
+  "doc": "macroeconomics_intro",
+  "q": "According to the text, what is the main motivation for producers in microeconomics?",
+  "gold_pages": [
+   3
+  ],
+  "expected": "Producers in microeconomics are mainly motivated to maximize their profits by keeping costs low and selling at the highest possible price.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E06",
+  "doc": "macroeconomics_intro",
+  "q": "Explain one reason why macroeconomists must sometimes go beyond the assumption that markets always reach equilibrium.",
+  "gold_pages": [
+   3
+  ],
+  "expected": "Macroeconomists must go beyond this assumption because sometimes markets do not exist, fail to reach equilibrium, or society pursues social goals that require modifying the aggregate effects of individual decisions.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E07",
+  "doc": "macroeconomics_intro",
+  "q": "Who are the primary decision-makers in macroeconomic policy, and how do their objectives differ from those of individual economic agents?",
+  "gold_pages": [
+   4
+  ],
+  "expected": "Primary macroeconomic decision-makers are the State or statutory bodies like the RBI and SEBI, and their objectives are public goals defined by law, not individual profit or welfare maximization.",
+  "kind": "compare",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E08",
+  "doc": "macroeconomics_intro",
+  "q": "What event led to the emergence of macroeconomics as a separate field, and which economist's work was pivotal in this development?",
+  "gold_pages": [
+   5
+  ],
+  "expected": "The Great Depression of 1929 led to the emergence of macroeconomics, and John Maynard Keynes's book 'The General Theory of Employment, Interest and Money' was pivotal.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E09",
+  "doc": "macroeconomics_intro",
+  "q": "During the Great Depression, by how much did the unemployment rate and aggregate output change in the USA between 1929 and 1933?",
+  "gold_pages": [
+   5
+  ],
+  "expected": "The unemployment rate in the USA rose from 3% to 25%, and aggregate output fell by about 33%.",
+  "kind": "numeric",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E10",
+  "doc": "macroeconomics_intro",
+  "q": "Describe two characteristics that define a capitalist economy according to the text.",
+  "gold_pages": [
+   6
+  ],
+  "expected": "A capitalist economy is characterized by private ownership of means of production and production for sale in the market.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E11",
+  "doc": "macroeconomics_intro",
+  "q": "How does the role of the state in economic activity differ in developing countries compared to strictly capitalist countries?",
+  "gold_pages": [
+   7
+  ],
+  "expected": "In developing countries, the state often undertakes production, imposes taxes, and provides public services, whereas in strictly capitalist countries, most production is organized by private firms.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E12",
+  "doc": "macroeconomics_intro",
+  "q": "What are the four main sectors of an economy as viewed in macroeconomics?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "The four main sectors are households, firms, government, and the external sector.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E13",
+  "doc": "macroeconomics_intro",
+  "q": "Besides exports and imports, in what other way can the rest of the world impact a country's economy?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "The rest of the world can impact a country's economy through the flow of capital, either into or out of the domestic country.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "H02",
+  "doc": "history_nationalism_europe",
+  "q": "Who was Frédéric Sorrieu and what vision did he depict in his 1848 print?",
+  "gold_pages": [
+   3
+  ],
+  "expected": "Frédéric Sorrieu was a French artist who, in 1848, created a series of prints envisioning a world of democratic and social republics, where people of various nations march together to honor Liberty, symbolizing a utopian vision of unity and freedom.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H03",
+  "doc": "history_nationalism_europe",
+  "q": "According to Ernst Renan, what are the essential elements that form a nation, and why does he see nations as necessary?",
+  "gold_pages": [
+   4
+  ],
+  "expected": "Renan believed a nation is built on shared glories in the past, a common will in the present, and collective achievements, describing it as a large-scale solidarity. He argued that nations are necessary for liberty and act as a safeguard against tyranny.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H04",
+  "doc": "history_nationalism_europe",
+  "q": "What administrative and social reforms did Napoleon implement in the territories he controlled?",
+  "gold_pages": [
+   6
+  ],
+  "expected": "Napoleon abolished privileges based on birth, established legal equality, secured property rights, simplified administrative divisions, ended feudalism, freed peasants, removed guild restrictions, and improved transport and communication.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H05",
+  "doc": "history_nationalism_europe",
+  "q": "How did local populations in conquered regions react to French rule under Napoleon?",
+  "gold_pages": [
+   7
+  ],
+  "expected": "Initially, some populations welcomed the French as liberators, but enthusiasm faded due to increased taxes, censorship, and forced military service, leading to resentment and hostility.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H06",
+  "doc": "history_nationalism_europe",
+  "q": "Describe the ethnic and linguistic diversity within the Habsburg Empire in the nineteenth century.",
+  "gold_pages": [
+   8
+  ],
+  "expected": "The Habsburg Empire included German-speaking regions, Italian provinces, Hungarians (Magyars), Poles in Galicia, and various peasant groups like Bohemians, Slovaks, Slovenes, Croats, and Roumans, each with distinct languages and cultures.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H07",
+  "doc": "history_nationalism_europe",
+  "q": "What does the term 'liberalism' mean in the context of nineteenth-century Europe, and what political and economic principles did it promote?",
+  "gold_pages": [
+   9
+  ],
+  "expected": "Liberalism referred to individual freedom, legal equality, government by consent, constitutionalism, and free markets with minimal state restrictions.",
+  "kind": "definition",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H08",
+  "doc": "history_nationalism_europe",
+  "q": "Explain the economic obstacles faced by merchants in the German states before the formation of the Zollverein.",
+  "gold_pages": [
+   10
+  ],
+  "expected": "Merchants had to pay customs duties at multiple barriers and deal with different currencies and measures, making trade slow and costly.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H09",
+  "doc": "history_nationalism_europe",
+  "q": "Compare the aims of the Vienna Congress of 1815 with the changes brought by the Napoleonic era.",
+  "gold_pages": [
+   11
+  ],
+  "expected": "The Vienna Congress aimed to restore monarchies and undo Napoleonic reforms, reestablishing conservative order, while Napoleon's era had promoted legal equality, administrative reforms, and the spread of nationalist ideas.",
+  "kind": "compare",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H10",
+  "doc": "history_nationalism_europe",
+  "q": "Who was Giuseppe Mazzini and what organizations did he establish to promote his vision of nationhood?",
+  "gold_pages": [
+   12
+  ],
+  "expected": "Giuseppe Mazzini was an Italian revolutionary who founded Young Italy and Young Europe, secret societies aiming to unify Italy and promote democratic republics.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H11",
+  "doc": "history_nationalism_europe",
+  "q": "How did Romanticism contribute to the spread of nationalist sentiment in Europe?",
+  "gold_pages": [
+   13,
+   14
+  ],
+  "expected": "Romanticism emphasized emotions, folk culture, and shared heritage, using art, music, and literature to foster a sense of national identity and unity.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H12",
+  "doc": "history_nationalism_europe",
+  "q": "Give two examples of how language was used as a tool for national resistance in nineteenth-century Europe.",
+  "gold_pages": [
+   15
+  ],
+  "expected": "In Poland, the use of Polish in religious and educational settings resisted Russian rule; in Germany, collecting folk tales and promoting the German language countered French influence.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H13",
+  "doc": "history_nationalism_europe",
+  "q": "What were the main causes of the Silesian weavers’ uprising in 1845?",
+  "gold_pages": [
+   16
+  ],
+  "expected": "The uprising was caused by reduced payments from contractors, extreme poverty among weavers, and exploitation due to job scarcity.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H14",
+  "doc": "history_nationalism_europe",
+  "q": "How did the Frankfurt Parliament attempt to unify Germany, and why did it ultimately fail?",
+  "gold_pages": [
+   17
+  ],
+  "expected": "The Frankfurt Parliament drafted a constitution for a unified Germany led by a constitutional monarchy, but failed due to opposition from monarchs, lack of support from workers, and military intervention.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H15",
+  "doc": "history_nationalism_europe",
+  "q": "Summarize the process by which Germany was unified under Prussian leadership.",
+  "gold_pages": [
+   19
+  ],
+  "expected": "Prussia, led by Otto von Bismarck, unified Germany through three wars (against Austria, Denmark, and France), culminating in the proclamation of the German Empire in 1871.",
+  "kind": "numeric",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H16",
+  "doc": "history_nationalism_europe",
+  "q": "In what ways did the unification of Italy differ from that of Germany?",
+  "gold_pages": [
+   20,
+   21
+  ],
+  "expected": "Italy's unification involved both revolutionary and diplomatic efforts, with regional diversity and mass illiteracy, while Germany's was led by Prussia through military campaigns and state power.",
+  "kind": "compare",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H17",
+  "doc": "history_nationalism_europe",
+  "q": "What measures did the British government take to promote a unified British identity, and how did these affect Scotland and Ireland?",
+  "gold_pages": [
+   22
+  ],
+  "expected": "The British promoted English culture, language, and symbols, suppressed Scottish traditions and institutions, and forcibly incorporated Ireland, leading to the dominance of English identity.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H18",
+  "doc": "history_nationalism_europe",
+  "q": "List three symbolic attributes of Germania as described in the document, and explain their meanings.",
+  "gold_pages": [
+   24
+  ],
+  "expected": "Broken chains (freedom), crown of oak leaves (heroism), and breastplate with eagle (strength of the German empire).",
+  "kind": "table",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H19",
+  "doc": "history_nationalism_europe",
+  "q": "What factors made the Balkans a center of nationalist tension in the late nineteenth and early twentieth centuries?",
+  "gold_pages": [
+   26
+  ],
+  "expected": "The Balkans' ethnic diversity, decline of Ottoman power, competing nationalist claims, and rivalry among European powers led to repeated conflicts and instability.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H20",
+  "doc": "history_nationalism_europe",
+  "q": "How did nationalist movements outside Europe differ from those within Europe, according to the text?",
+  "gold_pages": [
+   27
+  ],
+  "expected": "Nationalist movements outside Europe developed unique forms suited to local conditions, but shared the goal of forming independent nation-states and resisting imperial control, rather than replicating European models.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "T02",
+  "doc": "tech_services_report",
+  "q": "What is the projected annual revenue target for India's technology services sector by 2035 according to the Viksit Bharat goals?",
+  "gold_pages": [
+   13
+  ],
+  "expected": "The sector aspires to achieve $750–850 billion in annual revenue by 2035.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T03",
+  "doc": "tech_services_report",
+  "q": "Explain how the rise of artificial intelligence is changing the traditional business models in India's technology services industry.",
+  "gold_pages": [
+   6,
+   7
+  ],
+  "expected": "AI is shifting the industry from labor-intensive, cost-based models to outcome-driven, automated, and platform-based solutions, challenging traditional service delivery and requiring a move towards innovation-led, AI-native ecosystems.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T04",
+  "doc": "tech_services_report",
+  "q": "List three major transitions the Indian technology services sector is currently experiencing.",
+  "gold_pages": [
+   7
+  ],
+  "expected": "The three transitions are: from effort to outcome (value-based engagements), from bespoke to productized (scalable, IP-led platforms), and from siloed IT to enterprise transformation (becoming the engine of business strategy).",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T05",
+  "doc": "tech_services_report",
+  "q": "How much of the global technology services market does India currently account for, and how does this compare to its GDP share?",
+  "gold_pages": [
+   10
+  ],
+  "expected": "India accounts for about 20% of the $1.3 trillion global technology services market and contributes nearly 7% to India's GDP.",
+  "kind": "compare",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T06",
+  "doc": "tech_services_report",
+  "q": "Why is the US market particularly important for India's technology services exports?",
+  "gold_pages": [
+   12
+  ],
+  "expected": "Nearly 60% of India's technology services exports go to the US, and US multinationals are the largest employers in India, making the sector highly dependent on US market shifts.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T07",
+  "doc": "tech_services_report",
+  "q": "According to the document, what are the five potential growth strategies ('plays') identified for India's tech services sector to unlock new value by 2035?",
+  "gold_pages": [
+   9,
+   15,
+   16
+  ],
+  "expected": "The five plays are: Agentic AI play, Software play, Infrastructure play, Innovation play, and India for India play.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T08",
+  "doc": "tech_services_report",
+  "q": "What is the estimated gap between the current growth trajectory and the 2035 revenue aspiration for the technology services sector?",
+  "gold_pages": [
+   9,
+   14
+  ],
+  "expected": "There is a projected gap of $250–300 billion between the current outlook and the 2035 aspiration.",
+  "kind": "numeric",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T09",
+  "doc": "tech_services_report",
+  "q": "Describe two challenges that India's technology services sector faces due to global geopolitical shifts.",
+  "gold_pages": [
+   12
+  ],
+  "expected": "Challenges include tightening visa regimes and tariff adjustments restricting talent mobility and disrupting supply chains, as well as increased regulatory complexity from data localization and digital sovereignty requirements.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T10",
+  "doc": "tech_services_report",
+  "q": "Compare the compound annual growth rates (CAGR) of India's technology services sector during the COVID surge (2020–2022) with the early AI era (2022–2024).",
+  "gold_pages": [
+   11,
+   12
+  ],
+  "expected": "During the COVID surge, India's sector grew at 11–13% CAGR; in the early AI era, growth slowed to 7–8% CAGR.",
+  "kind": "compare",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T11",
+  "doc": "tech_services_report",
+  "q": "What are two key recommendations for the Indian government to enable the growth of the technology services sector?",
+  "gold_pages": [
+   24,
+   25
+  ],
+  "expected": "Recommendations include expanding the National Single Window System into an integrated National Tech-Services Single Window for streamlined approvals, and launching structured tech-services trade missions to provide market access for small and specialist players.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T12",
+  "doc": "tech_services_report",
+  "q": "How does the document suggest the industry should approach workforce reskilling for the AI transition?",
+  "gold_pages": [
+   23,
+   26
+  ],
+  "expected": "The industry should focus on targeted reskilling beyond technical skills, including problem-solving and business judgment, and implement structured change management to align leadership and embed AI literacy across roles.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T13",
+  "doc": "tech_services_report",
+  "q": "According to the roadmap, what is the projected size of India's domestic technology services market by 2035, and what is its current size?",
+  "gold_pages": [
+   21
+  ],
+  "expected": "By 2035, the domestic market is expected to reach $40–60 billion, up from $40 billion today.",
+  "kind": "numeric",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T14",
+  "doc": "tech_services_report",
+  "q": "What are two risks associated with the rapid adoption of Agentic AI in India's technology services sector?",
+  "gold_pages": [
+   30
+  ],
+  "expected": "Risks include ethical concerns such as algorithmic bias and data privacy, and the potential for significant job displacement in sectors reliant on repetitive tasks.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T15",
+  "doc": "tech_services_report",
+  "q": "Referencing the glossary, what does the acronym 'CoE' stand for and what is its purpose?",
+  "gold_pages": [
+   35
+  ],
+  "expected": "CoE stands for Center of Excellence, which is a specialized institutional setup for applied research, talent development, and innovation.",
+  "kind": "definition",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ }
+]

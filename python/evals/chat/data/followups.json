@@ -1,0 +1,17 @@
+{
+  "_note": "Hand-written by Claude. Two-turn conversations: the first question is from questions.json, the second is a short follow-up that depends on the first answer (pronoun or ellipsis). 'expect' says what a correct second answer is about, for the reader who grades it.",
+  "conversations": [
+    {"id": "F01", "first": "B03", "follow": "Can you give an example of that?", "expect": "an example of a reflex (e.g. pulling the hand from a hot object, knee jerk)"},
+    {"id": "F02", "first": "P01", "follow": "What are its limitations?", "expect": "limitations of Ohm's law (non-ohmic devices, V-I not linear / not unique)"},
+    {"id": "F03", "first": "C14", "follow": "And for a zero order reaction?", "expect": "half-life of zero order: proportional to initial concentration, t1/2 = [R]0 / 2k"},
+    {"id": "F04", "first": "S03", "follow": "How does it compare to linear search?", "expect": "binary search vs linear search (needs sorted list, fewer comparisons)"},
+    {"id": "F05", "first": "H03", "follow": "Why does he see nations that way?", "expect": "Renan on nations as formed by shared history, sacrifice, will to live together"},
+    {"id": "F06", "first": "E12", "follow": "Which of those does the government belong to?", "expect": "the government (public) sector"},
+    {"id": "F07", "first": "T04", "follow": "Tell me more about the second one.", "expect": "the second of the three transitions listed in the previous answer"},
+    {"id": "F08", "first": "M07", "follow": "Why is that a contradiction?", "expect": "p and q would both be even, contradicting coprimality"},
+    {"id": "F09", "first": "B09", "follow": "What happens if there is too little of it?", "expect": "goitre / thyroxine deficiency"},
+    {"id": "F10", "first": "P15", "follow": "What about the terminal voltage then?", "expect": "terminal voltage V = e - Ir when current is drawn"},
+    {"id": "F11", "first": "C18", "follow": "What does Ea mean physically?", "expect": "activation energy: minimum energy for an effective collision"},
+    {"id": "F12", "first": "H10", "follow": "What did he establish after that?", "expect": "Young Europe in Berne (after Young Italy in Marseilles)"}
+  ]
+}

@@ -1,0 +1,530 @@
+{
+ "n_runs": 154,
+ "answerable": 145,
+ "not_covered": 9,
+ "answer_quality": {
+  "graded": 145,
+  "correct": {
+   "n": 145,
+   "k": 142,
+   "rate": 0.9793,
+   "ci95": [
+    0.9517,
+    1.0
+   ]
+  },
+  "partial": 1,
+  "wrong": 2,
+  "wrong_ids": [
+   "C26",
+   "M11"
+  ],
+  "partial_ids": [
+   "P26"
+  ],
+  "by_doc": {
+   "bio_control_coordination": {
+    "n": 18,
+    "k": 18,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "chemistry_kinetics": {
+    "n": 26,
+    "k": 25,
+    "rate": 0.9615,
+    "ci95": [
+     0.8846,
+     1.0
+    ]
+   },
+   "cs_searching": {
+    "n": 14,
+    "k": 14,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "history_nationalism_europe": {
+    "n": 19,
+    "k": 19,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "macroeconomics_intro": {
+    "n": 12,
+    "k": 12,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "maths_real_numbers": {
+    "n": 12,
+    "k": 11,
+    "rate": 0.9167,
+    "ci95": [
+     0.75,
+     1.0
+    ]
+   },
+   "physics_current_electricity": {
+    "n": 30,
+    "k": 29,
+    "rate": 0.9667,
+    "ci95": [
+     0.9,
+     1.0
+    ]
+   },
+   "tech_services_report": {
+    "n": 14,
+    "k": 14,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "by_kind": {
+   "compare": {
+    "n": 11,
+    "k": 11,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "conceptual": {
+    "n": 38,
+    "k": 38,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "definition": {
+    "n": 17,
+    "k": 17,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "equation-ref": {
+    "n": 2,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "exercise": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "factoid": {
+    "n": 23,
+    "k": 23,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "figure": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "formula": {
+    "n": 7,
+    "k": 7,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "list": {
+    "n": 12,
+    "k": 12,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "multi-hop": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "numeric": {
+    "n": 16,
+    "k": 15,
+    "rate": 0.9375,
+    "ci95": [
+     0.8125,
+     1.0
+    ]
+   },
+   "numeric-example": {
+    "n": 4,
+    "k": 4,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "numeric-exercise": {
+    "n": 2,
+    "k": 2,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "paraphrase": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "symbols": {
+    "n": 2,
+    "k": 2,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "table": {
+    "n": 6,
+    "k": 6,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "trap": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "abstention": {
+  "n": 9,
+  "k": 8,
+  "rate": 0.8889,
+  "ci95": [
+   0.6667,
+   1.0
+  ],
+  "answered_anyway": [
+   "M13"
+  ]
+ },
+ "citations": {
+  "gold_page_in_sources": {
+   "n": 145,
+   "k": 139,
+   "rate": 0.9586,
+   "ci95": [
+    0.9241,
+    0.9862
+   ]
+  },
+  "gold_pages_covered_mean": 0.9453,
+  "source_precision_mean": 0.4075,
+  "sources_per_answer_mean": 3.36
+ },
+ "llm_calls_per_turn": {
+  "1": 147,
+  "2": 7
+ },
+ "tool_use": {
+  "search_documents_concept": 16,
+  "search_documents": 138
+ },
+ "compare_used_concept_search": {
+  "n": 11,
+  "k": 11
+ },
+ "found_nothing_turns": 0,
+ "latency_s": {
+  "first_word": {
+   "n": 154,
+   "p50": 2.14,
+   "p90": 2.77,
+   "p95": 3.48,
+   "max": 11.12,
+   "mean": 2.37
+  },
+  "total": {
+   "n": 154,
+   "p50": 5.41,
+   "p90": 7.82,
+   "p95": 9.56,
+   "max": 15.08,
+   "mean": 5.79
+  },
+  "first_search_tool": {
+   "n": 154,
+   "p50": 1.11,
+   "p90": 1.43,
+   "p95": 1.72,
+   "max": 9.42,
+   "mean": 1.27
+  },
+  "first_word_by_llm_calls": {
+   "1": {
+    "n": 147,
+    "p50": 2.12,
+    "p90": 2.62,
+    "p95": 2.87,
+    "max": 11.12,
+    "mean": 2.32
+   },
+   "2": {
+    "n": 7,
+    "p50": 3.5,
+    "p90": 3.72,
+    "p95": 3.77,
+    "max": 3.82,
+    "mean": 3.45
+   }
+  },
+  "first_word_by_kind": {
+   "compare": {
+    "n": 11,
+    "p50": 2.4,
+    "p90": 3.13,
+    "p95": 4.92,
+    "max": 6.72,
+    "mean": 2.84
+   },
+   "conceptual": {
+    "n": 38,
+    "p50": 2.11,
+    "p90": 2.49,
+    "p95": 2.68,
+    "max": 3.46,
+    "mean": 2.19
+   },
+   "definition": {
+    "n": 17,
+    "p50": 2.15,
+    "p90": 2.54,
+    "p95": 4.32,
+    "max": 11.12,
+    "mean": 2.64
+   },
+   "factoid": {
+    "n": 23,
+    "p50": 2.15,
+    "p90": 3.11,
+    "p95": 3.77,
+    "max": 7.42,
+    "mean": 2.53
+   },
+   "formula": {
+    "n": 7,
+    "p50": 2.37,
+    "p90": 2.52,
+    "p95": 2.53,
+    "max": 2.54,
+    "mean": 2.3
+   },
+   "list": {
+    "n": 12,
+    "p50": 2.13,
+    "p90": 2.72,
+    "p95": 3.1,
+    "max": 3.5,
+    "mean": 2.29
+   },
+   "not-in-doc": {
+    "n": 9,
+    "p50": 2.24,
+    "p90": 2.58,
+    "p95": 2.75,
+    "max": 2.93,
+    "mean": 2.27
+   },
+   "numeric": {
+    "n": 16,
+    "p50": 1.94,
+    "p90": 2.41,
+    "p95": 2.72,
+    "max": 3.65,
+    "mean": 2.11
+   },
+   "table": {
+    "n": 6,
+    "p50": 2.13,
+    "p90": 2.87,
+    "p95": 2.93,
+    "max": 2.99,
+    "mean": 2.36
+   }
+  },
+  "first_word_by_doc": {
+   "bio_control_coordination": {
+    "n": 19,
+    "p50": 2.2,
+    "p90": 2.73,
+    "p95": 2.82,
+    "max": 3.5,
+    "mean": 2.3
+   },
+   "chemistry_kinetics": {
+    "n": 28,
+    "p50": 2.14,
+    "p90": 2.54,
+    "p95": 2.82,
+    "max": 3.13,
+    "mean": 2.23
+   },
+   "cs_searching": {
+    "n": 15,
+    "p50": 2.25,
+    "p90": 3.18,
+    "p95": 5.76,
+    "max": 11.12,
+    "mean": 2.89
+   },
+   "history_nationalism_europe": {
+    "n": 20,
+    "p50": 2.14,
+    "p90": 3.01,
+    "p95": 3.22,
+    "max": 3.65,
+    "mean": 2.25
+   },
+   "macroeconomics_intro": {
+    "n": 13,
+    "p50": 2.19,
+    "p90": 3.62,
+    "p95": 5.27,
+    "max": 7.42,
+    "mean": 2.77
+   },
+   "maths_real_numbers": {
+    "n": 13,
+    "p50": 2.02,
+    "p90": 2.31,
+    "p95": 2.33,
+    "max": 2.35,
+    "mean": 2.03
+   },
+   "physics_current_electricity": {
+    "n": 31,
+    "p50": 2.13,
+    "p90": 2.91,
+    "p95": 3.29,
+    "max": 3.82,
+    "mean": 2.31
+   },
+   "tech_services_report": {
+    "n": 15,
+    "p50": 2.06,
+    "p90": 2.54,
+    "p95": 3.85,
+    "max": 6.72,
+    "mean": 2.4
+   }
+  },
+  "first_word_under_3s": {
+   "n": 154,
+   "k": 143,
+   "rate": 0.9286,
+   "ci95": [
+    0.8896,
+    0.9675
+   ]
+  },
+  "first_word_over_5s": 3
+ },
+ "cost": {
+  "total_usd": 0.4913,
+  "per_turn_usd": 0.00319,
+  "per_turn_p95_usd": 0.00394,
+  "input_tokens_per_turn": 9010,
+  "output_tokens_per_turn": 325,
+  "prompt_cache_hit_share": 0.345
+ },
+ "followups": {
+  "n": 12,
+  "turn1_first_word": {
+   "n": 12,
+   "p50": 2.86,
+   "p90": 4.83,
+   "p95": 4.93,
+   "max": 4.94,
+   "mean": 3.12
+  },
+  "turn2_first_word": {
+   "n": 12,
+   "p50": 3.31,
+   "p90": 4.49,
+   "p95": 5.88,
+   "max": 7.54,
+   "mean": 3.62
+  },
+  "turn2_llm_calls": {
+   "2": 8,
+   "1": 4
+  },
+  "turn2_searched": 11,
+  "turn2_graded": {
+   "n": 12,
+   "k": 11,
+   "rate": 0.9167,
+   "ci95": [
+    0.75,
+    1.0
+   ]
+  },
+  "cost_usd": 0.0607
+ }
+}
