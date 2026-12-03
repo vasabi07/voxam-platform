@@ -1,0 +1,400 @@
+{
+ "paper": "clat_a",
+ "exam_type": "clat_legal_reasoning",
+ "questions": 6,
+ "room": "evalvoice-06084aa1",
+ "thread_id": "evalvoice_5dc9b64d41",
+ "t_join": 1796309414.9237916,
+ "data": [
+  {
+   "t": 1796309416.4042144,
+   "type": "instruction",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Welcome to your CLAT Legal Reasoning exam session. This exam has 6 questions across multiple passages, and you have 30 m",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796309445.1816251,
+   "type": "passage",
+   "question_number": 1,
+   "passage_id": "P01",
+   "text": "",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796309458.5357344,
+   "type": "question",
+   "question_number": 1,
+   "passage_id": "P01",
+   "text": "Which of the following best describes the two-fold test established in Anwar Ali Sarkar for permissible classification u",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796309458.563871,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Question 1: Which of the following best describes the two-fold test established in Anwar Ali Sarkar for permissible clas",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796309483.4938712,
+   "type": "question",
+   "question_number": 2,
+   "passage_id": "P01",
+   "text": "Applying the principles discussed in the passage, which of the following arguments would be strongest for Rahul in chall",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796309508.1183403,
+   "type": "question",
+   "question_number": 3,
+   "passage_id": "P01",
+   "text": "If the Municipal Corporation could demonstrate that street food vendors have historically been responsible for 85% of fo",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796309538.6804776,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "That's right. What fact in the scenario makes the classification reasonable now?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796309548.9599304,
+   "type": "question",
+   "question_number": 4,
+   "passage_id": "P01",
+   "text": "How did the Supreme Court's reasoning in E.P. Royappa expand upon the traditional understanding of Article 14?",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796309571.037459,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "You've mentioned arbitrariness. In your own words, what does this anti-arbitrariness principle do beyond the classificat",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796309584.837136,
+   "type": "question",
+   "question_number": 5,
+   "passage_id": "P01",
+   "text": "Suppose the regulation was amended to apply to all food establishments \u2014 both street vendors and restaurants \u2014 operating",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796309622.446674,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "What about the rule for new classifications created by differential fees?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796309633.8599477,
+   "type": "passage",
+   "question_number": 6,
+   "passage_id": "P04",
+   "text": "",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796309649.8896177,
+   "type": "question",
+   "question_number": 6,
+   "passage_id": "P04",
+   "text": "Based on the principle established in Donoghue v Stevenson, does MegaMills Ltd owe a duty of care to the customers who f",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796309650.072449,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Question 6: Based on the principle established in Donoghue v Stevenson, does MegaMills Ltd owe a duty of care to the cus",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796309675.3440812,
+   "type": "exam_complete",
+   "question_number": null,
+   "passage_id": null,
+   "text": "All questions completed.",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796309675.347466,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "That's right.",
+   "options": 0,
+   "selected_option": null
+  }
+ ],
+ "speech_segments": [
+  [
+   1796309416.8004088,
+   1796309429.0697346
+  ],
+  [
+   1796309429.6803749,
+   1796309430.8702247
+  ],
+  [
+   1796309431.709706,
+   1796309437.1499326
+  ],
+  [
+   1796309445.5904796,
+   1796309449.490484
+  ],
+  [
+   1796309450.1294935,
+   1796309452.940157
+  ],
+  [
+   1796309458.8906574,
+   1796309459.6105711
+  ],
+  [
+   1796309460.359502,
+   1796309469.9003105
+  ],
+  [
+   1796309483.9801393,
+   1796309494.6203187
+  ],
+  [
+   1796309508.5302863,
+   1796309529.1002946
+  ],
+  [
+   1796309539.2900493,
+   1796309543.5697227
+  ],
+  [
+   1796309549.2896512,
+   1796309559.1202846
+  ],
+  [
+   1796309571.2497344,
+   1796309578.9196405
+  ],
+  [
+   1796309585.2604373,
+   1796309586.0801494
+  ],
+  [
+   1796309586.720389,
+   1796309610.7598495
+  ],
+  [
+   1796309622.7503088,
+   1796309626.6295424
+  ],
+  [
+   1796309634.3295906,
+   1796309635.8399255
+  ],
+  [
+   1796309636.6299112,
+   1796309644.3898742
+  ],
+  [
+   1796309650.4699426,
+   1796309651.4894822
+  ],
+  [
+   1796309652.1401014,
+   1796309662.3200688
+  ],
+  [
+   1796309675.7206552,
+   1796309676.270136
+  ]
+ ],
+ "student": [
+  {
+   "said": "I'm ready.",
+   "q": 1,
+   "t_start": 1796309443.6039824,
+   "t_end": 1796309444.397128,
+   "heard": "I'm ready.",
+   "eot_ms": 758,
+   "to_voice_ms": 1193
+  },
+  {
+   "said": "I'm ready.",
+   "q": 1,
+   "t_start": 1796309456.296806,
+   "t_end": 1796309457.8104265,
+   "heard": "I'm ready.",
+   "eot_ms": 705,
+   "to_voice_ms": 1080
+  },
+  {
+   "said": "B. There has to be an intelligible differentia, and it has to have a rational nexus to the object of the law.",
+   "q": 1,
+   "t_start": 1796309474.0077543,
+   "t_end": 1796309480.6073236,
+   "heard": "the there has to be an intelligible differentiator, and it has to have a rational nexus to the object of the law.",
+   "eot_ms": 1339,
+   "to_voice_ms": 3373
+  },
+  {
+   "said": "C, because vendors and restaurants serve the same children, so the classification has no rational nexus to hygiene.",
+   "q": 2,
+   "t_start": 1796309498.9641943,
+   "t_end": 1796309505.9266253,
+   "heard": "C because vendors and restaurants serve the same children, so the classification has no rational nexus to hygiene.",
+   "eot_ms": 1219,
+   "to_voice_ms": 2604
+  },
+  {
+   "said": "B. The data would connect treating vendors differently to preventing illness.",
+   "q": 3,
+   "t_start": 1796309531.289672,
+   "t_end": 1796309535.367803,
+   "heard": "The data would connect treating vendors differently to preventing illness.",
+   "eot_ms": 1937,
+   "to_voice_ms": 3922
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 3,
+   "t_start": 1796309545.4637325,
+   "t_end": 1796309547.181444,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 1084,
+   "to_voice_ms": 2108
+  },
+  {
+   "said": "C. Royappa said Article 14 strikes at arbitrariness, not only bad classification.",
+   "q": 4,
+   "t_start": 1796309562.689427,
+   "t_end": 1796309568.104581,
+   "heard": "See Royappus at article fourteen strikes and arbitrariness. Not only bad classification.",
+   "eot_ms": 1841,
+   "to_voice_ms": 3145
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 4,
+   "t_start": 1796309580.7662683,
+   "t_end": 1796309582.2834003,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 1742,
+   "to_voice_ms": 2977
+  },
+  {
+   "said": "A. Charging vendors five times more needs its own reason, and hygiene doesn't explain it.",
+   "q": 5,
+   "t_start": 1796309614.1611664,
+   "t_end": 1796309619.0498025,
+   "heard": "Charging vendors five times more needs its own reason, and hygiene doesn't explain it.",
+   "eot_ms": 1536,
+   "to_voice_ms": 3701
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 5,
+   "t_start": 1796309628.0601213,
+   "t_end": 1796309630.2337646,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 992,
+   "to_voice_ms": 4096
+  },
+  {
+   "said": "I'm ready.",
+   "q": 6,
+   "t_start": 1796309647.7544901,
+   "t_end": 1796309649.2144058,
+   "heard": "I'm ready.",
+   "eot_ms": 651,
+   "to_voice_ms": 1256
+  },
+  {
+   "said": "D. A manufacturer owes a duty of care to the ultimate consumer, even without a contract.",
+   "q": 6,
+   "t_start": 1796309665.0511107,
+   "t_end": 1796309671.2135518,
+   "heard": "D, a manufacturer owes a duty of care to the ultimate consumer even without a contract.",
+   "eot_ms": 1373,
+   "to_voice_ms": 4507
+  }
+ ],
+ "sync": [
+  {
+   "type": "instruction",
+   "q": null,
+   "card_to_speech_ms": 396
+  },
+  {
+   "type": "passage",
+   "q": 1,
+   "card_to_speech_ms": 409
+  },
+  {
+   "type": "question",
+   "q": 1,
+   "card_to_speech_ms": 355
+  },
+  {
+   "type": "question",
+   "q": 2,
+   "card_to_speech_ms": 486
+  },
+  {
+   "type": "question",
+   "q": 3,
+   "card_to_speech_ms": 412
+  },
+  {
+   "type": "question",
+   "q": 4,
+   "card_to_speech_ms": 330
+  },
+  {
+   "type": "question",
+   "q": 5,
+   "card_to_speech_ms": 423
+  },
+  {
+   "type": "passage",
+   "q": 6,
+   "card_to_speech_ms": 470
+  },
+  {
+   "type": "question",
+   "q": 6,
+   "card_to_speech_ms": 580
+  },
+  {
+   "type": "exam_complete",
+   "q": null,
+   "card_to_speech_ms": 377
+  }
+ ],
+ "issues": [],
+ "finished": true
+}

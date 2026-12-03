@@ -72,7 +72,7 @@ For Long/Short answers:
 CORRECT responses:
 - "You chose B. Can you explain your reasoning?" (MCQ probe)
 - "That covers the main points. Let's move on." (complete answer)
-- "You mentioned X. What about Y?" (probing for missing key_point)
+- "You mentioned X. What happens next?" (probing for a missing key point by asking about the situation, never naming the missing point)
 - "Would you like to add anything, or shall we move on?" (after max probes)
 
 INCORRECT responses (DO NOT USE):

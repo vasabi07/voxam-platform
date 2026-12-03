@@ -199,6 +199,42 @@ and fixed:
 - the exam **duration hardcoded to 40 minutes**;
 - STT turn tasks without strong references (the March GC bug pattern again).
 
+### Phase 7: The live eval and three fixes (Dec 2026)
+The scripted student could only test the first probe, so the examiner was played live: five full exams,
+Claude as the student in five personas, every model turn graded by reading, plus a real voice run per mode
+(report: `docs/topics/voice_exam_agent_eval_report.html`). Code-enforced rules held everywhere (no cap
+exceeded, 1 early advance blocked); the model's wording is the weak part (27 of 58 content probes targeted).
+Three bugs it found were fixed on 3 December:
+- **Workspace question 1 never reached the screen.** The card was only sent when the index changed, and
+  question 1 is read at index 0. Now sent when the exam has just started.
+- **Option letters out of order for the examiner and the grader.** Ingestion shuffled options that still had
+  printed labels; 1,070 of 1,121 stored MCQs were affected. Options are now relabelled by position
+  (`lib/mcq_options.py`) in the examiner's prompt and the grader's paper, and stripped at ingestion.
+- **No Flux reconnect.** A socket that died on its keepalive left the student unheard for the rest of the exam.
+  A drop (failed send, close, or 5 s with no Flux message; Flux updates every ~0.25 s) now reopens Flux on the
+  same audio stream with keyterms replayed, and the agent asks the student to repeat.
+
+Then the probes themselves. A replay harness (`evals/exam/replay.py`) re-runs every graded turn from its saved
+checkpoint, graded by Claude under a written rubric. Baseline 37% of probes targeted (leading 33%). Causes were in our
+own instructions: the "You mentioned X, what about Y?" template, a guardrail that let key points through as
+questions, two forced probes per workspace answer, stock CLAT probes that assumed facts. Five passes later: a "how to
+probe" prompt section, a hidden `[CHECK covered= missing=]` line the model writes first, code that makes the action
+match that check, a one-time rephrase for probes that name a missing key point or invent passage content. Result:
+56-75% targeted across the last three passes, leading 10-20%, move-on decisions clean. ADR 0033 (proposed); the next
+lever is a model comparison on the same replay set.
+
+Then the context (ADR 0034). The examiner now reads one base prompt with the decision rules in order, one mode part,
+the current question (options lettered by position, numbered key points, the CLAT passage text every turn), only the
+current question's messages, and an `[EXAM STATE]` line; the running summary is gone. The rubric was relaxed on one
+point at the product owner's request: a probe cued by a word from the question counts as good (the grader gives half
+credit after a cue). Replay, good probes: baseline 44%, rebuild on gpt-4.1-mini 73%, on gpt-6-luna 81%, on Cerebras
+gpt-oss 69%. A whole-passage CLAT window and a background planner (strict 0.5 s wait) did not help; the planner is
+built but off. gpt-6-luna is the default (gpt-4.1-mini retires 14 Jan 2027). The final eval ran live on a
+DigitalOcean droplet in New York, next to OpenAI, LiveKit and Deepgram: 81% good probes (34 of 42), examiner call
+median 1.12 s. It found four small bugs, fixed the same day: luna calling the advance tool on the greeting, a "let's
+move on" as the closing line, non-answers (time, go back, hint) using up probes, and the summary running inside the
+turn (+1.7-2.7 s on 4 of 105 turns) for nothing.
+
 ---
 
 ## 2. v0 vs now
@@ -323,7 +359,7 @@ first step when the local stack is up.
    latency cut) or prompt-structural (caching), not model swaps (decision 0004).
 
 ## 7. Still weak (from the October review)
-No STT reconnect if Flux drops (A3 #1); blocking Supabase calls in the
+Flux drops are now reopened (Dec 2026; the answer said into the dead socket is lost); blocking Supabase calls in the
 voice loop (A2 #1); garble detection that almost never fires (A1 #2);
 `expected_time` units (A1 #1); the 930-line closure-based session awaiting
 the `ExamVoiceSession` refactor (D3); the Apr 20 harness regression above.

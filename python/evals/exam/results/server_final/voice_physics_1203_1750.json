@@ -1,0 +1,262 @@
+{
+ "paper": "physics",
+ "exam_type": "general",
+ "questions": 4,
+ "room": "evalvoice-8fb07d5f",
+ "thread_id": "evalvoice_9e98a6146a",
+ "t_join": 1796320242.4902039,
+ "data": [
+  {
+   "t": 1796320243.8133578,
+   "type": "instruction",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Welcome. This exam has four questions and 30 minutes. I\u2019ll read each question clearly; say \u201cnext\u201d when ready to continue",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796320264.5623446,
+   "type": "question",
+   "question_number": 1,
+   "passage_id": null,
+   "text": "What is the equation that expresses Ohm's law relating voltage $V$, current $I$, and resistance $R$?",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796320264.5664482,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Question 1: What is the equation that expresses Ohm's law relating voltage $V$, current $I$, and resistance $R$? Take a ",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796320283.043227,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "What does the formula tell you about how voltage changes with current when resistance stays the same?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796320298.9915917,
+   "type": "question",
+   "question_number": 2,
+   "passage_id": null,
+   "text": "Explain why a conductor with no applied electric field does not exhibit a net electric current.",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796320324.4383254,
+   "type": "question",
+   "question_number": 3,
+   "passage_id": null,
+   "text": "Calculate the steady current $I$ flowing through the external resistor when a cell with emf $\\varepsilon = 12\\,\\text{V}$",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796320358.416584,
+   "type": "question",
+   "question_number": 4,
+   "passage_id": null,
+   "text": "Analyze the relationship between thermal motion and drift motion of electrons in a metal when an electric field is appli",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796320389.568844,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "How do the random motions affect the average motion, and how does that relate to the current?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796320395.0108385,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "What determines how much current results from a given drift motion?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796320407.6822274,
+   "type": "exam_complete",
+   "question_number": null,
+   "passage_id": null,
+   "text": "All questions completed.",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796320407.6828103,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "And that's the last question. Well done.",
+   "options": 0,
+   "selected_option": null
+  }
+ ],
+ "speech_segments": [
+  [
+   1796320244.09558,
+   1796320244.6655731
+  ],
+  [
+   1796320245.3245118,
+   1796320256.3854082
+  ],
+  [
+   1796320264.8851163,
+   1796320265.7256346
+  ],
+  [
+   1796320266.3646705,
+   1796320275.854634
+  ],
+  [
+   1796320283.6749086,
+   1796320288.695757
+  ],
+  [
+   1796320299.2459927,
+   1796320300.9259439
+  ],
+  [
+   1796320301.6856592,
+   1796320310.766304
+  ],
+  [
+   1796320324.7551947,
+   1796320346.2347422
+  ],
+  [
+   1796320358.756545,
+   1796320361.4449847
+  ],
+  [
+   1796320362.0663688,
+   1796320374.085518
+  ],
+  [
+   1796320389.904856,
+   1796320389.9448752
+  ],
+  [
+   1796320395.20603,
+   1796320398.665526
+  ],
+  [
+   1796320407.944535,
+   1796320410.5847423
+  ]
+ ],
+ "student": [
+  {
+   "said": "I'm ready.",
+   "q": 1,
+   "t_start": 1796320262.9265206,
+   "t_end": 1796320263.8834844,
+   "heard": "I'm ready.",
+   "eot_ms": 636,
+   "to_voice_ms": 1002
+  },
+  {
+   "said": "The one that says V equals I times R.",
+   "q": 1,
+   "t_start": 1796320278.2791638,
+   "t_end": 1796320281.0406666,
+   "heard": "The one that says v equals i times r.",
+   "eot_ms": 996,
+   "to_voice_ms": 2634
+  },
+  {
+   "said": "Because voltage is proportional to current, and resistance is the constant.",
+   "q": 1,
+   "t_start": 1796320291.8696904,
+   "t_end": 1796320296.2756834,
+   "heard": "Because voltage is proportional to current and resistance is the constant.",
+   "eot_ms": 1682,
+   "to_voice_ms": 2970
+  },
+  {
+   "said": "The electrons move randomly because of heat, so their motions cancel out and there's no net flow.",
+   "q": 2,
+   "t_start": 1796320314.4930348,
+   "t_end": 1796320320.255265,
+   "heard": "The electrons move randomly because of heat, so their motions cancel out and there's no net flow.",
+   "eot_ms": 901,
+   "to_voice_ms": 4500
+  },
+  {
+   "said": "Two amps. The current is the emf over the total resistance, twelve over six.",
+   "q": 3,
+   "t_start": 1796320350.0744839,
+   "t_end": 1796320355.9174674,
+   "heard": "Two amps. The current is the m f over the total resistance, twelve over six.",
+   "eot_ms": 1079,
+   "to_voice_ms": 2839
+  },
+  {
+   "said": "The electrons move randomly at high speed from heat, and the field adds a small drift opposite to it. The random part cancels out, so the current comes from the drift.",
+   "q": 4,
+   "t_start": 1796320379.8140526,
+   "t_end": 1796320389.9471698,
+   "heard": "The electrons move randomly at high speed from heat, and the field adds a small drift opposite to it.",
+   "eot_ms": -3108,
+   "to_voice_ms": 5259
+  },
+  {
+   "said": "The drift speed is much smaller than the thermal speed.",
+   "q": 4,
+   "t_start": 1796320400.4072845,
+   "t_end": 1796320403.3591812,
+   "heard": "The drift speed is much smaller than the thermal speed.",
+   "eot_ms": 1478,
+   "to_voice_ms": 4585
+  }
+ ],
+ "sync": [
+  {
+   "type": "instruction",
+   "q": null,
+   "card_to_speech_ms": 282
+  },
+  {
+   "type": "question",
+   "q": 1,
+   "card_to_speech_ms": 323
+  },
+  {
+   "type": "question",
+   "q": 2,
+   "card_to_speech_ms": 254
+  },
+  {
+   "type": "question",
+   "q": 3,
+   "card_to_speech_ms": 317
+  },
+  {
+   "type": "question",
+   "q": 4,
+   "card_to_speech_ms": 340
+  },
+  {
+   "type": "exam_complete",
+   "q": null,
+   "card_to_speech_ms": 262
+  }
+ ],
+ "issues": [],
+ "finished": true
+}

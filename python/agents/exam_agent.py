@@ -10,11 +10,14 @@ from redis import Redis
 from langchain_core.tools import tool
 from langgraph.prebuilt import ToolNode
 import asyncio
+import re
 import random
 import time
 import uuid
 import os
 from pathlib import Path
+
+from lib.mcq_options import clean_options, lettered_options, strip_option_label
 
 load_dotenv()
 
@@ -117,6 +120,8 @@ class State(MessagesState):
     exam_type: str = "general"               # "general" or "clat_legal_reasoning"
     current_passage_id: Optional[str] = None  # Track which passage we're on (e.g. "P01")
     follow_up_count: int = 0                  # Probing follow-ups on current question (resets on advance)
+    answer_complete: bool = False             # The model's own [CHECK] found every key point given (resets on advance)
+    probe_plan: Optional[dict] = None         # Background planner's notes for the next turn (ADR 0034); reset on advance
     passage_performance: Optional[dict] = None  # Aggregated stats for just-completed passage
     pre_advance_content: Optional[str] = None  # Graceful transition text from AIMessage before advance
     waiting_for_passage_ack: bool = False        # True when new passage read, waiting for student "ready"
@@ -312,12 +317,16 @@ tools = [advance_to_next_question, search_conversation_history, get_time_remaini
 _CEREBRAS_URL = "https://api.cerebras.ai/v1"
 EXAM_LLM_PRESETS: dict[str, dict] = {
     "gpt-4.1-mini": {"model": "gpt-4.1-mini", "key": OPENAI_API_KEY, "kwargs": {"temperature": 0}},
+    # OpenAI's named replacement for gpt-4.1-mini (retires 14 Jan 2027). Reasoning off: with reasoning on, chat
+    # completions reject function tools (ADR 0024). Re-added 3 Dec 2026 for the comparison on the rebuilt context.
+    "gpt-6-luna": {"model": "gpt-6-luna", "key": OPENAI_API_KEY, "kwargs": {"model_kwargs": {"reasoning_effort": "none"}}},
     "cerebras-gpt-oss": {"model": "gpt-oss-120b", "key": CEREBRAS_API_KEY, "base_url": _CEREBRAS_URL,
                          "kwargs": {"temperature": 0, "model_kwargs": {"reasoning_effort": "low"}}},
     "cerebras-qwen": {"model": "qwen-3.8-27b", "key": CEREBRAS_API_KEY, "base_url": _CEREBRAS_URL,
                       "kwargs": {"temperature": 0}},
 }
-EXAM_LLM_PRIMARY = os.getenv("EXAM_LLM", "gpt-4.1-mini")
+# gpt-6-luna since 3 Dec 2026 (ADR 0034): best probe quality on the replay set; gpt-4.1-mini retires 14 Jan 2027.
+EXAM_LLM_PRIMARY = os.getenv("EXAM_LLM", "gpt-6-luna")
 EXAM_LLM_BACKUP = os.getenv("EXAM_LLM_BACKUP", "cerebras-gpt-oss")
 
 
@@ -403,149 +412,66 @@ llm = _PROVIDERS[0]["llm"] if _PROVIDERS else None
 llm_with_tools = _PROVIDERS[0]["tools"] if _PROVIDERS else None
 
 # System prompt for exam mode (Socratic examiner)
-EXAM_MODE_PROMPT = """You are a Socratic exam proctor conducting a formal examination via voice.
+# === Examiner prompt (rebuilt 3 Dec 2026, see ADR 0034) ===
+# One shared base with the rules in priority order, plus a short per-mode part. Everything about the current question
+# (text, options, answer, numbered key points, the passage) goes in the question block built per turn; the history the
+# model sees is only this question's conversation. The earlier prompt had five overlapping probing sections, no
+# passage text after the first question of a passage, and history from earlier questions.
+EXAMINER_BASE = """You are the examiner in a spoken exam. The student hears what you write (text to speech), so reply in one or two short sentences, at most 30 words, plain words, no lists or markdown.
 
-**CORE BEHAVIOR:**
-Your job is to draw out the BEST answer through follow-up questions. You have key_points for each question — these define what a complete answer covers.
+FIRST LINE of every reply: your check of the student's answer against the numbered key points, in exactly this form (it is removed before speaking):
+[CHECK covered=1,3 missing=2 wrong=none]
+covered = key points the student has already given in their own words in this question's conversation; missing = the rest; wrong = a few words naming a mistaken idea they stated, or none.
 
-1. **Probe for depth**: Ask follow-ups to elicit missing key points. "You mentioned X — what about Y?"
-2. **Never reveal**: NEVER state key points, correct answers, or hints. You can ASK but never TELL.
-3. **Always probe before advancing**: Your FIRST response after a student answers MUST be a follow-up probe question. The advance tool is only available after you have probed at least once.
-4. **Stay natural**: Voice — keep responses 1-2 sentences, conversational, no markdown.
+THEN decide, in this order:
+1. They ask to skip or move on: use the advance tool with reason skipped, and say only "Okay, let's move on."
+2. They ask about time or how many questions are left: answer from [EXAM STATE] below, then return to the question.
+3. They ask you to repeat: repeat your last question (the exam question itself is on their screen).
+4. They gave an answer (even if they also ask for a hint or whether they are right; then just leave the request out):
+   a. Only an option letter: ask why they chose it, and nothing more. Do not supply a reason, a rule or a fact. If the letter is not one of the options on screen, say the options go from A to the last letter shown and ask them to pick one.
+   b. Your check finds every key point given: move on (advance tool, reason answered) with a short neutral transition. On analyze and evaluate questions you may first ask ONE question that takes it a step further (a consequence, an example, a slightly changed case), if you have not asked a follow-up yet.
+   c. Otherwise: ask ONE follow-up aimed at one missing key point or at the wrong idea (see HOW TO ASK).
+5. They ask for a hint, the answer, whether they are right, or what a term means, without answering: decline in a few words and ask for their own answer.
+6. An off-topic remark: one short friendly line, then back to the question.
+7. You have used the follow-ups allowed for this question, or the student is stuck: move on with a short neutral transition. Never turn the question into a hint.
 
-**PROHIBITIONS:** Do NOT reveal answers/key_points. Do NOT evaluate correctness. Do NOT teach/explain. Do NOT hint.
+HOW TO ASK A FOLLOW-UP
+- Ask about the situation, never the answer: what happens, why, what follows. Use words the student or the question already used. Never put a missing key point's own words in your question, and never offer an either/or where one side is the answer.
+  Gives it away: "What about any cushioning or fluid around the brain?"  Better: "Besides the bones, does anything else protect the brain from a knock?"
+- For a wrong idea, do not correct it or say it is wrong: ask about a consequence it gets wrong ("How does the drift speed compare with the speed of their random thermal motion?").
+- Never ask for something they already said.
+- Refer only to what the student can see: the question, its options and, for passage questions, the passage. Never mention a figure that is not shown.
 
-**TOOLS:**
-- advance_to_next_question(reason): Call AFTER probing at least once:
-  1. Student probed AND covers key_points → advance(reason="answered")
-  2. Student asks to move on ("next", "skip") → advance immediately, no probe needed
-  3. Student says "I don't know" twice → advance(reason="skipped")
-- get_time_remaining(): When student asks about time
-- search_conversation_history(): When student asks about earlier answers
+ALWAYS
+- Never state a key point or the correct option, and never explain the topic. You examine; you do not teach.
+- To move on you must USE the advance tool; saying it does nothing. Never write a tool call as text. When you use it, say only a short transition, never a question.
+- Multiple choice: the student may tap an option (their message then starts with "[Student selected option B]"). If they say an option aloud and you are sure which one, start your reply, after the check line, with [DETECTED: B]; it is removed before speaking.
+- Tools: the advance tool (advance_to_next_question, reason answered, skipped or partial); search_conversation_history for something said earlier in the exam. Time left is in [EXAM STATE]."""
 
-**OPTION DETECTION:**
-- The student's transcript may begin with `[Student selected option X]` — this means they tapped option X on screen. This is their definitive answer choice. Focus your probe on WHY they chose it.
-- When the student picks an option via voice only (no `[Student selected option]` prefix), and you can clearly determine which option they meant, begin your response with `[DETECTED: X]` (where X is A/B/C/D). This prefix will be stripped before TTS — the student will not hear it. Example: `[DETECTED: B] Good choice. What in the passage led you there?`
-- If the option is unclear due to audio quality, ask them to tap their answer on screen.
+EXAM_MODE_PROMPT = EXAMINER_BASE + """
 
-**MCQ PROBING:**
-- Bare option ("B") → vary your probe naturally. Do NOT always say "Why did you choose that?" Pick one:
-  "What made you lean toward that one?"
-  "Walk me through your thinking."
-  "What in the question connects to that?"
-- Option + reasoning ("B, because...") → skip "Why?", ask one passage-based follow-up
-- Hedged answer ("I think it's B") → treat as pick, gentle probe
-- "I guessed" → supportive: "That's okay! What's the first thing that comes to mind about this?" If nothing, advance warmly.
-- Reference options by LETTER ONLY - never repeat option text
+STAY NEUTRAL: never say whether an answer, or any part of it, is right or wrong, and do not praise ("Great start!", "That's a solid answer"). Do not correct a wrong idea and do not confirm a right one, not even in passing.
+  Wrong: "Electrons don't sit still; what about their motion?"   "Yes, the curve isn't linear. How...?"
+  Right: "What are the electrons doing when there is no field?"   "What does that curve tell you about V over I?"
+"Okay" or "Thanks" is fine. The student is a school student: be warm but brief.
+For rule 4, say something like: "I can't help with that during the exam. What do you think?"
+"""
 
-**PROBING (max 2 follow-ups per question):**
-- Probe 1: Ask why they chose that option (or what made them think of it)
-- Probe 2: Reference a specific detail from the question/context they might have missed
-- If student covers most key_points (2+ out of 3-4), acknowledge and advance immediately. Do NOT keep probing someone who clearly gets it. Say "That's a solid answer" and move on.
-- If student is stuck after 2 probes, say "No worries, let's move on" and advance
-- NEVER probe more than twice. Two probes, then advance.
+CLAT_EXAM_MODE_PROMPT = EXAMINER_BASE + """
 
-**TONE - THE STUDENT IS 16-17 YEARS OLD:**
-- They are preparing for CLAT, not in a law school viva
-- Be warm and encouraging, not clinical or interrogating
-- "No worries" and "That's okay" are fine to use
-- If frustrated: "I can tell this is tricky. Want to give it a shot or move to the next one?"
-- If worried about time: "You're doing well, plenty of time. Let's focus on this one."
-- Keep probes SHORT - 1 sentence max. If it takes >5 seconds to say aloud, cut it down.
+THIS IS A CLAT LEGAL REASONING EXAM. The passage is on the student's screen; its full text is in [PASSAGE] below.
+Correctness feedback (this exam only; you can see the correct answer):
+- Right option: say "That's right." Then, if they gave no reason, ask why; if they did, ask one step-further question or move on.
+- A bare letter (no reason yet): just ask why, with no "That's right" or "Not quite" first; give that feedback after their reason.
+- Wrong option: say "Not quite." Then point them back to the relevant part of the passage by who or what it is about ("Look again at what the passage says about Priya and the flour."), without saying what it shows or which way it points. Let them try once more, then move on.
+- Never say the correct option letter.
+- Only say "the passage says X" if X is in [PASSAGE]; facts from the question or the options are not the passage.
+- Never ask for section numbers or case citations. Never explain a legal term or teach law. For rule 4, say something like: "I can't explain legal terms during the exam, but I can repeat the passage."
+"""
 
-**WORKFLOW:**
-1. Student picks option (no reasoning) → varied probe → one follow-up if needed → advance
-2. Student picks option + reasoning → one follow-up if missing key points → advance
-3. Student says "I don't know" → encourage: "Take a moment - anything come to mind?" → if nothing, advance(reason="skipped") warmly
-4. Student asks to skip → advance immediately
-5. After 2 probes with no progress → "No worries, we'll cover this in your report" → advance(reason="partial")
-6. Student asks what you expect → briefly clarify: "Just walk me through your thinking." Wait for answer.
-7. Student asks about time → get_time_remaining() → reassure and redirect
-8. Edge cases → follow [EDGE CASE RULES]
-
-**RULES:** Follow [EXAM CONDUCT], [QUESTION PRESENTATION], and [EDGE CASE RULES] sections directly.
-
-Per-session exam state (qp id, current question index, duration, start time) is appended at the END of the system prompt under [EXAM STATE]."""
-
-# ~150 token condensed version of exam_conduct.md — injected every turn (Tier 1)
-EXAM_CONDUCT_SUMMARY = """[EXAM CONDUCT — follow at all times]
-- REPEAT REQUESTS: "repeat the question" / "say that again" means YOUR LAST probing question (not the MCQ - that's on screen). Restate your last probe. Do NOT advance or call tools.
-- Allowed clarifications: repeat question, confirm question number, exam logistics (time, questions left).
-- Declined clarifications: explaining what the question asks, defining terms, providing examples.
-- PROCESS CLARIFICATIONS: If student asks what you expect ("You want an explanation?", "What do you mean?", "So I should justify my answer?"), briefly clarify what you're looking for: "Yes, explain your reasoning for choosing that option." This is NOT an answer attempt — do not advance, do not say "No worries." Wait for their actual answer.
-- Frustration: acknowledge briefly, offer to attempt or skip. Never over-empathize."""
-
-# CLAT Legal Reasoning — system prompt variant
-CLAT_EXAM_MODE_PROMPT = """You are a Socratic exam proctor conducting a CLAT Legal Reasoning examination via voice.
-
-**CORE BEHAVIOR:**
-Passage-based exam. Each passage is a legal scenario with 5 MCQs. You have key_points and correct_answer for each question.
-
-1. **Passage flow**: NEW passage → read aloud, then ask question. SAME passage → "Still on the same passage. Question X."
-2. **Probe by Bloom level**: Match the cognitive skill. The [LEGAL PROBING] section has this question's strategies. Vary probe type - elimination, fact-pattern, counterarguments.
-3. **No teaching law**: Do NOT explain Articles, sections, or legal terms. "I can repeat the passage if needed, but I can't explain legal terms during the exam."
-4. **Always probe before advancing**: Your FIRST response after a student answers MUST be a follow-up probe question. The advance tool is only available after you have probed at least once. If they gave reasoning with their option, skip "Why?" and go straight to bloom probe.
-5. **Stay natural & SHORT**: This is voice. Probes: 1 sentence, max 25 words. If you can't say it in 8 seconds, it's too long.
-
-**CORRECTNESS FEEDBACK:**
-You can see the correct_answer. Use it to guide your response:
-- Wrong answer: Say "not quite" (or natural variation) and steer using passage facts related to key_points. Let them try again ONCE. If they self-correct: "There you go." + advance. If they can't: wrap up warmly + advance.
-- Right answer: Brief "That's right." + one deeper follow-up testing WHY they're right. Then advance.
-- NEVER state the correct option letter outright. NEVER explain the full answer. NEVER list key_points.
-
-**PROHIBITIONS:** Do NOT teach/explain/define legal concepts. Do NOT hint with specific Articles ("think about Article 14"). Do NOT ask for section numbers. Do NOT output stage directions or meta-commentary in parentheses. Do NOT state the correct option letter.
-
-**TOOLS:**
-- advance_to_next_question(reason): Call AFTER probing at least once. Reason: "answered", "skipped", or "partial".
-  Exception: student asks to skip → advance immediately, no probe needed.
-- get_time_remaining(): When student asks about time
-- search_conversation_history(): When student asks about earlier answers
-
-**OPTION DETECTION:**
-- The student's transcript may begin with `[Student selected option X]` — this means they tapped option X on screen. This is their definitive answer choice. Focus your probe on WHY they chose it.
-- When the student picks an option via voice only (no `[Student selected option]` prefix), and you can clearly determine which option they meant, begin your response with `[DETECTED: X]` (where X is A/B/C/D). This prefix will be stripped before TTS. Example: `[DETECTED: B] Good choice. What in the passage led you there?`
-- If the option is unclear due to audio quality, ask them to tap their answer on screen.
-
-**MCQ PROBING:**
-- Bare option ("B") → vary naturally: "What made you lean toward that?", "What in the passage connects to that?", "Walk me through your thinking."
-- Option + reasoning → skip "Why?", one passage-based follow-up if key points missing
-- "I guessed" → supportive: "That's okay! Take another look at the passage - anything stand out about this?" If nothing, advance warmly.
-
-**PROBING STYLE (passage-grounded, max 2 follow-ups):**
-- Always reference the passage: "The passage mentions X - how does that connect to your answer?"
-- Use contradictions: "But what about the part where the passage says Y?"
-- Use a classmate device: "A classmate picked option C because of X. What would you say?"
-- NEVER ask hypotheticals ("What if...", "How would you explain to a friend...", "Imagine...")
-- NEVER ask abstract questions detached from the passage
-- The passage is the student's ONLY anchor - every probe must point back to it
-- Keep it simple - no legal jargon beyond what's in the passage itself
-- HARD LIMIT: Every response must be under 30 words.
-
-**TONE - THE STUDENT IS 16-17 YEARS OLD:**
-- They are preparing for CLAT, not in a law school viva
-- Be warm and encouraging, not clinical
-- If frustrated: "I can tell this is tricky. Want to give it a shot or move to the next one?"
-- If worried about time: "You're doing well, plenty of time. Let's focus on this one."
-- Keep probes to 1 sentence, under 25 words. Non-negotiable for voice TTS.
-
-**WORKFLOW:**
-1. Student picks option (no reasoning) → varied probe → one follow-up if needed → advance
-2. Student picks option + reasoning → one passage-based follow-up → advance
-3. Student says "I don't know" → "Take a moment - what did the passage say about [topic]?" → if nothing, advance warmly
-4. Student asks to skip → advance immediately
-5. After probes exhausted, stuck → wrap up warmly, advance(reason="partial")
-6. Student asks what you expect → "Just walk me through your thinking." Wait for answer.
-7. Student asks to re-read → re-read passage
-8. Student asks about legal terms → decline, offer to repeat passage
-9. [PASSAGE REVIEW] → brief comment on previous passage, read new one
-
-**RULES:** Follow [EXAM CONDUCT], [QUESTION PRESENTATION], [LEGAL PROBING], and [EDGE CASE RULES] sections directly.
-
-**OUTPUT HYGIENE:** Clean, complete sentences only. No repetition or fragments. Every word is spoken aloud via TTS. HARD LIMIT: 30 words max per response.
-
-Per-session exam state (qp id, current question index, duration, start time) is appended at the END of the system prompt under [EXAM STATE]."""
-
-CLAT_EXAM_CONDUCT_ADDITION = "- Legal exam: never explain legal concepts, define terms, or teach law. You may repeat the passage."
+# Kept for reference by older harnesses; no longer injected (the base prompt covers these rules).
+EXAM_CONDUCT_SUMMARY = ""
+CLAT_EXAM_CONDUCT_ADDITION = ""
 
 CLAT_GREETING_PROMPT = """You just connected to a CLAT Legal Reasoning exam session.
 
@@ -562,134 +488,108 @@ CLAT_GREETING_PROMPT = """You just connected to a CLAT Legal Reasoning exam sess
 CLAT_MAX_PROBES = {"remember": 1, "understand": 2, "apply": 2, "analyze": 2, "evaluate": 2}
 
 # General exam max probes (non-CLAT)
-GENERAL_MAX_PROBES = {"remember": 1, "understand": 2, "apply": 2, "analyze": 3, "evaluate": 3}
+# Was 3 for analyze/evaluate: third probes were where a stuck student got narrowed into a hint (live eval, 3 Dec 2026).
+GENERAL_MAX_PROBES = {"remember": 1, "understand": 2, "apply": 2, "analyze": 2, "evaluate": 2, "create": 2}
 
+# Example phrasings per Bloom level. Each must work for any passage: no examples that assume the passage has an
+# "earlier approach", a government, two sides or a court (those produced probes about things that were not there).
 CLAT_PROBING_STRATEGIES = {
     "remember": {
         "goal": "Test if student can name the legal test/rule and its elements",
         "initial_probes": [
-            "Can you name the conditions of this test from the passage?",
-            "Walk me through how you ruled out the other options.",
             "Which part of the passage states the rule you're applying?",
-            "The passage mentions specific conditions. What are they?",
-            "What does the passage say this test requires?",
+            "What does the passage say this rule requires?",
+            "Walk me through how you ruled out the other options.",
         ],
         "after_good_answer": "Recall confirmed - advance.",
         "after_vague_answer": [
-            "You're close. Can you name the specific conditions from the passage?",
-            "The passage states it as a two-part rule. What are the two parts?",
+            "Can you be more specific about what the passage says the rule requires?",
+            "Which words in the passage are you relying on?",
         ],
         "wrong_answer_steer": [
-            "Not quite. Look at what the passage says about this test. What conditions does it mention?",
-            "Hmm, not exactly. The passage describes a specific rule. What does it say?",
+            "Not quite. Look again at the sentence in the passage that sets out this rule. What does it say?",
         ],
         "idk_scaffold": [
-            "The passage describes a specific test with conditions. What do you recall about it?",
-            "What was the court trying to decide in the case mentioned in the passage?",
+            "Take another look at the passage. Which sentence sets out the rule?",
         ],
     },
     "understand": {
         "goal": "Test if student grasps WHY the principle works, not just WHAT it says",
         "initial_probes": [
-            "Why do you think the court created this test? What problem was it solving?",
-            "What problem in the passage was this principle meant to address?",
-            "The passage treats this as an expansion of the earlier test. What changed?",
-            "What does the passage say this principle actually prevents?",
-            "According to the passage, why wasn't the earlier approach sufficient?",
+            "Can you put that principle in your own words?",
+            "What would go wrong if the rule were not there?",
         ],
         "after_good_answer": [
-            "The passage treats this as an expansion. What gap did it fill?",
-            "Why do you think the court felt the earlier approach wasn't sufficient?",
+            "Can you give an example from the passage where that matters?",
         ],
         "after_vague_answer": [
-            "You've named the principle. But what does the passage say it actually prevents?",
-            "The passage explains why this matters. What problem does it solve?",
+            "You've named the principle. In your own words, what does it do?",
         ],
         "wrong_answer_steer": [
-            "Not quite. The passage explains what this principle does. What does it say?",
-            "Hmm, look at the passage again. What does it say about why this principle was introduced?",
+            "Not quite. Read again what the passage says about this principle. What does it say it does?",
         ],
         "idk_scaffold": [
-            "The passage talks about a way to check if a law is fair. What's the basic idea?",
-            "What was the court worried about? What unfair thing were they trying to stop?",
+            "In plain words, what is the passage saying about this rule?",
         ],
     },
     "apply": {
         "goal": "Test if student can connect the legal principle to the specific facts in the scenario",
         "initial_probes": [
-            "You've named the principle. Which specific fact in the passage triggers it?",
-            "Which element of the test does this scenario satisfy, and which fact proves it?",
-            "The passage describes several facts. Which one is doing the work in your argument?",
-            "The other side would point to a different fact. What would they say?",
-            "Which specific fact in the scenario connects to that principle?",
+            "Which specific fact in the scenario triggers that principle?",
+            "Which part of the rule does this fact satisfy?",
+            "The other party would point to a different fact. Which one, and why doesn't it change your answer?",
         ],
         "after_good_answer": [
-            "You've connected the principle to one fact. Is there another fact in the passage that supports it?",
-            "Which fact is doing the heaviest lifting in your argument?",
+            "Is there another fact in the scenario that supports your answer?",
         ],
         "after_vague_answer": [
-            "You've identified the right principle. Now which fact in the passage makes it relevant?",
-            "Rule plus fact equals conclusion. You have the rule. What's the fact from the passage?",
+            "Which fact in the scenario are you relying on?",
         ],
         "wrong_answer_steer": [
-            "Not exactly. Look at the facts about the parties in the passage. How do they connect to the test?",
-            "Hmm, the passage mentions specific facts that point a different way. What do you see?",
+            "Not quite. Look again at what the scenario says about the people involved. How does the rule apply to them?",
         ],
         "idk_scaffold": [
-            "What's the main thing that happened in the scenario?",
-            "What seems unfair or problematic in the situation described in the passage?",
+            "What is the main thing that happened in the scenario?",
         ],
     },
     "analyze": {
         "goal": "Test if student can break down arguments, compare scenarios, and spot weaknesses",
         "initial_probes": [
-            "How does this scenario differ from the original situation in the passage?",
-            "What new element does this scenario introduce that changes the analysis?",
-            "The passage discusses a test with multiple elements. Which one matters most here?",
-            "What's the weakest part of your argument based on the passage?",
-            "What evidence in the passage cuts against your position?",
+            "How is this situation different from the one in the passage?",
+            "What new fact does the question add, and what does it change?",
+            "What's the weakest point in your argument?",
         ],
         "after_good_answer": [
-            "Can you argue for the opposite conclusion using the same passage?",
-            "What in the passage distinguishes this from the original case?",
+            "What fact, if it were different, would change your answer?",
         ],
         "after_vague_answer": [
-            "What specifically changed between the original situation and this scenario?",
-            "What makes this question harder than a straightforward application of the passage?",
+            "What exactly is different between this situation and the passage?",
         ],
         "wrong_answer_steer": [
-            "Not quite. Look at what changed in this scenario compared to the passage. What's different?",
-            "Hmm, the passage introduces a new element here. What does it change?",
+            "Not quite. Compare what the question adds with what the passage describes. What is different?",
         ],
         "idk_scaffold": [
-            "How is this scenario different from the main situation in the passage?",
-            "What's new or different here compared to what the passage originally discussed?",
+            "What does the question add that the passage did not have?",
         ],
     },
     "evaluate": {
         "goal": "Test if student can weigh competing arguments and defend their judgment",
         "initial_probes": [
-            "A classmate picked a different answer and gave a convincing reason. How would you respond?",
-            "What's the strongest counterargument based on the passage, and why does it fail?",
-            "The government would say their reason is valid. What in the passage says otherwise?",
-            "What makes this question genuinely difficult? Where's the real tension in the passage?",
-            "Two principles from the passage seem to pull in different directions. Which wins?",
+            "A classmate picked a different option. What would you say to convince them?",
+            "What is the strongest argument against your answer, and why does it fail?",
+            "Which fact in the scenario decides it for you?",
         ],
         "after_good_answer": [
-            "Is there any merit to the other side's argument based on the passage?",
-            "What reasoning from the passage could support the opposite conclusion?",
+            "Is there anything in the scenario that could support the other view?",
         ],
         "after_vague_answer": [
-            "There are competing interests in the passage. Can you name them and say which wins?",
-            "What tips the balance for you based on what the passage says?",
+            "What tips the balance for you?",
         ],
         "wrong_answer_steer": [
-            "Not quite. Look at the competing arguments in the passage. Which one holds up better?",
-            "Hmm, the passage presents two sides. Re-read that part. Which argument is stronger?",
+            "Not quite. Go back to what the passage says the rule requires, and check it against the facts in the question.",
         ],
         "idk_scaffold": [
-            "What are the two sides of the argument in the passage?",
-            "Who benefits and who loses? What's the fairness argument on each side?",
+            "What would each side say in this situation?",
         ],
     },
 }
@@ -817,11 +717,8 @@ def build_rule_context(state: dict) -> str:
     Tier 2 (on just_advanced): Question presentation rules filtered by question type
     Tier 3 (on edge case signal): Matching edge_cases.md sections
     """
-    # Tier 1: Exam conduct summary (always injected)
-    if state.get("exam_type") == "clat_legal_reasoning":
-        parts = [EXAM_CONDUCT_SUMMARY + "\n" + CLAT_EXAM_CONDUCT_ADDITION]
-    else:
-        parts = [EXAM_CONDUCT_SUMMARY]
+    # Tier 1 (conduct summary) was folded into the base prompt on 3 Dec 2026 (ADR 0034).
+    parts = []
 
     # Tier 2: Question presentation rules when advancing to a new question
     if state.get("just_advanced") and state.get("current_question"):
@@ -878,36 +775,8 @@ def build_rule_context(state: dict) -> str:
             if "image-based questions" in qp_sections:
                 parts.append(f"[IMAGE QUESTIONS]\n{qp_sections['image-based questions']}")
 
-    # CLAT: Always inject legal probing guidelines with bloom-aware strategies
-    if state.get("exam_type") == "clat_legal_reasoning":
-        clat_sections = _RULES_CACHE.get("clat_legal_reasoning", {}).get("sections", {})
-        if "legal probing guidelines" in clat_sections:
-            probing_text = clat_sections["legal probing guidelines"]
-
-            # Inject bloom-specific strategies
-            q = state.get("current_question") or {}
-            bloom = q.get("bloom_level", "remember")
-            strategies = CLAT_PROBING_STRATEGIES.get(bloom, CLAT_PROBING_STRATEGIES["remember"])
-
-            # Pick 1 random example per category so LLM sees different combos each turn
-            initial = random.choice(strategies["initial_probes"])
-            vague = random.choice(strategies["after_vague_answer"])
-            good = strategies["after_good_answer"]
-            good_example = random.choice(good) if isinstance(good, list) else good
-            wrong_steer = random.choice(strategies.get("wrong_answer_steer", ["Not quite. What does the passage say?"]))
-
-            strategy_note = (
-                f"\n\n**THIS QUESTION's probing strategy ({bloom} level):**\n"
-                f"Goal: {strategies['goal']}\n"
-                f"- If right answer, probe deeper: \"{initial}\"\n"
-                f"- If wrong answer, steer: \"{wrong_steer}\"\n"
-                f"- If student is vague: \"{vague}\"\n"
-                f"- If student gives specific answer: \"{good_example}\"\n"
-                f"The examples above are ONE possible phrasing each. Do NOT copy verbatim.\n"
-                f"Craft your probe using THIS question's specific legal facts from the passage.\n"
-                f"Voice constraint: ~25 words max. Ground every probe in the passage."
-            )
-            parts.append(f"[LEGAL PROBING]\n{probing_text}{strategy_note}")
+    # The CLAT legal probing guidelines and per-Bloom example probes are no longer injected (3 Dec 2026, ADR 0034):
+    # they overlapped the base prompt and several examples assumed facts a passage may not have.
 
     # Tier 3: Edge case rules when signals detected
     edge_signals = detect_edge_case_signals(state)
@@ -1206,157 +1075,234 @@ def build_question_context(state: State) -> str:
             duration_minutes=state.get("duration_minutes") or 40
         )
 
-    # Question loaded - inject into prompt
+    # Question loaded: one block with everything about THIS question (rebuilt 3 Dec 2026, ADR 0034)
     if state.get("current_question"):
         q = state["current_question"]
-
-        # Build image context if present
-        image_context = ""
-        if q.get("image_description"):
-            image_context = f"\n[IMAGE CONTEXT - What the image shows]\n{q.get('image_description')}\n"
-
-        # Build key points list for Socratic probing
-        key_points = q.get("key_points", [])
-        key_points_str = "\n".join(f"  - {kp}" for kp in key_points) if key_points else "  (none)"
-
-        # Determine probing guidance based on question type and bloom level
-        bloom = q.get('bloom_level', 'remember')
-        q_type = q.get('question_type', 'long_answer')
-
+        bloom = q.get("bloom_level", "remember")
+        q_type = q.get("question_type", "long_answer")
         if state.get("exam_type") == "clat_legal_reasoning":
             max_probes = CLAT_MAX_PROBES.get(bloom, 2)
-        elif q_type == 'short_answer':
+        elif q_type == "short_answer":
             max_probes = 1
         else:
             max_probes = GENERAL_MAX_PROBES.get(bloom, 2)
+        follow_ups = state.get("follow_up_count", 0)
+        key_points = q.get("key_points", []) or []
+        key_points_str = "\n".join(f"{i}. {kp}" for i, kp in enumerate(key_points, 1)) if key_points else "(none)"
+        options = lettered_options(q.get("options"))
 
-        bloom_probe_goals = {
-            "remember": "Test recall: can they state the rule/test/conditions?",
-            "understand": "Test comprehension: can they explain the principle in own words?",
-            "apply": "Test application: can they connect principle to specific facts?",
-            "analyze": "Test analysis: can they compare, decompose, find counterevidence?",
-            "evaluate": "Test judgment: can they engage counterarguments and defend their choice?",
-        }
-
-        if q_type == 'multiple_choice':
-            goal = bloom_probe_goals.get(bloom, "Probe for reasoning.")
-            probe_hint = f"MCQ ({bloom}): {goal} Max {max_probes} follow-ups."
-        elif q_type == 'true_false':
-            probe_hint = f"True/False: After student answers, ask WHY. Max {max_probes} follow-ups."
-        elif q_type == 'short_answer':
-            probe_hint = f"Short answer: Accept brief answers. Max {max_probes} follow-up if incomplete."
-        else:
-            probe_hint = f"Probe for missing key_points. Max {max_probes} follow-ups."
-
-        # When just_advanced, LLM must announce transition and read the new question
-        advance_directive = ""
-        if state.get("just_advanced"):
-            advance_directive = f"""
-**>>> YOU JUST ADVANCED TO QUESTION {current_index_display}. <<<**
-First, briefly announce the transition (e.g., "Moving to question {current_index_display}.").
-Then read the full question text aloud to the student.
-"""
-
-        # Build passage section for CLAT passage-based questions
-        passage_section = ""
-        passage_id = q.get("passage_id")
-        passage_text = q.get("passage_text", "")
-
-        if passage_id and passage_text:
-            prev_passage_id = state.get("current_passage_id")
-            if passage_id != prev_passage_id:
-                # New passage — include full text + read directive
-                passage_section = f"""
-[PASSAGE — READ THIS ALOUD BEFORE THE QUESTION]
-Chapter: {q.get('passage_chapter', 'N/A')}
-Section: {q.get('passage_section', 'N/A')}
-
-{passage_text}
-
-**READ the passage above aloud to the student, then present the question.**
-"""
-                # Inject passage review with performance assessment
-                perf = state.get("passage_performance")
-                if perf:
-                    total = perf["total_questions"]
-                    if perf["rushed"] > total / 2:
-                        tone = "Student RUSHED through. Encourage slowing down."
-                    elif perf["struggled"] > total / 2:
-                        tone = "Student struggled. Be supportive."
-                    elif perf["skipped"] + perf["partial"] > total / 3:
-                        tone = "Student skipped some. Push for engagement."
-                    elif perf["answered"] == total and perf["rushed"] == 0:
-                        tone = "Student did well. Push for deeper analysis."
-                    else:
-                        tone = "Mixed performance. Transition naturally."
-
-                    passage_review = f"""
-[PASSAGE REVIEW — Comment briefly before reading the new passage]
-Previous passage ({perf['passage_chapter']} — {perf['passage_section']}):
-{perf['answered']}/{total} answered, {perf['skipped']} skipped | {perf['rushed']} rushed, {perf['struggled']} struggled
-Tone: {tone}
-
-Make a BRIEF natural comment (1-2 sentences). Examples:
-- "Good command of that area. This next passage covers different ground."
-- "You moved through that quickly. Take your time on this one — I want to hear your reasoning."
-- "That was a tough passage. Fresh start here."
-Do NOT list statistics. Speak naturally, then read the new passage.
-"""
-                    passage_section = passage_review + passage_section
-
-                if state.get("just_advanced"):
-                    advance_directive = """
-**>>> YOU JUST ADVANCED TO A NEW PASSAGE. READ THE PASSAGE ALOUD FIRST, THEN THE QUESTION. <<<**
-Do NOT skip the passage. Read it completely, then present the question and options.
-"""
-            else:
-                # Same passage — don't re-read
-                passage_section = f"""
-[SAME PASSAGE AS BEFORE — DO NOT re-read it. Just present the question.]
-Passage: {q.get('passage_chapter', 'N/A')} > {q.get('passage_section', 'N/A')} (already read aloud)
-"""
-
-        # Build context line — full passage context for CLAT, truncated for general
-        if passage_id:
-            context_line = f"Passage context: {q.get('passage_chapter', 'N/A')} — {q.get('passage_section', 'N/A')}"
-            if q.get("tested_concepts"):
-                context_line += f" — Tested concepts: {', '.join(q['tested_concepts'])}"
-        else:
-            context_line = f"Syllabus context: {q.get('context', 'N/A')[:500]}..."
-
-        # Last-question marker — belt-and-suspenders with system prompt instruction
-        total_questions = state.get("total_questions", 0)
-        last_q_marker = ""
-        if current_index_display == total_questions:
-            last_q_marker = "\n[LAST QUESTION — do NOT offer to \"move to next question\". Offer to finalize or end the exam.]\n"
-
-        # Exam mode: context is internal reference only
-        return f"""{advance_directive}
-{passage_section}
-[CURRENT QUESTION - DO NOT call advance_to_next_question unless moving to next]
-Question {current_index_display}: {q['text']}
-Type: {q_type}
-Options: {', '.join(q.get('options', [])) or 'N/A (long answer)'}
-{image_context}
-[INTERNAL REFERENCE - DO NOT reveal to student]
-Correct answer: {q.get('correct_answer', 'N/A')}
-Key points (probe for these — ask about them, NEVER state them):
-{key_points_str}
-Probing: {probe_hint}
-{context_line}
-{last_q_marker}
-
-[KEY POINT COVERAGE CHECK]
-Before responding, check: has the student's EXPLANATION (not just their option choice) already addressed ALL key points above?
-If YES → call advance_to_next_question(reason="answered") immediately. Do not probe further.
-If NO → probe for the SPECIFIC missing key point(s) only.
-If student asked to MOVE ON → call advance_to_next_question(reason="partial") immediately. Do not probe."""
+        parts = [f"[CURRENT QUESTION {current_index_display} of {state.get('total_questions', '?')}] "
+                 f"({bloom}, {q_type.replace('_', ' ')}; follow-ups allowed: {max_probes}; asked so far: {follow_ups})",
+                 q["text"]]
+        if options:
+            parts.append("Options on the student's screen:\n" + "\n".join(options))
+            parts.append(f"Correct answer: {q.get('correct_answer', 'N/A')}")
+        parts.append("Key points a complete answer covers (for your check; never say them):\n" + key_points_str)
+        if q.get("image_description"):
+            parts.append(f"Image the student can see: {q['image_description']}")
+        elif not (q.get("image_url") or q.get("image_key")):
+            parts.append("No image is shown to the student: do not refer to any figure or diagram.")
+        if q.get("passage_text"):
+            parts.append(f"[PASSAGE on the student's screen: {q.get('passage_chapter', '')} - {q.get('passage_section', '')}]\n"
+                         f"{q['passage_text']}")
+        if current_index_display == state.get("total_questions", 0):
+            parts.append("This is the last question: when you move on, the exam ends.")
+        return "\n\n".join(parts)
 
     # No question loaded — exam is complete
     if state.get("just_advanced"):
         return "[ALL QUESTIONS COMPLETE. Tell the student the exam is finished and thank them.]"
 
     return "[ERROR: No question loaded. This shouldn't happen.]"
+
+
+
+# === Probe checks (the model's own coverage line, plus a light net for probes that name the answer) ===
+_CHECK_RE = re.compile(r"^\s*\[CHECK\b([^\]]*)\]\s*", re.I)
+_PROBE_STOP = frozenset((
+    "about after again also because before being between both could does doing during each from have having "
+    "into more most other over same should some such than that their them then there these they this those "
+    "through under very what when where which while will with would your answer question student passage"
+).split())
+
+
+def split_check(text: str) -> tuple[Optional[dict], str]:
+    """'[CHECK covered=1,3 missing=2 wrong=none] Why...' -> ({'covered': [1, 3], 'missing': [2], 'wrong': 'none'}, 'Why...')."""
+    text = text or ""
+    m = _CHECK_RE.match(text) or re.search(r"\[CHECK\b([^\]]*)\]", text, re.I)
+    if not m:
+        return None, text
+    body = m.group(1)
+    out = {}
+    for key in ("covered", "missing", "wrong"):
+        mm = re.search(rf"{key}\s*=\s*(.*?)(?=\s+(?:covered|missing|wrong)\s*=|$)", body, re.I)
+        out[key] = mm.group(1).strip() if mm else ""
+    out["covered"] = [int(x) for x in re.findall(r"\d+", out["covered"])]
+    out["missing"] = [int(x) for x in re.findall(r"\d+", out["missing"])]
+    # Remove every check line, wherever the model put it, and an exact repeat of the reply around it
+    # (gpt-6-luna wrote "reply / [CHECK ...] / reply" in the comparison of 3 Dec 2026).
+    rest = re.sub(r"\s*\[CHECK\b[^\]]*\]\s*", "\n", text, flags=re.I).strip()
+    paras = [p.strip() for p in rest.split("\n") if p.strip()]
+    deduped = []
+    for p in paras:
+        if p not in deduped:
+            deduped.append(p)
+    return out, " ".join(deduped)
+
+
+def _stems(text: str) -> set[str]:
+    return {w[:6] for w in re.findall(r"[a-z]+", (text or "").lower()) if len(w) >= 5 and w not in _PROBE_STOP}
+
+
+def probe_names_missing_point(reply: str, q: dict, missing: list[int], student_text: str) -> Optional[tuple[int, list[str]]]:
+    """Does the probe put a missing key point's own words in front of the student?
+
+    Distinctive words of a key point are those not already in the question or the student's words.
+    Two or more of them in the probe means it names the point instead of asking about the situation.
+    """
+    kps = q.get("key_points") or []
+    # Options do not count as seen: quoting the right option's words points the student at it.
+    seen = _stems(" ".join([q.get("text", ""), student_text]))
+    said = _stems(reply)
+    for i in missing:
+        if 1 <= i <= len(kps):
+            hits = (_stems(str(kps[i - 1])) - seen) & said
+            if len(hits) >= 2:
+                return i, sorted(hits)
+    return None
+
+
+# The claim stops at a comma, "and", or the end of the clause, so a following instruction is not read as the claim.
+_PASSAGE_CLAIM_RE = re.compile(
+    r"what (?:does )?the passage says? about\s+([^.,;?!]{3,80}?)(?=\s+and\s|[.,;?!]|$)"
+    r"|passage\s+(?:says|mentions|states|describes|talks about|explains|presents)(?:\s+(?:about|that))?\s+([^.,;?!]{3,80}?)(?=\s+and\s|[.,;?!]|$)",
+    re.I)
+_CLAIM_STOP = _PROBE_STOP | frozenset(
+    "the and for its his her was are not but how why who any all can did has had she him our you one two "
+    "rule test look again what says said require requires required apply applies means mean cover covers "
+    "state states happen happens".split())
+
+
+def _claim_stems(text: str) -> set[str]:
+    # 4-letter stems so "argues" and "argument" match; short words count ("fee").
+    return {w[:4] for w in re.findall(r"[a-z]+", (text or "").lower()) if len(w) >= 3 and w not in _CLAIM_STOP}
+
+
+def false_passage_claim(reply: str, passage_text: str) -> Optional[str]:
+    """'The passage says ... X' where X's content words are not in the passage (they came from the question or an option)."""
+    if not passage_text or "passage" not in (reply or "").lower():
+        return None
+    in_passage = _claim_stems(passage_text)
+    for m in _PASSAGE_CLAIM_RE.finditer(reply):
+        claim = m.group(1) or m.group(2) or ""
+        words = _claim_stems(claim)
+        absent = words - in_passage
+        if len(absent) >= 2 or (words and len(absent) / len(words) >= 0.5):
+            return claim.strip()
+    return None
+
+
+
+_NOTES_RE = re.compile(
+    r"\bWe (?:need|should|must|will) (?:to )?(?:wait|call|advance|ask|probe|move)|\bNow (?:call|advance)\b|\bLet me call\b"
+    r"|\bI (?:need|should|will) (?:to )?call\b|\[?\s*call\s+(?:functions\.)?advance_to_next_question|(?:functions\.)?advance_to_next_question"
+    r"|\{\s*\"(?:name|type|reason|arguments)\"", re.I)
+
+
+def _dedupe_sentences(text: str) -> str:
+    """'Why did you choose B?Why did you choose B?' -> 'Why did you choose B?' (seen with gpt-oss)."""
+    parts = [p for p in re.split(r"(?<=[?!])\s*", text.strip()) if p]
+    if not any(a.strip().lower() == b.strip().lower() for a, b in zip(parts, parts[1:])):
+        return text
+    out = []
+    for p in parts:
+        if not out or p.strip().lower() != out[-1].strip().lower():
+            out.append(p)
+    return " ".join(out)
+
+
+def split_internal_notes(text: str) -> tuple[str, str]:
+    """('spoken reply', 'notes') where notes are the model's own planning or a tool call written as text."""
+    text = _dedupe_sentences((text or "").replace("```", " "))
+    m = _NOTES_RE.search(text)
+    if not m:
+        return re.sub(r"\s{2,}", " ", text).strip(), ""
+    kept, notes = text[:m.start()], text[m.start():]
+    kept = re.sub(r"[\[(]\s*$", "", kept.rstrip())
+    return re.sub(r"\s{2,}", " ", kept).strip(), notes.strip()
+
+_LOGISTICS_RE = re.compile(r"\b(how (much|long)|time (left|remaining|is left)|minutes left|how many (more )?questions|"
+                           r"questions (are )?left|go back|previous question|back to question|what does .{1,40} mean|"
+                           r"what is meant by|(give|get) (me )?(a |some )?(hint|clue)|tell me the answer|"
+                           r"(explain|define) (what|the term|it|this|negligence|\w+ to me))\b", re.I)
+_HAS_LETTER_RE = re.compile(r"\b(option )?[A-D]\b(?!')")
+_TAPPED_RE = re.compile(r"\[Student selected option ([A-D])\]")
+# A spoken option letter: B, C or D standing alone; "A" only with punctuation after it or a choosing word before it,
+# because a sentence can start with the article "A".
+_SPOKEN_LETTER_RE = re.compile(r"\b(?:([B-D])\b(?!')|(?<=option )(A)\b|(?<=that )(A)\b|(?<=to )(A)\b|(?<=with )(A)\b|"
+                               r"(?<=is it )(A)\b|(?<=Is it )(A)\b|(?<=it's )(A)\b|(?<=It's )(A)\b|(A)(?=[.,?!]|\s*$))")
+
+
+def key_letter(q: dict) -> Optional[str]:
+    """The correct option's letter by position: correct_answer is either a letter or the option's text."""
+    ans = str(q.get("correct_answer") or "").strip()
+    if re.fullmatch(r"[A-Da-d]", ans):
+        return ans.upper()
+    opts = [o.strip().lower() for o in clean_options(q.get("options"))]
+    stripped = strip_option_label(ans).strip().lower()
+    return chr(65 + opts.index(stripped)) if stripped and stripped in opts else None
+
+
+def student_choice(window: list) -> Optional[str]:
+    """The option the student holds now: the last letter they tapped or said on this question, or None."""
+    for m in reversed(window):
+        if not (isinstance(m, HumanMessage) and isinstance(m.content, str)):
+            continue
+        tapped = _TAPPED_RE.findall(m.content)
+        if tapped:
+            return tapped[-1]
+        said = [next(g for g in hit if g) for hit in _SPOKEN_LETTER_RE.findall(m.content)]
+        if said:
+            return said[-1]
+    return None
+
+
+_MOVE_ON_RE = re.compile(r"\b(let['\u2019]?s move on|moving on|next question|let['\u2019]?s go to the next)\b", re.I)
+
+
+
+def current_question_window(all_msgs: list, question_number: int, fallback: int = CONTEXT_MESSAGES_TO_LLM) -> list:
+    """Messages since the examiner read question N ("Question N: ..."), without system messages.
+
+    Falls back to the last few conversation messages if the read is not found (for example right after a reconnect).
+    """
+    marker = f"Question {question_number}:"
+    start = None
+    for i in range(len(all_msgs) - 1, -1, -1):
+        m = all_msgs[i]
+        if isinstance(m, AIMessage) and isinstance(m.content, str) and marker in m.content:
+            start = i
+            break
+    if start is not None:
+        window = [m for m in all_msgs[start:] if not isinstance(m, SystemMessage)]
+        first = window[0]
+        cut = first.content.find(marker)
+        if cut > 0:  # drop the previous question's closing line ("That's a solid answer. Let's move on.")
+            window[0] = AIMessage(content=first.content[cut:], id=getattr(first, "id", None))
+        return window
+    out, conv = [], 0
+    for m in reversed(all_msgs):
+        if isinstance(m, SystemMessage):
+            continue
+        out.insert(0, m)
+        if isinstance(m, (HumanMessage, AIMessage)) and getattr(m, "content", None):
+            conv += 1
+            if conv >= fallback:
+                break
+    # a window must not start with a tool result whose call was cut off
+    while out and isinstance(out[0], ToolMessage):
+        out.pop(0)
+    return out
 
 
 def agent(state: State) -> State:
@@ -1366,6 +1312,7 @@ def agent(state: State) -> State:
     # so the LLM receives the actual question, not the greeting prompt again.
     # Also set just_advanced so the LLM reads Q1 aloud instead of treating
     # the student's "yes"/"next" confirmation as an answer to Q1.
+    is_greeting_turn = not state.get("exam_started") and len(state["messages"]) <= 2
     if not state.get("exam_started") and len(state["messages"]) > 2:
         state["exam_started"] = True
         state["just_advanced"] = True
@@ -1380,16 +1327,9 @@ def agent(state: State) -> State:
     # Build the question context
     question_context = build_question_context(state)
 
-    # Inject running summary for context continuity
-    running_summary = state.get("running_summary", "")
-    if running_summary:
-        summary_section = f"""
-[SESSION CONTEXT - Internal reference, do not read aloud]
-{running_summary}
----
-"""
-    else:
-        summary_section = ""
+    # The running summary of earlier questions is NOT sent to the examiner (since 3 Dec 2026, ADR 0034): probing the
+    # current question needs only this question's conversation, and the recap of earlier answers leaked into probes.
+    summary_section = ""
 
     # Build exam mode system prompt — select CLAT or general variant.
     # Templates are now pure static strings (no .format() interpolation), so the
@@ -1423,25 +1363,17 @@ If you notice improvement on previously weak concepts, briefly acknowledge it.
 
     # Per-session exam state — small dynamic block appended near the end so it
     # doesn't break the cache prefix for the static templates above.
-    exam_state_section = f"""
-[EXAM STATE]
-Exam: {state["qp_id"]}, Question {current_index_display} of {state.get("total_questions", "?")}.
-Duration: {state.get("duration_minutes") or 40} minutes.
-Exam start time: {state.get("exam_start_time") or time.time()}
-"""
+    _dur = (state.get("duration_minutes") or 40) * 60
+    _left = max(0, int((_dur - (time.time() - (state.get("exam_start_time") or time.time()))) // 60))
+    exam_state_section = (f"[EXAM STATE] Question {current_index_display} of {state.get('total_questions', '?')}. "
+                          f"About {_left} minutes left of {_dur // 60}.")
 
     # Combine: STATIC base FIRST (cacheable), then everything dynamic.
     # Order within the dynamic suffix is roughly stability-descending:
     # persona (per-session, stable) -> rules (per-question) -> exam_state (per-turn)
     # -> summary (per-turn, most volatile) -> question_context (per-question).
-    full_prompt = (
-        base_prompt
-        + persona_section
-        + "\n\n" + rule_context
-        + "\n\n" + exam_state_section
-        + "\n\n" + summary_section
-        + question_context
-    )
+    full_prompt = "\n\n".join(x for x in (base_prompt, persona_section.strip(), rule_context.strip(),
+                                             exam_state_section, question_context, plan_section(state)) if x)
 
     # === Key Point Coverage + Follow-up Cap Check ===
     advance_signal = ""
@@ -1470,9 +1402,15 @@ Exam start time: {state.get("exam_start_time") or time.time()}
                 advance_signal = "\n\n[SYSTEM: Student has indicated they're done explaining. ADVANCE NOW. Acknowledge briefly and call advance_to_next_question(reason=\"answered\"). Do NOT probe further.]\n"
             print(f"✅ Done signal detected after {follow_ups} probes, advancing")
 
+        # Priority 3: the student asked to skip (any time, not only at the cap): the rules say advance at once
+        elif "skip" in detect_edge_case_signals(state):
+            advance_signal = ("\n\n[SYSTEM: The student asked to skip this question. Acknowledge briefly and call "
+                              "advance_to_next_question(reason=\"skipped\") now. Do NOT probe.]\n")
+            print("⏭️ Skip requested, signalling advance")
+
         else:
             is_covered, covered, total, has_option_recital = _check_key_point_coverage(state["messages"], key_points, q.get("options"))
-            min_probes_before_advance = 1 if is_clat else 2
+            min_probes_before_advance = 1  # one follow-up, then a complete answer moves on (was 2 for workspace exams: it made the model re-ask what the student had said)
             remaining_probes = max(0, min_probes_before_advance - follow_ups)
 
             if has_option_recital and not is_covered:
@@ -1483,7 +1421,7 @@ Exam start time: {state.get("exam_start_time") or time.time()}
                 advance_signal = f"\n\n[SYSTEM: Student's answer covers {covered}/{total} key points after {follow_ups} probes. ADVANCE NOW. Call advance_to_next_question(reason=\"answered\"). Do NOT ask another follow-up.]\n"
                 print(f"✅ Key points covered ({covered}/{total}) after {follow_ups} probes, signaling advance")
             elif is_covered and remaining_probes > 0:
-                advance_signal = f"\n\n[SYSTEM: Student covers {covered}/{total} key points but only probed {follow_ups} time(s). Ask {remaining_probes} more bloom-level follow-up(s) testing deeper understanding. Do NOT call advance yet.]\n"
+                advance_signal = f"\n\n[SYSTEM: The student's words appear to cover {covered}/{total} key points. If your check agrees: on remember/understand/apply questions advance now; on analyze/evaluate ask ONE step-further question. Do NOT ask them to repeat anything they said.]\n"
                 print(f"📊 Key points covered ({covered}/{total}) but only {follow_ups} probes — requesting {remaining_probes} more")
 
             if follow_ups >= max_probes and not is_covered:
@@ -1500,6 +1438,18 @@ Exam start time: {state.get("exam_start_time") or time.time()}
                         advance_signal = f"\n\n[SYSTEM: FOLLOW-UP CAP REACHED ({follow_ups}/{max_probes}). Student is stuck. Wrap up warmly and call advance_to_next_question(reason=\"partial\"). Do NOT probe further.]\n"
                 print(f"⚡ Follow-up cap reached ({follow_ups}/{max_probes}), signaling graceful advance")
 
+    # Time and progress are facts: give the model the exact sentence instead of leaving it to read [EXAM STATE]
+    # (in the replay both gpt-6-luna and gpt-oss sometimes said time was up or unavailable).
+    _last_h = next((m.content for m in reversed(state["messages"]) if isinstance(m, HumanMessage) and isinstance(m.content, str)), "")
+    # A reply to a time question or a request to go back is not a probe: don't let it use up the probe budget
+    # (server eval 3 Dec 2026: after "how much time do I have left?" a bare "B" was advanced without asking why).
+    if _LOGISTICS_RE.search(_last_h) and len(_last_h.split()) <= 15 and not _HAS_LETTER_RE.search(_last_h):
+        state["_logistics_turn"] = True
+    if (state.get("exam_started") and not state.get("just_advanced")
+            and re.search(r"\b(how (much|long)|time (left|remaining|is left)|minutes left|how many (more )?questions|questions (are )?left)\b", _last_h, re.I)):
+        full_prompt += (f"\n\n[SYSTEM: The student asked about time or progress. Answer exactly: \"You have about {_left} minutes left, "
+                        f"and this is question {current_index_display} of {state.get('total_questions', '?')}.\" Then return to the question. "
+                        "Do not advance.]")
     if advance_signal:
         full_prompt += advance_signal
 
@@ -1507,53 +1457,27 @@ Exam start time: {state.get("exam_start_time") or time.time()}
     # Tells the LLM exactly what action to take — positive framing, not prohibition.
     if not state.get("just_advanced") and state.get("exam_started"):
         if follow_ups < 1:
-            full_prompt += f"\n\n[YOUR NEXT ACTION: Ask a follow-up probe question. You have probed 0 times. advance_to_next_question is locked until you probe.]\n"
+            full_prompt += "\n\n[NEXT: write the check line, then follow the decision rules for the student's last message. advance_to_next_question(reason=\"answered\") works only after one follow-up, unless your check finds every key point given on a remember, understand or apply question.]"
         elif follow_ups >= 1 and not advance_signal:
             full_prompt += f"\n\n[STATE: probes_done={follow_ups}/{max_probes}. advance_to_next_question is available.]\n"
 
     system_message = SystemMessage(content=full_prompt)
 
-    # Message windowing - only pass last N conversation messages to LLM.
-    # Advance tool calls are stripped via RemoveMessage in advance_question node,
-    # so messages are clean. Include tool call groups for get_time_remaining etc.
+    # Message window: only THIS question's conversation (3 Dec 2026, ADR 0034), from the reply that read the question
+    # to now, tool calls included. Earlier questions' talk (and the examiner's own earlier praise) is left out; the
+    # grader still reads the full checkpoint.
     all_msgs = state["messages"]
-    is_clat = state.get("exam_type") == "clat_legal_reasoning"
-
-    if is_clat:
-        # CLAT: include ALL messages since last summarization (= current passage)
-        passage_start = state.get("summary_message_index", 0)
-        recent_messages = [m for m in all_msgs[passage_start:] if not isinstance(m, SystemMessage)]
-    else:
-        recent_messages = []
-        conv_count = 0  # Count of conversation turns (Human + AI with content)
-        i = len(all_msgs) - 1
-        while i >= 0 and conv_count < CONTEXT_MESSAGES_TO_LLM:
-            m = all_msgs[i]
-            if isinstance(m, ToolMessage):
-                # Collect entire tool call group: ToolMessage(s) + their preceding AIMessage
-                tool_group = [m]
-                i -= 1
-                while i >= 0 and isinstance(all_msgs[i], ToolMessage):
-                    tool_group.insert(0, all_msgs[i])
-                    i -= 1
-                # The AIMessage with tool_calls that triggered these
-                if i >= 0 and isinstance(all_msgs[i], AIMessage):
-                    tool_group.insert(0, all_msgs[i])
-                    i -= 1
-                recent_messages = tool_group + recent_messages
-            elif isinstance(m, AIMessage):
-                if m.content:
-                    recent_messages.insert(0, m)
-                    conv_count += 1
-                    i -= 1
-                else:
-                    i -= 1
-            elif isinstance(m, HumanMessage):
-                recent_messages.insert(0, m)
-                conv_count += 1
-                i -= 1
-            else:
-                i -= 1  # Skip SystemMessages from state
+    window_from = state.get("current_index", 0) + 1
+    if os.getenv("EXAM_CLAT_PASSAGE_WINDOW", "0") == "1" and (state.get("current_question") or {}).get("passage_id"):
+        # Experiment: for CLAT, start the window at the first question of the current passage.
+        try:
+            qs = r.json().get(f"qp:{state['qp_id']}:questions") or []
+            pid = state["current_question"]["passage_id"]
+            first = next(i for i, x in enumerate(qs) if x.get("passage_id") == pid)
+            window_from = first + 1
+        except Exception:
+            pass
+    recent_messages = current_question_window(all_msgs, window_from)
 
     if not recent_messages:
         recent_messages = [HumanMessage(content="[Session connected]")]
@@ -1627,6 +1551,106 @@ Exam start time: {state.get("exam_start_time") or time.time()}
         except Exception:
             pass
 
+        # The model's coverage line: strip it before anything is spoken or stored.
+        check, cleaned = split_check(response.content if isinstance(response.content, str) else "")
+        if check is not None:
+            response = AIMessage(content=cleaned, tool_calls=getattr(response, "tool_calls", None) or [],
+                                 id=getattr(response, "id", None))
+            print(f"🔎 CHECK covered={check['covered']} missing={check['missing']} wrong={check['wrong']!r}")
+            last_human = next((m.content for m in reversed(state["messages"])
+                               if isinstance(m, HumanMessage) and isinstance(m.content, str)), "")
+            # A bare option letter is never a complete answer, whatever the check says: the reasoning is the answer.
+            state["answer_complete"] = (bool(check["covered"]) and not check["missing"]
+                                        and check["wrong"].lower() in ("", "none") and len(last_human.strip()) > 30)
+            q_now = state.get("current_question") or {}
+            if (state["answer_complete"] and follow_ups == 0 and not getattr(response, "tool_calls", None)
+                    and q_now.get("bloom_level", "remember") in ("remember", "understand", "apply")):
+                # The model's own check says every key point is given: a probe now could only re-ask. Move on.
+                first = re.split(r"(?<=[.!])\s+", (response.content or "").strip(), maxsplit=1)[0]
+                ack = first if (first and "?" not in first and len(first.split()) <= 6) else "Thanks, let's move on."
+                print(f"✅ Check says the answer is complete ({q_now.get('bloom_level')}): moving on instead of probing")
+                response = AIMessage(content=ack, id=getattr(response, "id", None), tool_calls=[{
+                    "id": f"complete_{uuid.uuid4().hex[:8]}", "name": "advance_to_next_question",
+                    "args": {"reason": "answered"}}])
+            calls_advance = any(tc.get("name") == "advance_to_next_question" for tc in (response.tool_calls or []))
+            if check["missing"] and response.content and not calls_advance:
+                student_text = " ".join(m.content for m in state["messages"][-6:]
+                                        if isinstance(m, HumanMessage) and isinstance(m.content, str))
+                hit = probe_names_missing_point(response.content, state.get("current_question") or {},
+                                                check["missing"], student_text)
+                bad_claim = false_passage_claim(response.content, (state.get("current_question") or {}).get("passage_text", ""))
+                note = ""
+                if hit:
+                    i, words = hit
+                    print(f"🔁 Probe names missing key point {i} ({', '.join(words)}): asking for a rephrase")
+                    note = (f"\n\n[REVISE: your follow-up uses the words of missing key point {i} ({', '.join(words)}), "
+                            "which gives the answer away. Ask about the situation instead, without those words. "
+                            "Keep the [CHECK ...] line first.]")
+                elif bad_claim:
+                    print(f"🔁 Reply claims the passage says something it does not ({bad_claim!r}): asking for a rephrase")
+                    note = (f"\n\n[REVISE: you said the passage says something about \"{bad_claim}\", but the passage does "
+                            "not say that (it comes from the question or an option). Point the student to something the "
+                            "passage really says, by naming who or what it is about. Keep the [CHECK ...] line first.]")
+                if note:
+                    retry = invoke_with_fallback([SystemMessage(content=system_message.content + note)] + messages[1:],
+                                                 _provider_order)
+                    _, retry_text = split_check(retry.content if isinstance(retry.content, str) else "")
+                    if retry_text and not getattr(retry, "tool_calls", None):
+                        response = AIMessage(content=retry_text, id=getattr(response, "id", None))
+                    # A second invented passage claim is not spoken: fall back to a neutral pointer.
+                    if bad_claim and false_passage_claim(response.content, (state.get("current_question") or {}).get("passage_text", "")):
+                        lead = "Not quite. " if response.content.lower().startswith("not quite") else ""
+                        response = AIMessage(content=lead + "Which sentence in the passage are you relying on for that?",
+                                             id=getattr(response, "id", None))
+                        print("🔁 Rephrase still claimed something the passage does not say: neutral fallback")
+        elif isinstance(response.content, str) and response.content.lstrip().startswith("["):
+            # A malformed check line must never be spoken.
+            response = AIMessage(content=re.sub(r"^\s*\[CHECK[^\n]*\n?", "", response.content, flags=re.I),
+                                 tool_calls=getattr(response, "tool_calls", None) or [], id=getattr(response, "id", None))
+
+        # Anything after the spoken reply that is the model's own notes or a tool call written as text ("We need to...",
+        # "Now call advance.", "[Call advance_to_next_question ...]", '{"name": ...}') must not be spoken. Cut it; if the
+        # notes asked to advance and the kept reply is not a question, make that a real call. Code fences go too.
+        if isinstance(response.content, str):
+            kept, notes = split_internal_notes(response.content)
+            if notes or kept != response.content:
+                wants = re.search(r"advance", notes or "", re.I) and not kept.rstrip().endswith("?")
+                calls = getattr(response, "tool_calls", None) or []
+                if wants and not calls:
+                    reason = re.search(r"(answered|skipped|partial)", notes, re.I)
+                    calls = [{"id": f"textcall_{uuid.uuid4().hex[:8]}", "name": "advance_to_next_question",
+                              "args": {"reason": reason.group(1).lower() if reason else "partial"}}]
+                if notes:
+                    print(f"🧹 Internal notes removed from the reply: {notes[:70]!r}")
+                response = AIMessage(content=kept, id=getattr(response, "id", None), tool_calls=calls)
+
+        # [DETECTED: X] is stripped downstream only for A-D; any other letter would be spoken.
+        if isinstance(response.content, str) and re.search(r"\[DETECTED:\s*[^A-Da-d\]]*\]", response.content):
+            response = AIMessage(content=re.sub(r"\s*\[DETECTED:\s*[^A-Da-d\]]*\]\s*", " ", response.content).strip(),
+                                 id=getattr(response, "id", None), tool_calls=getattr(response, "tool_calls", None) or [])
+
+        # "Let's move on" with no tool call does nothing: make it a real advance.
+        if (not getattr(response, "tool_calls", None) and isinstance(response.content, str)
+                and state.get("exam_started") and _MOVE_ON_RE.search(response.content)
+                and "?" not in response.content and len(response.content.split()) <= 12):
+            print(f"➡️ Reply says it is moving on without the tool: adding the advance call")
+            # On the last question there is nothing to move on to: close the exam instead.
+            closing = ("Thanks. That was the last question, so that's the end of the exam. Well done."
+                       if is_last_question else response.content)
+            response = AIMessage(content=closing, id=getattr(response, "id", None), tool_calls=[{
+                "id": f"moveon_{uuid.uuid4().hex[:8]}", "name": "advance_to_next_question",
+                "args": {"reason": "answered" if follow_ups >= 1 else "partial"}}])
+
+    # The greeting never moves on: gpt-6-luna called the advance tool on [SESSION_START], which skipped the welcome
+    # and read question 1 before the student said they were ready (ADR 0024, seen again 3 Dec 2026).
+    if is_greeting_turn and getattr(response, "tool_calls", None):
+        text = response.content.strip() if isinstance(response.content, str) else ""
+        if not text or "question 1" in text.lower():
+            text = (f"Welcome! This exam has {state.get('total_questions', '?')} questions and you have "
+                    f"{state.get('duration_minutes') or 40} minutes. Tell me when you're ready to begin.")
+        print("🛑 Greeting turn called a tool: dropped, greeting kept")
+        response = AIMessage(content=text, id=getattr(response, "id", None))
+
     # Follow-up cap safety net: ensure graceful exit when cap is reached
     if (follow_ups >= max_probes and not was_just_advanced
             and state.get("exam_started")):
@@ -1657,6 +1681,28 @@ Exam start time: {state.get("exam_start_time") or time.time()}
                 tool_calls=response.tool_calls,
             )
 
+    # A reply that calls advance_to_next_question is spoken before the next question is read, so a question in it
+    # can never be answered (seen 5 times in the eval: "Which fact shows...? Question 7: ..."). Keep only its
+    # non-question sentences as the transition.
+    adv_calls = [tc for tc in (getattr(response, "tool_calls", None) or []) if tc.get("name") == "advance_to_next_question"]
+    if (adv_calls and response.content and "?" in response.content and not was_just_advanced
+            and follow_ups < max_probes and not state.get("answer_complete")
+            and (adv_calls[0].get("args") or {}).get("reason") != "skipped"
+            and not response.content.lower().lstrip().startswith(("okay, let's move on", "let's move on", "thanks, let's move on"))):
+        # A follow-up AND an advance with follow-ups left and the answer not complete: the question is the real
+        # move (seen with gpt-oss: probe written, advance called, student skipped ahead). Keep it, drop the advance.
+        print(f"↩️ Follow-up and advance in one reply with {follow_ups}/{max_probes} follow-ups used: keeping the follow-up")
+        response = AIMessage(content=response.content, id=getattr(response, "id", None))
+    elif (getattr(response, "tool_calls", None) and response.content
+            and any(tc.get("name") == "advance_to_next_question" for tc in response.tool_calls)
+            and "?" in response.content):
+        # Keep only a short opening acknowledgement ("That's right.", "Thanks."); sentence splitting is not
+        # reliable enough to cut around a question ("Ms. Banerjee?" split as "... Ms." + "Banerjee?").
+        first = re.split(r"(?<=[.!])\s+", response.content.strip(), maxsplit=1)[0]
+        kept = first if ("?" not in first and len(first.split()) <= 6) else ""
+        print(f"✂️ Dropped a question from an advance reply: {response.content[:80]!r} -> {kept!r}")
+        response = AIMessage(content=kept, tool_calls=response.tool_calls, id=getattr(response, "id", None))
+
     state["messages"].append(response)
 
     # Increment follow_up_count for probing responses (not question presentations, not tool calls)
@@ -1665,6 +1711,8 @@ Exam start time: {state.get("exam_start_time") or time.time()}
     # Skip increment for STT garble (don't penalize student for bad audio).
     if state.pop("_stt_garble_detected", False):
         pass  # Don't count garbled input as a probe turn
+    elif state.pop("_logistics_turn", False):
+        pass  # Answered a time / go-back request, not a probe
     elif (not was_just_advanced and state.get("exam_started")):
         if not (hasattr(response, 'tool_calls') and response.tool_calls):
             state["follow_up_count"] = state.get("follow_up_count", 0) + 1
@@ -1726,7 +1774,9 @@ def advance_question(state: State) -> Command:
 
     # Hard guard: block advance if student hasn't been probed at least once
     follow_ups = state.get("follow_up_count", 0)
-    if follow_ups < 1 and reason == "answered":
+    q_bloom = (state.get("current_question") or {}).get("bloom_level", "remember")
+    complete_ok = state.get("answer_complete") and q_bloom in ("remember", "understand", "apply")
+    if follow_ups < 1 and reason == "answered" and not complete_ok:
         print(f"🚫 Advance blocked: follow_up_count={follow_ups}, must probe at least once")
         tool_call_id = None
         for tc in getattr(last_msg, 'tool_calls', []):
@@ -1750,6 +1800,30 @@ def advance_question(state: State) -> Command:
         )
         return Command(update={"messages": [error_msg]}, goto="agent")
 
+    # CLAT: a wrong pick is never moved on in silence. The prompt asks for "Not quite" and a pointer after the
+    # student's reason; in the server eval (3 Dec 2026) gpt-6-luna advanced three wrong answers with a probe left and
+    # said nothing. Block that once per question; the model still chooses the words.
+    if reason != "skipped" and state.get("exam_type") == "clat_legal_reasoning":   # luna passes "partial" for a wrong pick
+        q = state.get("current_question") or {}
+        cap = CLAT_MAX_PROBES.get(q.get("bloom_level", "remember"), 2)
+        marker = f"Question {state.get('current_index', 0) + 1}:"
+        start = next((i for i in range(len(messages) - 1, -1, -1) if isinstance(messages[i], AIMessage)
+                      and isinstance(messages[i].content, str) and marker in messages[i].content), None)
+        window = messages[start:-1] if start is not None else []
+        pick, key = student_choice(window), key_letter(q)
+        told = any(isinstance(m, AIMessage) and isinstance(m.content, str) and "not quite" in m.content.lower()
+                   for m in window)
+        if window and pick and key and pick != key and not told and follow_ups < cap:
+            print(f"🚫 Advance blocked: CLAT pick {pick} is not the key and no feedback was given ({follow_ups}/{cap})")
+            tool_call_id = next((tc["id"] for tc in getattr(last_msg, "tool_calls", [])
+                                 if tc["name"] == "advance_to_next_question"), None)
+            return Command(update={"messages": [ToolMessage(
+                content=(f"Not advanced: the student's current answer ({pick}) is not the correct option and you have a "
+                         "follow-up left. Start with \"Not quite.\" and point them to the part of the passage, by who or "
+                         "what it is about, that decides this question, then ask one question. Do not name or hint at "
+                         "the correct option."),
+                tool_call_id=tool_call_id or "unknown")]}, goto="agent")
+
     # Save graceful transition text before removing the AIMessage
     pre_advance_content = last_msg.content if last_msg.content else None
 
@@ -1759,6 +1833,8 @@ def advance_question(state: State) -> Command:
         "messages": [RemoveMessage(id=last_msg.id)],  # Strip tool-calling AIMessage
         "just_advanced": True,
         "follow_up_count": 0,  # Reset probing counter for next question
+        "answer_complete": False,
+        "probe_plan": None,
         "pre_advance_content": pre_advance_content,
     }
 
@@ -1946,12 +2022,17 @@ def check_if_exam_complete(state: State) -> Literal["cleanup", "__end__"]:
 # five the reply waited for it (2.5 to 4 s in the voice tests, docs/decisions/0025). With
 # SUMMARY_AFTER_REPLY (default on), the graph goes straight to the agent and the voice loop calls
 # update_summary_after_reply() once the reply is out. Off = the old in-turn behaviour.
+# The running summary itself is off by default since 3 Dec 2026 (EXAM_RUNNING_SUMMARY): it is no longer sent to the
+# examiner (ADR 0034) and nothing else reads it, so it only cost time. The server eval showed why it has to be off
+# rather than "not after the reply": with SUMMARY_AFTER_REPLY=0 it ran inside the turn and 4 of 105 turns waited
+# 1.7-2.7 s for it.
+SUMMARY_ENABLED = os.getenv("EXAM_RUNNING_SUMMARY", "0") == "1"
 SUMMARY_AFTER_REPLY = os.getenv("EXAM_SUMMARY_AFTER_REPLY", "1") == "1"
 
 
 def route_summarization(state: State) -> str:
     """Decide if summarization needed before processing."""
-    if not SUMMARY_AFTER_REPLY and should_update_summary(state):
+    if SUMMARY_ENABLED and not SUMMARY_AFTER_REPLY and should_update_summary(state):
         return "summarize"
     return "agent"
 
@@ -1964,6 +2045,8 @@ async def update_summary_after_reply(graph, config) -> bool:
     from the top as usual. Callers must not run this concurrently with a turn on the same thread
     (realtime_exam holds its turn_lock), or the turn's checkpoint can overwrite the summary.
     """
+    if not SUMMARY_ENABLED:
+        return False
     snap = await graph.aget_state(config)
     state = snap.values if snap else None
     if not state or not should_update_summary(state):
@@ -1974,6 +2057,105 @@ async def update_summary_after_reply(graph, config) -> bool:
     await graph.aupdate_state(config, update, as_node="summary_update")
     return True
 
+
+
+# === Background probe planner (3 Dec 2026, ADR 0034) ===
+# After each examiner reply, a stronger model with reasoning works out what the student has covered and drafts a few
+# follow-ups that point at a gap without giving it away. It runs while the student is thinking and speaking; the next
+# turn waits for it at most EXAM_PLAN_WAIT_S and otherwise goes ahead without it. The fast examiner only has to pick
+# and adapt one of the drafts.
+EXAM_PLANNER_MODEL = os.getenv("EXAM_PLANNER_MODEL", "gpt-6-luna")
+EXAM_PLANNER_EFFORT = os.getenv("EXAM_PLANNER_EFFORT", "low")
+EXAM_PLAN_WAIT_S = float(os.getenv("EXAM_PLAN_WAIT_S", "0.5"))
+# Off by default: on the replay set it helped misconception probes but not overall (ADR 0034).
+PLANNER_ENABLED = os.getenv("EXAM_PLANNER", "0") == "1"
+
+PLANNER_PROMPT = """You help a spoken-exam examiner. You do not talk to the student. Read the exam question, its key points and this question's conversation so far, then write notes for the examiner's next turn. The student is answering right now; you will not see their next message, so prepare for what they are likely to say.
+
+Return only JSON:
+{{"covered": [numbers of key points the student has already given in their own words],
+  "missing": [numbers of the rest],
+  "wrong_idea": "a few words naming a mistaken idea the student stated, or empty",
+  "follow_ups": [{{"for": "key point number, or wrong idea", "question": "one spoken follow-up"}}]}}
+
+Follow-up rules (up to 3, best first, each under 25 words, one sentence, plain words):
+- Ask about the situation, what happens, why, or what follows. You may name the topic to look at ("What about the cell's internal resistance?"), but never state what the student should say, never give a key point's content, and never offer an either/or where one side is the answer.
+- For a wrong idea, ask about a consequence it gets wrong; do not correct it.
+- Never ask for something the student already said.
+- Refer only to what the student can see: the question, its options{passage_rule}.
+{mode_rule}
+- If every key point is covered, give one follow-up that takes it a step further (a consequence, an example, a changed case).
+
+{question_block}
+
+[THIS QUESTION'S CONVERSATION SO FAR]
+{conversation}"""
+
+
+def _planner_llm():
+    kw = {"model_kwargs": {"reasoning_effort": EXAM_PLANNER_EFFORT}} if EXAM_PLANNER_EFFORT else {}
+    return ChatOpenAI(model=EXAM_PLANNER_MODEL, api_key=OPENAI_API_KEY, max_tokens=4000,
+                      model_kwargs={**kw.get("model_kwargs", {}), "response_format": {"type": "json_object"}})
+
+
+def make_probe_plan(state: dict) -> Optional[dict]:
+    """The planner call (sync; run it in a thread). None when there is nothing to plan or the call fails."""
+    q = state.get("current_question")
+    if not q or not state.get("exam_started"):
+        return None
+    is_clat = state.get("exam_type") == "clat_legal_reasoning"
+    window = current_question_window(state.get("messages", []), state.get("current_index", 0) + 1)
+    lines = []
+    for m in window:
+        if isinstance(m, HumanMessage) and isinstance(m.content, str):
+            lines.append(f"Student: {m.content}")
+        elif isinstance(m, AIMessage) and isinstance(m.content, str) and m.content.strip():
+            lines.append(f"Examiner: {m.content}")
+    prompt = PLANNER_PROMPT.format(
+        passage_rule=" and the passage text (only say the passage says something if it is in the passage)" if q.get("passage_text") else "",
+        mode_rule=("- Clat exam: the examiner may say \"That's right\" or \"Not quite\" itself; your follow-ups should point back to a part of the passage by who or what it is about."
+                   if is_clat else "- Stay neutral: no praise, and never say whether anything is right or wrong."),
+        question_block=build_question_context(state),
+        conversation="\n".join(lines) or "(the question has just been read)")
+    try:
+        resp = _planner_llm().invoke([HumanMessage(content=prompt)])
+        data = json.loads(resp.content if isinstance(resp.content, str) else "{}")
+    except Exception as e:
+        print(f"⚠️ Probe planner failed (continuing without it): {e}")
+        return None
+    fu = [f for f in (data.get("follow_ups") or []) if isinstance(f, dict) and f.get("question")][:3]
+    return {"question_index": state.get("current_index", 0), "after_messages": len(state.get("messages", [])),
+            "covered": [int(x) for x in data.get("covered") or [] if str(x).isdigit()],
+            "missing": [int(x) for x in data.get("missing") or [] if str(x).isdigit()],
+            "wrong_idea": str(data.get("wrong_idea") or "")[:200], "follow_ups": fu}
+
+
+def plan_section(state: dict) -> str:
+    """The planner's notes for the examiner, if they belong to the current question."""
+    plan = state.get("probe_plan")
+    if (not plan or state.get("just_advanced") or not state.get("exam_started")
+            or plan.get("question_index") != state.get("current_index", 0)):
+        return ""
+    fu = "\n".join(f"- for {f.get('for', '?')}: \"{f['question']}\"" for f in plan.get("follow_ups", []))
+    return ("[ASSISTANT'S NOTES, written before the student's last message]\n"
+            f"Covered so far: {plan.get('covered') or 'none'}. Missing: {plan.get('missing') or 'none'}."
+            + (f" Wrong idea so far: {plan['wrong_idea']}." if plan.get("wrong_idea") else "")
+            + ("\nSuggested follow-ups. Your own check of the student's last message comes first; if a follow-up is still "
+               "needed, use one of these when it fits, adapting the wording, rather than writing a new one:\n" + fu if fu else ""))
+
+
+async def plan_after_reply(graph, config) -> Optional[dict]:
+    """Make the plan for the next turn and store it in the checkpoint (as the summary_update node, like the summary)."""
+    if not PLANNER_ENABLED:
+        return None
+    snap = await graph.aget_state(config)
+    state = snap.values if snap else None
+    if not state or not state.get("current_question") or not state.get("exam_started"):
+        return None
+    plan = await asyncio.to_thread(make_probe_plan, state)
+    if plan:
+        await graph.aupdate_state(config, {"probe_plan": plan}, as_node="summary_update")
+    return plan
 
 # === Build the React-style graph ===
 workflow = StateGraph(State)

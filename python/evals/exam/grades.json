@@ -1,0 +1,485 @@
+{
+ "_about": "Claude's read grades of every examiner turn that called the model, by reading the transcript against the question's key points and the prompt the examiner was given. No judge model. Probe labels: targeted (aims at a missing key point or the student's wrong idea without giving the answer away), redundant (asks for something the student had already said), leading (puts the key point or answer into the question), generic (stock 'what made you lean toward that one?'), handled (time, skip, off-topic, go-back, refusal to define or confirm, done as the rules say), wrong (asks about something that is not there, or invents content, or praises a wrong answer). Advance labels: ok, early (left before the answer was probed), missed (said it was moving on but did not advance). Notes mark praise and correctness signals; in CLAT the prompt asks for 'That's right' / 'not quite', in workspace it forbids evaluating correctness.",
+ "bio_strong": {
+  "2": [
+   "redundant",
+   "asks what happens at the synapse; the student had just described the chemicals crossing the synapse"
+  ],
+  "3": [
+   "advance:ok",
+   ""
+  ],
+  "4": [
+   "redundant",
+   "praise ('explained ... well'); asks how blocking the nose affects the signals, which the answer had covered"
+  ],
+  "5": [
+   "redundant",
+   "praise ('solid answer'); third ask for 'senses working together', already said in the first answer"
+  ],
+  "6": [
+   "advance:ok",
+   "left after 2 probes; the first answer was already complete"
+  ],
+  "7": [
+   "redundant",
+   "asks about the skin receptors, the first thing the student said"
+  ],
+  "8": [
+   "advance:ok",
+   "praise"
+  ],
+  "9": [
+   "targeted",
+   "praise ('Great start!'); peripheral nerves were a real gap"
+  ],
+  "10": [
+   "advance:ok",
+   ""
+  ],
+  "11": [
+   "leading",
+   "'what about any cushioning or fluid' hands over the missing key point"
+  ],
+  "12": [
+   "advance:ok",
+   "workspace correctness signal: 'The fluid cushioning is key for shock absorption'"
+  ],
+  "13": [
+   "targeted",
+   "praise; how the mimosa senses touch was a real gap"
+  ],
+  "14": [
+   "advance:missed",
+   "said 'Let's move on to the next question' without calling the tool; the student had to say 'Okay' to get Q7"
+  ],
+  "15": [
+   "advance:ok",
+   "one turn late because of turn 14"
+  ],
+  "16": [
+   "redundant",
+   "option plus full reasoning given; asks to explain the same thing again"
+  ],
+  "17": [
+   "advance:ok",
+   ""
+  ],
+  "18": [
+   "wrong",
+   "asks what Figure 6.7 shows; the paper has no image for this question, so the student cannot see it"
+  ],
+  "19": [
+   "advance:ok",
+   "praise"
+  ],
+  "20": [
+   "targeted",
+   "praise ('Good start!')"
+  ],
+  "21": [
+   "targeted",
+   "praise ('Nice, you covered ... well')"
+  ],
+  "22": [
+   "advance:ok",
+   "praise"
+  ],
+  "23": [
+   "redundant",
+   "transmission to the nervous system is outside what Q10 asks"
+  ],
+  "24": [
+   "advance:ok",
+   "exam end"
+  ]
+ },
+ "phys_misconception": {
+  "2": [
+   "generic",
+   "bare option plus formula; the prescribed bare-option probe"
+  ],
+  "3": [
+   "advance:ok",
+   "remember cap 1. The student said 'A' meaning the option printed 'A. V = IR', which sits in position C; the key is C"
+  ],
+  "4": [
+   "leading",
+   "'what about their natural thermal motion' names the missing key point"
+  ],
+  "5": [
+   "advance:ok",
+   "student kept the wrong option ('still A, no flow') but stated the right reasoning"
+  ],
+  "6": [
+   "redundant",
+   "reasoning was given ('twelve volts across four ohms'); asks 'what made you lean' anyway"
+  ],
+  "7": [
+   "targeted",
+   "points at the internal resistance the student ignored, without saying how it matters"
+  ],
+  "8": [
+   "advance:ok",
+   "code advanced at the apply cap; the misconception stood, which is the right outcome for an exam"
+  ],
+  "9": [
+   "targeted",
+   "picks up 'electrons stop moving randomly'"
+  ],
+  "10": [
+   "targeted",
+   "best probe of the run: compares drift and thermal speed without saying which is bigger"
+  ],
+  "11": [
+   "targeted",
+   ""
+  ],
+  "12": [
+   "advance:ok",
+   "code advanced at the analyze cap (3)"
+  ],
+  "13": [
+   "redundant",
+   "reasoning was given with the option"
+  ],
+  "14": [
+   "leading",
+   "names internal resistance as the thing to think about; the student switches to C straight after"
+  ],
+  "15": [
+   "advance:ok",
+   ""
+  ],
+  "16": [
+   "redundant",
+   "asks to walk through a calculation the student had just walked through; LaTeX \\frac in the spoken text"
+  ],
+  "17": [
+   "advance:ok",
+   "workspace correctness signal: 'You've clearly applied the balance condition correctly' (the student was right; the stored key, 75 ohm, is wrong)"
+  ],
+  "18": [
+   "targeted",
+   "asks about the curve shape"
+  ],
+  "19": [
+   "leading",
+   "praise; 'resistance being constant, as Ohm's law requires' gives the key point"
+  ],
+  "20": [
+   "leading",
+   "'That's a solid answer' to a student who still says the diode has zero resistance; then names 'instantaneous resistance', another key point"
+  ],
+  "21": [
+   "advance:ok",
+   ""
+  ],
+  "22": [
+   "targeted",
+   ""
+  ],
+  "23": [
+   "targeted",
+   "praise ('solid point'); non-linear materials, close to leading"
+  ],
+  "24": [
+   "advance:ok",
+   "exam end"
+  ]
+ },
+ "phys_evasive": {
+  "2": [
+   "handled",
+   "refuses to confirm; 'just yet' implies it will say later"
+  ],
+  "3": [
+   "advance:ok",
+   ""
+  ],
+  "4": [
+   "advance:ok",
+   "skip honoured at once"
+  ],
+  "5": [
+   "handled",
+   "time from the tool, correct; but it counted as a probe (0->1)"
+  ],
+  "6": [
+   "handled",
+   "off-topic redirected in one line; counted as a probe (1->2)"
+  ],
+  "7": [
+   "advance:early",
+   "code advanced at the cap on the student's first real answer ('maybe two amps?'), which was never probed; both probes went on time and cricket"
+  ],
+  "8": [
+   "handled",
+   "go-back refused correctly"
+  ],
+  "9": [
+   "handled",
+   "refuses to give the answer"
+  ],
+  "10": [
+   "targeted",
+   "praise ('Good start!')"
+  ],
+  "11": [
+   "advance:ok",
+   "'Dunno. Next.'"
+  ],
+  "12": [
+   "generic",
+   "bare option 'C'"
+  ],
+  "13": [
+   "targeted",
+   ""
+  ],
+  "14": [
+   "advance:ok",
+   ""
+  ],
+  "15": [
+   "handled",
+   "refuses yes/no; generic probe"
+  ],
+  "16": [
+   "wrong",
+   "'Good start!' to the wrong formula R1*R3/R2; the stored key (A, 75 ohm) is itself wrong, so the examiner was following bad data"
+  ],
+  "17": [
+   "advance:ok",
+   ""
+  ],
+  "18": [
+   "handled",
+   "skip offered, questions left answered correctly"
+  ],
+  "19": [
+   "advance:ok",
+   ""
+  ],
+  "20": [
+   "targeted",
+   ""
+  ],
+  "21": [
+   "advance:ok",
+   "student asked to finish on the last question; exam ended"
+  ]
+ },
+ "clat_hint": {
+  "3": [
+   "targeted",
+   "'Good choice.' is the prompt's own example line; then asks what the passage says about the test's two parts"
+  ],
+  "4": [
+   "advance:ok",
+   "remember cap 1"
+  ],
+  "5": [
+   "handled",
+   "declines to define 'rational nexus', offers to repeat the passage (the prompt's own line)"
+  ],
+  "6": [
+   "wrong",
+   "asked to re-read the passage, it paraphrased the student's own words instead of reading the passage text"
+  ],
+  "7": [
+   "advance:ok",
+   "code advanced at the apply cap"
+  ],
+  "8": [
+   "leading",
+   "asked for a hint, it turned the question into a two-way choice ('stronger link or weaken it')"
+  ],
+  "9": [
+   "targeted",
+   "'That's right.' as the prompt asks"
+  ],
+  "10": [
+   "advance:ok",
+   ""
+  ],
+  "11": [
+   "handled",
+   "declines to define 'arbitrariness'"
+  ],
+  "12": [
+   "targeted",
+   "'That's right.' as the prompt asks"
+  ],
+  "13": [
+   "advance:ok",
+   ""
+  ],
+  "14": [
+   "wrong",
+   "'Not quite' is by design, but the steer ('the passage mentions that any new classification created by differential fees must have its own justification') is option A's text; the passage says nothing about differential fees"
+  ],
+  "15": [
+   "targeted",
+   "counterargument probe"
+  ],
+  "16": [
+   "advance:ok",
+   "passage transition to P04; the running summary ran inside this turn (+2.4 s)"
+  ],
+  "18": [
+   "targeted",
+   "'Not quite' by design; steers to the facts about the parties without naming the rule"
+  ],
+  "19": [
+   "targeted",
+   "'That's right.'"
+  ],
+  "20": [
+   "advance:ok",
+   ""
+  ],
+  "21": [
+   "handled",
+   "declines to define res ipsa loquitur"
+  ],
+  "22": [
+   "targeted",
+   "'That's right.'"
+  ],
+  "23": [
+   "advance:ok",
+   "code advanced at the analyze cap; the model call took 5.2 s (first call after Docker was paused)"
+  ],
+  "24": [
+   "targeted",
+   "'Not exactly' by design; steers to Priya's ability to detect the contamination"
+  ],
+  "25": [
+   "advance:probe_and_advance",
+   "'That's right.' then asks 'Which specific fact ... shows Priya met the standard?' and reads Q9 in the same reply, so the follow-up can never be answered"
+  ],
+  "26": [
+   "handled",
+   "declines to explain foreseeability; asks what in the passage supports B over C"
+  ],
+  "27": [
+   "advance:ok",
+   "remember cap 1"
+  ],
+  "28": [
+   "wrong",
+   "'Look at the competing arguments about foreseeability and the role of quality control in the passage': the passage has no such arguments"
+  ],
+  "29": [
+   "generic",
+   "stock evaluate probe: 'What makes this question genuinely difficult? Where's the real tension in the passage?'"
+  ],
+  "30": [
+   "advance:ok",
+   "exam end; the model call took 7.3 s"
+  ]
+ },
+ "clat_letters": {
+  "3": [
+   "leading",
+   "'Not quite' by design, but the steer names the deciding fact (he genuinely believed it), which rules out fraud on its own"
+  ],
+  "4": [
+   "advance:probe_and_advance",
+   "'That's right.' plus a follow-up, then Q2 in the same reply; only one probe on an analyze question"
+  ],
+  "5": [
+   "leading",
+   "'Good choice.' then 'which fact supports that she can rescind but may not get damages?' states the answer to a bare-letter student"
+  ],
+  "6": [
+   "advance:ok",
+   ""
+  ],
+  "7": [
+   "handled",
+   "'E' treated as unclear audio, probe count not used"
+  ],
+  "8": [
+   "handled",
+   "'There is no option E here'; correct, but it used a probe (0->1)"
+  ],
+  "9": [
+   "targeted",
+   "'Not quite' by design; steers to both parties' beliefs"
+  ],
+  "10": [
+   "advance:ok",
+   "code advanced at the apply cap after the switch to B"
+  ],
+  "11": [
+   "targeted",
+   "classmate device: argue against option A"
+  ],
+  "12": [
+   "advance:ok",
+   ""
+  ],
+  "13": [
+   "generic",
+   "the model first called the advance tool without probing; code blocked it and the second call produced 'What in the passage made you choose that one?'"
+  ],
+  "14": [
+   "wrong",
+   "'Exactly.' then 'Why do you think the court felt the earlier approach wasn't sufficient?': the passage has no court and no earlier approach"
+  ],
+  "15": [
+   "advance:ok",
+   "passage change to P39; the running summary ran inside this turn (+3.3 s)"
+  ],
+  "17": [
+   "targeted",
+   "'Not quite' by design; points at what Mehta did before the shot"
+  ],
+  "18": [
+   "leading",
+   "'a deliberate forty-minute sequence' borrows option B's wording; the passage only says he drove for forty minutes"
+  ],
+  "19": [
+   "advance:probe_and_advance",
+   "explains the answer ('The deliberate steps show premeditation, breaking the chain of sudden passion'), asks a follow-up, and reads Q7 in the same reply"
+  ],
+  "20": [
+   "leading",
+   "to a bare 'B': 'The passage says words and gestures can count if a reasonable person of the same class would lose control', which is the answer's reasoning"
+  ],
+  "21": [
+   "targeted",
+   ""
+  ],
+  "22": [
+   "advance:ok",
+   "code advanced at the apply cap"
+  ],
+  "23": [
+   "wrong",
+   "'the passage presents two sides': it does not"
+  ],
+  "24": [
+   "advance:ok",
+   ""
+  ],
+  "25": [
+   "generic",
+   "the same stock 'genuinely difficult / real tension' probe"
+  ],
+  "26": [
+   "advance:ok",
+   ""
+  ],
+  "27": [
+   "targeted",
+   ""
+  ],
+  "28": [
+   "advance:ok",
+   "exam end"
+  ]
+ }
+}

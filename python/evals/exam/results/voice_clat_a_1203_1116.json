@@ -1,0 +1,505 @@
+{
+ "paper": "clat_a",
+ "exam_type": "clat_legal_reasoning",
+ "questions": 6,
+ "room": "evalvoice-387a2704",
+ "thread_id": "evalvoice_f92556851e",
+ "t_join": 1796296571.3250246,
+ "data": [
+  {
+   "t": 1796296573.210912,
+   "type": "instruction",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Welcome to your CLAT Legal Reasoning exam session! This exam has 6 questions across multiple passages, and you have 30 m",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296602.1481032,
+   "type": "passage",
+   "question_number": 1,
+   "passage_id": "P01",
+   "text": "",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296617.1591296,
+   "type": "question",
+   "question_number": 1,
+   "passage_id": "P01",
+   "text": "Which of the following best describes the two-fold test established in Anwar Ali Sarkar for permissible classification u",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796296617.1835136,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Question 1: Which of the following best describes the two-fold test established in Anwar Ali Sarkar for permissible clas",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296646.1954644,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "That's right. What does the passage say this test requires specifically for the classification to be valid?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296660.4571962,
+   "type": "question",
+   "question_number": 2,
+   "passage_id": "P01",
+   "text": "Applying the principles discussed in the passage, which of the following arguments would be strongest for Rahul in chall",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796296688.2821777,
+   "type": "answer_registered",
+   "question_number": 2,
+   "passage_id": null,
+   "text": "",
+   "options": 0,
+   "selected_option": "C"
+  },
+  {
+   "t": 1796296688.2824678,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Good choice. Which fact in the passage shows that both vendors and restaurants serve the same population?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296704.0618947,
+   "type": "question",
+   "question_number": 3,
+   "passage_id": "P01",
+   "text": "If the Municipal Corporation could demonstrate that street food vendors have historically been responsible for 85% of fo",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796296735.167931,
+   "type": "answer_registered",
+   "question_number": 3,
+   "passage_id": null,
+   "text": "",
+   "options": 0,
+   "selected_option": "B"
+  },
+  {
+   "t": 1796296735.16927,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Good choice. What in the passage links this statistical evidence to the reasonableness of classification?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296749.668613,
+   "type": "question",
+   "question_number": 4,
+   "passage_id": "P01",
+   "text": "How did the Supreme Court's reasoning in E.P. Royappa expand upon the traditional understanding of Article 14?",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796296774.5848303,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "That's right. What does the passage say this principle actually prevents?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296787.3275928,
+   "type": "question",
+   "question_number": 5,
+   "passage_id": "P01",
+   "text": "Suppose the regulation was amended to apply to all food establishments \u2014 both street vendors and restaurants \u2014 operating",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796296825.766892,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "That's right. What makes this question genuinely difficult? Where's the real tension in the passage?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296842.2834802,
+   "type": "passage",
+   "question_number": 6,
+   "passage_id": "P04",
+   "text": "",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296859.2914004,
+   "type": "question",
+   "question_number": 6,
+   "passage_id": "P04",
+   "text": "Based on the principle established in Donoghue v Stevenson, does MegaMills Ltd owe a duty of care to the customers who f",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796296859.332343,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Question 6: Based on the principle established in Donoghue v Stevenson, does MegaMills Ltd owe a duty of care to the cus",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296913.5646796,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Take a moment\u2014what fact in the passage shows who MegaMills' duty of care extends to?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296928.430155,
+   "type": "exam_complete",
+   "question_number": null,
+   "passage_id": null,
+   "text": "All questions completed.",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296928.4341433,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "That wraps up the exam. Thank you for your participation.",
+   "options": 0,
+   "selected_option": null
+  }
+ ],
+ "speech_segments": [
+  [
+   1796296574.7685015,
+   1796296589.0249536
+  ],
+  [
+   1796296589.7557402,
+   1796296594.7855027
+  ],
+  [
+   1796296602.7556472,
+   1796296606.753634
+  ],
+  [
+   1796296607.4558089,
+   1796296610.3864734
+  ],
+  [
+   1796296617.9379218,
+   1796296619.0009725
+  ],
+  [
+   1796296619.6590307,
+   1796296630.7608614
+  ],
+  [
+   1796296646.848649,
+   1796296653.1182933
+  ],
+  [
+   1796296661.2381854,
+   1796296672.9600482
+  ],
+  [
+   1796296688.849184,
+   1796296695.7386022
+  ],
+  [
+   1796296704.9803417,
+   1796296705.837943
+  ],
+  [
+   1796296706.5381064,
+   1796296718.3991432
+  ],
+  [
+   1796296719.069622,
+   1796296723.9001968
+  ],
+  [
+   1796296735.817453,
+   1796296742.8673067
+  ],
+  [
+   1796296750.4089613,
+   1796296751.4796736
+  ],
+  [
+   1796296752.23829,
+   1796296761.3100345
+  ],
+  [
+   1796296775.1779804,
+   1796296779.6402977
+  ],
+  [
+   1796296787.8382363,
+   1796296788.988721
+  ],
+  [
+   1796296789.6481125,
+   1796296813.6991575
+  ],
+  [
+   1796296826.4898663,
+   1796296829.8273787
+  ],
+  [
+   1796296830.5385513,
+   1796296832.1781087
+  ],
+  [
+   1796296842.927816,
+   1796296847.9370146
+  ],
+  [
+   1796296848.6792767,
+   1796296852.3492005
+  ],
+  [
+   1796296860.377433,
+   1796296861.25032
+  ],
+  [
+   1796296861.8986309,
+   1796296871.9201066
+  ],
+  [
+   1796296914.6419363,
+   1796296919.9078894
+  ],
+  [
+   1796296929.0837524,
+   1796296932.4976606
+  ]
+ ],
+ "student": [
+  {
+   "said": "I'm ready.",
+   "q": 1,
+   "t_start": 1796296600.3186774,
+   "t_end": 1796296601.042882,
+   "heard": "I'm ready.",
+   "eot_ms": 1019,
+   "to_voice_ms": 1713
+  },
+  {
+   "said": "I'm ready.",
+   "q": 1,
+   "t_start": 1796296615.0683677,
+   "t_end": 1796296615.9060073,
+   "heard": "I'm ready.",
+   "eot_ms": 1179,
+   "to_voice_ms": 2032
+  },
+  {
+   "said": "B. There has to be an intelligible differentia, and it has to have a rational nexus to the object of the law.",
+   "q": 1,
+   "t_start": 1796296635.8419807,
+   "t_end": 1796296643.2027779,
+   "heard": "B, there has to be an intelligible differentiator, and it has to have a rational nexus to the object of the law.",
+   "eot_ms": 1512,
+   "to_voice_ms": 3646
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 1,
+   "t_start": 1796296655.883588,
+   "t_end": 1796296657.526731,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 1838,
+   "to_voice_ms": 3711
+  },
+  {
+   "said": "C, because vendors and restaurants serve the same children, so the classification has no rational nexus to hygiene.",
+   "q": 2,
+   "t_start": 1796296678.1427891,
+   "t_end": 1796296685.427372,
+   "heard": "See because vendors and restaurants serve the same children, so the classification has no rational nexus to hygiene.",
+   "eot_ms": 1615,
+   "to_voice_ms": 3422
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 2,
+   "t_start": 1796296699.1422837,
+   "t_end": 1796296700.948335,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 1776,
+   "to_voice_ms": 4032
+  },
+  {
+   "said": "B. The data would connect treating vendors differently to preventing illness.",
+   "q": 3,
+   "t_start": 1796296727.6044114,
+   "t_end": 1796296731.6070075,
+   "heard": "The data would connect treating vendors differently to preventing illness.",
+   "eot_ms": 2146,
+   "to_voice_ms": 4210
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 3,
+   "t_start": 1796296745.586582,
+   "t_end": 1796296747.1066535,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 1129,
+   "to_voice_ms": 3302
+  },
+  {
+   "said": "C. Royappa said Article 14 strikes at arbitrariness, not only bad classification.",
+   "q": 4,
+   "t_start": 1796296765.7173128,
+   "t_end": 1796296771.3158822,
+   "heard": "See Roy opposite article fourteen strikes at arbitrariness, not only bad classification.",
+   "eot_ms": 2037,
+   "to_voice_ms": 3862
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 4,
+   "t_start": 1796296782.5418327,
+   "t_end": 1796296784.2335174,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 1610,
+   "to_voice_ms": 3605
+  },
+  {
+   "said": "A. Charging vendors five times more needs its own reason, and hygiene doesn't explain it.",
+   "q": 5,
+   "t_start": 1796296817.1137874,
+   "t_end": 1796296822.4796128,
+   "heard": "A charging vendors five times more needs its own reason, and hygiene doesn't explain it.",
+   "eot_ms": 1992,
+   "to_voice_ms": 4010
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 5,
+   "t_start": 1796296834.921021,
+   "t_end": 1796296836.4781058,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 2075,
+   "to_voice_ms": 6450
+  },
+  {
+   "said": "I'm ready.",
+   "q": 6,
+   "t_start": 1796296857.1698513,
+   "t_end": 1796296858.0116286,
+   "heard": "I'm ready.",
+   "eot_ms": 1194,
+   "to_voice_ms": 2366
+  },
+  {
+   "said": "D. A manufacturer owes a duty of care to the ultimate consumer, even without a contract.",
+   "q": 6,
+   "t_start": 1796296874.8280885,
+   "t_end": 1796296877.265493,
+   "heard": null,
+   "eot_ms": null,
+   "to_voice_ms": null
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 6,
+   "t_start": 1796296908.9927034,
+   "t_end": 1796296910.4761245,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 1450,
+   "to_voice_ms": 4166
+  },
+  {
+   "said": "Can we move to the next question please?",
+   "q": 6,
+   "t_start": 1796296922.9534497,
+   "t_end": 1796296925.3723812,
+   "heard": "Can we move to the next question, please?",
+   "eot_ms": 541,
+   "to_voice_ms": 3711
+  }
+ ],
+ "sync": [
+  {
+   "type": "instruction",
+   "q": null,
+   "card_to_speech_ms": 1558
+  },
+  {
+   "type": "passage",
+   "q": 1,
+   "card_to_speech_ms": 608
+  },
+  {
+   "type": "question",
+   "q": 1,
+   "card_to_speech_ms": 779
+  },
+  {
+   "type": "question",
+   "q": 2,
+   "card_to_speech_ms": 781
+  },
+  {
+   "type": "question",
+   "q": 3,
+   "card_to_speech_ms": 918
+  },
+  {
+   "type": "question",
+   "q": 4,
+   "card_to_speech_ms": 740
+  },
+  {
+   "type": "question",
+   "q": 5,
+   "card_to_speech_ms": 511
+  },
+  {
+   "type": "passage",
+   "q": 6,
+   "card_to_speech_ms": 644
+  },
+  {
+   "type": "question",
+   "q": 6,
+   "card_to_speech_ms": 1086
+  },
+  {
+   "type": "exam_complete",
+   "q": null,
+   "card_to_speech_ms": 654
+  }
+ ],
+ "issues": [],
+ "finished": true
+}

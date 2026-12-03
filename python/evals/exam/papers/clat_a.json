@@ -1,0 +1,397 @@
+[
+ {
+  "question_id": "clat-ug-legal-reasoning::P01-Q1",
+  "text": "Which of the following best describes the two-fold test established in Anwar Ali Sarkar for permissible classification under Article 14?",
+  "question_type": "multiple_choice",
+  "options": [
+   "The classification must be based on economic criteria, and it must have received judicial approval before implementation.",
+   "The classification must be based on an intelligible differentia, and the differentia must have a rational nexus to the object of the legislation.",
+   "The classification must be approved by Parliament, and it must apply uniformly across all States.",
+   "The classification must benefit the weaker sections of society, and it must not violate any Directive Principles."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Intelligible differentia",
+   "Rational nexus to object of legislation",
+   "Two conditions for valid classification"
+  ],
+  "bloom_level": "remember",
+  "difficulty": "foundation",
+  "expected_time": 90,
+  "context": "Constitutional Law — Fundamental Rights",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P01",
+  "passage_text": "Article 14 of the Constitution of India guarantees to every person equality before the law and equal protection of the laws within the territory of India. The phrase 'equality before the law' is a negative concept that ensures the absence of any special privilege in favour of any individual, while 'equal protection of the laws' is a positive concept that requires the State to treat similarly situated persons in a similar manner.\n\nHowever, Article 14 does not mandate absolute equality. The Supreme Court, in State of West Bengal v Anwar Ali Sarkar (AIR 1952 SC 75), established the 'reasonable classification' test. Under this test, a classification made by the State is permissible if it satisfies two conditions: first, the classification must be based on an intelligible differentia — that is, there must be a distinguishable difference between those grouped together and those left out; second, the differentia must have a rational nexus to the object sought to be achieved by the statute in question.\n\nSubsequently, the Supreme Court in E.P. Royappa v State of Tamil Nadu (1974) expanded the scope of Article 14 beyond the classification test. The Court held that Article 14 strikes at arbitrariness in State action, observing that equality is a dynamic concept with many aspects and dimensions and cannot be confined within traditional limits.\n\nRahul, a street food vendor in the city of Devgarh, recently received a notice from the Municipal Corporation. A new regulation requires all food vendors operating within 500 metres of government schools to obtain a special hygiene certification costing Rs. 25,000 per year. The regulation applies only to street vendors; restaurants and cafeterias within the same 500-metre zone are exempt from this requirement. Rahul, who has been selling chaat from his cart for twelve years, argues that both street vendors and restaurants serve food to the same school-going children and the hygiene concern applies equally to both categories.",
+  "passage_chapter": "Constitutional Law",
+  "passage_section": "Fundamental Rights",
+  "passage_highlight": "the classification must be based on an intelligible differentia",
+  "tested_concepts": [
+   "Reasonable Classification Test"
+  ],
+  "stt_keyterms": [
+   "Anwar Ali Sarkar",
+   "intelligible differentia",
+   "rational nexus",
+   "E.P. Royappa",
+   "Devgarh",
+   "Rahul"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P01-Q2",
+  "text": "Applying the principles discussed in the passage, which of the following arguments would be strongest for Rahul in challenging the regulation?",
+  "question_type": "multiple_choice",
+  "options": [
+   "The regulation violates Article 14 because the Municipal Corporation does not have the authority to impose hygiene certifications on food vendors.",
+   "The regulation violates Article 14 because Rs. 25,000 is an unreasonably high fee and constitutes an indirect tax on street vendors.",
+   "The regulation violates Article 14 because the classification between street vendors and restaurants lacks a rational nexus to the object of ensuring hygiene near schools, since both serve food to the same population.",
+   "The regulation violates Article 14 because Rahul has been operating for twelve years and has acquired a right to carry on his business without additional costs."
+  ],
+  "correct_answer": "C",
+  "key_points": [
+   "No rational nexus between differentia and object",
+   "Same hygiene concern applies to both categories",
+   "Classification is arbitrary"
+  ],
+  "bloom_level": "apply",
+  "difficulty": "foundation",
+  "expected_time": 90,
+  "context": "Constitutional Law — Fundamental Rights",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P01",
+  "passage_text": "Article 14 of the Constitution of India guarantees to every person equality before the law and equal protection of the laws within the territory of India. The phrase 'equality before the law' is a negative concept that ensures the absence of any special privilege in favour of any individual, while 'equal protection of the laws' is a positive concept that requires the State to treat similarly situated persons in a similar manner.\n\nHowever, Article 14 does not mandate absolute equality. The Supreme Court, in State of West Bengal v Anwar Ali Sarkar (AIR 1952 SC 75), established the 'reasonable classification' test. Under this test, a classification made by the State is permissible if it satisfies two conditions: first, the classification must be based on an intelligible differentia — that is, there must be a distinguishable difference between those grouped together and those left out; second, the differentia must have a rational nexus to the object sought to be achieved by the statute in question.\n\nSubsequently, the Supreme Court in E.P. Royappa v State of Tamil Nadu (1974) expanded the scope of Article 14 beyond the classification test. The Court held that Article 14 strikes at arbitrariness in State action, observing that equality is a dynamic concept with many aspects and dimensions and cannot be confined within traditional limits.\n\nRahul, a street food vendor in the city of Devgarh, recently received a notice from the Municipal Corporation. A new regulation requires all food vendors operating within 500 metres of government schools to obtain a special hygiene certification costing Rs. 25,000 per year. The regulation applies only to street vendors; restaurants and cafeterias within the same 500-metre zone are exempt from this requirement. Rahul, who has been selling chaat from his cart for twelve years, argues that both street vendors and restaurants serve food to the same school-going children and the hygiene concern applies equally to both categories.",
+  "passage_chapter": "Constitutional Law",
+  "passage_section": "Fundamental Rights",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Reasonable Classification Test",
+   "Right to Equality"
+  ],
+  "stt_keyterms": [
+   "Anwar Ali Sarkar",
+   "intelligible differentia",
+   "rational nexus",
+   "E.P. Royappa",
+   "Devgarh",
+   "Rahul"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P01-Q3",
+  "text": "If the Municipal Corporation could demonstrate that street food vendors have historically been responsible for 85% of foodborne illness cases near schools while restaurants accounted for only 5%, how would this affect the analysis under Article 14?",
+  "question_type": "multiple_choice",
+  "options": [
+   "It would strengthen the classification only if Rahul himself had caused foodborne illness in the past.",
+   "It would strengthen the classification because the differentia (street vendors vs restaurants) would now have a rational nexus to the object (preventing foodborne illness near schools).",
+   "It would make no difference because Article 14 guarantees absolute equality and no classification is permissible.",
+   "It would weaken the classification because historical data cannot justify future restrictions under the Royappa principle."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Statistical evidence creates rational nexus",
+   "Differentia now connected to legislative object",
+   "Classification becomes reasonable"
+  ],
+  "bloom_level": "analyze",
+  "difficulty": "foundation",
+  "expected_time": 90,
+  "context": "Constitutional Law — Fundamental Rights",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P01",
+  "passage_text": "Article 14 of the Constitution of India guarantees to every person equality before the law and equal protection of the laws within the territory of India. The phrase 'equality before the law' is a negative concept that ensures the absence of any special privilege in favour of any individual, while 'equal protection of the laws' is a positive concept that requires the State to treat similarly situated persons in a similar manner.\n\nHowever, Article 14 does not mandate absolute equality. The Supreme Court, in State of West Bengal v Anwar Ali Sarkar (AIR 1952 SC 75), established the 'reasonable classification' test. Under this test, a classification made by the State is permissible if it satisfies two conditions: first, the classification must be based on an intelligible differentia — that is, there must be a distinguishable difference between those grouped together and those left out; second, the differentia must have a rational nexus to the object sought to be achieved by the statute in question.\n\nSubsequently, the Supreme Court in E.P. Royappa v State of Tamil Nadu (1974) expanded the scope of Article 14 beyond the classification test. The Court held that Article 14 strikes at arbitrariness in State action, observing that equality is a dynamic concept with many aspects and dimensions and cannot be confined within traditional limits.\n\nRahul, a street food vendor in the city of Devgarh, recently received a notice from the Municipal Corporation. A new regulation requires all food vendors operating within 500 metres of government schools to obtain a special hygiene certification costing Rs. 25,000 per year. The regulation applies only to street vendors; restaurants and cafeterias within the same 500-metre zone are exempt from this requirement. Rahul, who has been selling chaat from his cart for twelve years, argues that both street vendors and restaurants serve food to the same school-going children and the hygiene concern applies equally to both categories.",
+  "passage_chapter": "Constitutional Law",
+  "passage_section": "Fundamental Rights",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Reasonable Classification Test"
+  ],
+  "stt_keyterms": [
+   "Anwar Ali Sarkar",
+   "intelligible differentia",
+   "rational nexus",
+   "E.P. Royappa",
+   "Devgarh",
+   "Rahul"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P01-Q4",
+  "text": "How did the Supreme Court's reasoning in E.P. Royappa expand upon the traditional understanding of Article 14?",
+  "question_type": "multiple_choice",
+  "options": [
+   "It held that Article 14 requires the State to provide financial compensation whenever a classification is found to be unreasonable.",
+   "It held that Article 14 applies only to citizens and not to all persons within the territory of India.",
+   "It held that Article 14 also strikes at arbitrariness in State action, extending protection beyond the classification test to a broader anti-arbitrariness principle.",
+   "It held that Article 14 can be suspended during a national emergency."
+  ],
+  "correct_answer": "C",
+  "key_points": [
+   "Anti-arbitrariness doctrine",
+   "Equality as dynamic concept",
+   "Beyond traditional classification test"
+  ],
+  "bloom_level": "understand",
+  "difficulty": "foundation",
+  "expected_time": 90,
+  "context": "Constitutional Law — Fundamental Rights",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P01",
+  "passage_text": "Article 14 of the Constitution of India guarantees to every person equality before the law and equal protection of the laws within the territory of India. The phrase 'equality before the law' is a negative concept that ensures the absence of any special privilege in favour of any individual, while 'equal protection of the laws' is a positive concept that requires the State to treat similarly situated persons in a similar manner.\n\nHowever, Article 14 does not mandate absolute equality. The Supreme Court, in State of West Bengal v Anwar Ali Sarkar (AIR 1952 SC 75), established the 'reasonable classification' test. Under this test, a classification made by the State is permissible if it satisfies two conditions: first, the classification must be based on an intelligible differentia — that is, there must be a distinguishable difference between those grouped together and those left out; second, the differentia must have a rational nexus to the object sought to be achieved by the statute in question.\n\nSubsequently, the Supreme Court in E.P. Royappa v State of Tamil Nadu (1974) expanded the scope of Article 14 beyond the classification test. The Court held that Article 14 strikes at arbitrariness in State action, observing that equality is a dynamic concept with many aspects and dimensions and cannot be confined within traditional limits.\n\nRahul, a street food vendor in the city of Devgarh, recently received a notice from the Municipal Corporation. A new regulation requires all food vendors operating within 500 metres of government schools to obtain a special hygiene certification costing Rs. 25,000 per year. The regulation applies only to street vendors; restaurants and cafeterias within the same 500-metre zone are exempt from this requirement. Rahul, who has been selling chaat from his cart for twelve years, argues that both street vendors and restaurants serve food to the same school-going children and the hygiene concern applies equally to both categories.",
+  "passage_chapter": "Constitutional Law",
+  "passage_section": "Fundamental Rights",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Right to Equality"
+  ],
+  "stt_keyterms": [
+   "Anwar Ali Sarkar",
+   "intelligible differentia",
+   "rational nexus",
+   "E.P. Royappa",
+   "Devgarh",
+   "Rahul"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P01-Q5",
+  "text": "Suppose the regulation was amended to apply to all food establishments — both street vendors and restaurants — operating within 500 metres of government schools, but with a fee of Rs. 25,000 for street vendors and Rs. 5,000 for restaurants. Would this amended regulation survive scrutiny under Article 14?",
+  "question_type": "multiple_choice",
+  "options": [
+   "No, because the differential fee structure creates a new classification that requires its own justification — and charging street vendors five times more than restaurants for the same certification lacks rational nexus to the hygiene objective.",
+   "Yes, because the regulation now applies to all food establishments equally and any classification within it is a matter of policy, not fundamental rights.",
+   "Yes, because the differential fee reflects the different economic capacities of street vendors and restaurants, which is a valid intelligible differentia.",
+   "No, because Article 14 prohibits the State from imposing any fee on the exercise of the right to carry on a trade or occupation."
+  ],
+  "correct_answer": "A",
+  "key_points": [
+   "Differential fees create a new classification",
+   "Must independently satisfy rational nexus test",
+   "Higher fee for lower-income group lacks nexus to hygiene objective"
+  ],
+  "bloom_level": "evaluate",
+  "difficulty": "intermediate",
+  "expected_time": 90,
+  "context": "Constitutional Law — Fundamental Rights",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P01",
+  "passage_text": "Article 14 of the Constitution of India guarantees to every person equality before the law and equal protection of the laws within the territory of India. The phrase 'equality before the law' is a negative concept that ensures the absence of any special privilege in favour of any individual, while 'equal protection of the laws' is a positive concept that requires the State to treat similarly situated persons in a similar manner.\n\nHowever, Article 14 does not mandate absolute equality. The Supreme Court, in State of West Bengal v Anwar Ali Sarkar (AIR 1952 SC 75), established the 'reasonable classification' test. Under this test, a classification made by the State is permissible if it satisfies two conditions: first, the classification must be based on an intelligible differentia — that is, there must be a distinguishable difference between those grouped together and those left out; second, the differentia must have a rational nexus to the object sought to be achieved by the statute in question.\n\nSubsequently, the Supreme Court in E.P. Royappa v State of Tamil Nadu (1974) expanded the scope of Article 14 beyond the classification test. The Court held that Article 14 strikes at arbitrariness in State action, observing that equality is a dynamic concept with many aspects and dimensions and cannot be confined within traditional limits.\n\nRahul, a street food vendor in the city of Devgarh, recently received a notice from the Municipal Corporation. A new regulation requires all food vendors operating within 500 metres of government schools to obtain a special hygiene certification costing Rs. 25,000 per year. The regulation applies only to street vendors; restaurants and cafeterias within the same 500-metre zone are exempt from this requirement. Rahul, who has been selling chaat from his cart for twelve years, argues that both street vendors and restaurants serve food to the same school-going children and the hygiene concern applies equally to both categories.",
+  "passage_chapter": "Constitutional Law",
+  "passage_section": "Fundamental Rights",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Reasonable Classification Test",
+   "Right to Equality"
+  ],
+  "stt_keyterms": [
+   "Anwar Ali Sarkar",
+   "intelligible differentia",
+   "rational nexus",
+   "E.P. Royappa",
+   "Devgarh",
+   "Rahul"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P04-Q1",
+  "text": "Based on the principle established in Donoghue v Stevenson, does MegaMills Ltd owe a duty of care to the customers who fell ill?",
+  "question_type": "multiple_choice",
+  "options": [
+   "No, because MegaMills sold the flour to Priya and not directly to the customers, so there is no privity of contract with the consumers.",
+   "Yes, but only if MegaMills had actual knowledge of the contamination before supplying the flour.",
+   "No, because the duty of care in Donoghue v Stevenson applies only to beverages, not to flour or baked goods.",
+   "Yes, because as a manufacturer, MegaMills owes a duty of care to the ultimate consumers of its flour, who are its 'neighbours' under the Donoghue v Stevenson principle."
+  ],
+  "correct_answer": "D",
+  "key_points": [
+   "Manufacturer's duty extends to ultimate consumer",
+   "No need for privity of contract",
+   "Neighbour principle — reasonably foreseeable plaintiff"
+  ],
+  "bloom_level": "apply",
+  "difficulty": "foundation",
+  "expected_time": 90,
+  "context": "Law of Torts — Negligence",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P04",
+  "passage_text": "The tort of negligence is established when the plaintiff proves three essential elements: (i) the defendant owed a duty of care to the plaintiff; (ii) the defendant breached that duty by failing to meet the standard of a reasonable person; and (iii) the breach caused damage to the plaintiff that was not too remote.\n\nThe foundational principle of duty of care was established in the landmark case of Donoghue v Stevenson [1932] AC 562. In this case, the House of Lords laid down the 'neighbour principle': a person must take reasonable care to avoid acts or omissions which they can reasonably foresee would be likely to injure their neighbour. The Court defined 'neighbour' as any person so closely and directly affected by one's act that one ought reasonably to have them in contemplation when directing one's mind to the acts or omissions in question. This case also established that a manufacturer owes a duty of care to the ultimate consumer of its products.\n\nIn the Indian context, the Supreme Court in Municipal Corporation of Delhi v Subhagwanti (AIR 1966 SC 1750) applied the principle of res ipsa loquitur — a Latin phrase meaning 'the thing speaks for itself'. In this case, a clock tower belonging to the Municipal Corporation collapsed, causing the death of several persons. The Court held that the mere fact of the collapse was sufficient to raise a presumption of negligence, shifting the burden of proof to the defendant. The doctrine applies when (i) the thing causing damage was under the defendant's control, and (ii) the accident is such as would not ordinarily occur without negligence.\n\nPriya runs a small bakery in the town of Kasauli. She sources her flour from a supplier, MegaMills Ltd. One morning, several customers who purchased bread from Priya's bakery fell ill. An investigation revealed that the flour supplied by MegaMills contained traces of an industrial cleaning agent that had seeped into the flour during a faulty packaging process at MegaMills' factory. Priya herself had no way of detecting the contamination, as the flour appeared and smelled normal.",
+  "passage_chapter": "Law of Torts",
+  "passage_section": "Negligence",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Duty of Care"
+  ],
+  "stt_keyterms": [
+   "Donoghue v Stevenson",
+   "neighbour principle",
+   "duty of care",
+   "Priya",
+   "Kasauli",
+   "MegaMills"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P04-Q2",
+  "text": "Could the doctrine of res ipsa loquitur, as applied in Municipal Corporation of Delhi v Subhagwanti, assist the affected customers in their claim against MegaMills?",
+  "question_type": "multiple_choice",
+  "options": [
+   "Yes, but only if the customers can first prove exactly how the cleaning agent entered the flour.",
+   "Yes, because the packaging process was under MegaMills' exclusive control and contamination of flour with industrial cleaning agent would not ordinarily occur without negligence.",
+   "No, because Priya purchased the flour voluntarily and thereby assumed the risk of any defects.",
+   "No, because res ipsa loquitur applies only to cases involving structural collapse, not food contamination."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Packaging process under defendant's exclusive control",
+   "Contamination would not ordinarily occur without negligence",
+   "Burden shifts to MegaMills to explain"
+  ],
+  "bloom_level": "analyze",
+  "difficulty": "foundation",
+  "expected_time": 90,
+  "context": "Law of Torts — Negligence",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P04",
+  "passage_text": "The tort of negligence is established when the plaintiff proves three essential elements: (i) the defendant owed a duty of care to the plaintiff; (ii) the defendant breached that duty by failing to meet the standard of a reasonable person; and (iii) the breach caused damage to the plaintiff that was not too remote.\n\nThe foundational principle of duty of care was established in the landmark case of Donoghue v Stevenson [1932] AC 562. In this case, the House of Lords laid down the 'neighbour principle': a person must take reasonable care to avoid acts or omissions which they can reasonably foresee would be likely to injure their neighbour. The Court defined 'neighbour' as any person so closely and directly affected by one's act that one ought reasonably to have them in contemplation when directing one's mind to the acts or omissions in question. This case also established that a manufacturer owes a duty of care to the ultimate consumer of its products.\n\nIn the Indian context, the Supreme Court in Municipal Corporation of Delhi v Subhagwanti (AIR 1966 SC 1750) applied the principle of res ipsa loquitur — a Latin phrase meaning 'the thing speaks for itself'. In this case, a clock tower belonging to the Municipal Corporation collapsed, causing the death of several persons. The Court held that the mere fact of the collapse was sufficient to raise a presumption of negligence, shifting the burden of proof to the defendant. The doctrine applies when (i) the thing causing damage was under the defendant's control, and (ii) the accident is such as would not ordinarily occur without negligence.\n\nPriya runs a small bakery in the town of Kasauli. She sources her flour from a supplier, MegaMills Ltd. One morning, several customers who purchased bread from Priya's bakery fell ill. An investigation revealed that the flour supplied by MegaMills contained traces of an industrial cleaning agent that had seeped into the flour during a faulty packaging process at MegaMills' factory. Priya herself had no way of detecting the contamination, as the flour appeared and smelled normal.",
+  "passage_chapter": "Law of Torts",
+  "passage_section": "Negligence",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Negligence",
+   "Duty of Care"
+  ],
+  "stt_keyterms": [
+   "Donoghue v Stevenson",
+   "neighbour principle",
+   "duty of care",
+   "Priya",
+   "Kasauli",
+   "MegaMills"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P04-Q3",
+  "text": "Is Priya likely to be held liable in negligence for the illness caused to her customers?",
+  "question_type": "multiple_choice",
+  "options": [
+   "Unlikely, because Priya had no way of detecting the contamination — the flour appeared and smelled normal — and she did not breach the standard of care expected of a reasonable bakery owner.",
+   "Unlikely, but only because she is a small business owner and the law exempts small businesses from liability in negligence.",
+   "Yes, because as the seller of the bread, Priya has an absolute duty to ensure the safety of all ingredients regardless of whether the defect was detectable.",
+   "Yes, because Priya should have independently tested the flour before using it, regardless of its appearance."
+  ],
+  "correct_answer": "A",
+  "key_points": [
+   "No breach of reasonable standard of care",
+   "Defect was not detectable by reasonable means",
+   "Negligence requires breach — no breach here"
+  ],
+  "bloom_level": "apply",
+  "difficulty": "foundation",
+  "expected_time": 90,
+  "context": "Law of Torts — Negligence",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P04",
+  "passage_text": "The tort of negligence is established when the plaintiff proves three essential elements: (i) the defendant owed a duty of care to the plaintiff; (ii) the defendant breached that duty by failing to meet the standard of a reasonable person; and (iii) the breach caused damage to the plaintiff that was not too remote.\n\nThe foundational principle of duty of care was established in the landmark case of Donoghue v Stevenson [1932] AC 562. In this case, the House of Lords laid down the 'neighbour principle': a person must take reasonable care to avoid acts or omissions which they can reasonably foresee would be likely to injure their neighbour. The Court defined 'neighbour' as any person so closely and directly affected by one's act that one ought reasonably to have them in contemplation when directing one's mind to the acts or omissions in question. This case also established that a manufacturer owes a duty of care to the ultimate consumer of its products.\n\nIn the Indian context, the Supreme Court in Municipal Corporation of Delhi v Subhagwanti (AIR 1966 SC 1750) applied the principle of res ipsa loquitur — a Latin phrase meaning 'the thing speaks for itself'. In this case, a clock tower belonging to the Municipal Corporation collapsed, causing the death of several persons. The Court held that the mere fact of the collapse was sufficient to raise a presumption of negligence, shifting the burden of proof to the defendant. The doctrine applies when (i) the thing causing damage was under the defendant's control, and (ii) the accident is such as would not ordinarily occur without negligence.\n\nPriya runs a small bakery in the town of Kasauli. She sources her flour from a supplier, MegaMills Ltd. One morning, several customers who purchased bread from Priya's bakery fell ill. An investigation revealed that the flour supplied by MegaMills contained traces of an industrial cleaning agent that had seeped into the flour during a faulty packaging process at MegaMills' factory. Priya herself had no way of detecting the contamination, as the flour appeared and smelled normal.",
+  "passage_chapter": "Law of Torts",
+  "passage_section": "Negligence",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Negligence",
+   "Duty of Care"
+  ],
+  "stt_keyterms": [
+   "Donoghue v Stevenson",
+   "neighbour principle",
+   "duty of care",
+   "Priya",
+   "Kasauli",
+   "MegaMills"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P04-Q4",
+  "text": "Which of the following correctly states the 'neighbour principle' from Donoghue v Stevenson?",
+  "question_type": "multiple_choice",
+  "options": [
+   "A person owes a duty of care only to those with whom they have a direct contractual relationship.",
+   "A person must take reasonable care to avoid acts or omissions which they can reasonably foresee would be likely to injure those so closely and directly affected by their act that they ought reasonably to have them in contemplation.",
+   "A person must take extraordinary care to avoid injury to anyone in the general public, regardless of foreseeability.",
+   "A person is liable for all consequences of their actions, whether foreseeable or not, if any person is injured as a result."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Reasonable care",
+   "Reasonably foreseeable injury",
+   "Persons closely and directly affected"
+  ],
+  "bloom_level": "remember",
+  "difficulty": "foundation",
+  "expected_time": 90,
+  "context": "Law of Torts — Negligence",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P04",
+  "passage_text": "The tort of negligence is established when the plaintiff proves three essential elements: (i) the defendant owed a duty of care to the plaintiff; (ii) the defendant breached that duty by failing to meet the standard of a reasonable person; and (iii) the breach caused damage to the plaintiff that was not too remote.\n\nThe foundational principle of duty of care was established in the landmark case of Donoghue v Stevenson [1932] AC 562. In this case, the House of Lords laid down the 'neighbour principle': a person must take reasonable care to avoid acts or omissions which they can reasonably foresee would be likely to injure their neighbour. The Court defined 'neighbour' as any person so closely and directly affected by one's act that one ought reasonably to have them in contemplation when directing one's mind to the acts or omissions in question. This case also established that a manufacturer owes a duty of care to the ultimate consumer of its products.\n\nIn the Indian context, the Supreme Court in Municipal Corporation of Delhi v Subhagwanti (AIR 1966 SC 1750) applied the principle of res ipsa loquitur — a Latin phrase meaning 'the thing speaks for itself'. In this case, a clock tower belonging to the Municipal Corporation collapsed, causing the death of several persons. The Court held that the mere fact of the collapse was sufficient to raise a presumption of negligence, shifting the burden of proof to the defendant. The doctrine applies when (i) the thing causing damage was under the defendant's control, and (ii) the accident is such as would not ordinarily occur without negligence.\n\nPriya runs a small bakery in the town of Kasauli. She sources her flour from a supplier, MegaMills Ltd. One morning, several customers who purchased bread from Priya's bakery fell ill. An investigation revealed that the flour supplied by MegaMills contained traces of an industrial cleaning agent that had seeped into the flour during a faulty packaging process at MegaMills' factory. Priya herself had no way of detecting the contamination, as the flour appeared and smelled normal.",
+  "passage_chapter": "Law of Torts",
+  "passage_section": "Negligence",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Duty of Care"
+  ],
+  "stt_keyterms": [
+   "Donoghue v Stevenson",
+   "neighbour principle",
+   "duty of care",
+   "Priya",
+   "Kasauli",
+   "MegaMills"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P04-Q5",
+  "text": "If MegaMills can prove that it had a rigorous quality control process and the contamination was caused by a one-time malfunction of a newly installed machine, would this constitute a valid defence?",
+  "question_type": "multiple_choice",
+  "options": [
+   "Yes, it would be a complete defence because a single incident of machine malfunction amounts to an act of God, which is a recognised exception to negligence.",
+   "Yes, because proving the existence of quality control procedures is sufficient to negate the duty of care entirely.",
+   "Not a valid defence at all — strict liability applies to all manufacturers, making quality control evidence irrelevant.",
+   "Not a complete defence — while evidence of quality control is relevant, MegaMills was still responsible for ensuring that its machinery functioned safely, and the duty of care extends to taking precautions against foreseeable risks including equipment malfunction."
+  ],
+  "correct_answer": "D",
+  "key_points": [
+   "Quality control mitigates but does not eliminate liability",
+   "Equipment malfunction is foreseeable risk",
+   "Not an act of God defence"
+  ],
+  "bloom_level": "evaluate",
+  "difficulty": "intermediate",
+  "expected_time": 90,
+  "context": "Law of Torts — Negligence",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P04",
+  "passage_text": "The tort of negligence is established when the plaintiff proves three essential elements: (i) the defendant owed a duty of care to the plaintiff; (ii) the defendant breached that duty by failing to meet the standard of a reasonable person; and (iii) the breach caused damage to the plaintiff that was not too remote.\n\nThe foundational principle of duty of care was established in the landmark case of Donoghue v Stevenson [1932] AC 562. In this case, the House of Lords laid down the 'neighbour principle': a person must take reasonable care to avoid acts or omissions which they can reasonably foresee would be likely to injure their neighbour. The Court defined 'neighbour' as any person so closely and directly affected by one's act that one ought reasonably to have them in contemplation when directing one's mind to the acts or omissions in question. This case also established that a manufacturer owes a duty of care to the ultimate consumer of its products.\n\nIn the Indian context, the Supreme Court in Municipal Corporation of Delhi v Subhagwanti (AIR 1966 SC 1750) applied the principle of res ipsa loquitur — a Latin phrase meaning 'the thing speaks for itself'. In this case, a clock tower belonging to the Municipal Corporation collapsed, causing the death of several persons. The Court held that the mere fact of the collapse was sufficient to raise a presumption of negligence, shifting the burden of proof to the defendant. The doctrine applies when (i) the thing causing damage was under the defendant's control, and (ii) the accident is such as would not ordinarily occur without negligence.\n\nPriya runs a small bakery in the town of Kasauli. She sources her flour from a supplier, MegaMills Ltd. One morning, several customers who purchased bread from Priya's bakery fell ill. An investigation revealed that the flour supplied by MegaMills contained traces of an industrial cleaning agent that had seeped into the flour during a faulty packaging process at MegaMills' factory. Priya herself had no way of detecting the contamination, as the flour appeared and smelled normal.",
+  "passage_chapter": "Law of Torts",
+  "passage_section": "Negligence",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Negligence",
+   "Duty of Care"
+  ],
+  "stt_keyterms": [
+   "Donoghue v Stevenson",
+   "neighbour principle",
+   "duty of care",
+   "Priya",
+   "Kasauli",
+   "MegaMills"
+  ]
+ }
+]

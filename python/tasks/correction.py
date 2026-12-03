@@ -107,6 +107,12 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
 
         if not questions:
             raise ValueError(f"No QP found for qp_id: {qp_id} (checked Redis + Postgres)")
+
+        # Option letters are positions; stored option text can carry stale labels from before the
+        # ingestion shuffle ("A. V = IR" in position C). Relabel by position so the grader's view
+        # matches the screen and correct_answer.
+        from lib.mcq_options import lettered_options
+        questions = [{**q, "options": lettered_options(q.get("options"))} if q.get("options") else q for q in questions]
         
         update_progress(task_id, 25, "fetching", "Fetching exam conversation...")
 

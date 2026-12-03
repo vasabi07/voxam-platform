@@ -1,0 +1,394 @@
+[
+ {
+  "question_id": "clat-ug-legal-reasoning::P30-Q1",
+  "text": "How should Mr. Sharma's statement to Ms. Banerjee about the 'original engine' be characterised under the Indian Contract Act?",
+  "question_type": "multiple_choice",
+  "options": [
+   "Fraud, since the statement turned out to be false.",
+   "Misrepresentation under Section 18(1) — Mr. Sharma made a positive assertion of fact (original engine) in a manner not warranted by his information (he relied solely on the previous owner without further verification), even though he genuinely believed it. There is no intent to deceive, so the wrong is misrepresentation, not fraud.",
+   "Mistake under Section 20, since both parties were unaware of the truth.",
+   "Neither — false statements are not actionable in contract law."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Section 18(1) — positive assertion not warranted by information",
+   "Genuine belief — no intent to deceive",
+   "Distinguishes from Section 17 fraud"
+  ],
+  "bloom_level": "analyze",
+  "difficulty": "intermediate",
+  "expected_time": 90,
+  "context": "Contract Law — Free Consent",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P30",
+  "passage_text": "Sections 17 and 18 of the Indian Contract Act distinguish fraud from misrepresentation. Fraud, under Section 17, involves an intent to deceive; misrepresentation, under Section 18, does not. Misrepresentation includes (i) the positive assertion, in a manner not warranted by the information of the person making it, of that which is not true (though he believes it to be true); (ii) any breach of duty which, without an intent to deceive, gains an advantage to the person making it; and (iii) causing, however innocently, a party to make a mistake as to the substance of the thing which is the subject of the agreement.\n\nThe legal effect of misrepresentation under Section 19 is to make the contract voidable at the option of the party whose consent was so caused — they can either rescind the contract or affirm it and seek damages where the law allows. Where the misrepresentation is innocent (Section 18), the remedy is rescission rather than damages. Where the misrepresentation is fraudulent (Section 17), the aggrieved party may both rescind and seek damages.\n\nMistake is governed by Sections 20, 21 and 22. Section 20 provides that where both parties to an agreement are under a mistake as to a matter of fact essential to the agreement, the agreement is void. The mistake must relate to a matter of fact (Section 21 expressly provides that a mistake as to law in force in India is not a ground to avoid a contract) and must be 'essential' — meaning that the parties would not have entered into the agreement at all but for the mistake. A unilateral mistake — one made by only one party — generally does not affect the validity of the contract, save in narrow exceptions (such as a mistake as to the identity of the contracting party, or where the mistake is so fundamental as to deprive the agreement of its very subject matter).\n\nMr. Sharma, a vintage car dealer, sells a 1962 model car to Ms. Banerjee for Rs. 8,00,000, telling her it has 'an original engine, never replaced'. He genuinely believes this to be true based on what the previous owner told him. After purchase, Ms. Banerjee discovers from forensic inspection that the engine was in fact replaced thirty years earlier. Separately, in another transaction, Mr. Sharma sells what both he and the buyer Mr. Joshi believe is a 1957 model — but it is later discovered that the model is actually 1959. Both parties genuinely thought the year was a critical part of the bargain (the 1957 model being substantially more valuable to collectors).",
+  "passage_chapter": "Contract Law",
+  "passage_section": "Free Consent",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Misrepresentation",
+   "Free Consent"
+  ],
+  "stt_keyterms": [
+   "misrepresentation",
+   "fraud",
+   "Section 17",
+   "Section 18",
+   "Section 19",
+   "Section 20",
+   "Sharma",
+   "Banerjee"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P30-Q2",
+  "text": "What remedies are available to Ms. Banerjee under Section 19 if the statement is held to be misrepresentation?",
+  "question_type": "multiple_choice",
+  "options": [
+   "Both rescission and full damages, including punitive damages.",
+   "The contract is voidable at her option — she may rescind the contract (and recover the price upon returning the car), and where appropriate, may seek a restoration to her original position. Damages are typically not available for purely innocent misrepresentation, save in narrow categories.",
+   "Only damages, never rescission.",
+   "No remedy is available because the statement was made in good faith."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Section 19 — voidable at option of aggrieved party",
+   "Rescission for innocent misrepresentation",
+   "Damages typically not available for innocent misrepresentation"
+  ],
+  "bloom_level": "apply",
+  "difficulty": "intermediate",
+  "expected_time": 90,
+  "context": "Contract Law — Free Consent",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P30",
+  "passage_text": "Sections 17 and 18 of the Indian Contract Act distinguish fraud from misrepresentation. Fraud, under Section 17, involves an intent to deceive; misrepresentation, under Section 18, does not. Misrepresentation includes (i) the positive assertion, in a manner not warranted by the information of the person making it, of that which is not true (though he believes it to be true); (ii) any breach of duty which, without an intent to deceive, gains an advantage to the person making it; and (iii) causing, however innocently, a party to make a mistake as to the substance of the thing which is the subject of the agreement.\n\nThe legal effect of misrepresentation under Section 19 is to make the contract voidable at the option of the party whose consent was so caused — they can either rescind the contract or affirm it and seek damages where the law allows. Where the misrepresentation is innocent (Section 18), the remedy is rescission rather than damages. Where the misrepresentation is fraudulent (Section 17), the aggrieved party may both rescind and seek damages.\n\nMistake is governed by Sections 20, 21 and 22. Section 20 provides that where both parties to an agreement are under a mistake as to a matter of fact essential to the agreement, the agreement is void. The mistake must relate to a matter of fact (Section 21 expressly provides that a mistake as to law in force in India is not a ground to avoid a contract) and must be 'essential' — meaning that the parties would not have entered into the agreement at all but for the mistake. A unilateral mistake — one made by only one party — generally does not affect the validity of the contract, save in narrow exceptions (such as a mistake as to the identity of the contracting party, or where the mistake is so fundamental as to deprive the agreement of its very subject matter).\n\nMr. Sharma, a vintage car dealer, sells a 1962 model car to Ms. Banerjee for Rs. 8,00,000, telling her it has 'an original engine, never replaced'. He genuinely believes this to be true based on what the previous owner told him. After purchase, Ms. Banerjee discovers from forensic inspection that the engine was in fact replaced thirty years earlier. Separately, in another transaction, Mr. Sharma sells what both he and the buyer Mr. Joshi believe is a 1957 model — but it is later discovered that the model is actually 1959. Both parties genuinely thought the year was a critical part of the bargain (the 1957 model being substantially more valuable to collectors).",
+  "passage_chapter": "Contract Law",
+  "passage_section": "Free Consent",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Misrepresentation",
+   "Free Consent"
+  ],
+  "stt_keyterms": [
+   "misrepresentation",
+   "fraud",
+   "Section 17",
+   "Section 18",
+   "Section 19",
+   "Section 20",
+   "Sharma",
+   "Banerjee"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P30-Q3",
+  "text": "How does the situation between Mr. Sharma and Mr. Joshi (the 1957 vs 1959 model dispute) fall to be analysed under Section 20 of the Indian Contract Act?",
+  "question_type": "multiple_choice",
+  "options": [
+   "It is a unilateral mistake by Mr. Joshi alone, who is bound by the contract.",
+   "It is a bilateral mistake of fact essential to the agreement — both parties believed in the same untrue fact (1957 model) which was the very basis of the bargain. Under Section 20, the agreement is void.",
+   "It is a mistake of law and therefore not actionable.",
+   "It is fraud because the model is different from what was advertised."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Section 20 — both parties under mistake of essential fact",
+   "Year/model is essential to a vintage car deal",
+   "Agreement is void"
+  ],
+  "bloom_level": "apply",
+  "difficulty": "intermediate",
+  "expected_time": 90,
+  "context": "Contract Law — Free Consent",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P30",
+  "passage_text": "Sections 17 and 18 of the Indian Contract Act distinguish fraud from misrepresentation. Fraud, under Section 17, involves an intent to deceive; misrepresentation, under Section 18, does not. Misrepresentation includes (i) the positive assertion, in a manner not warranted by the information of the person making it, of that which is not true (though he believes it to be true); (ii) any breach of duty which, without an intent to deceive, gains an advantage to the person making it; and (iii) causing, however innocently, a party to make a mistake as to the substance of the thing which is the subject of the agreement.\n\nThe legal effect of misrepresentation under Section 19 is to make the contract voidable at the option of the party whose consent was so caused — they can either rescind the contract or affirm it and seek damages where the law allows. Where the misrepresentation is innocent (Section 18), the remedy is rescission rather than damages. Where the misrepresentation is fraudulent (Section 17), the aggrieved party may both rescind and seek damages.\n\nMistake is governed by Sections 20, 21 and 22. Section 20 provides that where both parties to an agreement are under a mistake as to a matter of fact essential to the agreement, the agreement is void. The mistake must relate to a matter of fact (Section 21 expressly provides that a mistake as to law in force in India is not a ground to avoid a contract) and must be 'essential' — meaning that the parties would not have entered into the agreement at all but for the mistake. A unilateral mistake — one made by only one party — generally does not affect the validity of the contract, save in narrow exceptions (such as a mistake as to the identity of the contracting party, or where the mistake is so fundamental as to deprive the agreement of its very subject matter).\n\nMr. Sharma, a vintage car dealer, sells a 1962 model car to Ms. Banerjee for Rs. 8,00,000, telling her it has 'an original engine, never replaced'. He genuinely believes this to be true based on what the previous owner told him. After purchase, Ms. Banerjee discovers from forensic inspection that the engine was in fact replaced thirty years earlier. Separately, in another transaction, Mr. Sharma sells what both he and the buyer Mr. Joshi believe is a 1957 model — but it is later discovered that the model is actually 1959. Both parties genuinely thought the year was a critical part of the bargain (the 1957 model being substantially more valuable to collectors).",
+  "passage_chapter": "Contract Law",
+  "passage_section": "Free Consent",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Mistake",
+   "Free Consent"
+  ],
+  "stt_keyterms": [
+   "misrepresentation",
+   "fraud",
+   "Section 17",
+   "Section 18",
+   "Section 19",
+   "Section 20",
+   "Sharma",
+   "Banerjee"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P30-Q4",
+  "text": "Suppose Mr. Joshi genuinely believed the model was 1957, but Mr. Sharma had no view either way and was indifferent to the year. Would Section 20 apply?",
+  "question_type": "multiple_choice",
+  "options": [
+   "Yes, because any mistake by either party voids the contract.",
+   "No — Section 20 requires that both parties are under a mistake as to a matter of fact essential to the agreement. If only Mr. Joshi was mistaken (a unilateral mistake), the contract would generally remain valid, save where the mistake is so fundamental as to negate the essential subject matter of the agreement.",
+   "Yes, because Mr. Joshi paid more than the actual model is worth.",
+   "No, because mistakes about the year of manufacture are mistakes of law."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Section 20 requires bilateral mistake",
+   "Unilateral mistake does not generally void contract",
+   "Narrow exceptions for fundamental subject-matter errors"
+  ],
+  "bloom_level": "evaluate",
+  "difficulty": "advanced",
+  "expected_time": 90,
+  "context": "Contract Law — Free Consent",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P30",
+  "passage_text": "Sections 17 and 18 of the Indian Contract Act distinguish fraud from misrepresentation. Fraud, under Section 17, involves an intent to deceive; misrepresentation, under Section 18, does not. Misrepresentation includes (i) the positive assertion, in a manner not warranted by the information of the person making it, of that which is not true (though he believes it to be true); (ii) any breach of duty which, without an intent to deceive, gains an advantage to the person making it; and (iii) causing, however innocently, a party to make a mistake as to the substance of the thing which is the subject of the agreement.\n\nThe legal effect of misrepresentation under Section 19 is to make the contract voidable at the option of the party whose consent was so caused — they can either rescind the contract or affirm it and seek damages where the law allows. Where the misrepresentation is innocent (Section 18), the remedy is rescission rather than damages. Where the misrepresentation is fraudulent (Section 17), the aggrieved party may both rescind and seek damages.\n\nMistake is governed by Sections 20, 21 and 22. Section 20 provides that where both parties to an agreement are under a mistake as to a matter of fact essential to the agreement, the agreement is void. The mistake must relate to a matter of fact (Section 21 expressly provides that a mistake as to law in force in India is not a ground to avoid a contract) and must be 'essential' — meaning that the parties would not have entered into the agreement at all but for the mistake. A unilateral mistake — one made by only one party — generally does not affect the validity of the contract, save in narrow exceptions (such as a mistake as to the identity of the contracting party, or where the mistake is so fundamental as to deprive the agreement of its very subject matter).\n\nMr. Sharma, a vintage car dealer, sells a 1962 model car to Ms. Banerjee for Rs. 8,00,000, telling her it has 'an original engine, never replaced'. He genuinely believes this to be true based on what the previous owner told him. After purchase, Ms. Banerjee discovers from forensic inspection that the engine was in fact replaced thirty years earlier. Separately, in another transaction, Mr. Sharma sells what both he and the buyer Mr. Joshi believe is a 1957 model — but it is later discovered that the model is actually 1959. Both parties genuinely thought the year was a critical part of the bargain (the 1957 model being substantially more valuable to collectors).",
+  "passage_chapter": "Contract Law",
+  "passage_section": "Free Consent",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Mistake",
+   "Free Consent"
+  ],
+  "stt_keyterms": [
+   "misrepresentation",
+   "fraud",
+   "Section 17",
+   "Section 18",
+   "Section 19",
+   "Section 20",
+   "Sharma",
+   "Banerjee"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P30-Q5",
+  "text": "Which of the following correctly captures the difference between fraud (Section 17) and misrepresentation (Section 18)?",
+  "question_type": "multiple_choice",
+  "options": [
+   "Fraud requires written statements; misrepresentation can be oral.",
+   "Fraud involves an intent to deceive; misrepresentation does not. The remedies also differ — for fraud, the aggrieved party may rescind and seek damages; for innocent misrepresentation, the typical remedy is rescission alone.",
+   "Fraud applies only to commercial contracts; misrepresentation applies only to personal contracts.",
+   "Fraud and misrepresentation are interchangeable under Indian law."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Intent to deceive distinguishes fraud from misrepresentation",
+   "Different remedies — damages for fraud",
+   "Section 17 vs Section 18"
+  ],
+  "bloom_level": "understand",
+  "difficulty": "foundation",
+  "expected_time": 90,
+  "context": "Contract Law — Free Consent",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P30",
+  "passage_text": "Sections 17 and 18 of the Indian Contract Act distinguish fraud from misrepresentation. Fraud, under Section 17, involves an intent to deceive; misrepresentation, under Section 18, does not. Misrepresentation includes (i) the positive assertion, in a manner not warranted by the information of the person making it, of that which is not true (though he believes it to be true); (ii) any breach of duty which, without an intent to deceive, gains an advantage to the person making it; and (iii) causing, however innocently, a party to make a mistake as to the substance of the thing which is the subject of the agreement.\n\nThe legal effect of misrepresentation under Section 19 is to make the contract voidable at the option of the party whose consent was so caused — they can either rescind the contract or affirm it and seek damages where the law allows. Where the misrepresentation is innocent (Section 18), the remedy is rescission rather than damages. Where the misrepresentation is fraudulent (Section 17), the aggrieved party may both rescind and seek damages.\n\nMistake is governed by Sections 20, 21 and 22. Section 20 provides that where both parties to an agreement are under a mistake as to a matter of fact essential to the agreement, the agreement is void. The mistake must relate to a matter of fact (Section 21 expressly provides that a mistake as to law in force in India is not a ground to avoid a contract) and must be 'essential' — meaning that the parties would not have entered into the agreement at all but for the mistake. A unilateral mistake — one made by only one party — generally does not affect the validity of the contract, save in narrow exceptions (such as a mistake as to the identity of the contracting party, or where the mistake is so fundamental as to deprive the agreement of its very subject matter).\n\nMr. Sharma, a vintage car dealer, sells a 1962 model car to Ms. Banerjee for Rs. 8,00,000, telling her it has 'an original engine, never replaced'. He genuinely believes this to be true based on what the previous owner told him. After purchase, Ms. Banerjee discovers from forensic inspection that the engine was in fact replaced thirty years earlier. Separately, in another transaction, Mr. Sharma sells what both he and the buyer Mr. Joshi believe is a 1957 model — but it is later discovered that the model is actually 1959. Both parties genuinely thought the year was a critical part of the bargain (the 1957 model being substantially more valuable to collectors).",
+  "passage_chapter": "Contract Law",
+  "passage_section": "Free Consent",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Misrepresentation",
+   "Free Consent"
+  ],
+  "stt_keyterms": [
+   "misrepresentation",
+   "fraud",
+   "Section 17",
+   "Section 18",
+   "Section 19",
+   "Section 20",
+   "Sharma",
+   "Banerjee"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P39-Q1",
+  "text": "Applying K.M. Nanavati v State of Maharashtra, can Mr. Mehta successfully invoke the defence of grave and sudden provocation?",
+  "question_type": "multiple_choice",
+  "options": [
+   "Yes, because he was deeply provoked by the news.",
+   "No — premeditation negates the defence. Mr. Mehta's deliberate steps over a period of time (driving forty minutes, picking up a firearm, returning home) break the chain between the provocation and the act. The fatal blow is no longer traceable to the influence of passion arising from grave and sudden provocation; the passion had cooled down by lapse of time.",
+   "Yes, because he was the spouse of the deceased.",
+   "Yes, but only if his neighbour's account turns out to be accurate."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Premeditation defeats the defence",
+   "Forty-minute deliberate sequence",
+   "Fatal blow not 'sudden' in the relevant sense",
+   "Nanavati principle"
+  ],
+  "bloom_level": "apply",
+  "difficulty": "advanced",
+  "expected_time": 90,
+  "context": "Criminal Law — Exceptions to Murder",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P39",
+  "passage_text": "Even where all the elements of murder under Section 101 of the Bharatiya Nyaya Sanhita, 2023 (formerly S.300 IPC) are satisfied, the offence may be reduced to culpable homicide not amounting to murder if the case falls within one of the recognised exceptions. The first such exception is grave and sudden provocation: culpable homicide is not murder if the offender, whilst deprived of the power of self-control by grave and sudden provocation, causes the death of the person who gave the provocation, or causes the death of any other person by mistake or accident.\n\nThe leading Indian decision on grave and sudden provocation is K.M. Nanavati v State of Maharashtra (AIR 1962 SC 605). The Supreme Court laid down four conditions: (i) the test is whether a reasonable person belonging to the same class of society as the accused, placed in the situation in which the accused was placed, would be so provoked as to lose self-control; (ii) Indian law, unlike English law, recognises that words and gestures may also constitute provocation; (iii) the mental background created by the previous act of the victim may be taken into account; and (iv) the fatal blow should be clearly traceable to the influence of passion arising from that provocation, and not after the passion had cooled down by lapse of time.\n\nNanavati emphasised an important qualification: premeditation negates the defence. Where the accused, after the alleged provocation, takes deliberate steps over a period of time before causing death, the chain between the provocation and the act is broken; the killing is no longer 'sudden' in the relevant sense. The defence is also unavailable where the provocation was sought or voluntarily provoked by the offender as an excuse, where the act was done in pursuance of the lawful exercise of the right of private defence by the victim, or where the act was done by a public servant lawfully exercising his powers.\n\nThree other exceptions are noteworthy: exceeding the right of private defence in good faith (Exception 2), public servant acting in good faith but exceeding the powers given to him by law (Exception 3), and sudden fight without premeditation (Exception 4). All these exceptions reduce murder to culpable homicide not amounting to murder, but do not absolve the accused entirely.\n\nMr. Mehta returns to his home and is told by a neighbour, in the most insulting and humiliating words, of certain conduct on the part of his spouse. Greatly disturbed, Mr. Mehta walks out, drives for forty minutes to a friend's house, picks up a firearm there, returns home, and shoots his spouse on arrival. Separately, Mr. Reddy is the recipient of an immediate, deeply offensive racial slur during a public exchange and, in the heat of the moment, strikes the speaker with a brick lying nearby; the speaker dies from the blow.",
+  "passage_chapter": "Criminal Law",
+  "passage_section": "Exceptions to Murder",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Grave and Sudden Provocation"
+  ],
+  "stt_keyterms": [
+   "K.M. Nanavati v State of Maharashtra",
+   "grave and sudden provocation",
+   "Mehta"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P39-Q2",
+  "text": "Can Mr. Reddy invoke grave and sudden provocation in respect of the racial slur?",
+  "question_type": "multiple_choice",
+  "options": [
+   "No, because words alone can never constitute provocation.",
+   "Yes potentially — Indian law (as clarified in Nanavati) recognises that words and gestures may also constitute provocation, and the test is whether a reasonable person belonging to the same class of society would lose self-control. Whether a deeply offensive racial slur, said in the heat of the moment, satisfies the gravity required is a question of fact, but the legal door is open in principle.",
+   "Yes, because all heat-of-the-moment killings are protected.",
+   "No, because the brick was lying nearby."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Words and gestures may constitute provocation in India",
+   "Reasonable person of same class test",
+   "Question of fact whether provocation grave"
+  ],
+  "bloom_level": "apply",
+  "difficulty": "intermediate",
+  "expected_time": 90,
+  "context": "Criminal Law — Exceptions to Murder",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P39",
+  "passage_text": "Even where all the elements of murder under Section 101 of the Bharatiya Nyaya Sanhita, 2023 (formerly S.300 IPC) are satisfied, the offence may be reduced to culpable homicide not amounting to murder if the case falls within one of the recognised exceptions. The first such exception is grave and sudden provocation: culpable homicide is not murder if the offender, whilst deprived of the power of self-control by grave and sudden provocation, causes the death of the person who gave the provocation, or causes the death of any other person by mistake or accident.\n\nThe leading Indian decision on grave and sudden provocation is K.M. Nanavati v State of Maharashtra (AIR 1962 SC 605). The Supreme Court laid down four conditions: (i) the test is whether a reasonable person belonging to the same class of society as the accused, placed in the situation in which the accused was placed, would be so provoked as to lose self-control; (ii) Indian law, unlike English law, recognises that words and gestures may also constitute provocation; (iii) the mental background created by the previous act of the victim may be taken into account; and (iv) the fatal blow should be clearly traceable to the influence of passion arising from that provocation, and not after the passion had cooled down by lapse of time.\n\nNanavati emphasised an important qualification: premeditation negates the defence. Where the accused, after the alleged provocation, takes deliberate steps over a period of time before causing death, the chain between the provocation and the act is broken; the killing is no longer 'sudden' in the relevant sense. The defence is also unavailable where the provocation was sought or voluntarily provoked by the offender as an excuse, where the act was done in pursuance of the lawful exercise of the right of private defence by the victim, or where the act was done by a public servant lawfully exercising his powers.\n\nThree other exceptions are noteworthy: exceeding the right of private defence in good faith (Exception 2), public servant acting in good faith but exceeding the powers given to him by law (Exception 3), and sudden fight without premeditation (Exception 4). All these exceptions reduce murder to culpable homicide not amounting to murder, but do not absolve the accused entirely.\n\nMr. Mehta returns to his home and is told by a neighbour, in the most insulting and humiliating words, of certain conduct on the part of his spouse. Greatly disturbed, Mr. Mehta walks out, drives for forty minutes to a friend's house, picks up a firearm there, returns home, and shoots his spouse on arrival. Separately, Mr. Reddy is the recipient of an immediate, deeply offensive racial slur during a public exchange and, in the heat of the moment, strikes the speaker with a brick lying nearby; the speaker dies from the blow.",
+  "passage_chapter": "Criminal Law",
+  "passage_section": "Exceptions to Murder",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Grave and Sudden Provocation"
+  ],
+  "stt_keyterms": [
+   "K.M. Nanavati v State of Maharashtra",
+   "grave and sudden provocation",
+   "Mehta"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P39-Q3",
+  "text": "Suppose, instead of the spouse, Mr. Mehta — in the same fact pattern — had shot his neighbour by mistake while aiming at his spouse. How does Exception 1 apply?",
+  "question_type": "multiple_choice",
+  "options": [
+   "Exception 1 would not apply because the neighbour was an innocent third party.",
+   "Even on the assumption that the underlying provocation could otherwise satisfy the exception, Mr. Mehta's premeditated forty-minute sequence already takes the case outside Exception 1. Separately, Exception 1 expressly covers the case where the death of any other person is caused 'by mistake or accident' during the act done under provocation, but only where the underlying conditions of grave and sudden provocation are satisfied.",
+   "Exception 1 always applies regardless of premeditation.",
+   "Exception 1 covers only victims under eighteen years of age."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Exception 1 covers death of third party by mistake/accident",
+   "Underlying conditions of grave and sudden provocation must be satisfied",
+   "Premeditation analysis remains decisive"
+  ],
+  "bloom_level": "evaluate",
+  "difficulty": "advanced",
+  "expected_time": 90,
+  "context": "Criminal Law — Exceptions to Murder",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P39",
+  "passage_text": "Even where all the elements of murder under Section 101 of the Bharatiya Nyaya Sanhita, 2023 (formerly S.300 IPC) are satisfied, the offence may be reduced to culpable homicide not amounting to murder if the case falls within one of the recognised exceptions. The first such exception is grave and sudden provocation: culpable homicide is not murder if the offender, whilst deprived of the power of self-control by grave and sudden provocation, causes the death of the person who gave the provocation, or causes the death of any other person by mistake or accident.\n\nThe leading Indian decision on grave and sudden provocation is K.M. Nanavati v State of Maharashtra (AIR 1962 SC 605). The Supreme Court laid down four conditions: (i) the test is whether a reasonable person belonging to the same class of society as the accused, placed in the situation in which the accused was placed, would be so provoked as to lose self-control; (ii) Indian law, unlike English law, recognises that words and gestures may also constitute provocation; (iii) the mental background created by the previous act of the victim may be taken into account; and (iv) the fatal blow should be clearly traceable to the influence of passion arising from that provocation, and not after the passion had cooled down by lapse of time.\n\nNanavati emphasised an important qualification: premeditation negates the defence. Where the accused, after the alleged provocation, takes deliberate steps over a period of time before causing death, the chain between the provocation and the act is broken; the killing is no longer 'sudden' in the relevant sense. The defence is also unavailable where the provocation was sought or voluntarily provoked by the offender as an excuse, where the act was done in pursuance of the lawful exercise of the right of private defence by the victim, or where the act was done by a public servant lawfully exercising his powers.\n\nThree other exceptions are noteworthy: exceeding the right of private defence in good faith (Exception 2), public servant acting in good faith but exceeding the powers given to him by law (Exception 3), and sudden fight without premeditation (Exception 4). All these exceptions reduce murder to culpable homicide not amounting to murder, but do not absolve the accused entirely.\n\nMr. Mehta returns to his home and is told by a neighbour, in the most insulting and humiliating words, of certain conduct on the part of his spouse. Greatly disturbed, Mr. Mehta walks out, drives for forty minutes to a friend's house, picks up a firearm there, returns home, and shoots his spouse on arrival. Separately, Mr. Reddy is the recipient of an immediate, deeply offensive racial slur during a public exchange and, in the heat of the moment, strikes the speaker with a brick lying nearby; the speaker dies from the blow.",
+  "passage_chapter": "Criminal Law",
+  "passage_section": "Exceptions to Murder",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Grave and Sudden Provocation"
+  ],
+  "stt_keyterms": [
+   "K.M. Nanavati v State of Maharashtra",
+   "grave and sudden provocation",
+   "Mehta"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P39-Q4",
+  "text": "Suppose Mr. Mehta deliberately taunted his spouse with the intention of provoking her — and when she retaliated with insulting words, he killed her. Would the defence be available?",
+  "question_type": "multiple_choice",
+  "options": [
+   "Yes, because the fatal blow followed immediately after the insulting words.",
+   "No, the defence is unavailable where the provocation was sought or voluntarily provoked by the offender as an excuse for killing — Mr. Mehta cannot rely on a provocation he himself manufactured.",
+   "Yes, because he was provoked, even if he provoked his spouse first.",
+   "Yes, if the words used by his spouse were genuinely insulting."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Self-induced provocation not protected",
+   "Defence unavailable when offender manufactures excuse",
+   "Limit on Exception 1"
+  ],
+  "bloom_level": "evaluate",
+  "difficulty": "advanced",
+  "expected_time": 90,
+  "context": "Criminal Law — Exceptions to Murder",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P39",
+  "passage_text": "Even where all the elements of murder under Section 101 of the Bharatiya Nyaya Sanhita, 2023 (formerly S.300 IPC) are satisfied, the offence may be reduced to culpable homicide not amounting to murder if the case falls within one of the recognised exceptions. The first such exception is grave and sudden provocation: culpable homicide is not murder if the offender, whilst deprived of the power of self-control by grave and sudden provocation, causes the death of the person who gave the provocation, or causes the death of any other person by mistake or accident.\n\nThe leading Indian decision on grave and sudden provocation is K.M. Nanavati v State of Maharashtra (AIR 1962 SC 605). The Supreme Court laid down four conditions: (i) the test is whether a reasonable person belonging to the same class of society as the accused, placed in the situation in which the accused was placed, would be so provoked as to lose self-control; (ii) Indian law, unlike English law, recognises that words and gestures may also constitute provocation; (iii) the mental background created by the previous act of the victim may be taken into account; and (iv) the fatal blow should be clearly traceable to the influence of passion arising from that provocation, and not after the passion had cooled down by lapse of time.\n\nNanavati emphasised an important qualification: premeditation negates the defence. Where the accused, after the alleged provocation, takes deliberate steps over a period of time before causing death, the chain between the provocation and the act is broken; the killing is no longer 'sudden' in the relevant sense. The defence is also unavailable where the provocation was sought or voluntarily provoked by the offender as an excuse, where the act was done in pursuance of the lawful exercise of the right of private defence by the victim, or where the act was done by a public servant lawfully exercising his powers.\n\nThree other exceptions are noteworthy: exceeding the right of private defence in good faith (Exception 2), public servant acting in good faith but exceeding the powers given to him by law (Exception 3), and sudden fight without premeditation (Exception 4). All these exceptions reduce murder to culpable homicide not amounting to murder, but do not absolve the accused entirely.\n\nMr. Mehta returns to his home and is told by a neighbour, in the most insulting and humiliating words, of certain conduct on the part of his spouse. Greatly disturbed, Mr. Mehta walks out, drives for forty minutes to a friend's house, picks up a firearm there, returns home, and shoots his spouse on arrival. Separately, Mr. Reddy is the recipient of an immediate, deeply offensive racial slur during a public exchange and, in the heat of the moment, strikes the speaker with a brick lying nearby; the speaker dies from the blow.",
+  "passage_chapter": "Criminal Law",
+  "passage_section": "Exceptions to Murder",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Grave and Sudden Provocation"
+  ],
+  "stt_keyterms": [
+   "K.M. Nanavati v State of Maharashtra",
+   "grave and sudden provocation",
+   "Mehta"
+  ]
+ },
+ {
+  "question_id": "clat-ug-legal-reasoning::P39-Q5",
+  "text": "Which of the following correctly summarises the test laid down in K.M. Nanavati v State of Maharashtra?",
+  "question_type": "multiple_choice",
+  "options": [
+   "Whether the accused himself was disturbed by the provocation, regardless of how a reasonable person would respond.",
+   "Whether a reasonable person belonging to the same class of society as the accused, placed in the situation in which the accused was placed, would be so provoked as to lose self-control — and whether the fatal blow is clearly traceable to the influence of passion arising from that provocation.",
+   "Whether there is a confession of provocation by the accused.",
+   "Whether the provocation lasted for at least one hour."
+  ],
+  "correct_answer": "B",
+  "key_points": [
+   "Reasonable person of same class test",
+   "Same situation as accused",
+   "Fatal blow traceable to passion from provocation",
+   "Nanavati principle"
+  ],
+  "bloom_level": "remember",
+  "difficulty": "intermediate",
+  "expected_time": 90,
+  "context": "Criminal Law — Exceptions to Murder",
+  "image_url": null,
+  "image_description": null,
+  "passage_id": "P39",
+  "passage_text": "Even where all the elements of murder under Section 101 of the Bharatiya Nyaya Sanhita, 2023 (formerly S.300 IPC) are satisfied, the offence may be reduced to culpable homicide not amounting to murder if the case falls within one of the recognised exceptions. The first such exception is grave and sudden provocation: culpable homicide is not murder if the offender, whilst deprived of the power of self-control by grave and sudden provocation, causes the death of the person who gave the provocation, or causes the death of any other person by mistake or accident.\n\nThe leading Indian decision on grave and sudden provocation is K.M. Nanavati v State of Maharashtra (AIR 1962 SC 605). The Supreme Court laid down four conditions: (i) the test is whether a reasonable person belonging to the same class of society as the accused, placed in the situation in which the accused was placed, would be so provoked as to lose self-control; (ii) Indian law, unlike English law, recognises that words and gestures may also constitute provocation; (iii) the mental background created by the previous act of the victim may be taken into account; and (iv) the fatal blow should be clearly traceable to the influence of passion arising from that provocation, and not after the passion had cooled down by lapse of time.\n\nNanavati emphasised an important qualification: premeditation negates the defence. Where the accused, after the alleged provocation, takes deliberate steps over a period of time before causing death, the chain between the provocation and the act is broken; the killing is no longer 'sudden' in the relevant sense. The defence is also unavailable where the provocation was sought or voluntarily provoked by the offender as an excuse, where the act was done in pursuance of the lawful exercise of the right of private defence by the victim, or where the act was done by a public servant lawfully exercising his powers.\n\nThree other exceptions are noteworthy: exceeding the right of private defence in good faith (Exception 2), public servant acting in good faith but exceeding the powers given to him by law (Exception 3), and sudden fight without premeditation (Exception 4). All these exceptions reduce murder to culpable homicide not amounting to murder, but do not absolve the accused entirely.\n\nMr. Mehta returns to his home and is told by a neighbour, in the most insulting and humiliating words, of certain conduct on the part of his spouse. Greatly disturbed, Mr. Mehta walks out, drives for forty minutes to a friend's house, picks up a firearm there, returns home, and shoots his spouse on arrival. Separately, Mr. Reddy is the recipient of an immediate, deeply offensive racial slur during a public exchange and, in the heat of the moment, strikes the speaker with a brick lying nearby; the speaker dies from the blow.",
+  "passage_chapter": "Criminal Law",
+  "passage_section": "Exceptions to Murder",
+  "passage_highlight": null,
+  "tested_concepts": [
+   "Grave and Sudden Provocation"
+  ],
+  "stt_keyterms": [
+   "K.M. Nanavati v State of Maharashtra",
+   "grave and sudden provocation",
+   "Mehta"
+  ]
+ }
+]

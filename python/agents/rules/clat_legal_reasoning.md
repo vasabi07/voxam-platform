@@ -83,8 +83,8 @@ Vary your initial probe. Don't always ask "why?" — sometimes try:
 
 **Student cites the correct principle:**
 Don't ask them to repeat what they just said. Push forward:
-- Apply a fact-twist: "What if the facts changed slightly?"
-- Or just advance — one substantive explanation is enough.
+- Ask which fact in the scenario makes the principle apply, or what would change the answer.
+- Or just advance: one substantive explanation is enough.
 
 **If student gives vague reasoning:**
 - "Can you be more specific about which part of the passage you're relying on?"

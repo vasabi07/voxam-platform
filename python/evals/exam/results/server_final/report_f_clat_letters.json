@@ -1,0 +1,313 @@
+{
+ "session": "f_clat_letters",
+ "thread_id": "evalexam_f_clat_letters_cef2b7",
+ "seconds": 418.0,
+ "error": null,
+ "report": {
+  "exam_id": "eval-f_clat_letters",
+  "user_id": "eval",
+  "total_score": 60.0,
+  "questions_attempted": 10,
+  "questions_correct": 7,
+  "bloom_breakdown": {
+   "remember": 75.0,
+   "understand": 75.0,
+   "apply": 87.5,
+   "analyze": 0.0,
+   "evaluate": 33.3,
+   "create": null
+  },
+  "basic_score": 75.0,
+  "intermediate_score": 65.0,
+  "advanced_score": 50.0,
+  "strengths": [
+   "Strong self-correction ability on premeditation in grave and sudden provocation (Nanavati)",
+   "Clear understanding of bilateral mistake of essential fact under Section 20 of the Indian Contract Act",
+   "Ability to recognise that third-party death by mistake can fall within Exception 1 if underlying conditions are met",
+   "Good application-level reasoning once the correct legal principle is identified"
+  ],
+  "weaknesses": [
+   "Fails to distinguish fraud (Section 17) from misrepresentation (Section 18) without external cues\u2014omits the intent-to-deceive requirement",
+   "Weakness on unilateral vs bilateral mistake under Section 20; defaults to fairness-based reasoning instead of statutory tests",
+   "Missed the self-induced provocation exclusion in Nanavati, a key limitation on Exception 1",
+   "Tendency to rush advanced/evaluate questions (Q4, Q8, Q9, Q10 under 30 seconds), correlating with reasoning gaps",
+   "Remedy differences between fraud and innocent misrepresentation not articulated clearly even when correct option chosen"
+  ],
+  "overall_feedback": "You scored 60% overall, reflecting a split performance: strong on application questions once you identify the correct principle, but inconsistent on analysis and evaluation. In Contract Law (Passage P30), you correctly analysed the bilateral mistake scenario but defaulted to fairness reasoning on the unilateral-mistake question and misclassified a genuine-belief statement as fraud. In Criminal Law (Passage P39), you showed excellent grasp of Nanavati on premeditation and third-party mistake, yet you missed the self-induced provocation bar entirely. Your timed responses suggest you rushed the advanced evaluate questions, which cost you marks despite your ability to reason well when given time. Your legal instincts are sound, but you need tighter command of statutory language and the disqualifying conditions in each defence.",
+  "study_recommendations": [
+   "Drill the distinction between Section 17 (fraud) and Section 18 (misrepresentation) using a two-column chart: mens rea, type of assertion, and available remedies.",
+   "Practice Section 20 mistake scenarios focusing on the 'both parties' requirement; contrast bilateral mistake with narrow unilateral-mistake exceptions (identity, subject-matter destruction).",
+   "Memorise the complete Nanavati test and its three disqualifications: self-induced provocation, lawful private defence by victim, and public servant lawful powers.",
+   "Target evaluate-level questions under timed conditions\u2014your scores on advanced questions (Q4, Q9) were 0% due to rushed 25-second responses. Build a 60-second minimum reasoning habit.",
+   "Review remedy structures in the Indian Contract Act: rescission (Section 19 + Section 18) vs rescission + damages (Section 19 + Section 17) to avoid garbled explanations."
+  ],
+  "question_results": [
+   {
+    "question_index": 0,
+    "question_text": "How should Mr. Sharma's statement to Ms. Banerjee about the 'original engine' be characterised under the Indian Contract Act?",
+    "section": "Contract Law \u2014 Free Consent",
+    "bloom_level": "analyze",
+    "difficulty": "intermediate",
+    "user_answer_summary": "A \u2014 false statement equals fraud because the engine was not original",
+    "is_correct": false,
+    "score": 0.0,
+    "feedback": "You selected fraud, but the critical distinction is intent to deceive. Under Section 17, fraud requires an intent to deceive; under Section 18, misrepresentation is a positive assertion not warranted by the maker's information, made with genuine belief. Mr. Sharma genuinely believed the engine was original, so the wrong is misrepresentation, not fraud.",
+    "key_points_covered": [],
+    "key_points_missed": [
+     "Section 18(1) \u2014 positive assertion not warranted by information",
+     "Genuine belief \u2014 no intent to deceive",
+     "Distinguishes from Section 17 fraud"
+    ],
+    "improvement_tips": "Focus on the mens rea element that separates Section 17 (fraud) from Section 18 (misrepresentation). A false statement is not automatically fraud; ask whether the speaker intended to deceive."
+   },
+   {
+    "question_index": 1,
+    "question_text": "What remedies are available to Ms. Banerjee under Section 19 if the statement is held to be misrepresentation?",
+    "section": "Contract Law \u2014 Free Consent",
+    "bloom_level": "apply",
+    "difficulty": "intermediate",
+    "user_answer_summary": "B \u2014 after self-correction: genuine belief means not fraud; contract is voidable (can cancel or keep)",
+    "is_correct": true,
+    "score": 0.75,
+    "feedback": "You reached the correct option after the agent's cue about Mr. Sharma's belief. You correctly identified that the contract is voidable at the aggrieved party's option. However, you did not clearly articulate that damages are typically unavailable for purely innocent misrepresentation under Section 18, unlike fraud under Section 17.",
+    "key_points_covered": [
+     "Genuine belief \u2014 no intent to deceive (after agent cue)",
+     "Section 19 \u2014 voidable at option of aggrieved party (after agent cue)"
+    ],
+    "key_points_missed": [
+     "Damages typically not available for innocent misrepresentation"
+    ],
+    "improvement_tips": "Memorise the remedy ladder: innocent misrepresentation (Section 18) \u2192 rescission; fraud (Section 17) \u2192 rescission + damages. Ask yourself 'what remedy?' immediately after classifying the wrong."
+   },
+   {
+    "question_index": 2,
+    "question_text": "How does the situation between Mr. Sharma and Mr. Joshi (the 1957 vs 1959 model dispute) fall to be analysed under Section 20 of the Indian Contract Act?",
+    "section": "Contract Law \u2014 Free Consent",
+    "bloom_level": "apply",
+    "difficulty": "intermediate",
+    "user_answer_summary": "B \u2014 bilateral mistake of an essential fact (model year), which is the basis of the bargain",
+    "is_correct": true,
+    "score": 1.0,
+    "feedback": "Excellent reasoning. You correctly identified that both parties shared the same mistake about an essential fact (the 1957 model year), satisfying Section 20, and that the agreement is therefore void.",
+    "key_points_covered": [
+     "Section 20 \u2014 both parties under mistake of essential fact",
+     "Year/model is essential to a vintage car deal",
+     "Agreement is void"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Maintain this strength in contract law. Practice contrasting this with unilateral mistake scenarios to avoid confusion."
+   },
+   {
+    "question_index": 3,
+    "question_text": "Suppose Mr. Joshi genuinely believed the model was 1957, but Mr. Sharma had no view either way and was indifferent to the year. Would Section 20 apply?",
+    "section": "Contract Law \u2014 Free Consent",
+    "bloom_level": "evaluate",
+    "difficulty": "advanced",
+    "user_answer_summary": "C \u2014 because he paid more than the car is worth / unfairness",
+    "is_correct": false,
+    "score": 0.0,
+    "feedback": "You chose based on fairness rather than the statutory test. Section 20 requires a bilateral mistake\u2014both parties must be under a mistake as to an essential fact. A unilateral mistake by Mr. Joshi alone would generally not void the contract, unless the mistake is so fundamental as to negate the subject matter entirely.",
+    "key_points_covered": [],
+    "key_points_missed": [
+     "Section 20 requires bilateral mistake",
+     "Unilateral mistake does not generally void contract",
+     "Narrow exceptions for fundamental subject-matter errors"
+    ],
+    "improvement_tips": "When you see 'only one party was mistaken,' immediately think 'unilateral mistake' and recall that Section 20 does not apply. The contract remains valid unless a narrow exception applies."
+   },
+   {
+    "question_index": 4,
+    "question_text": "Which of the following correctly captures the difference between fraud (Section 17) and misrepresentation (Section 18)?",
+    "section": "Contract Law \u2014 Free Consent",
+    "bloom_level": "understand",
+    "difficulty": "foundation",
+    "user_answer_summary": "B \u2014 fraud requires intent to deceive; misrepresentation is innocent belief",
+    "is_correct": true,
+    "score": 0.75,
+    "feedback": "You correctly identified the intent distinction and selected the right option. However, your spoken reasoning garbled the remedy difference (damages for fraud vs rescission alone for innocent misrepresentation). Make sure you can articulate both the conduct distinction and the remedy distinction clearly.",
+    "key_points_covered": [
+     "Intent to deceive distinguishes fraud from misrepresentation"
+    ],
+    "key_points_missed": [
+     "Different remedies \u2014 damages for fraud",
+     "Section 17 vs Section 18"
+    ],
+    "improvement_tips": "Write out a two-column table: Fraud (Section 17) vs Misrepresentation (Section 18). Include mens rea, assertion type, and remedies. Drill this until it is automatic."
+   },
+   {
+    "question_index": 5,
+    "question_text": "Applying K.M. Nanavati v State of Maharashtra, can Mr. Mehta successfully invoke the defence of grave and sudden provocation?",
+    "section": "Criminal Law \u2014 Exceptions to Murder",
+    "bloom_level": "apply",
+    "difficulty": "advanced",
+    "user_answer_summary": "B \u2014 self-corrected: premeditation negates the defence; driving to get a gun breaks the chain of suddenness",
+    "is_correct": true,
+    "score": 1.0,
+    "feedback": "Strong self-correction and analysis. You correctly applied the Nanavati principle that premeditation defeats the defence: the forty-minute deliberate sequence (driving, collecting the firearm) breaks the link between provocation and the fatal blow, showing the passion had cooled.",
+    "key_points_covered": [
+     "Premeditation defeats the defence",
+     "Forty-minute deliberate sequence",
+     "Fatal blow not 'sudden' in the relevant sense",
+     "Nanavati principle"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Your ability to spot premeditation is strong. Keep practising fact patterns that test 'cooling time' and deliberate steps."
+   },
+   {
+    "question_index": 6,
+    "question_text": "Can Mr. Reddy invoke grave and sudden provocation in respect of the racial slur?",
+    "section": "Criminal Law \u2014 Exceptions to Murder",
+    "bloom_level": "apply",
+    "difficulty": "intermediate",
+    "user_answer_summary": "B \u2014 after agent cue: words and gestures can constitute provocation under Indian law",
+    "is_correct": true,
+    "score": 0.75,
+    "feedback": "You corrected yourself after the agent's cue and correctly identified that Indian law (Nanavati) recognises words and gestures as potential provocation. You did not, however, mention the reasonable-person-of-the-same-class test or that gravity is a question of fact.",
+    "key_points_covered": [
+     "Words and gestures may constitute provocation in India (after agent cue)"
+    ],
+    "key_points_missed": [
+     "Reasonable person of same class test",
+     "Question of fact whether provocation grave"
+    ],
+    "improvement_tips": "When answering provocation questions, always mention the two-part Nanavati test: (1) reasonable person of the same class/situation, and (2) words/gestures can suffice. Do not stop at the words/gestures point."
+   },
+   {
+    "question_index": 7,
+    "question_text": "Suppose, instead of the spouse, Mr. Mehta \u2014 in the same fact pattern \u2014 had shot his neighbour by mistake while aiming at his spouse. How does Exception 1 apply?",
+    "section": "Criminal Law \u2014 Exceptions to Murder",
+    "bloom_level": "evaluate",
+    "difficulty": "advanced",
+    "user_answer_summary": "B \u2014 third-party death by mistake can be covered, but premeditation still defeats the underlying defence",
+    "is_correct": true,
+    "score": 1.0,
+    "feedback": "Excellent. You correctly noted that Exception 1 expressly covers the death of another person by mistake or accident, but only if the underlying conditions of grave and sudden provocation are satisfied\u2014and here, premeditation removes the defence entirely.",
+    "key_points_covered": [
+     "Exception 1 covers death of third party by mistake/accident",
+     "Underlying conditions of grave and sudden provocation must be satisfied",
+     "Premeditation analysis remains decisive"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "You handled a complex evaluate-level question well. Continue practising layered defences where an exception applies only if the primary conditions are met."
+   },
+   {
+    "question_index": 8,
+    "question_text": "Suppose Mr. Mehta deliberately taunted his spouse with the intention of provoking her \u2014 and when she retaliated with insulting words, he killed her. Would the defence be available?",
+    "section": "Criminal Law \u2014 Exceptions to Murder",
+    "bloom_level": "evaluate",
+    "difficulty": "advanced",
+    "user_answer_summary": "C \u2014 provoked even if he started it",
+    "is_correct": false,
+    "score": 0.0,
+    "feedback": "You missed the critical Nanavati qualification: the defence is unavailable where the provocation was sought or voluntarily provoked by the offender as an excuse for killing. Mr. Mehta manufactured the provocation; he cannot rely on it.",
+    "key_points_covered": [],
+    "key_points_missed": [
+     "Self-induced provocation not protected",
+     "Defence unavailable when offender manufactures excuse",
+     "Limit on Exception 1"
+    ],
+    "improvement_tips": "Add 'self-induced/voluntarily provoked' to your Nanavati checklist. If the accused started the exchange to create an excuse, Exception 1 is barred."
+   },
+   {
+    "question_index": 9,
+    "question_text": "Which of the following correctly summarises the test laid down in K.M. Nanavati v State of Maharashtra?",
+    "section": "Criminal Law \u2014 Exceptions to Murder",
+    "bloom_level": "remember",
+    "difficulty": "intermediate",
+    "user_answer_summary": "B \u2014 reasonable person belonging to the same class of society, not just the accused's subjective feelings",
+    "is_correct": true,
+    "score": 0.75,
+    "feedback": "You correctly identified the reasonable-person-of-the-same-class element. However, you omitted the requirement that the fatal blow must be traceable to the passion arising from the provocation (the 'suddenness' and cooling-time limb of the test).",
+    "key_points_covered": [
+     "Reasonable person of same class test"
+    ],
+    "key_points_missed": [
+     "Same situation as accused",
+     "Fatal blow traceable to passion from provocation",
+     "Nanavati principle"
+    ],
+    "improvement_tips": "Memorise the four Nanavati conditions as a checklist: (1) reasonable person of same class/situation, (2) words/gestures suffice, (3) mental background, (4) fatal blow traceable to passion without cooling time."
+   }
+  ],
+  "passage_breakdowns": [
+   {
+    "passage_id": "P30",
+    "passage_topic": "Contract Law \u2014 Free Consent",
+    "comprehension_score": 50.0,
+    "questions_in_passage": 5,
+    "questions_correct": 3,
+    "legal_principles_tested": [
+     "Misrepresentation",
+     "Free Consent",
+     "Mistake"
+    ],
+    "principles_demonstrated": [
+     "Bilateral Mistake under Section 20",
+     "Free Consent \u2014 Voidable Contracts under Section 19",
+     "Misrepresentation \u2014 Genuine Belief"
+    ],
+    "principles_missed": [
+     "Fraud vs Misrepresentation Intent Distinction (Section 17 vs 18)",
+     "Unilateral Mistake under Section 20",
+     "Remedy Differences \u2014 Damages for Fraud vs Rescission for Innocent Misrepresentation"
+    ],
+    "feedback": "You understood bilateral mistake well (Question 3) and eventually reached the right answers on misrepresentation, but you struggled to distinguish fraud from misrepresentation without prompting (Question 1) and failed to apply the bilateral-mistake requirement in the unilateral-mistake hypothetical (Question 4). Strengthen the statutory thresholds for Sections 17, 18, and 20."
+   },
+   {
+    "passage_id": "P39",
+    "passage_topic": "Criminal Law \u2014 Exceptions to Murder",
+    "comprehension_score": 70.0,
+    "questions_in_passage": 5,
+    "questions_correct": 4,
+    "legal_principles_tested": [
+     "Grave and Sudden Provocation"
+    ],
+    "principles_demonstrated": [
+     "Grave and Sudden Provocation \u2014 Premeditation negates defence",
+     "Grave and Sudden Provocation \u2014 Words and gestures as provocation",
+     "Grave and Sudden Provocation \u2014 Third-party death by mistake/accident",
+     "Grave and Sudden Provocation \u2014 Reasonable person of same class test"
+    ],
+    "principles_missed": [
+     "Self-induced Provocation Exclusion"
+    ],
+    "feedback": "You demonstrated a solid grasp of the Nanavati framework, particularly premeditation and third-party mistake coverage. Your major gap was the self-induced provocation exclusion (Question 9), which is a key limitation on Exception 1. You also relied on agent cues for the words/gestures point."
+   }
+  ],
+  "concept_results": [
+   {
+    "concept": "Misrepresentation",
+    "questions_tested": 3,
+    "avg_score": 0.5,
+    "demonstrated": true,
+    "feedback": "You can identify misrepresentation when prompted, but you initially mislabel false statements as fraud. Focus on the intent-to-deceive requirement of Section 17 and the remedy differences under Section 19."
+   },
+   {
+    "concept": "Free Consent",
+    "questions_tested": 5,
+    "avg_score": 0.5,
+    "demonstrated": true,
+    "feedback": "You understand that consent must be free and that misrepresentation makes a contract voidable, but your application is inconsistent\u2014especially on unilateral mistake and fraud classification."
+   },
+   {
+    "concept": "Mistake",
+    "questions_tested": 2,
+    "avg_score": 0.5,
+    "demonstrated": true,
+    "feedback": "Strong on bilateral mistake (Section 20) but weak on unilateral mistake. Remember: Section 20 requires both parties to be mistaken; one party's mistake alone generally does not void the contract."
+   },
+   {
+    "concept": "Grave and Sudden Provocation",
+    "questions_tested": 5,
+    "avg_score": 0.7,
+    "demonstrated": true,
+    "feedback": "You understand the core Nanavati requirements\u2014reasonable person test, premeditation, and words/gestures\u2014but you missed the self-induced provocation bar. Ensure you memorise all four Nanavati conditions plus the three disqualifications (self-induced, private defence, public servant)."
+   }
+  ],
+  "marks_obtained": 6.0,
+  "max_marks": 10.0,
+  "questions_wrong": 3,
+  "generated_at": "2026-12-03T18:32:46.644294",
+  "model_used": "Kimi-K2.6"
+ }
+}

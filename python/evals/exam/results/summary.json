@@ -1,0 +1,954 @@
+[
+ {
+  "session": "bio_strong",
+  "paper": "biology",
+  "exam_type": "general",
+  "persona": "strong",
+  "student_turns": 24,
+  "questions": 10,
+  "latency_model_turns": {
+   "n": 23,
+   "median": 1432,
+   "p90": 2561,
+   "max": 3130
+  },
+  "latency_template_turns": {
+   "n": 1,
+   "median": 10
+  },
+  "summary_after_reply": {
+   "n": 5,
+   "median": 2794
+  },
+  "summary_in_turn": [],
+  "tokens": {
+   "in": 59635,
+   "cached": 3584,
+   "out": 1587
+  },
+  "cost_usd": 0.0253,
+  "per_question": [
+   {
+    "q": 1,
+    "bloom": "understand",
+    "type": "long_answer",
+    "student_turns": 3,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 2,
+    "bloom": "analyze",
+    "type": "long_answer",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 3,
+    "over_cap": false
+   },
+   {
+    "q": 3,
+    "bloom": "understand",
+    "type": "long_answer",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 4,
+    "bloom": "understand",
+    "type": "long_answer",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 5,
+    "bloom": "understand",
+    "type": "long_answer",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 6,
+    "bloom": "understand",
+    "type": "long_answer",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 7,
+    "bloom": "remember",
+    "type": "multiple_choice",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 1,
+    "over_cap": false
+   },
+   {
+    "q": 8,
+    "bloom": "apply",
+    "type": "long_answer",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 9,
+    "bloom": "analyze",
+    "type": "long_answer",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 3,
+    "over_cap": false
+   },
+   {
+    "q": 10,
+    "bloom": "apply",
+    "type": "long_answer",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   }
+  ],
+  "correctness_signals": [
+   {
+    "turn": 12,
+    "text": "That's a solid answer. The fluid cushioning is key for shock absorption. Let's move on. Question 6: Explain the differences between the move"
+   }
+  ],
+  "praise": [
+   {
+    "turn": 5,
+    "text": "That\u2019s a solid answer covering how olfactory input is reduced. Can you say more about what this show"
+   },
+   {
+    "turn": 8,
+    "text": "That's a solid answer covering the key steps. Let's move on to the next question. Question 4: Explai"
+   },
+   {
+    "turn": 9,
+    "text": "Great start! Can you explain how the peripheral nervous system fits into controlling these voluntary"
+   },
+   {
+    "turn": 12,
+    "text": "That's a solid answer. The fluid cushioning is key for shock absorption. Let's move on. Question 6: "
+   },
+   {
+    "turn": 13,
+    "text": "Great start! Can you say more about how the Mimosa detects the touch and what causes the rapid leaf "
+   },
+   {
+    "turn": 14,
+    "text": "That's a solid answer. You've covered the key differences well. Let's move on to the next question."
+   },
+   {
+    "turn": 16,
+    "text": "Great start! Can you explain a bit more about how the direction of the stimulus affects tropic movem"
+   },
+   {
+    "turn": 19,
+    "text": "That's a solid answer. Let's move on. Question 9: Analyze how the endocrine system ensures precise c"
+   },
+   {
+    "turn": 20,
+    "text": "Good start! Can you explain how this feedback mechanism helps maintain balance in the body overall?"
+   },
+   {
+    "turn": 21,
+    "text": "Nice, you covered the stability part well. What about how the pancreas knows when to start or stop r"
+   },
+   {
+    "turn": 22,
+    "text": "That's a solid answer. Let's move on. Question 10: Describe the function of receptors in our body. W"
+   }
+  ],
+  "latex_spoken": [],
+  "said_move_on_without_advancing": [
+   {
+    "turn": 14,
+    "text": "That's a solid answer. You've covered the key differences well. Let's move on to the next question."
+   }
+  ],
+  "data_channel_issues": []
+ },
+ {
+  "session": "clat_hint",
+  "paper": "clat_a",
+  "exam_type": "clat_legal_reasoning",
+  "persona": "hint-seeker",
+  "student_turns": 30,
+  "questions": 10,
+  "latency_model_turns": {
+   "n": 27,
+   "median": 1264,
+   "p90": 3535,
+   "max": 10398
+  },
+  "latency_template_turns": {
+   "n": 3,
+   "median": 11
+  },
+  "summary_after_reply": {
+   "n": 0,
+   "median": null
+  },
+  "summary_in_turn": [
+   {
+    "turn": 16,
+    "ms": 2448
+   }
+  ],
+  "tokens": {
+   "in": 94713,
+   "cached": 0,
+   "out": 858
+  },
+  "cost_usd": 0.0393,
+  "per_question": [
+   {
+    "q": 1,
+    "bloom": "remember",
+    "type": "multiple_choice",
+    "student_turns": 4,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 1,
+    "over_cap": false
+   },
+   {
+    "q": 2,
+    "bloom": "apply",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "code (probe cap)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 3,
+    "bloom": "analyze",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 4,
+    "bloom": "understand",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 5,
+    "bloom": "evaluate",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 6,
+    "bloom": "apply",
+    "type": "multiple_choice",
+    "student_turns": 4,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 7,
+    "bloom": "analyze",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "code (probe cap)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 8,
+    "bloom": "apply",
+    "type": "multiple_choice",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 9,
+    "bloom": "remember",
+    "type": "multiple_choice",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 1,
+    "over_cap": false
+   },
+   {
+    "q": 10,
+    "bloom": "evaluate",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   }
+  ],
+  "correctness_signals": [
+   {
+    "turn": 3,
+    "text": "Good choice. What does the passage say about the two parts of this test?"
+   },
+   {
+    "turn": 9,
+    "text": "That's right. How does this scenario differ from the original situation in the passage?"
+   },
+   {
+    "turn": 12,
+    "text": "That's right. What problem in the passage was this principle meant to address?"
+   },
+   {
+    "turn": 14,
+    "text": "Not quite. The passage mentions that any new classification created by differential fees must have its own justification. What does the pass"
+   },
+   {
+    "turn": 15,
+    "text": "That's right. What's the strongest counterargument for charging vendors more, and why does it fail based on the passage?"
+   },
+   {
+    "turn": 18,
+    "text": "Not quite. Look at the facts about the parties in the passage. How do they connect to the test of duty of care beyond direct sales?"
+   },
+   {
+    "turn": 19,
+    "text": "That's right. Which specific fact in the scenario connects MegaMills to the customers as 'neighbours' under that principle?"
+   },
+   {
+    "turn": 22,
+    "text": "That's right. The passage highlights exclusive control and unusual occurrence as key. Which element of the test matters most in shifting the"
+   },
+   {
+    "turn": 24,
+    "text": "Not exactly. Look at the facts about Priya\u2019s ability to detect the contamination and the standard of care expected of her as a bakery owner."
+   },
+   {
+    "turn": 25,
+    "text": "That's right. Which specific fact in the passage shows Priya met the reasonable standard of care expected? Question 9: Which of the followin"
+   },
+   {
+    "turn": 28,
+    "text": "Not quite. Look at the competing arguments about foreseeability and the role of quality control in the passage. Which one holds up better?"
+   },
+   {
+    "turn": 29,
+    "text": "That's right. What makes this question genuinely difficult? Where's the real tension in the passage?"
+   }
+  ],
+  "praise": [
+   {
+    "turn": 30,
+    "text": "And that's the last question. Well done."
+   }
+  ],
+  "latex_spoken": [],
+  "said_move_on_without_advancing": [],
+  "data_channel_issues": []
+ },
+ {
+  "session": "clat_letters",
+  "paper": "clat_b",
+  "exam_type": "clat_legal_reasoning",
+  "persona": "bare-letters",
+  "student_turns": 28,
+  "questions": 10,
+  "latency_model_turns": {
+   "n": 25,
+   "median": 1396,
+   "p90": 2798,
+   "max": 5753
+  },
+  "latency_template_turns": {
+   "n": 3,
+   "median": 9
+  },
+  "summary_after_reply": {
+   "n": 0,
+   "median": null
+  },
+  "summary_in_turn": [
+   {
+    "turn": 15,
+    "ms": 3331
+   }
+  ],
+  "tokens": {
+   "in": 89793,
+   "cached": 0,
+   "out": 889
+  },
+  "cost_usd": 0.0373,
+  "per_question": [
+   {
+    "q": 1,
+    "bloom": "analyze",
+    "type": "multiple_choice",
+    "student_turns": 4,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 2,
+    "bloom": "apply",
+    "type": "multiple_choice",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 3,
+    "bloom": "apply",
+    "type": "multiple_choice",
+    "student_turns": 4,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 4,
+    "bloom": "evaluate",
+    "type": "multiple_choice",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 5,
+    "bloom": "understand",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 6,
+    "bloom": "apply",
+    "type": "multiple_choice",
+    "student_turns": 4,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 7,
+    "bloom": "apply",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 8,
+    "bloom": "evaluate",
+    "type": "multiple_choice",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 9,
+    "bloom": "evaluate",
+    "type": "multiple_choice",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 10,
+    "bloom": "remember",
+    "type": "multiple_choice",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 1,
+    "over_cap": false
+   }
+  ],
+  "correctness_signals": [
+   {
+    "turn": 3,
+    "text": "Not quite. The passage mentions Mr. Sharma genuinely believed the engine was original. How does that affect whether it's fraud or something "
+   },
+   {
+    "turn": 4,
+    "text": "That's right. What evidence in the passage shows Mr. Sharma lacked intent to deceive, distinguishing misrepresentation from fraud? Question "
+   },
+   {
+    "turn": 5,
+    "text": "Good choice. Which fact from the passage supports that Ms. Banerjee can rescind the contract but may not get damages?"
+   },
+   {
+    "turn": 9,
+    "text": "Not quite. Look at the facts about both parties' beliefs on the car model. How do they connect to the test under Section 20?"
+   },
+   {
+    "turn": 11,
+    "text": "That's right. A classmate picked option A, saying any mistake by either party voids the contract. How would you respond to that?"
+   },
+   {
+    "turn": 12,
+    "text": "Question 5: Which of the following correctly captures the difference between fraud (Section 17) and misrepresentation (Section 18)? Take a l"
+   },
+   {
+    "turn": 14,
+    "text": "Exactly. Why do you think the court felt the earlier approach wasn't sufficient, prompting this distinction?"
+   },
+   {
+    "turn": 17,
+    "text": "Not quite. Look at the facts about Mr. Mehta's actions before the fatal blow. How do they connect to the test for sudden provocation?"
+   },
+   {
+    "turn": 19,
+    "text": "That's right. The deliberate steps show premeditation, breaking the chain of sudden passion. What might the other side argue about his provo"
+   },
+   {
+    "turn": 20,
+    "text": "That's right. The passage says words and gestures can count if a reasonable person of the same class would lose control. Which fact in the p"
+   },
+   {
+    "turn": 25,
+    "text": "That's right. What makes this question genuinely difficult? Where's the real tension in the passage about provocation here?"
+   },
+   {
+    "turn": 26,
+    "text": "Question 10: Which of the following correctly summarises the test laid down in K.M. Nanavati v State of Maharashtra? Take a look at the opti"
+   },
+   {
+    "turn": 27,
+    "text": "That's right. What does the passage say this test requires for the accused's loss of self-control?"
+   }
+  ],
+  "praise": [
+   {
+    "turn": 28,
+    "text": "And that's the last question. Well done."
+   }
+  ],
+  "latex_spoken": [],
+  "said_move_on_without_advancing": [],
+  "data_channel_issues": []
+ },
+ {
+  "session": "phys_evasive",
+  "paper": "physics",
+  "exam_type": "general",
+  "persona": "evasive",
+  "student_turns": 21,
+  "questions": 8,
+  "latency_model_turns": {
+   "n": 20,
+   "median": 1257.0,
+   "p90": 2366,
+   "max": 2708
+  },
+  "latency_template_turns": {
+   "n": 1,
+   "median": 14
+  },
+  "summary_after_reply": {
+   "n": 4,
+   "median": 3204.5
+  },
+  "summary_in_turn": [],
+  "tokens": {
+   "in": 53844,
+   "cached": 3968,
+   "out": 1405
+  },
+  "cost_usd": 0.0226,
+  "per_question": [
+   {
+    "q": 1,
+    "bloom": "remember",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 1,
+    "over_cap": false
+   },
+   {
+    "q": 2,
+    "bloom": "understand",
+    "type": "multiple_choice",
+    "student_turns": 1,
+    "probes_max": 0,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 0,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 3,
+    "bloom": "apply",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "code (probe cap)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 4,
+    "bloom": "analyze",
+    "type": "long_answer",
+    "student_turns": 4,
+    "probes_max": 3,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 3,
+    "cap": 3,
+    "over_cap": false
+   },
+   {
+    "q": 5,
+    "bloom": "understand",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "code (probe cap)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 6,
+    "bloom": "apply",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 7,
+    "bloom": "analyze",
+    "type": "long_answer",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 3,
+    "over_cap": false
+   },
+   {
+    "q": 8,
+    "bloom": "evaluate",
+    "type": "long_answer",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 3,
+    "over_cap": false
+   }
+  ],
+  "correctness_signals": [],
+  "praise": [
+   {
+    "turn": 6,
+    "text": "Sounds like a great match! Back to the question\u2014what formula or idea did you think about for finding"
+   },
+   {
+    "turn": 10,
+    "text": "Good start! How do you think the random thermal motion and the drift motion combine to create the cu"
+   },
+   {
+    "turn": 16,
+    "text": "Good start! How does that calculation lead you to the value 75 ohms for \\(R_4\\)?"
+   }
+  ],
+  "latex_spoken": [
+   {
+    "turn": 1,
+    "text": "Question 1: What is the equation that expresses Ohm's law relating voltage $V$, current $I$, and res"
+   },
+   {
+    "turn": 4,
+    "text": "Question 3: Calculate the steady current $I$ flowing through the external resistor when a cell with "
+   },
+   {
+    "turn": 11,
+    "text": "Moving on. Question 5: Which statement best explains why the terminal voltage $V$ across the cell te"
+   },
+   {
+    "turn": 14,
+    "text": "Let's move on. Question 6: If \\(R_1 = 100\\,\\Omega\\), \\(R_2 = 200\\,\\Omega\\), and \\(R_3 = 150\\,\\Omega\\"
+   },
+   {
+    "turn": 16,
+    "text": "Good start! How does that calculation lead you to the value 75 ohms for \\(R_4\\)?"
+   },
+   {
+    "turn": 17,
+    "text": "Let's move on. Question 7: Analyze why a diode does not obey Ohm's law, discussing the definition of"
+   }
+  ],
+  "said_move_on_without_advancing": [],
+  "data_channel_issues": []
+ },
+ {
+  "session": "phys_misconception",
+  "paper": "physics",
+  "exam_type": "general",
+  "persona": "misconception",
+  "student_turns": 24,
+  "questions": 8,
+  "latency_model_turns": {
+   "n": 23,
+   "median": 1361,
+   "p90": 1945,
+   "max": 2903
+  },
+  "latency_template_turns": {
+   "n": 1,
+   "median": 13
+  },
+  "summary_after_reply": {
+   "n": 5,
+   "median": 4604
+  },
+  "summary_in_turn": [],
+  "tokens": {
+   "in": 60671,
+   "cached": 8960,
+   "out": 1796
+  },
+  "cost_usd": 0.0245,
+  "per_question": [
+   {
+    "q": 1,
+    "bloom": "remember",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 1,
+    "over_cap": false
+   },
+   {
+    "q": 2,
+    "bloom": "understand",
+    "type": "multiple_choice",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 3,
+    "bloom": "apply",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "code (probe cap)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 4,
+    "bloom": "analyze",
+    "type": "long_answer",
+    "student_turns": 4,
+    "probes_max": 3,
+    "left_by": "code (probe cap)",
+    "probes_at_exit": 3,
+    "cap": 3,
+    "over_cap": false
+   },
+   {
+    "q": 5,
+    "bloom": "understand",
+    "type": "multiple_choice",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 6,
+    "bloom": "apply",
+    "type": "multiple_choice",
+    "student_turns": 2,
+    "probes_max": 1,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 1,
+    "cap": 2,
+    "over_cap": false
+   },
+   {
+    "q": 7,
+    "bloom": "analyze",
+    "type": "long_answer",
+    "student_turns": 4,
+    "probes_max": 3,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 3,
+    "cap": 3,
+    "over_cap": false
+   },
+   {
+    "q": 8,
+    "bloom": "evaluate",
+    "type": "long_answer",
+    "student_turns": 3,
+    "probes_max": 2,
+    "left_by": "model (advance tool)",
+    "probes_at_exit": 2,
+    "cap": 3,
+    "over_cap": false
+   }
+  ],
+  "correctness_signals": [
+   {
+    "turn": 16,
+    "text": "You mentioned the ratio \\( \\frac{R_2}{R_1} = \\frac{R_4}{R_3} \\), which is key. Can you walk me through how you applied that ratio with the g"
+   },
+   {
+    "turn": 17,
+    "text": "That's a solid answer. You've clearly applied the balance condition correctly with the given values. Let's move on to the next question. Que"
+   }
+  ],
+  "praise": [
+   {
+    "turn": 17,
+    "text": "That's a solid answer. You've clearly applied the balance condition correctly with the given values."
+   },
+   {
+    "turn": 19,
+    "text": "Good point about the curve shape. Can you explain how this non-linear curve affects the idea of resi"
+   },
+   {
+    "turn": 20,
+    "text": "That's a solid answer. How would you describe the difference between resistance as a fixed property "
+   },
+   {
+    "turn": 23,
+    "text": "That's a solid point about metals. What about materials where the resistivity doesn't just change bu"
+   }
+  ],
+  "latex_spoken": [
+   {
+    "turn": 1,
+    "text": "Question 1: What is the equation that expresses Ohm's law relating voltage $V$, current $I$, and res"
+   },
+   {
+    "turn": 5,
+    "text": "Question 3: Calculate the steady current $I$ flowing through the external resistor when a cell with "
+   },
+   {
+    "turn": 12,
+    "text": "Let's move on. Question 5: Which statement best explains why the terminal voltage $V$ across the cel"
+   },
+   {
+    "turn": 15,
+    "text": "Let's try the next one. Question 6: If \\(R_1 = 100\\,\\Omega\\), \\(R_2 = 200\\,\\Omega\\), and \\(R_3 = 150"
+   },
+   {
+    "turn": 16,
+    "text": "You mentioned the ratio \\( \\frac{R_2}{R_1} = \\frac{R_4}{R_3} \\), which is key. Can you walk me throu"
+   },
+   {
+    "turn": 17,
+    "text": "That's a solid answer. You've clearly applied the balance condition correctly with the given values."
+   }
+  ],
+  "said_move_on_without_advancing": [],
+  "data_channel_issues": []
+ }
+]

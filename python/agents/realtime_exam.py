@@ -895,11 +895,44 @@ async def start_exam_agent(
 #         )
 #         await process_complete_transcript_with_prosody(full_transcript, default_metadata)
 
+    plan_holder: dict = {"task": None, "started": 0.0}
+
+    async def _wait_for_plan():
+        """Strict deadline for the background planner (ADR 0034): wait at most EXAM_PLAN_WAIT_S, then cancel it so it
+        can never write into the state while this turn runs, and go ahead without its notes."""
+        from agents.exam_agent import EXAM_PLAN_WAIT_S
+        task = plan_holder.get("task")
+        if not task or task.done():
+            return
+        try:
+            await asyncio.wait_for(asyncio.shield(task), timeout=EXAM_PLAN_WAIT_S)
+        except asyncio.TimeoutError:
+            task.cancel()
+            print(f"⏳ Planner not ready {time_module.time() - plan_holder['started']:.1f}s after the reply: going ahead without it")
+        except Exception as e:
+            print(f"⚠️ Planner failed: {e}")
+
+    def _start_plan():
+        from agents.exam_agent import PLANNER_ENABLED, plan_after_reply
+        if not PLANNER_ENABLED:
+            return
+
+        async def _plan():
+            t = time_module.time()
+            plan = await plan_after_reply(exam_agent_graph, {"configurable": {"thread_id": thread_id}})
+            if plan:
+                print(f"🗺️ Probe plan ready in {(time_module.time() - t) * 1000:.0f}ms "
+                      f"(missing {plan.get('missing')}, {len(plan.get('follow_ups') or [])} follow-ups)")
+        plan_holder["started"] = time_module.time()
+        plan_holder["task"] = _spawn(_plan())
+
     async def process_complete_transcript_with_prosody(full_transcript: str, metadata: TurnMetadata):
         """Serialize turns; see turn_lock."""
         async with turn_lock:
+            await _wait_for_plan()
             await _process_turn(full_transcript, metadata)
         _spawn(_summary_after_turn())
+        _start_plan()
 
     async def _summary_after_turn():
         """Update the running summary once the reply is out (exam_agent.SUMMARY_AFTER_REPLY).
@@ -1145,7 +1178,11 @@ async def start_exam_agent(
                         new_question = post_state.values.get("current_question")
                         total_q = post_state.values.get("total_questions")
 
-                        if new_question and (prev_index is None or new_index != prev_index):
+                        # Question 1 of a non-passage exam is read by code on the first turn after the
+                        # greeting, without the advance node, so the index stays 0. Send its card when the
+                        # exam has just started, or the screen shows no options and the timer never starts.
+                        started_now = not was_exam_started and post_state.values.get("exam_started")
+                        if new_question and (prev_index is None or new_index != prev_index or started_now):
                             await send_question_data(room, new_question, new_index, total_q)
                             push_keyterms_for_question(new_question)
 
@@ -1316,12 +1353,22 @@ async def start_exam_agent(
 #                 )
 #             )
 
+        async def on_stt_reconnect():
+            # The Flux connection dropped and a new one is open. Speech sent into the dead socket
+            # was never heard, so ask once, unless a turn is being answered or the agent is talking.
+            if turn_lock.locked() or tts_queue.is_speaking:
+                return
+            await tts_queue.enqueue(
+                "Sorry, I lost the audio for a moment. If you were answering, could you say that again?"
+            )
+
         asyncio.create_task(
             create_stt_handler_with_prosody(
                 track=track,
                 on_end_of_turn=process_complete_transcript_with_prosody,
                 on_partial=on_partial_speech,
                 keyterm_queue=keyterm_queue,
+                on_reconnect=on_stt_reconnect,
             )
         )
 

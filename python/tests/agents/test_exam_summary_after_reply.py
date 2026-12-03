@@ -8,6 +8,18 @@ from langgraph.checkpoint.memory import MemorySaver
 import agents.exam_agent as ea
 
 
+@pytest.fixture(autouse=True)
+def _summary_on(monkeypatch):
+    # The running summary is off by default (ADR 0034); these tests cover it when it is switched on.
+    monkeypatch.setattr(ea, "SUMMARY_ENABLED", True)
+
+
+def test_summary_off_never_runs_in_the_turn(monkeypatch):
+    monkeypatch.setattr(ea, "SUMMARY_ENABLED", False)
+    monkeypatch.setattr(ea, "SUMMARY_AFTER_REPLY", False)
+    assert ea.route_summarization(_state(10)) == "agent"
+
+
 def _state(n_pairs: int) -> dict:
     msgs = []
     for i in range(n_pairs):

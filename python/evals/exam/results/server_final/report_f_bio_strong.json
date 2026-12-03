@@ -1,0 +1,284 @@
+{
+ "session": "f_bio_strong",
+ "thread_id": "evalexam_f_bio_strong_fae365",
+ "seconds": 496.5,
+ "error": null,
+ "report": {
+  "exam_id": "eval-f_bio_strong",
+  "user_id": "eval",
+  "total_score": 88.5,
+  "questions_attempted": 10,
+  "questions_correct": 10,
+  "bloom_breakdown": {
+   "remember": 100.0,
+   "understand": 87.0,
+   "apply": 87.5,
+   "analyze": 87.5,
+   "evaluate": null,
+   "create": null
+  },
+  "basic_score": 90.0,
+  "intermediate_score": 88.3,
+  "advanced_score": 87.5,
+  "strengths": [
+   "Strong understanding of neural transmission, synaptic communication, and reflex arcs.",
+   "Excellent ability to compare and contrast biological processes, such as voluntary vs. involuntary actions and tropic vs. nastic movements.",
+   "Good application of knowledge to real-world scenarios, including the importance of iodised salt and consequences of receptor malfunction.",
+   "Accurate use of specialized terminology (e.g., cerebellum, medulla, auxin, synapse).",
+   "Sound analytical skills in explaining feedback mechanisms and sensory integration."
+  ],
+  "weaknesses": [
+   "Occasionally omits important details in initial responses that require examiner prompting (e.g., role of peripheral nervous system, significance of CNS protection).",
+   "Sometimes misses anatomical or contextual references when explicitly asked (e.g., thyroid gland location, image descriptions) until prompted.",
+   "Could strengthen initial answers by explicitly connecting structure to function rather than waiting for follow-up questions.",
+   "Several questions were answered with rushed timing, suggesting a need for more concise planning to cover all key points within expected limits."
+  ],
+  "overall_feedback": "You demonstrated a solid command of the Control and Coordination chapter. Your answers are generally accurate, well-reasoned, and show good conceptual understanding across both the nervous and endocrine systems. You excel at explaining mechanisms and making comparisons. To reach the next level, focus on delivering complete initial responses that include both descriptive details and their functional significance without needing prompts. Pay attention to anatomical references and protective structures. With more practice in structured, timed answering, you can consistently score in the top band.",
+  "study_recommendations": [
+   "Practice answering long-form questions fully in a single response by using the key points as a checklist before starting.",
+   "Review anatomical locations and protective structures of the nervous and endocrine systems to include them unprompted.",
+   "Work on integrating the 'why it matters' (significance/function) into your initial answers alongside the 'what' (description).",
+   "Improve time management by outlining answers briefly before writing to ensure all key points are covered within expected time limits.",
+   "Study feedback mechanisms and homeostasis more deeply to explicitly link hormone regulation to overall body stability."
+  ],
+  "question_results": [
+   {
+    "question_index": 0,
+    "question_text": "Explain the process by which a nervous impulse is generated and transmitted from one neuron to another, as described in the text and illustrated in Figure 6.1 (a).",
+    "section": null,
+    "bloom_level": "understand",
+    "difficulty": "intermediate",
+    "user_answer_summary": "The dendrites pick up the stimulus and a chemical reaction sets off an electrical impulse. It travels from the dendrite to the cell body and down the axon. At the axon ending it releases chemicals that cross the synapse and start a new impulse in the dendrite of the next neuron.",
+    "is_correct": true,
+    "score": 0.9,
+    "feedback": "Strong grasp of impulse transmission. You correctly identified the role of dendrites, the axon, and synaptic communication. To improve, explicitly mention the role of receptors at dendritic tips in detecting the stimulus.",
+    "key_points_covered": [
+     "Detection of stimulus by receptors at dendritic tips",
+     "Generation of electrical impulse and its travel from dendrite to cell body to axon",
+     "Conversion of electrical impulse to chemical signal at axon terminal (synapse)",
+     "Transmission of impulse to next neuron via synapse"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Include explicit mention of receptors at dendritic tips to strengthen the initial step of the explanation."
+   },
+   {
+    "question_index": 1,
+    "question_text": "Analyze why blocking your nose affects your ability to taste food, as described in the activities. What does this reveal about the relationship between different sensory receptors?",
+    "section": null,
+    "bloom_level": "analyze",
+    "difficulty": "advanced",
+    "user_answer_summary": "With a blocked nose food tastes flat, because a lot of what we call flavour is actually smell. The smell receptors in the nose and the taste receptors on the tongue both send signals, and the brain puts them together into one sense of flavour.",
+    "is_correct": true,
+    "score": 0.9,
+    "feedback": "Excellent analysis of sensory integration. You clearly explained the interdependence of olfactory and gustatory receptors and how the brain combines them into flavour.",
+    "key_points_covered": [
+     "Taste and smell are interconnected senses",
+     "Olfactory receptors contribute to flavor perception",
+     "Blocking the nose reduces olfactory input, altering taste experience",
+     "Demonstrates integration of sensory information in perception"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Your answer is strong; to push further, explicitly use the term 'sensory integration' and mention that this is why flavour perception is diminished."
+   },
+   {
+    "question_index": 2,
+    "question_text": "Describe the sequence of events that occur in a reflex action when a person touches a hot object. Include the roles of different neurons and the spinal cord in your answer.",
+    "section": null,
+    "bloom_level": "understand",
+    "difficulty": "intermediate",
+    "user_answer_summary": "The receptors in the skin detect the heat. A sensory neuron carries the impulse to the spinal cord, where a relay neuron passes it to a motor neuron, and the motor neuron makes the arm muscle contract so the hand pulls away. The brain isn't involved in the quick response, it finds out afterwards.",
+    "is_correct": true,
+    "score": 0.9,
+    "feedback": "Very good description of the reflex arc. You correctly identified all neuron types and their roles, and accurately noted that the brain receives the message after the reflex response.",
+    "key_points_covered": [
+     "Activation of receptors in the skin detecting heat/pain",
+     "Transmission of signal via sensory neuron to spinal cord",
+     "Relay neuron in spinal cord connects sensory and motor neurons (reflex arc)",
+     "Motor neuron carries signal to effector (muscle), causing withdrawal; message also sent to brain"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Explicitly name the spinal cord as the site where the reflex arc is formed to reinforce the anatomical context."
+   },
+   {
+    "question_index": 3,
+    "question_text": "Explain how voluntary and involuntary actions are controlled by different parts of the nervous system. Give examples of each type of action and relate them to the relevant brain regions.",
+    "section": null,
+    "bloom_level": "understand",
+    "difficulty": "intermediate",
+    "user_answer_summary": "Voluntary actions like walking or writing are controlled by the cerebrum, the forebrain, because we decide to do them. Involuntary actions like heartbeat, breathing and blood pressure are controlled by the medulla in the hindbrain. The cerebellum in the hindbrain keeps posture and balance and makes voluntary movements precise. And reflexes like pulling the hand away are handled by the spinal cord. [After cue: Through the spinal cord. Sensory nerves bring messages in to the brain through the spinal cord, and motor nerves carry the brain's instructions out to the muscles. So the brain and spinal cord are the central nervous system, and the nerves going to the body are the peripheral nervous system.]",
+    "is_correct": true,
+    "score": 0.85,
+    "feedback": "Good distinction between voluntary and involuntary actions with accurate brain region mapping. You correctly identified the cerebrum, medulla, and cerebellum. However, you needed a prompt to discuss the peripheral nervous system's role in communication.",
+    "key_points_covered": [
+     "Definition and distinction between voluntary and involuntary actions",
+     "Examples of voluntary actions (e.g., writing, moving a chair) and their control by the fore-brain",
+     "Examples of involuntary actions (e.g., heartbeat, breathing) and their control by the mid-brain and hind-brain (especially medulla)",
+     "Role of the peripheral nervous system in communication between CNS and body (after a cue)"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Include the role of the peripheral nervous system in your initial answer to show complete understanding of how the CNS communicates with the body."
+   },
+   {
+    "question_index": 4,
+    "question_text": "Explain how the brain and spinal cord are protected in the human body. Why is this protection important for their function?",
+    "section": null,
+    "bloom_level": "understand",
+    "difficulty": "basic",
+    "user_answer_summary": "The brain is inside the skull, a bony box, and the spinal cord runs inside the vertebral column, the backbone. Inside the skull the brain sits in a fluid-filled balloon that absorbs shocks. [After cue: They're very delicate, so any knock could damage them, and since they control everything in the body, damage could stop us moving or even breathing properly.]",
+    "is_correct": true,
+    "score": 0.8,
+    "feedback": "You accurately described the structural protections (skull, vertebral column, cerebrospinal fluid). Your understanding of the functional importance improved after the follow-up question.",
+    "key_points_covered": [
+     "Brain is protected by a bony box (skull) and a fluid-filled balloon for shock absorption",
+     "Spinal cord is protected by the vertebral column (backbone)",
+     "Protection prevents injury to these delicate and vital organs (after a cue)",
+     "Proper protection ensures normal functioning of the nervous system (after a cue)"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Practice connecting structure to function immediately in your initial response by stating why protection matters for survival and daily functioning."
+   },
+   {
+    "question_index": 5,
+    "question_text": "Explain the differences between the movement of leaves in the sensitive plant (Mimosa) and the movement of a plant shoot towards light. Refer to the images described in the content to support your answer.",
+    "section": null,
+    "bloom_level": "understand",
+    "difficulty": "intermediate",
+    "user_answer_summary": "In Mimosa the leaves fold up immediately when touched, and it's not growth, the cells change shape by losing water. The shoot bending towards light is a slow growth movement, auxin collects on the shaded side and makes those cells grow longer, so it bends towards the light. [After cue: I can't see any images on my screen. But the Mimosa picture would show the leaflets folded straight after a touch, and the shoot picture would show the stem gradually curved towards the window over a few days.]",
+    "is_correct": true,
+    "score": 0.9,
+    "feedback": "Excellent comparison. You correctly distinguished rapid turgor-based nastic movement from slow growth-based tropic movement, and even correctly identified auxin's role. You described the images well after prompting.",
+    "key_points_covered": [
+     "Sensitive plant movement is rapid and does not involve growth; it is a response to touch (seismonasty).",
+     "Movement of shoot towards light (phototropism) is slow and involves growth in a particular direction.",
+     "Sensitive plant uses changes in turgor pressure, while phototropism involves differential growth due to hormone distribution (auxin).",
+     "Reference to images: one shows rapid folding of Mimosa leaves, the other shows gradual bending of shoots towards light. (after a cue)"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "When a question references figures, include your understanding of what those images illustrate in your first response, even if you cannot see them on screen."
+   },
+   {
+    "question_index": 6,
+    "question_text": "What is the main difference between tropic and nastic movements in plants?",
+    "section": null,
+    "bloom_level": "remember",
+    "difficulty": "basic",
+    "user_answer_summary": "B. Tropic movements depend on the direction of the stimulus, like a shoot growing towards light, while nastic movements like Mimosa folding happen the same way whichever side you touch.",
+    "is_correct": true,
+    "score": 1.0,
+    "feedback": "Perfect recall. You correctly identified that tropic movements are directional while nastic movements are non-directional, and supported it with clear examples.",
+    "key_points_covered": [
+     "Tropic movements are directional and depend on the direction of the stimulus; nastic movements are non-directional and independent of stimulus direction."
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "No significant improvement needed; continue linking definitions to concrete examples as you did here."
+   },
+   {
+    "question_index": 7,
+    "question_text": "Discuss the importance of iodine in the human diet with reference to the thyroid gland and the hormone it produces. Use the information from the text and Figure 6.7 to support your answer.",
+    "section": null,
+    "bloom_level": "apply",
+    "difficulty": "intermediate",
+    "user_answer_summary": "The thyroid gland needs iodine to make thyroxin. Thyroxin controls how the body uses carbohydrates, fats and proteins. If there's not enough iodine in the diet you can get goitre, where the neck swells. That's why we use iodised salt. [After cue: It's in the neck, in front of the windpipe, so when it enlarges because it's short of iodine, the neck looks swollen.]",
+    "is_correct": true,
+    "score": 0.85,
+    "feedback": "Strong application of knowledge. You correctly linked iodine to thyroxin production and goitre. You accurately located the gland after prompting.",
+    "key_points_covered": [
+     "Iodine is required for the thyroid gland to produce thyroxin",
+     "Thyroxin regulates metabolism of carbohydrates, proteins, and fats",
+     "Deficiency of iodine can lead to goitre, characterized by a swollen neck",
+     "Figure 6.7 shows the location of the thyroid gland in the neck (after a cue)"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "When a question references a figure, include anatomical location in your initial discussion to demonstrate complete integration of text and diagram."
+   },
+   {
+    "question_index": 8,
+    "question_text": "Analyze how the endocrine system ensures precise control of hormone levels in the body. Illustrate your answer with the example of insulin regulation by the pancreas.",
+    "section": null,
+    "bloom_level": "analyze",
+    "difficulty": "advanced",
+    "user_answer_summary": "It uses feedback. When blood sugar rises the pancreas detects it and releases more insulin, and when the sugar level falls the insulin secretion is reduced. So the timing and amount of hormone is controlled by feedback. [After cue: It helps avoid the harmful effects of too much or too little hormone, like diabetes if there's too little insulin. It keeps the internal conditions steady.]",
+    "is_correct": true,
+    "score": 0.85,
+    "feedback": "Good analysis of feedback mechanisms. You clearly explained how insulin regulation responds to blood sugar levels. You correctly identified homeostasis and harmful effects after prompting.",
+    "key_points_covered": [
+     "Endocrine glands secrete hormones in precise amounts",
+     "Feedback mechanisms regulate hormone secretion",
+     "Example: Pancreas detects high blood sugar and increases insulin secretion; as sugar levels fall, insulin secretion decreases",
+     "Maintains homeostasis and prevents harmful effects of hormone imbalance (after a cue)"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Strengthen your initial answers by explicitly stating the importance of maintaining stable internal conditions and preventing disease."
+   },
+   {
+    "question_index": 9,
+    "question_text": "Describe the function of receptors in our body. What problems might arise if receptors do not work properly?",
+    "section": null,
+    "bloom_level": "apply",
+    "difficulty": "intermediate",
+    "user_answer_summary": "Receptors are specialised cells in the sense organs that detect changes around us, like light in the eyes, sound in the ears, smell in the nose, taste on the tongue and touch on the skin. They turn that into nerve impulses. If they don't work, we can't sense danger, for example we wouldn't feel a hot object and could get burnt.",
+    "is_correct": true,
+    "score": 0.9,
+    "feedback": "Excellent application. You provided clear examples of receptor types and their functions, and logically extended to survival consequences of malfunction.",
+    "key_points_covered": [
+     "Definition and role of receptors in detecting stimuli",
+     "Transmission of information to the nervous system",
+     "Examples of malfunction (e.g., loss of sensation, inability to respond to stimuli)",
+     "Consequences for survival and daily functioning"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Your answer is strong; to further refine it, you could mention that receptors are located in sense organs and are specialised tips of nerve cells as described in the text."
+   }
+  ],
+  "passage_breakdowns": [],
+  "concept_results": [
+   {
+    "concept": "Neural Impulse Transmission and Synapse",
+    "questions_tested": 2,
+    "avg_score": 0.9,
+    "demonstrated": true,
+    "feedback": "You clearly understand how impulses are generated and transmitted across neurons, including the role of the synapse."
+   },
+   {
+    "concept": "Sensory Perception and Integration",
+    "questions_tested": 2,
+    "avg_score": 0.9,
+    "demonstrated": true,
+    "feedback": "You demonstrate strong ability to explain how different senses work together and the consequences of sensory failure."
+   },
+   {
+    "concept": "Brain Structure and Function",
+    "questions_tested": 1,
+    "avg_score": 0.85,
+    "demonstrated": true,
+    "feedback": "You accurately mapped voluntary and involuntary actions to brain regions, but needed a prompt to mention the peripheral nervous system's role."
+   },
+   {
+    "concept": "CNS Protection and Anatomy",
+    "questions_tested": 1,
+    "avg_score": 0.8,
+    "demonstrated": true,
+    "feedback": "You know the structural protections well; ensure you also state their functional importance unprompted."
+   },
+   {
+    "concept": "Plant Responses and Tropism",
+    "questions_tested": 2,
+    "avg_score": 0.95,
+    "demonstrated": true,
+    "feedback": "Outstanding understanding of plant movements, including the distinction between nastic and tropic responses and underlying mechanisms."
+   },
+   {
+    "concept": "Endocrine System and Hormonal Regulation",
+    "questions_tested": 2,
+    "avg_score": 0.85,
+    "demonstrated": true,
+    "feedback": "You understand feedback control and hormone function; strengthen answers by explicitly linking regulation to homeostasis from the start."
+   }
+  ],
+  "marks_obtained": 8.85,
+  "max_marks": 10.0,
+  "questions_wrong": 0,
+  "generated_at": "2026-12-03T18:03:53.763814",
+  "model_used": "Kimi-K2.6"
+ }
+}

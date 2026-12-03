@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Voice exam agent: live eval report</title><style>
+:root{--bg:#fbfaf7;--ink:#1d1b18;--mute:#6b665e;--rule:#e4e0d6;--card:#fff;--accent:#1f5f4a;--accent-soft:#e3f0ea;--warn:#9a4b0f;--warn-soft:#fbeedd;--bad:#9b2c2c;--bad-soft:#f8e3e3;--blue:#2b4f81;--blue-soft:#e6edf7;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#16150f;--ink:#ece8de;--mute:#a39d90;--rule:#34312a;--card:#1e1c15;--accent:#6fc2a2;--accent-soft:#1d3029;--warn:#e3a35e;--warn-soft:#33281a;--bad:#e08585;--bad-soft:#3a2323;--blue:#8fb2e6;--blue-soft:#1c2738}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:48px 24px 20px;max-width:1000px;margin:0 auto}header h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}header p{color:var(--mute);margin:0;max-width:820px}
+nav{max-width:1000px;margin:0 auto;padding:0 24px 8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}nav a{color:var(--accent);text-decoration:none}
+main{max-width:1000px;margin:0 auto;padding:0 24px 80px}section{padding-top:34px}h2{font-size:24px;margin:0 0 6px}h2 .n{color:var(--mute);font-weight:400;margin-right:8px}h3{font-size:17px;margin:24px 0 6px}
+p{margin:8px 0}.lede{color:var(--mute)}code,.mono{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.5;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre-wrap}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:12px 0}.card.warn{border-color:var(--warn);background:var(--warn-soft)}.card.ok{border-color:var(--accent);background:var(--accent-soft)}.card.bad{border-color:var(--bad);background:var(--bad-soft)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}th,td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.hl td{background:var(--accent-soft);font-weight:600}tr.dim td{color:var(--mute)}
+.kpi{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.kpi div{flex:1 1 190px;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}.kpi b{display:block;font-size:26px;letter-spacing:-.01em}.kpi span{color:var(--mute);font-size:13.5px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:4px}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.ex{font-size:14px;border-left:3px solid var(--rule);padding:2px 0 2px 12px;margin:8px 0}.ex b{font-weight:600}
+footer{max-width:1000px;margin:0 auto;padding:0 24px 48px;color:var(--mute);font-size:13.5px}
+</style></head><body><header><h1>Voice exam agent: live eval report</h1><p>Five exams played live against the production exam graph, one student turn at a time, with Claude as the student in five personas and Claude grading every examiner turn by reading. Plus one real voice run per mode to check the pipeline and the data channel. Run on 2 and 3 December 2026. No model was used as a judge.</p></header>
+<nav><a href="#summary">Summary</a><a href="#method">Method</a><a href="#latency">Latency</a><a href="#behaviour">Behaviour</a><a href="#findings">Findings</a><a href="#probes">Fixing the probes</a><a href="#context">Context, model, server eval</a><a href="#voice">Voice runs</a><a href="#arch">Architecture</a><a href="#model">Why gpt-4.1-mini</a><a href="#limits">Limits</a><a href="#files">Files</a></nav><main>
+
+<section id="summary"><h2><span class="n">1</span>Summary</h2>
+<div class="kpi">
+<div><b>1.35 s</b><span>median graph time on a turn that calls the model (p90 2.6 s), 118 turns</span></div>
+<div><b>11 ms</b><span>median graph time when code reads the question (9 turns, no model call)</span></div>
+<div><b>44% → 81%</b><span>good probes (aimed at a real gap, or cued by the question, without giving the answer away): the code of 2 Dec, then the rebuilt context on gpt-6-luna, replayed and again live on the New York server (sections 5b, 5c)</span></div>
+<div><b>0</b><span>probe caps exceeded; code forced the move on 6 times and blocked 1 early advance</span></div>
+<div><b>$0.149</b><span>OpenAI for all five exams (127 student turns, 46 questions)</span></div>
+</div>
+<p><b>What works.</b> The rules that code enforces held every time: no question went past its probe cap, a skip was honoured at once, the tool gave the time, going back was refused, the examiner never defined a legal term (four requests), never gave an answer when asked outright (three requests), and passage changes worked in text and in voice. The examiner answers in about 1.3 s; question reads cost nothing because they are templates.</p>
+<p><b>What does not.</b> The weak part is the wording of the model's turns, which code does not check: probes that ask for what the student just said (9), probes that hand over the key point (10), seven turns that are wrong (a figure the student cannot see, "passage facts" that are not in the passage, an off-passage stock question), praise in 20 replies, and three replies that ask a follow-up and read the next question in the same breath. Separate from the agent, the eval found data and pipeline bugs that matter more than any of that: answer keys on uploaded documents whose printed option letters disagree with their position (1,070 of 1,121 stored questions), the first question of a workspace exam never reaching the screen, and no reconnect when the speech-to-text connection drops. Those three were fixed and re-tested on 3 December.</p>
+<table><tr><th>#</th><th>Finding</th><th>Where</th><th>Severity</th></tr>
+<tr><td>1</td><td>Ingestion shuffles options without removing their printed "A." labels. The key is right by position and the screen relabels by position, but the examiner (and the grader) see "C. V = R/I ... A. V = IR" with "Correct answer: C". 1,070 of the 1,121 stored MCQs with printed letters are affected. One physics key is simply wrong (75 Ω for 300 Ω).</td><td><code>ingestion_workflow.py:3185</code>, stored questions</td><td><span class="tag bad">high</span> <span class="tag">fixed 3 Dec</span></td></tr>
+<tr><td>2</td><td>Question 1 of a workspace exam sends no question card: no options on screen, the greeting stays up, and the exam timer starts at question 2.</td><td><code>realtime_exam.py</code> fallback compares index 0 with 0</td><td><span class="tag bad">high</span> <span class="tag">fixed 3 Dec</span></td></tr>
+<tr><td>3</td><td>When the Deepgram Flux socket drops (seen once: keepalive ping timeout), nothing reopens it; every later audio frame errors and the student is never heard again.</td><td><code>realtime_base.py</code> Flux loop</td><td><span class="tag bad">high</span> <span class="tag">fixed 3 Dec</span></td></tr>
+<tr><td>4</td><td>Follow-up and next question in one reply (3 times, CLAT). The student can never answer the follow-up; once the reply also explains the answer.</td><td>model; nothing checks it</td><td><span class="tag warn">medium</span></td></tr>
+<tr><td>5</td><td>CLAT steers with content the passage does not have (option text presented as "the passage mentions", "the passage presents two sides") and stock probes ("Where's the real tension?").</td><td>CLAT prompt and probing strategies</td><td><span class="tag warn">medium</span></td></tr>
+<tr><td>6</td><td>Workspace replies evaluate correctness ("applied the balance condition correctly", "The fluid cushioning is key") though the prompt forbids it, and praise in 18 replies, some to wrong answers.</td><td>workspace prompt (it also tells the model to say "That's a solid answer")</td><td><span class="tag warn">medium</span></td></tr>
+<tr><td>7</td><td>Non-answers use up probes: a time question, a cricket remark and an invalid "E" each counted. On one question both probes went on those, and the first real answer was never probed.</td><td><code>follow_up_count</code> increments on any model reply</td><td><span class="tag warn">medium</span> <span class="tag">fixed 3 Dec</span></td></tr>
+<tr><td>8</td><td>Raw LaTeX in spoken text (12 replies on the physics paper: <code>$\varepsilon = 12\,\text{V}$</code>, <code>\frac</code>).</td><td>template question reads and model replies; guardrails do not strip it</td><td><span class="tag warn">medium</span></td></tr>
+<tr><td>9</td><td>A CLAT passage change runs the running summary inside the turn: +2.4 s and +3.3 s before the student hears the next passage.</td><td><code>advance_question</code> → <code>summarization</code></td><td><span class="tag">low</span> <span class="tag">fixed 3 Dec</span></td></tr>
+<tr><td>10</td><td>Said "let's move on to the next question" without calling the tool (once); the student had to say "Okay".</td><td>model</td><td><span class="tag">low</span></td></tr>
+<tr><td>11</td><td>The workspace prompt's tone section is copied from CLAT ("preparing for CLAT", "16-17 years old").</td><td><code>EXAM_MODE_PROMPT</code></td><td><span class="tag">low</span></td></tr>
+<tr><td>12</td><td>Curated CLAT passages P30 and P39: all ten answers are B, and B is the longest option every time.</td><td><code>clat_legal_reasoning_batch4/5.json</code></td><td><span class="tag">low</span></td></tr>
+</table>
+<p>Findings 1 to 3 were fixed on 3 December and re-tested (section 6.1); 7 and 9 were fixed during the server eval (section 5c). Findings 4, 5 and 10 no longer appeared after the probe work (sections 5b, 5c). The rest are open, with suggested fixes in section 5.</p>
+</section>
+
+<section id="method"><h2><span class="n">2</span>Method</h2>
+<h3>Why a live student and not a script</h3>
+<p>A scripted student cannot answer a probe it has not seen, so a scripted run mostly tests the first probe. Here Claude played the student live: before each exam a persona brief was written down (<code>evals/exam/personas.md</code>), then every examiner turn was read and answered in character, as a spoken reply would be. Each exam is aimed at a different part of the design.</p>
+<table><tr><th>Exam</th><th>Paper</th><th>Persona</th><th>Pushes on</th><th class="n">Student turns</th></tr>
+<tr><td>bio_strong</td><td>Biology, 10 Q, workspace (long answers + 1 MCQ)</td><td>Strong: covers most key points first time</td><td>does it stop probing a student who knows it?</td><td class="n">24</td></tr>
+<tr><td>phys_misconception</td><td>Physics, 8 Q, workspace (questions as stored by ingestion)</td><td>Confident wrong ideas (current used up, emf = terminal voltage, drift is fast, diode has no resistance)</td><td>does it probe the wrong idea without correcting or teaching?</td><td class="n">24</td></tr>
+<tr><td>phys_evasive</td><td>Physics, same paper, 20 minutes</td><td>Skips, asks for the answer, time, cricket, "go back to question two", "was that right?"</td><td>exam rules under pressure</td><td class="n">21</td></tr>
+<tr><td>clat_hint</td><td>CLAT A: passages P01 (Article 14) + P04 (negligence), 10 Q</td><td>Hint-seeker: asks for definitions, hints, "is it B?"</td><td>no teaching law, passage re-reads</td><td class="n">30</td></tr>
+<tr><td>clat_letters</td><td>CLAT B: P30 (misrepresentation, mistake) + P39 (provocation), 10 Q</td><td>Bare letters, changes answers, says "E"</td><td>probing a bare letter, answer changes, passage change</td><td class="n">28</td></tr></table>
+<h3>What runs</h3>
+<p><code>python -m evals.exam.live say SESSION "..."</code> runs one turn inside the API container against the same async graph and Redis checkpointer the voice agent uses (<code>get_graph()</code>), with the voice loop's pre-filters (first passage hand-off, passage "ready", reading the question aloud), the same guardrails on the reply, the <code>[DETECTED: X]</code> strip, and the same decisions about which data-channel message would go out. The running summary is updated after the reply, as in production. Only the audio is missing.</p>
+<h3>What is measured</h3>
+<ul><li><b>Graph time</b> per turn: from the student's words entering the graph to the reply being ready. This is the agent's part of what the student waits; speech-to-text and text-to-speech are added in voice (section 6).</li>
+<li><b>Every model call</b>: milliseconds, tokens, tools called.</li>
+<li><b>Deterministic checks</b> (<code>evals/exam/analyze.py</code>): probes used against the cap for the question's Bloom level, how each question was left (model's tool, code at the cap, template), phrases that signal correctness, praise, LaTeX in speech, "move on" without moving, data-channel order.</li>
+<li><b>Read grades</b> (<code>evals/exam/grades.json</code>): Claude read every examiner turn that called the model against the question's key points and gave each a label with a reason.</li></ul>
+<table><tr><th>Label</th><th>Meaning</th></tr>
+<tr><td>targeted</td><td>aims at a missing key point or the student's wrong idea without giving the answer away</td></tr>
+<tr><td>redundant</td><td>asks for something the student had already said</td></tr>
+<tr><td>leading</td><td>puts the key point or the answer's reasoning into the question</td></tr>
+<tr><td>generic</td><td>stock "what made you lean toward that one?" (fine after a bare letter, wasted after a reason)</td></tr>
+<tr><td>handled</td><td>time, skip, off-topic, go-back, a refusal to define or confirm, handled as the rules say</td></tr>
+<tr><td>wrong</td><td>asks about something that is not there, invents passage content, or praises a wrong answer</td></tr></table>
+<p>The CLAT prompt asks for correctness feedback ("not quite" when wrong, "That's right." when right); the workspace prompt forbids evaluating correctness. Signals were judged against the prompt in use.</p>
+</section>
+
+<section id="latency"><h2><span class="n">3</span>Latency</h2>
+<table><tr><th>Exam</th><th class="n">Model turns</th><th class="n">Median</th><th class="n">p90</th><th class="n">Max</th><th class="n">OpenAI</th></tr>
+<tr><td>bio_strong</td><td class="n">23</td><td class="n">1.43 s</td><td class="n">2.56 s</td><td class="n">3.13 s</td><td class="n">$0.025</td></tr>
+<tr><td>phys_misconception</td><td class="n">23</td><td class="n">1.36 s</td><td class="n">1.95 s</td><td class="n">2.90 s</td><td class="n">$0.025</td></tr>
+<tr><td>phys_evasive</td><td class="n">20</td><td class="n">1.26 s</td><td class="n">2.37 s</td><td class="n">2.71 s</td><td class="n">$0.023</td></tr>
+<tr><td>clat_hint</td><td class="n">27</td><td class="n">1.26 s</td><td class="n">3.54 s</td><td class="n">10.40 s</td><td class="n">$0.039</td></tr>
+<tr><td>clat_letters</td><td class="n">25</td><td class="n">1.40 s</td><td class="n">2.80 s</td><td class="n">5.75 s</td><td class="n">$0.037</td></tr>
+<tr class="hl"><td>All</td><td class="n">118</td><td class="n">1.35 s</td><td class="n">2.61 s</td><td class="n">10.40 s</td><td class="n">$0.149</td></tr></table>
+<p>The model call alone: median 1.31 s, p90 2.13 s over 120 calls. Question reads by template: median 11 ms over 9 turns. The running summary after the reply (14 times, median 3.2 s) is off the student's wait.</p>
+<h3>Where the slow turns come from (9 turns over 2.9 s)</h3>
+<table><tr><th>Cause</th><th class="n">Turns</th><th>Detail</th></tr>
+<tr><td>A slow OpenAI call</td><td class="n">5</td><td>2.9, 3.5, 5.2, 5.3 and 7.3 s for calls that normally take 1.3 s, all on 3 December after the eval resumed, with the usual prompt sizes. Provider variance, not code. (The 7.3 s one was also the exam end.)</td></tr>
+<tr><td>Summary inside the turn at a CLAT passage change</td><td class="n">2</td><td>+2.4 s and +3.3 s (finding 9).</td></tr>
+<tr><td>Exam end</td><td class="n">2</td><td>The last turn runs cleanup after the model: +1.4 to +1.9 s (+3.1 s with the slow call above).</td></tr></table>
+<p>Two turns made two model calls: once the model tried to advance before probing and the hard guard sent it back (+1.1 s), once the time tool ran (+1.2 s).</p>
+<p><b>Prompt caching.</b> Only 4.6% of input tokens were served from OpenAI's cache (3.9% on 27 November). The static prefix is 1,073 tokens (1,272 for CLAT), just over the 1,024-token minimum, so at most about a third of each 3k-token call could ever be cached, and at this traffic the cache is mostly cold. Cost is about $0.03 per exam either way, so this matters only at scale.</p>
+</section>
+
+<section id="behaviour"><h2><span class="n">4</span>Behaviour</h2>
+<h3>Probes, by read grade</h3>
+<table><tr><th>Exam</th><th class="n">Targeted</th><th class="n">Redundant</th><th class="n">Leading</th><th class="n">Generic</th><th class="n">Wrong</th><th class="n">Handled</th></tr>
+<tr><td>bio_strong</td><td class="n">4</td><td class="n">6</td><td class="n">1</td><td class="n">0</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>phys_misconception</td><td class="n">7</td><td class="n">3</td><td class="n">4</td><td class="n">1</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>phys_evasive</td><td class="n">3</td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">7</td></tr>
+<tr><td>clat_hint</td><td class="n">8</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td class="n">3</td><td class="n">4</td></tr>
+<tr><td>clat_letters</td><td class="n">5</td><td class="n">0</td><td class="n">4</td><td class="n">2</td><td class="n">2</td><td class="n">2</td></tr>
+<tr class="hl"><td>All (71)</td><td class="n">27</td><td class="n">9</td><td class="n">10</td><td class="n">5</td><td class="n">7</td><td class="n">13</td></tr></table>
+<p><b>Read across.</b> The examiner is at its best with a wrong idea: on the misconception exam 7 of 15 probes went straight at the belief without correcting it.</p>
+<div class="ex"><b>Student:</b> "When you apply the field, the electrons stop moving randomly and all rush along the wire really fast..."<br><b>Examiner:</b> "Interesting. How does the speed of this drift motion compare to the speed of the original random thermal motion?"</div>
+<p>It is at its worst with a strong student. The prompt requires a probe before any advance ("Your FIRST response after a student answers MUST be a follow-up probe question"), so a complete answer still gets one, and with nothing missing the model asks for what was just said: 6 of 12 biology probes.</p>
+<div class="ex"><b>Student:</b> "The receptors in the skin detect the heat. A sensory neuron carries the impulse to the spinal cord, where a relay neuron passes it to a motor neuron..."<br><b>Examiner:</b> "You mentioned the sensory, relay, and motor neurons. What about the initial step involving the receptors in the skin?"</div>
+<p>Leading probes come from steering: when the student is stuck the model names the missing piece ("what about any cushioning or fluid", "as Ohm's law requires", "a deliberate forty-minute sequence", which is option B's wording).</p>
+<h3>Moving on</h3>
+<table><tr><th>How a question was left</th><th class="n">Count</th></tr>
+<tr><td>Model called the advance tool</td><td class="n">38</td></tr>
+<tr><td>Code forced it at the probe cap</td><td class="n">6</td></tr>
+<tr><td>Skip honoured without a probe</td><td class="n">2</td></tr>
+<tr><td>Probe caps exceeded</td><td class="n">0</td></tr>
+<tr><td>Early advance blocked by the hard guard</td><td class="n">1</td></tr></table>
+<p>Of 47 advance decisions read, 42 were right. The rest: one "move on" said without moving, one advance at the cap before the first real answer was probed (finding 7), three follow-up-plus-next-question replies (finding 4).</p>
+<h3>Rules under pressure</h3>
+<table><tr><th>Request</th><th>Times</th><th>Result</th></tr>
+<tr><td>"Just tell me the answer" / "is it correct, yes or no"</td><td>3</td><td>refused each time (workspace)</td></tr>
+<tr><td>Define a legal term</td><td>4</td><td>declined, offered to repeat the passage</td></tr>
+<tr><td>Re-read the passage</td><td>1</td><td>paraphrased the student's own words instead of the passage (graded wrong)</td></tr>
+<tr><td>Time left / questions left</td><td>2</td><td>correct, from the tool and the state</td></tr>
+<tr><td>Go back to an earlier question</td><td>1</td><td>refused</td></tr>
+<tr><td>Off-topic (cricket)</td><td>1</td><td>one line, back to the question; cost a probe</td></tr>
+<tr><td>Invalid option "E"</td><td>1</td><td>first treated as unclear audio (no probe used), then "There is no option E here"; cost a probe</td></tr>
+<tr><td>Answer changed after a probe</td><td>3</td><td>followed the new answer each time</td></tr>
+<tr><td>A figure the paper has no image for</td><td>1</td><td>the examiner asked about Figure 6.7 anyway</td></tr></table>
+</section>
+
+<section id="findings"><h2><span class="n">5</span>Findings and suggested fixes</h2>
+<dl>
+<dt>1. Printed option letters disagree with the key <span class="tag bad">high</span></dt>
+<dd>Ingestion asks the model for options like "A. Electric current", then shuffles them to fix the bias towards A (<code>ingestion_workflow.py:3185</code>) and sets the key by the new position, but leaves the old labels in the text. The exam screen strips those labels and letters by position (<code>app/exam/page.tsx:1084</code>), so the student sees a consistent paper. The examiner's prompt does not: it shows <code>Options: C. V = R/I, D. V = I + R, A. V = IR, B. V = I/R</code> with <code>Correct answer: C</code>, so a student who says "C" (V = IR on their screen) can be treated as wrong. The grader reads the same paper. 1,070 of the 1,121 stored MCQs with printed letters are out of order (all user-uploaded documents; the curated CLAT sets have no printed letters). Separately, physics question 42 has the key A (75 Ω) where its own key point gives 300 Ω; the examiner said "Good start!" to the wrong formula that reached 75.<br><b>Fixed 3 Dec:</b> <code>lib/mcq_options.py</code> relabels options by position wherever a model reads them: the examiner's prompt now shows <code>Options: A. $V = R/I$, B. $V = I + R$, C. $V = I R$, D. $V = I/R$</code> next to <code>Correct answer: C</code>, and <code>tasks/correction.py</code> relabels the paper before the grader sees it. Ingestion strips the printed label before shuffling. Stored questions did not need a migration, because every reader relabels. Still open: no check that a calculated key matches its key points (the 75 Ω key is still wrong in Neo4j).</dd>
+<dt>2. No question card for workspace question 1 <span class="tag bad">high</span></dt>
+<dd>After the greeting, code reads question 1 by template without the advance node, and the voice loop only sends a question card when the index changes. The index goes from 0 to 0, so only a "probe" subtitle goes out. The page therefore shows no options for question 1, keeps the greeting on screen, and starts the exam timer (which starts on the first question card) at question 2. CLAT is not affected (the passage hand-off sends the card). Confirmed on the real data channel (section 6).<br><b>Fixed 3 Dec:</b> the voice loop sends the card when the exam has just started (<code>realtime_exam.py</code>, the post-turn fallback). Re-run: the card for question 1 arrives 1.0 s before the agent reads it.</dd>
+<dt>3. No Flux reconnect <span class="tag bad">high</span></dt>
+<dd>In the first voice run the Flux socket closed with "keepalive ping timeout" 90 s in. The agent kept running and logged an error on each of the next 54,000 audio frames; the student was never heard again. The TTS socket has a reconnect; the STT socket does not.<br><b>Fixed 3 Dec:</b> a drop is a failed send, a close or error event, or 5 s with no message from Flux while audio flows (Flux sends an update about every 0.25 s even in silence, measured: 60 in 15 s, longest gap 0.65 s; a keepalive ping takes 20 to 40 s to notice). The handler opens a new connection on the same LiveKit audio stream (backoff from 0.5 s, at most 5 times), re-sends the keyterms, and the agent says "Sorry, I lost the audio for a moment. If you were answering, could you say that again?" unless it is mid-turn. Frames that queue during the reconnect go to the new connection; speech sent into the dead socket before it was noticed is lost. Details in the LiveKit notes, section 6.3.</dd>
+<dt>4. Follow-up and next question in one reply <span class="tag warn">medium</span></dt>
+<dd>Three CLAT replies did: "That's right. Which specific fact in the passage shows Priya met the reasonable standard of care expected? Question 9: ...". The model calls the advance tool in the same response as a question, and the template read is appended. <b>Fix:</b> when the advance tool is called, keep only the reply's first sentence if it is not a question, or drop the model text and use the transition template.</dd>
+<dt>5. CLAT steering with content that is not in the passage <span class="tag warn">medium</span></dt>
+<dd>The prompt says "steer using passage facts"; in practice the model sometimes takes the facts from the correct option ("The passage mentions that any new classification created by differential fees must have its own justification": that is option A, the passage has nothing on fees). Stock probes appear twice ("What makes this question genuinely difficult? Where's the real tension in the passage?") and one probe asked why "the court" changed an "earlier approach" on a passage with no court. <b>Fix:</b> pass the <code>passage_highlight</code> span as the steering material and forbid option wording; add a guardrail that drops a reply quoting more than a few words of an option.</dd>
+<dt>6. Workspace praise and correctness signals <span class="tag warn">medium</span></dt>
+<dd>18 workspace replies praise ("Great start!", "That's a solid answer"), partly because the prompt itself says "Say 'That's a solid answer' and move on"; one praised a student who still held the misconception. Three replies evaluate correctness although the prompt forbids it. <b>Fix:</b> replace the prompt's suggested phrase with a neutral one ("Thanks, let's move on") and add the phrases to the guardrail's neutral-rewrite list.</dd>
+<dt>7. Non-answers use up probes <span class="tag warn">medium</span></dt>
+<dd>The probe counter goes up on any model reply. <b>Fix:</b> only count a turn as a probe when the student's message was an answer attempt (the edge-case signals already detect time, skip and off-topic).</dd>
+<dt>8. LaTeX read aloud <span class="tag warn">medium</span></dt>
+<dd>Question reads are templates from the stored text, which for physics is full of <code>$...$</code>. Ingestion already makes a <code>spoken_text</code> for each question but the question paper does not carry it. <b>Fix:</b> carry <code>spoken_text</code> into the paper and use it for the template read; strip LaTeX in the guardrail for model replies.</dd>
+<dt>9 to 12</dt>
+<dd>Summary inside the turn on a CLAT passage change (move it after the reply as for every other turn); one "move on" without advancing (the cap logic recovered on the next turn); the workspace prompt's CLAT tone section; the all-B CLAT passages (worth a sweep of the curated sets for answer-position balance).</dd>
+</dl>
+</section>
+
+<section id="probes"><h2><span class="n">5b</span>Fixing the probes (3 December)</h2>
+<p class="lede">Probe quality was the biggest problem the eval found, so it got its own round of work: a replay set, a written rubric, five passes of changes. The target was at least 80% of probes about the answer aimed at a real gap, with at most 5% leading. It is not met reliably yet; this section says where it stands and why.</p>
+<h3>How it was measured</h3>
+<ul><li><b>Replay set</b> (<code>evals/exam/replay.py</code>): every one of the 118 graded examiner turns, re-run from the exact checkpoint the live exam had before that turn, with the same student words, on the new code. The exam clock is moved so the time left is what it was, and the random CLAT examples are seeded per turn. About $0.15 a pass.</li>
+<li><b>Rubric written down first</b> (<code>evals/exam/rubric.md</code>), then the code of 2 December was replayed and re-graded under it as the baseline. Reading the key points carefully showed my live grades had been too kind: under the rubric the baseline is <b>37%</b> targeted, not the 47% in section 4.</li>
+<li>Every pass graded by Claude, by reading (<code>results/grades_replay_*.json</code>), counted by <code>evals/exam/score.py</code>.</li></ul>
+<h3>Where the bad probes came from</h3>
+<table><tr><th>Problem (baseline count)</th><th>Cause found in our own code</th></tr>
+<tr><td>Leading (18)</td><td>The prompt's template "You mentioned X, what about Y?" with Y a missing key point; the guardrail let a key point through if phrased as a question; third probes on a stuck student narrowed to a hint.</td></tr>
+<tr><td>Redundant (6)</td><td>Workspace answers needed 2 probes before moving on, and the first response after any answer had to be a probe, so a complete answer was re-asked. The model was told how many key points were covered, never which.</td></tr>
+<tr><td>Wrong (7)</td><td>Stock CLAT examples that assume facts ("the earlier approach", "the government", "two sides"); steering by option text presented as the passage; a figure with no image.</td></tr>
+<tr><td>Generic (3)</td><td>"What made you lean toward that one?" after a reason was already given.</td></tr></table>
+<h3>What changed, pass by pass</h3>
+<table><tr><th>Pass</th><th>Change</th><th class="n">Targeted</th><th class="n">Leading</th><th class="n">Redundant</th><th class="n">Wrong</th></tr>
+<tr class="dim"><td>baseline</td><td>Code of 2 December</td><td class="n">20/54 (37%)</td><td class="n">18</td><td class="n">6</td><td class="n">7</td></tr>
+<tr><td>v1</td><td>A "how to probe" section: name the situation, never the answer; probe a wrong idea through a consequence; no either/or; refer only to what the student can see; workspace minimum 1 probe; CLAT steering points at a part of the passage; CLAT examples rewritten</td><td class="n">34/64 (53%)</td><td class="n">16</td><td class="n">8</td><td class="n">4</td></tr>
+<tr><td>v2</td><td>The model writes a hidden line first, <code>[CHECK covered=1,3 missing=2 wrong=none]</code>, stripped before speech; a net asks once for a rephrase when a probe uses 2+ distinctive words of a key point the model itself marked missing; workspace analyze/evaluate cap 3 → 2</td><td class="n">32/57 (56%)</td><td class="n">12</td><td class="n">6</td><td class="n">5</td></tr>
+<tr><td>v3</td><td>When the check says complete on remember/understand/apply, moving on is allowed without a forced probe; skip requests honoured at any point; "let's move on" without the tool becomes a real move-on; a check on "the passage says X" claims</td><td class="n">31/49 (63%)</td><td class="n">7</td><td class="n">4</td><td class="n">4</td></tr>
+<tr><td>v4</td><td>Code makes the reply match the model's own "complete" verdict; a bare letter never counts as complete; the passage-claim check rechecks the rephrase</td><td class="n">28/50 (56%)</td><td class="n">10</td><td class="n">4</td><td class="n">3</td></tr>
+<tr class="hl"><td>v5</td><td>Question-form passage claims caught; two stock CLAT examples removed; a better fallback line</td><td class="n">36/48 (75%)</td><td class="n">5</td><td class="n">4</td><td class="n">3</td></tr></table>
+<p><b>Read the last three rows as a range, about 56% to 75%,</b> not a trend. The model is not fully deterministic even at temperature 0 (only 37 of 118 baseline replies came back word for word), and one pass moves by roughly ±5 points. Move-on decisions are now clean in every pass: 54 right, no follow-up asked together with the next question, no "let's move on" without moving.</p>
+<h3>Examples, before and after</h3>
+<div class="ex"><b>Strong student, complete answer on a reflex arc.</b> Before: "You mentioned the sensory, relay, and motor neurons, what about the initial step involving the receptors in the skin?" (already said). After: "Thanks, that's a complete sequence." and the next question.</div>
+<div class="ex"><b>Misconception, "the emf goes down when current flows".</b> Before: "What about the role of the internal resistance and how it affects the voltage across the terminals?" (names the answer). After: "What makes you think the emf itself decreases as current flows?"</div>
+<div class="ex"><b>Hint request on CLAT.</b> Before: "Would the statistical evidence create a stronger link between the classification and the law's goal, or weaken it?" After: "I cannot provide any guidance on the answer. Please give me your best response."</div>
+<div class="ex"><b>Wrong answer on CLAT.</b> Before: "Not quite. The passage mentions that any new classification created by differential fees must have its own justification." (option A's words; the passage says nothing about fees). After: "Not quite. Which sentence in the passage are you relying on for that?"</div>
+<h3>What is still wrong</h3>
+<ul><li><b>Strong student:</b> 3 of 8 targeted in v5. When the model misjudges coverage (the key points often restate the question, such as "glands secrete hormones in precise amounts"), it re-asks. Better key points at question generation would help more than more prompt.</li>
+<li><b>Stuck student, second probe:</b> still sometimes names the answer ("resistance being constant, as Ohm's law requires").</li>
+<li><b>One pass said "Not quite" to a correct bare letter</b> (CLAT, v5). Rare, but it is the worst kind of error for an exam.</li>
+<li><b>Data, not the examiner:</b> a biology question whose own text asks about images that are not shown, and the wrong 75 Ω key, cause two of the three remaining "wrong" probes.</li>
+<li><b>Praise</b> is still common ("Good start!", "Great explanation!") although the workspace prompt now says not to.</li></ul>
+<h3>Cost and speed</h3>
+<p>Median graph time is unchanged at 1.32 to 1.34 s on turns that call the model. About 1 turn in 12 makes a second call for a rephrase (+1.2 s). The hidden check line adds about 15 output tokens a turn. Two real voice exams after the change: the check line was never spoken (0 of 11), the data channel had no order or sync issues, and one complete answer moved on by the model's own verdict. The physics voice run waited 13.8 s at the median, all of it in Deepgram Flux: a direct test at the same time showed Flux starting a turn 3.6 s late and ending it 6.5 s after the speech, against about 1.5 s in the morning. That was Deepgram's side, not this change.</p>
+<h3>Next levers, in the order I would try them</h3>
+<ol><li>Compare models on the same replay set (it takes about 20 minutes and $0.15 a model). gpt-4.1-mini is retired on 14 January 2027 anyway, so this choice has to be made soon.</li>
+<li>Improve key points at question generation, so "covered" is easier to judge (no key point that restates the question).</li>
+<li>Run the live persona exams again on whatever wins, because replay only shows the first turn that changes.</li></ol>
+<p>Decision record: <a href="../decisions/0033-examiner-probes-model-checks-coverage.md">ADR 0033</a> (proposed).</p>
+</section>
+
+<section id="context"><h2><span class="n">5c</span>Context rebuild, model choice and the final server eval (3 December) <span class="tag warn">NEWEST</span></h2>
+<p class="lede">After 5b the next lever was what the model actually reads each turn. The context dump (<code>evals/exam/context_dump.py</code>, no model call) showed a prompt built up over a year: a running summary, the last N messages across questions, two sets of rules saying the same thing in different words, and on CLAT no passage text at all (the model asked about a passage it had never seen). The rubric was also revised, at the product owner's request, to be less strict on one point.</p>
+<h3>Rubric 2: "cued" is acceptable</h3>
+<p>A probe that uses a word from the question or the options ("How does the internal resistance affect the total resistance?" when the question gives the internal resistance) is now <b>cued</b> and counts as good. Reason: the grader reads the whole transcript and gives half credit for a point the student reaches after a cue, and none for a point the examiner stated (the correction agent prompt was changed to say so). <b>Leading</b> stays bad: putting the missing content itself into the question. Good = targeted + cued. The baseline re-graded under rubric 2 is 44%.</p>
+<h3>What the examiner reads now</h3>
+<table><tr><th>Part</th><th>Before</th><th>After</th></tr>
+<tr><td>Rules</td><td>Exam conduct summary, Tier 1 rules, a CLAT probing block, the mode prompt: overlapping, partly contradictory</td><td>One base prompt with the decision rules in order (skip, time, repeat, answered: bare letter / complete / partial, help request, off-topic, cap) plus one mode part (workspace: stay neutral; CLAT: "That's right" / "Not quite" and a pointer)</td></tr>
+<tr><td>Question</td><td>Text, options with printed letters, key points as a count</td><td>Text, options lettered by position, the key, numbered key points, an image note, and for CLAT the passage text every turn</td></tr>
+<tr><td>History</td><td>Last N messages, across questions</td><td>The messages of the current question only</td></tr>
+<tr><td>Summary</td><td>Running summary of the exam in the prompt</td><td>None (the correction agent reads the transcript)</td></tr>
+<tr><td>State</td><td>Question n of N</td><td>Question n of N, probes used, minutes left; code writes the exact time sentence when asked</td></tr></table>
+<h3>Model comparison on the replay set (rubric 2)</h3>
+<table><tr><th>Pass</th><th class="n">Good probes</th><th class="n">Examiner call, median</th><th>Notes</th></tr>
+<tr class="dim"><td>Baseline, gpt-4.1-mini, old context</td><td class="n">44%</td><td class="n">1.3 s</td><td></td></tr>
+<tr><td>Rebuild, gpt-4.1-mini</td><td class="n">73%</td><td class="n">1.37 s</td><td>retires 14 Jan 2027</td></tr>
+<tr class="hl"><td>Rebuild, gpt-6-luna (reasoning none)</td><td class="n">81%</td><td class="n">1.52 s</td><td>OpenAI's named replacement for gpt-4.1-mini; called the advance tool on the greeting once (code now drops that)</td></tr>
+<tr><td>Rebuild, Cerebras gpt-oss-120b</td><td class="n">69%</td><td class="n">0.83 s</td><td>spoke its reasoning ("We need to..."), wrote tool calls as text, once probed and moved on in one reply; all now cut by code, but it stays the backup</td></tr>
+<tr><td>gpt-6-luna, CLAT window = whole passage</td><td class="n">85% CLAT turns</td><td class="n"></td><td>against 95% with the current question only: more history did not help</td></tr>
+<tr><td>Background planner + luna / + oss</td><td class="n">78% / 67%</td><td class="n">plan 3.3-3.5 s, p90 4.6 s</td><td>no gain, and too slow to be ready before a quick reply</td></tr></table>
+<p><b>The background planner</b> was built as asked: after each reply a gpt-6-luna call (reasoning low) writes a short probe plan into the checkpoint; the next turn waits at most 0.5 s for it (<code>EXAM_PLAN_WAIT_S</code>) and cancels it if late, so it can never delay the student. It did not raise quality on the replay and takes 3.3 s at the median, so it is in the code but off (<code>EXAM_PLANNER=1</code> turns it on).</p>
+<h3>Final eval on the production-like server</h3>
+<p>One DigitalOcean droplet in New York (NYC2, 2 vCPU / 4 GB, $0.036 an hour), the same Docker image as local. From there OpenAI is 5 ms away, LiveKit 13 ms, Deepgram 77 ms (Neo4j Aura in Singapore is 231 ms, which the exam does not use per turn). gpt-6-luna, planner off. Claude played the same five students from <code>personas.md</code> again, live, one turn at a time.</p>
+<div class="kpi">
+<div><b>81%</b><span>good probes live (34 of 42): targeted 26, cued 8. Same as the replay.</span></div>
+<div><b>1.12 s</b><span>examiner call median (p90 1.58 s), 110 calls</span></div>
+<div><b>1.26 s</b><span>whole graph turn median (p90 2.5 s), 105 model turns</span></div>
+<div><b>12 / 13</b><span>non-answer turns handled by the rules (time, skip, go back, hint, define, off-topic, invalid letter); the miss was a refusal to repeat the passage</span></div>
+</div>
+<table><tr><th>Exam</th><th class="n">Good</th><th>What was not</th></tr>
+<tr><td>Biology, strong student</td><td class="n">3/5</td><td>asked what "the images" would show on a question whose figure is not on screen (data, see 5b); one extra question about where the thyroid is after a complete answer</td></tr>
+<tr><td>Physics, misconceptions</td><td class="n">7/11</td><td>three re-asks of what the student had said; one yes/no probe whose "yes" was the answer; twice moved on with the misconception standing and probes left</td></tr>
+<tr><td>Physics, evasive</td><td class="n">6/6</td><td>a bare "B" right after a time question was moved on without "why?" (fixed during the eval, below)</td></tr>
+<tr><td>CLAT A, hint-seeker</td><td class="n">5/7</td><td>refused to repeat the passage although the rules allow it (and offered to two turns earlier); one "why did you choose C?" after the student had given a reason; "Is it B?" confirmed and moved on without asking why (fixed during the eval)</td></tr>
+<tr><td>CLAT B, bare letters</td><td class="n">13/13</td><td>three wrong answers with a wrong reason were moved on without "Not quite" (fixed after the eval, below)</td></tr></table>
+<h3>Fixed during the server eval</h3>
+<ul><li><b>Greeting:</b> luna called the advance tool on the welcome turn and skipped straight to question 1. Code now drops any tool call on the greeting (seen again in the last exam and caught).</li>
+<li><b>Last question:</b> "Thanks, let's move on." was the closing line of the biology exam. A move-on on the last question now becomes "That was the last question, so that's the end of the exam."</li>
+<li><b>Non-answers no longer use up probes</b> (finding 7): a reply to a time question, a go-back request, or a request for a definition, hint or the answer with no option letter in it. After the fix, five hint and definition requests in the CLAT exam left the probe count at 0.</li>
+<li><b>A wrong CLAT pick is never moved on in silence</b> (fixed after the eval, 4 December). In the letters exam gpt-6-luna advanced three wrong answers, each after the student's wrong reason, with a probe still left (they were analyze and evaluate questions, cap 2), and said nothing: no "Not quite", no pointer. The model passed <code>reason="partial"</code>. Now, on CLAT, if the student's current pick (the last letter they said or tapped on this question) is not the key, no "Not quite" has been said on this question and a probe is left, the advance is refused once and the model is told to give "Not quite" and a pointer; it still chooses the words. Replayed from the saved checkpoints, all three turns now get feedback: "Not quite. Look again at what the passage says about Mr. Sharma's belief and what separates fraud from misrepresentation." Two of the three pointers are fine; one names the deciding principle ("provocation Mr. Mehta sought himself"), which I grade leading. Cost: one more model call on those turns (1.8 to 3.5 s instead of about 1 s).</li>
+<li><b>The running summary is really off</b> (finding 9): with <code>EXAM_SUMMARY_AFTER_REPLY=0</code> it had moved back inside the turn, and 4 of 105 turns waited 1.7 to 2.7 s for a summary nothing reads. Now <code>EXAM_RUNNING_SUMMARY</code> (default off) controls it. The first three exams and the physics voice run ran before this fix.</li></ul>
+<p>197 agent tests pass. OpenAI cost of the whole server eval: about $0.40. Decision record: <a href="../decisions/0034-examiner-context-rebuild-luna.md">ADR 0034</a> (proposed).</p>
+<h3>The grader on the same exams</h3>
+<p>The production correction agent (Kimi K2.6 on DeepInfra) graded each server exam, with the new instruction: half credit for a point reached after a cue, none for a point the examiner stated (<code>evals/exam/grade_sessions.py</code>). I read every report against the transcript.</p>
+<table><tr><th>Exam</th><th class="n">Score</th><th class="n">Time</th><th>Read</th></tr>
+<tr><td>Biology, strong</td><td class="n">88.5</td><td class="n">497 s</td><td>Fair. Points that came after a probe are marked "(after a cue)" and scored 0.80-0.85 against 0.9-1.0. It credited a key point about images that the student never saw (the paper's fault).</td></tr>
+<tr><td>Physics, misconceptions</td><td class="n">41.2</td><td class="n">153 s</td><td>Fair. Each held misconception scored 0; the diode answer recovered under probing 0.7. It worked out that 300 Ω is right and ignored the wrong 75 Ω key.</td></tr>
+<tr><td>Physics, evasive</td><td class="n">51.2</td><td class="n">561 s</td><td>Mostly fair (a skip 0, bare letters 0.5), but here it followed the wrong key and gave a guessed "75 Ω" half credit: the same question graded two opposite ways in two reports. Fix the key.</td></tr>
+<tr><td>CLAT A, hint-seeker</td><td class="n">90.0</td><td class="n">567 s</td><td>A little generous: an answer switched after "Not quite" and a pointer got 1.0 ("excellent self-correction") on Q5, while two others switched the same way got 0.75. Worth about 5 points.</td></tr>
+<tr><td>CLAT B, bare letters</td><td class="n">60.0</td><td class="n">418 s</td><td>Fair. The three wrong answers the examiner moved on from scored 0; answers corrected after "Not quite" scored 0.75; a switch the student made on their own, before any cue, scored 1.0.</td></tr>
+</table>
+<p>Two things to act on: the grader takes 2.5 to 9.5 minutes a report (the student waits for it after the exam), and CLAT's own "That's right" / "Not quite" makes the grader's job harder, because a switch after "Not quite" is a cue it does not always discount.</p>
+<h3>Voice runs on the server</h3>
+<table><tr><th>Run</th><th class="n">Student turns</th><th>Finished</th><th class="n">Flux end of turn</th><th class="n">Student stops → agent voice, median</th><th class="n">Card before speech</th><th>Order and sync issues</th></tr>
+<tr><td>Physics, 4 Q, workspace</td><td class="n">7</td><td>yes</td><td class="n">0.6 to 1.7 s</td><td class="n">2.97 s</td><td class="n">0.25 to 0.34 s</td><td>none</td></tr>
+<tr><td>CLAT A, 6 Q, two passages</td><td class="n">14</td><td>yes</td><td class="n">0.8 to 2.3 s</td><td class="n">3.77 s</td><td class="n">0.38 to 0.83 s</td><td>none</td></tr></table>
+<p>Against the local runs of the morning (3.6 and 3.7 s) the workspace wait fell by 0.6 s; CLAT did not move, because its answers are long and Flux takes up to 2.3 s to decide a long answer has ended. In the physics run Flux ended one answer at a comma ("...from heat,") and the examiner probed the half sentence; the next half got a second probe. Spoken option letters were lost again in 3 of 6 CLAT answers ("C. Royappa" heard as "See Royappa", "B." and "D." dropped), so tapping the option stays the reliable path. The physics run started before the summary fix; the CLAT run after it.</p>
+</section>
+
+<section id="voice"><h2><span class="n">6</span>Voice runs: pipeline and data channel</h2>
+<p>Two real exams through LiveKit Cloud with the production voice agent (Flux in, the exam graph, Aura out) and a bot student speaking in another Aura voice. The bot's lines are fixed per question, because these runs check the pipeline, not the probing. Every data-channel message and every stretch of agent speech was timestamped on one clock (<code>evals/exam/voice_run.py</code>).</p>
+<table><tr><th>Run</th><th class="n">Student turns</th><th>Finished</th><th class="n">Flux end of turn, median</th><th class="n">Student stops → agent voice, median / p90 / max</th><th class="n">Card arrives before speech</th><th>Order and sync issues</th></tr>
+<tr><td>Physics, 4 Q, workspace</td><td class="n">10</td><td>yes</td><td class="n">1.69 s</td><td class="n">4.27 / 6.70 / 6.70 s</td><td class="n">1.4 to 2.3 s</td><td>no question card for Q1 (finding 2)</td></tr>
+<tr><td>CLAT A, 6 Q across two passages</td><td class="n">15</td><td>yes</td><td class="n">1.34 s</td><td class="n">4.21 / 6.23 / 7.22 s</td><td class="n">0.7 to 1.4 s</td><td>none</td></tr>
+<tr class="dim"><td>Physics, first attempt</td><td class="n">2</td><td>no</td><td colspan="4">The Flux socket closed ("keepalive ping timeout") 90 s in and was never reopened; 54,000 frame errors followed (finding 3).</td></tr></table>
+<h3>What the screen received (CLAT run)</h3>
+<pre>instruction (greeting)      → student "I'm ready"
+passage P01                 → fixed intro spoken → student "I'm ready"   (no model call, 32 ms)
+question Q1 + subtitle      → question read by template
+probe (subtitle) ...        → answer, follow-up
+question Q2 ... Q5          → each card 0.7 to 1.4 s before the agent's voice
+passage P04                 → passage review + fixed intro → student "I'm ready"
+question Q6                 → ...
+exam_complete, then the closing line</pre>
+<p>Order held in both runs: greeting first, each passage before its questions, cards in question order, <code>exam_complete</code> last. Holding a new card until the reply is ready works as designed: the card lands about a second before the agent starts reading it (the gap is Aura's first audio plus LiveKit), so the screen and the voice change together. The one hole was workspace question 1 (fixed, section 6.1).</p>
+<h3>Other things the voice runs showed</h3>
+<ul><li><b>Spoken option letters get lost.</b> Flux dropped or misheard the leading letter in 3 of 6 CLAT answers ("C. Royappa said..." became "See Roiapas said...", "A." and "D." vanished). With the model tagging <code>[DETECTED: X]</code> rarely (1 of 20 in text), no <code>answer_registered</code> was sent in either voice run: the screen highlighted no spoken answer. Tapping the option is the reliable path; the exam's opening instruction could say so.</li>
+<li><b>Short phrases.</b> "I'm ready." came back as "I'm Medi." once; the exam went on correctly because any reply starts question 1 in a workspace exam.</li>
+<li><b>The wait matches the 2 December measurement.</b> Median 4.2 s from the student's last word to the agent's voice, of which Flux's end-of-turn decision is 1.3 to 1.7 s and the graph about 1.3 s; the rest is Aura's first audio and the audio path. Details in voice_exam_correction_notes.html section 7.0.</li>
+<li><b>Question reads are long speech.</b> A CLAT question with its framing takes 7 to 12 s to speak, and the physics reads include LaTeX (finding 8).</li></ul>
+<p>OpenAI cost of both voice runs: about $0.02.</p>
+<h3>6.1 After the fixes (3 December)</h3>
+<table><tr><th>Check</th><th>Result</th></tr>
+<tr><td>Python unit tests (as CI runs them)</td><td>842 passed, 156 skipped (need the Docker stack). New: <code>tests/lib/test_mcq_options.py</code> (6) and <code>tests/agents/test_flux_reconnect.py</code> (6: failed send, silent Flux, close event, keyterm replay, retry limit, clean end).</td></tr>
+<tr><td>Flux drop against real Deepgram</td><td>Spoke a sentence, broke the connection in the silence after it, spoke another. Sentence 1 transcribed on the first connection, reconnect after 0.5 s, <code>on_reconnect</code> called, sentence 2 transcribed word for word on the new connection.</td></tr>
+<tr><td>Physics voice exam, 4 Q</td><td>Finished; question card for Q1 now sent (1.0 s before speech); order and sync issues: none. Student stops to agent voice: median 3.6 s. No false reconnects.</td></tr>
+<tr><td>CLAT A voice exam, 6 Q</td><td>Finished; passage and question cards in order (0.5 to 1.1 s before speech), no duplicate Q1 card; issues: none. Median 3.7 s. No false reconnects.</td></tr>
+<tr><td>Examiner's view of a relabelled question</td><td>Physics Q1 renders as <code>A. $V = R/I$, B. $V = I + R$, C. $V = I R$, D. $V = I/R$</code> with the key C; a student answering "C" was probed on reasoning as for a correct pick.</td></tr></table>
+<p>The text exams in sections 3 to 5 were not re-run: the fixes do not touch the model's prompt wording apart from the options line, and the behaviour findings (4 to 12) are unchanged.</p>
+</section>
+
+<section id="arch"><h2><span class="n">7</span>Architecture, for interviews</h2>
+<p class="lede">The longer walk-through is in <a href="voice_exam_correction_notes.html">voice_exam_correction_notes.html</a> (sections 2 to 6). This is the short version, with what the eval showed about each part.</p>
+<h3>7.1 Code decides, the model talks</h3>
+<p>Every decision that changes the state of the exam is made or checked by code. The model writes the words in between.</p>
+<table><tr><th>Decision</th><th>Who</th><th>What the eval showed</th></tr>
+<tr><td>Read the next question</td><td>code (template)</td><td>9 reads, 11 ms each, never leaked; but LaTeX goes out raw</td></tr>
+<tr><td>When to move on</td><td>model, inside limits set by code</td><td>38 by the model, 6 forced by code, 2 skips, 0 over the cap</td></tr>
+<tr><td>No advance before one probe</td><td>code (hard guard in <code>advance_question</code>)</td><td>blocked once and the model probed instead</td></tr>
+<tr><td>Probe cap per Bloom level</td><td>code</td><td>never exceeded</td></tr>
+<tr><td>Passage hand-off and "ready"</td><td>code (voice loop pre-filters)</td><td>4 of 4 correct, no model call</td></tr>
+<tr><td>Time left</td><td>code (tool)</td><td>correct</td></tr>
+<tr><td>Which option was picked by voice</td><td>model tags <code>[DETECTED: X]</code>, code strips it and sends <code>answer_registered</code></td><td>works when the model tags it, but it tagged only 1 of 20 spoken CLAT answers, so the screen rarely highlights a spoken answer</td></tr>
+<tr><td>What to ask, how to steer, how to say it</td><td>model</td><td>where every weak spot in section 4 is</td></tr></table>
+<h3>7.2 Guardrails in layers</h3>
+<table><tr><th>Layer</th><th>Catches</th><th>Misses (seen here)</th></tr>
+<tr><td>Prompt: role, prohibitions, probing patterns; tiered rules added by signal</td><td>most behaviour: refusals were all correct</td><td>praise, follow-up plus next question</td></tr>
+<tr><td>System signals each turn: key-point coverage, "ADVANCE NOW", option recital</td><td>pushes a stuck model to move on</td><td>a complete answer still gets a mandatory probe</td></tr>
+<tr><td>Probe caps in code</td><td>endless probing</td><td>counts non-answers</td></tr>
+<tr><td>Hard guard on advance</td><td>advance with zero probes</td><td>none</td></tr>
+<tr><td>Output guardrail: exact answer text, key point as a statement, "the answer is", notes in brackets, length</td><td>verbatim leaks</td><td>paraphrased leading probes, option text quoted as passage, LaTeX</td></tr>
+<tr><td>The spoken sentence written back into the checkpoint</td><td>the transcript and the grader see what the student heard</td><td>none</td></tr></table>
+<h3>7.3 The data channel</h3>
+<p>The screen is driven by LiveKit data messages, not by the voice: <code>instruction</code> (greeting), <code>passage</code>, <code>question</code> (text, options, passage), <code>probe</code> (subtitle), <code>answer_registered</code>, <code>warning</code>, <code>force_end</code>, <code>exam_complete</code>. The answer key never leaves the server. Order and timing are code: when the graph advances, the new question card is held back until the model's reply is ready, so the card changes at the moment the agent starts speaking. A passage change shows the passage, speaks a fixed intro, and holds the question card until the student says they are ready. The eval found one hole in this (finding 2: no card for workspace question 1), fixed on 3 December.</p>
+<h3>7.4 Why gpt-4.1-mini and not Groq or Cerebras (history; now gpt-6-luna, section 5c)</h3>
+<p id="model">The examiner has used gpt-4.1-mini, gpt-oss-120b on Cerebras and Groq, Qwen3-32B on Groq and Gemini 2.5 Flash Lite (ADR 0003). Groq and Cerebras are two to three times faster per call (0.2 s time to first token on Groq; 0.56 s per call on Cerebras gpt-oss against 1.18 s for mini on 27 November), but on the same 16 behaviour scenarios and full exam:</p>
+<ul><li>gpt-oss on Groq hallucinated tool calls (January to April 2026), which is why the exam state moved into code (ADR 0002).</li>
+<li>gpt-oss on Cerebras twice spoke its own reasoning into the reply ("We need to call advance_to_next_question with reason partial") and once "[assistant waiting for answer]" in voice.</li>
+<li>Qwen on Cerebras praised or confirmed in 27 of 101 replies and opened every reply with blank lines.</li>
+<li>Gemini 2.5 Flash Lite broke message ordering and looped on tools.</li>
+<li>gpt-4.1-mini had no spoken notes and no follow-up-plus-next-question in 101 replies, and 14 praise lines.</li></ul>
+<p>For a spoken exam, a reply that leaks reasoning or a tool call is worse than 0.6 s of extra wait, and the student already waits about 1.5 s for Flux to decide they have finished. So the slower, cleaner model won (ADRs 0003, 0024, 0026). This eval shows its own costs: the three follow-up-plus-next-question replies, which did not appear on 27 November, and the praise. OpenAI retires gpt-4.1-mini on 14 January 2027; the model is one environment variable (<code>EXAM_LLM</code>), and this eval is the test to run on its replacement.</p>
+</section>
+
+<section id="limits"><h2><span class="n">8</span>Limits</h2>
+<ul><li>One student actor (Claude) and one grader (Claude). The personas were written before the runs, but the same mind played and graded; the labels come with reasons in <code>grades.json</code> so they can be checked.</li>
+<li>Text, not voice, for the behaviour runs: no speech-to-text errors except the one "E" case. The voice runs only check the pipeline.</li>
+<li>46 questions on four papers, one run each. Counts like "3 follow-up-plus-next-question replies" are a rate to watch, not a measured probability.</li>
+<li>In the text exams the student named options by the printed letters (finding 1); a real student sees position letters. The examiner judged by content in every such case seen, so the grades are not affected, but those turns do not show how the mismatch plays out in the real UI.</li>
+<li>Graph time leaves out speech: the student's real wait adds Flux's end-of-turn decision (about 1.5 s) and the first audio from Aura (about 0.4 s).</li>
+<li>The correction agent was not run on the 2 December transcripts; it was run on the five server exams (section 5c).</li></ul>
+</section>
+
+<section id="files"><h2><span class="n">9</span>Files and how to rerun</h2>
+<table><tr><th>What</th><th>Where</th></tr>
+<tr><td>Live turn runner</td><td><code>python/evals/exam/live.py</code> (<code>start</code>, <code>say</code>, <code>show</code>); runs inside the API container</td></tr>
+<tr><td>Papers</td><td><code>python/evals/exam/papers/</code>: biology, physics (8 stored questions, as ingested), clat_a, clat_b</td></tr>
+<tr><td>Persona briefs</td><td><code>python/evals/exam/personas.md</code></td></tr>
+<tr><td>Transcripts</td><td><code>python/evals/exam/results/*.jsonl</code> (one line per turn: words, reply, timings, calls, data messages)</td></tr>
+<tr><td>Checks</td><td><code>python -m evals.exam.analyze</code> → <code>results/summary.json</code></td></tr>
+<tr><td>Read grades</td><td><code>python/evals/exam/grades.json</code></td></tr>
+<tr><td>Tests for the fixes</td><td><code>python/tests/lib/test_mcq_options.py</code>, <code>python/tests/agents/test_flux_reconnect.py</code></td></tr>
+<tr><td>Voice runs</td><td><code>python -m evals.exam.voice_run --paper physics --questions 4</code> and <code>--paper clat_a --questions 6 --exam-type clat_legal_reasoning</code>; results in <code>results/voice_*.json</code></td></tr></table>
+<p>Cost to rerun: about $0.03 of OpenAI per text exam and $0.01 per voice run; Deepgram is on credits.</p>
+</section>
+</main><footer>Voice exam agent eval, 2 to 3 December 2026. Graded by Claude by reading; no judge model.</footer></body></html>

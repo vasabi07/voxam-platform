@@ -1,0 +1,327 @@
+{
+ "paper": "physics",
+ "exam_type": "general",
+ "questions": 4,
+ "room": "evalvoice-7790a152",
+ "thread_id": "evalvoice_35d7aba7f3",
+ "t_join": 1796296296.74813,
+ "data": [
+  {
+   "t": 1796296299.688139,
+   "type": "instruction",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Welcome! This exam has 4 questions and you have 30 minutes to complete it. I'll read each question clearly, and you can ",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296324.053928,
+   "type": "question",
+   "question_number": 1,
+   "passage_id": null,
+   "text": "What is the equation that expresses Ohm's law relating voltage $V$, current $I$, and resistance $R$?",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796296324.0541272,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Question 1: What is the equation that expresses Ohm's law relating voltage $V$, current $I$, and resistance $R$? Take a ",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296347.141385,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "What made you lean toward that one?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296360.9573157,
+   "type": "question",
+   "question_number": 2,
+   "passage_id": null,
+   "text": "Explain why a conductor with no applied electric field does not exhibit a net electric current.",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796296384.2773464,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "You mentioned the electrons move randomly due to heat\u2014can you explain how that randomness leads to no net current in the",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296399.2944927,
+   "type": "question",
+   "question_number": 3,
+   "passage_id": null,
+   "text": "Calculate the steady current $I$ flowing through the external resistor when a cell with emf $\\varepsilon = 12\\,\\text{V}$",
+   "options": 4,
+   "selected_option": null
+  },
+  {
+   "t": 1796296434.7823198,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Great start! Can you tell me how you determined the total resistance in the circuit?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296447.4065237,
+   "type": "question",
+   "question_number": 4,
+   "passage_id": null,
+   "text": "Analyze the relationship between thermal motion and drift motion of electrons in a metal when an electric field is appli",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296481.8824408,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Good explanation! Can you say more about how the drift velocity compares to the thermal speed and how that affects the c",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296497.530208,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "Right, and how does that difference in speeds influence the overall current we observe in the metal?",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296518.3174367,
+   "type": "exam_complete",
+   "question_number": null,
+   "passage_id": null,
+   "text": "All questions completed.",
+   "options": 0,
+   "selected_option": null
+  },
+  {
+   "t": 1796296518.3179631,
+   "type": "probe",
+   "question_number": null,
+   "passage_id": null,
+   "text": "That wraps up the exam. Thank you for your participation.",
+   "options": 0,
+   "selected_option": null
+  }
+ ],
+ "speech_segments": [
+  [
+   1796296301.225627,
+   1796296301.6159873
+  ],
+  [
+   1796296302.445911,
+   1796296316.242578
+  ],
+  [
+   1796296325.092594,
+   1796296335.99374
+  ],
+  [
+   1796296347.7761433,
+   1796296349.648015
+  ],
+  [
+   1796296361.6466515,
+   1796296366.836573
+  ],
+  [
+   1796296367.4768758,
+   1796296372.3567085
+  ],
+  [
+   1796296385.0166562,
+   1796296392.6175864
+  ],
+  [
+   1796296400.0197885,
+   1796296400.916762
+  ],
+  [
+   1796296401.696908,
+   1796296413.4070559
+  ],
+  [
+   1796296414.0867553,
+   1796296418.1065185
+  ],
+  [
+   1796296418.7372944,
+   1796296421.1569934
+  ],
+  [
+   1796296435.846358,
+   1796296440.3173194
+  ],
+  [
+   1796296448.1873224,
+   1796296449.2462504
+  ],
+  [
+   1796296449.8869686,
+   1796296460.8471677
+  ],
+  [
+   1796296482.5375361,
+   1796296488.8775094
+  ],
+  [
+   1796296498.357814,
+   1796296498.6790001
+  ],
+  [
+   1796296499.319712,
+   1796296504.2077932
+  ],
+  [
+   1796296518.958627,
+   1796296523.0387716
+  ]
+ ],
+ "student": [
+  {
+   "said": "I'm ready.",
+   "q": 1,
+   "t_start": 1796296322.4061852,
+   "t_end": 1796296323.2832665,
+   "heard": "I'm ready.",
+   "eot_ms": 654,
+   "to_voice_ms": 1809
+  },
+  {
+   "said": "The one that says V equals I times R.",
+   "q": 1,
+   "t_start": 1796296339.7945044,
+   "t_end": 1796296344.0392709,
+   "heard": "The one that says v equals i times r.",
+   "eot_ms": 1653,
+   "to_voice_ms": 3737
+  },
+  {
+   "said": "Because voltage is proportional to current, and resistance is the constant.",
+   "q": 1,
+   "t_start": 1796296352.7332156,
+   "t_end": 1796296357.4127944,
+   "heard": "Because voltage is proportional to current, and resistance is the constant.",
+   "eot_ms": 2445,
+   "to_voice_ms": 4234
+  },
+  {
+   "said": "The electrons move randomly because of heat, so their motions cancel out and there's no net flow.",
+   "q": 2,
+   "t_start": 1796296375.744877,
+   "t_end": 1796296381.3877573,
+   "heard": "The electrons move randomly because of heat, so their motions cancel out and there's no neck flow.",
+   "eot_ms": 1549,
+   "to_voice_ms": 3629
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 2,
+   "t_start": 1796296395.2932742,
+   "t_end": 1796296397.0896242,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 1127,
+   "to_voice_ms": 2930
+  },
+  {
+   "said": "Two amps. The current is the emf over the total resistance, twelve over six.",
+   "q": 3,
+   "t_start": 1796296425.8408144,
+   "t_end": 1796296431.7237613,
+   "heard": "Two amps. The current is the m f over the total resistance, twelve over six.",
+   "eot_ms": 1734,
+   "to_voice_ms": 4123
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 3,
+   "t_start": 1796296443.1362774,
+   "t_end": 1796296444.623944,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 1525,
+   "to_voice_ms": 3563
+  },
+  {
+   "said": "The electrons move randomly at high speed from heat, and the field adds a small drift opposite to it. The random part cancels out, so the current comes from the drift.",
+   "q": 4,
+   "t_start": 1796296467.770578,
+   "t_end": 1796296479.029838,
+   "heard": "The electrons move randomly at high speed from heat, and the field adds a small drift opposite to it. The random part cancels out, so the current comes from the drift.",
+   "eot_ms": 1470,
+   "to_voice_ms": 3508
+  },
+  {
+   "said": "The drift speed is much smaller than the thermal speed.",
+   "q": 4,
+   "t_start": 1796296491.868157,
+   "t_end": 1796296494.82257,
+   "heard": "The drift speed is much smaller than the thermal speed.",
+   "eot_ms": 1237,
+   "to_voice_ms": 3535
+  },
+  {
+   "said": "That's all I know about this one.",
+   "q": 4,
+   "t_start": 1796296510.3539114,
+   "t_end": 1796296512.5454564,
+   "heard": "That's all I know about this one.",
+   "eot_ms": 2156,
+   "to_voice_ms": 6413
+  }
+ ],
+ "sync": [
+  {
+   "type": "instruction",
+   "q": null,
+   "card_to_speech_ms": 1537
+  },
+  {
+   "type": "question",
+   "q": 1,
+   "card_to_speech_ms": 1039
+  },
+  {
+   "type": "question",
+   "q": 2,
+   "card_to_speech_ms": 689
+  },
+  {
+   "type": "question",
+   "q": 3,
+   "card_to_speech_ms": 725
+  },
+  {
+   "type": "question",
+   "q": 4,
+   "card_to_speech_ms": 781
+  },
+  {
+   "type": "exam_complete",
+   "q": null,
+   "card_to_speech_ms": 641
+  }
+ ],
+ "issues": [],
+ "finished": true
+}

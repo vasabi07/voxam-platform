@@ -216,6 +216,7 @@ This is the full conversation between the exam agent and student. Extract the st
    - Compare against correct_answer and key_points
    - Score from 0.0 to 1.0 (blended: correctness + reasoning quality). A correct answer with no explanation caps at 0.5. Full marks require demonstrated understanding through key_points coverage.
    - List which key_points were covered vs missed
+   - Prompted points: a key point the student gave only after the examiner named its topic (a cue such as "What about the internal resistance?") counts half. List it in key_points_covered with " (after a cue)" at the end. A point the examiner stated itself does not count for the student. Points the student raised unprompted count in full.
    - Provide constructive feedback
 
 2. **Calculate Bloom's Taxonomy Breakdown:**
@@ -296,7 +297,7 @@ For each question:
   - Did they correctly apply the principle to the passage facts?
   - Did they distinguish between similar concepts?
   - Quality of legal analysis (articulation, not just "right answer")
-- **Note probing behavior**: If the agent probed and the student improved their answer, credit the final reasoning
+- **Note probing behavior**: If the agent probed and the student improved their answer, credit the final option and reasoning, with one limit: a reasoning point the student reached only after the agent named its topic or pointed them to the fact counts half (list it in key_points_covered with " (after a cue)" at the end), and a point the agent stated itself does not count. "Most key_points demonstrated" (0.5) needs most of them without a cue
 - **key_points_covered**: Which key reasoning points did they demonstrate?
 - **key_points_missed**: Which key reasoning points were absent?
 - **feedback**: Specific, constructive — reference the legal principle by name

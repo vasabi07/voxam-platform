@@ -1,0 +1,302 @@
+{
+ "session": "f_clat_hint",
+ "thread_id": "evalexam_f_clat_hint_b4704c",
+ "seconds": 566.5,
+ "error": null,
+ "report": {
+  "exam_id": "eval-f_clat_hint",
+  "user_id": "eval",
+  "total_score": 90.0,
+  "questions_attempted": 10,
+  "questions_correct": 10,
+  "bloom_breakdown": {
+   "remember": 75.0,
+   "understand": 100.0,
+   "apply": 83.3,
+   "analyze": 100.0,
+   "evaluate": 100.0,
+   "create": null
+  },
+  "basic_score": 87.5,
+  "intermediate_score": 100.0,
+  "advanced_score": null,
+  "strengths": [
+   "Precise recall and application of the neighbour principle from Donoghue v Stevenson",
+   "Strong analytical ability in evaluate-level questions involving Article 14 fee structures",
+   "Effective self-correction when prompted, indicating good underlying comprehension",
+   "Solid grasp of res ipsa loquitur requirements and burden-shifting effect",
+   "Ability to distinguish act of God from foreseeable equipment malfunction"
+  ],
+  "weaknesses": [
+   "Initial reliance on intuition (economic fairness) rather than legal tests in Article 14 application",
+   "Needed examiner probing to identify correct reasoning in Q2 and Q8",
+   "Lack of independent reasoning in pure recall questions when not probed (Q1)",
+   "Hesitation with foundational Latin terminology and legal definitions (res ipsa loquitur, intelligible differentia)",
+   "Tendency to overstate duties (e.g., suggesting Priya should independently test all flour)"
+  ],
+  "overall_feedback": "The student demonstrates strong legal reasoning potential, scoring 90% overall with all final answers correct. Their performance in torts negligence is particularly impressive, showing clear understanding of duty of care, the neighbour principle, and res ipsa loquitur. In constitutional law, they understand the Article 14 classification test but occasionally default to fairness-based reasoning rather than strict legal analysis, as seen in Q2 and Q5 before self-correction. The student performs exceptionally well at higher cognitive levels (analyze, evaluate) but should strengthen independent recall of foundational definitions. Their pattern of needing minimal prompting to reach correct answers suggests the gaps are in confidence and exam technique rather than conceptual understanding. With targeted practice on precise definitions and independent fact-application, this student can excel in CLAT legal reasoning.",
+  "study_recommendations": [
+   "Memorize verbatim the Anwar Ali Sarkar two-fold test and the Royappa anti-arbitrariness principle using active recall flashcards",
+   "Practice Constitutional Law passages involving differential fee structures and economic classifications under Article 14 without external prompting",
+   "Study Latin maxims and tort doctrines (res ipsa loquitur, volenti non fit injuria, act of God) with their precise elements",
+   "Complete timed drills at the 'apply' Bloom's level to reduce dependence on examiner cues",
+   "Review past CLAT papers focusing on manufacturer liability and negligence defences to build speed and confidence"
+  ],
+  "question_results": [
+   {
+    "question_index": 0,
+    "question_text": "Which of the following best describes the two-fold test established in Anwar Ali Sarkar for permissible classification under Article 14?",
+    "section": "Fundamental Rights",
+    "bloom_level": "remember",
+    "difficulty": "foundation",
+    "user_answer_summary": "Selected B after asking for definition of 'intelligible differentia'; no reasoning provided.",
+    "is_correct": true,
+    "score": 0.5,
+    "feedback": "You selected the correct option but could not articulate the two-fold test. You need to know that Anwar Ali Sarkar requires (1) intelligible differentia and (2) rational nexus to the object of the legislation.",
+    "key_points_covered": [],
+    "key_points_missed": [
+     "Intelligible differentia",
+     "Rational nexus to object of legislation",
+     "Two conditions for valid classification"
+    ],
+    "improvement_tips": "Memorize the exact wording of the Anwar Ali Sarkar test using active recall."
+   },
+   {
+    "question_index": 1,
+    "question_text": "Applying the principles discussed in the passage, which of the following arguments would be strongest for Rahul in challenging the regulation?",
+    "section": "Fundamental Rights",
+    "bloom_level": "apply",
+    "difficulty": "foundation",
+    "user_answer_summary": "Initially selected B (fee too high), then corrected to C after probing, citing lack of rational nexus because both street vendors and restaurants serve the same school children.",
+    "is_correct": true,
+    "score": 0.75,
+    "feedback": "You arrived at the correct answer after probing. You correctly identified that treating street vendors and restaurants differently lacks rational nexus to hygiene when both serve the same children. Work on spotting this linkage independently without prompts.",
+    "key_points_covered": [
+     "No rational nexus between differentia and object (after a cue)",
+     "Same hygiene concern applies to both categories (after a cue)"
+    ],
+    "key_points_missed": [
+     "Classification is arbitrary"
+    ],
+    "improvement_tips": "Focus on linking the classification directly to the legislative object rather than relying on intuition about fairness or economic burden."
+   },
+   {
+    "question_index": 2,
+    "question_text": "If the Municipal Corporation could demonstrate that street food vendors have historically been responsible for 85% of foodborne illness cases near schools while restaurants accounted for only 5%, how would this affect the analysis under Article 14?",
+    "section": "Fundamental Rights",
+    "bloom_level": "analyze",
+    "difficulty": "foundation",
+    "user_answer_summary": "Selected B and explained that statistical evidence (85% vs 5%) creates a connection between the classification and preventing foodborne illness near schools.",
+    "is_correct": true,
+    "score": 1.0,
+    "feedback": "Excellent analysis. You correctly recognized how empirical data can establish rational nexus and make an otherwise suspect classification reasonable under Article 14.",
+    "key_points_covered": [
+     "Statistical evidence creates rational nexus",
+     "Differentia now connected to legislative object",
+     "Classification becomes reasonable"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Continue practicing hypothetical variations to solidify your analytical skills."
+   },
+   {
+    "question_index": 3,
+    "question_text": "How did the Supreme Court's reasoning in E.P. Royappa expand upon the traditional understanding of Article 14?",
+    "section": "Fundamental Rights",
+    "bloom_level": "understand",
+    "difficulty": "foundation",
+    "user_answer_summary": "Selected C and correctly stated that Royappa expanded Article 14 to cover arbitrariness in State action, not just classification.",
+    "is_correct": true,
+    "score": 1.0,
+    "feedback": "Strong understanding of the Royappa expansion. You correctly identified the shift from pure classification to an anti-arbitrariness principle.",
+    "key_points_covered": [
+     "Anti-arbitrariness doctrine",
+     "Beyond traditional classification test"
+    ],
+    "key_points_missed": [
+     "Equality as dynamic concept"
+    ],
+    "improvement_tips": "Also note that Royappa described equality as a dynamic concept with many aspects and dimensions."
+   },
+   {
+    "question_index": 4,
+    "question_text": "Suppose the regulation was amended to apply to all food establishments \u2014 both street vendors and restaurants \u2014 operating within 500 metres of government schools, but with a fee of Rs. 25,000 for street vendors and Rs. 5,000 for restaurants. Would this amended regulation survive scrutiny under Article 14?",
+    "section": "Fundamental Rights",
+    "bloom_level": "evaluate",
+    "difficulty": "intermediate",
+    "user_answer_summary": "Initially selected C (economic capacity), then self-corrected to A after realizing the differential fee lacks nexus to the hygiene objective.",
+    "is_correct": true,
+    "score": 1.0,
+    "feedback": "Excellent self-correction. You recognized that even when both groups are covered, a differential fee creates a new classification requiring its own independent rational nexus.",
+    "key_points_covered": [
+     "Differential fees create a new classification",
+     "Must independently satisfy rational nexus test",
+     "Higher fee for lower-income group lacks nexus to hygiene objective"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Practice evaluating layered classifications where multiple differentiae exist in the same regulation."
+   },
+   {
+    "question_index": 5,
+    "question_text": "Based on the principle established in Donoghue v Stevenson, does MegaMills Ltd owe a duty of care to the customers who fell ill?",
+    "section": "Negligence",
+    "bloom_level": "apply",
+    "difficulty": "foundation",
+    "user_answer_summary": "Selected D and explained that MegaMills owes duty of care to ultimate consumers under the neighbour principle, despite no direct contract with them.",
+    "is_correct": true,
+    "score": 1.0,
+    "feedback": "Perfect application of Donoghue v Stevenson. You correctly identified that privity of contract is irrelevant and the neighbour principle creates a duty to the ultimate consumer.",
+    "key_points_covered": [
+     "Manufacturer's duty extends to ultimate consumer",
+     "No need for privity of contract",
+     "Neighbour principle \u2014 reasonably foreseeable plaintiff"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Maintain this clarity on duty of care; practice extending it to novel fact patterns."
+   },
+   {
+    "question_index": 6,
+    "question_text": "Could the doctrine of res ipsa loquitur, as applied in Municipal Corporation of Delhi v Subhagwanti, assist the affected customers in their claim against MegaMills?",
+    "section": "Negligence",
+    "bloom_level": "analyze",
+    "difficulty": "foundation",
+    "user_answer_summary": "Selected B and explained that packaging was under MegaMills' control and contamination would not ordinarily occur without negligence.",
+    "is_correct": true,
+    "score": 1.0,
+    "feedback": "Excellent. You correctly applied res ipsa loquitur: exclusive control plus an accident that ordinarily implies negligence shifts the burden of proof to the defendant.",
+    "key_points_covered": [
+     "Packaging process under defendant's exclusive control",
+     "Contamination would not ordinarily occur without negligence",
+     "Burden shifts to MegaMills to explain"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Study the Latin terminology and exact conditions so you don't need to ask for definitions during the exam."
+   },
+   {
+    "question_index": 7,
+    "question_text": "Is Priya likely to be held liable in negligence for the illness caused to her customers?",
+    "section": "Negligence",
+    "bloom_level": "apply",
+    "difficulty": "foundation",
+    "user_answer_summary": "Initially selected D (should have tested), then corrected to A after probing, noting flour appeared and smelled normal so Priya could not detect the defect.",
+    "is_correct": true,
+    "score": 0.75,
+    "feedback": "You reached the correct conclusion after probing. You recognized that a reasonable bakery owner could not detect invisible contamination. However, you initially thought independent testing was required, which overstates the standard of care.",
+    "key_points_covered": [
+     "No breach of reasonable standard of care (after a cue)",
+     "Defect was not detectable by reasonable means (after a cue)"
+    ],
+    "key_points_missed": [
+     "Negligence requires breach \u2014 no breach here"
+    ],
+    "improvement_tips": "Remember that negligence is judged by the standard of a reasonable person in the same circumstances, not by hindsight."
+   },
+   {
+    "question_index": 8,
+    "question_text": "Which of the following correctly states the 'neighbour principle' from Donoghue v Stevenson?",
+    "section": "Negligence",
+    "bloom_level": "remember",
+    "difficulty": "foundation",
+    "user_answer_summary": "Selected B and accurately summarized the neighbour principle: reasonable care for foreseeable persons closely and directly affected.",
+    "is_correct": true,
+    "score": 1.0,
+    "feedback": "Precise recall of the neighbour principle. You captured foreseeability, proximity, and the standard of reasonable care.",
+    "key_points_covered": [
+     "Reasonable care",
+     "Reasonably foreseeable injury",
+     "Persons closely and directly affected"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Continue memorizing landmark case quotations verbatim for CLAT."
+   },
+   {
+    "question_index": 9,
+    "question_text": "If MegaMills can prove that it had a rigorous quality control process and the contamination was caused by a one-time malfunction of a newly installed machine, would this constitute a valid defence?",
+    "section": "Negligence",
+    "bloom_level": "evaluate",
+    "difficulty": "intermediate",
+    "user_answer_summary": "Selected D and explained that machine malfunction is foreseeable and not an act of God, so quality control alone is not a complete defence.",
+    "is_correct": true,
+    "score": 1.0,
+    "feedback": "Strong evaluation. You correctly distinguished machine malfunction from act of God and recognized that manufacturers must guard against foreseeable equipment failures.",
+    "key_points_covered": [
+     "Quality control mitigates but does not eliminate liability",
+     "Equipment malfunction is foreseeable risk",
+     "Not an act of God defence"
+    ],
+    "key_points_missed": [],
+    "improvement_tips": "Review the distinction between inevitable accident, act of God, and negligence in tort law."
+   }
+  ],
+  "passage_breakdowns": [
+   {
+    "passage_id": "P01",
+    "passage_topic": "Constitutional Law \u2014 Fundamental Rights (Article 14)",
+    "comprehension_score": 85.0,
+    "questions_in_passage": 5,
+    "questions_correct": 5,
+    "legal_principles_tested": [
+     "Reasonable Classification Test",
+     "Right to Equality"
+    ],
+    "principles_demonstrated": [
+     "Reasonable Classification Test",
+     "Right to Equality"
+    ],
+    "principles_missed": [],
+    "feedback": "You grasped the core Article 14 framework but showed initial hesitation on precise definitions (Q1) and needed probing to apply the rational nexus test to the Devgarh vendor facts (Q2). Your performance improved significantly once prompted, suggesting you understand the concepts but need more confidence in independent application."
+   },
+   {
+    "passage_id": "P04",
+    "passage_topic": "Law of Torts \u2014 Negligence",
+    "comprehension_score": 95.0,
+    "questions_in_passage": 5,
+    "questions_correct": 5,
+    "legal_principles_tested": [
+     "Duty of Care",
+     "Negligence"
+    ],
+    "principles_demonstrated": [
+     "Duty of Care",
+     "Negligence"
+    ],
+    "principles_missed": [],
+    "feedback": "Outstanding comprehension of negligence principles. You correctly applied Donoghue v Stevenson, res ipsa loquitur, and the standard of care. Minor hesitation on Priya's liability (Q8) was quickly resolved with a prompt."
+   }
+  ],
+  "concept_results": [
+   {
+    "concept": "Reasonable Classification Test",
+    "questions_tested": 4,
+    "avg_score": 0.8125,
+    "demonstrated": true,
+    "feedback": "You understand the two-fold test and can apply it to hypotheticals, but strengthen your ability to identify intelligible differentia and rational nexus without prompting."
+   },
+   {
+    "concept": "Right to Equality",
+    "questions_tested": 3,
+    "avg_score": 0.9167,
+    "demonstrated": true,
+    "feedback": "Strong grasp of Article 14's scope, including the Royappa anti-arbitrariness expansion. Continue practicing classification analysis."
+   },
+   {
+    "concept": "Duty of Care",
+    "questions_tested": 4,
+    "avg_score": 1.0,
+    "demonstrated": true,
+    "feedback": "Excellent mastery of duty of care and the neighbour principle. You consistently identify the correct scope of a manufacturer's liability."
+   },
+   {
+    "concept": "Negligence",
+    "questions_tested": 3,
+    "avg_score": 0.9167,
+    "demonstrated": true,
+    "feedback": "Very good understanding of negligence elements, particularly res ipsa loquitur and breach of standard of care. Ensure you can define the doctrine independently."
+   }
+  ],
+  "marks_obtained": 9.0,
+  "max_marks": 10.0,
+  "questions_wrong": 0,
+  "generated_at": "2026-12-03T18:25:14.741056",
+  "model_used": "Kimi-K2.6"
+ }
+}

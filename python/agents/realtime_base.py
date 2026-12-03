@@ -50,6 +50,10 @@ dg_tts_client = AsyncDeepgramClient(api_key=DEEPGRAM_API_KEY)
 # 2026-11-27 tests 0.85 took 2.6 s median from the last word, 0.7 took 1.5 s (docs/decisions/0025).
 # Lower risks cutting off a student who pauses mid-thought.
 FLUX_EOT_THRESHOLD = os.getenv("FLUX_EOT_THRESHOLD", "0.85")
+# Flux sends a TurnInfo Update about every 0.25 s even in silence (max gap 0.65 s measured 2026-12-03),
+# so this long without a message while audio is being sent means the socket is dead.
+FLUX_STALL_SECONDS = float(os.getenv("FLUX_STALL_SECONDS", "5"))
+FLUX_MAX_RECONNECTS = int(os.getenv("FLUX_MAX_RECONNECTS", "5"))
 
 # Strong references to fire-and-forget turn tasks. asyncio only keeps weak
 # references, so an unreferenced task can be garbage-collected mid-turn.
@@ -748,6 +752,7 @@ async def create_stt_handler_with_prosody(
     on_start_of_turn: Optional[Callable[[], None]] = None,
     on_partial: Optional[Callable[[str], None]] = None,
     keyterm_queue: "Optional[asyncio.Queue[list[str]]]" = None,
+    on_reconnect: Optional[Callable[[], Awaitable[None]]] = None,
 ) -> None:
     """
     Create Deepgram Flux STT handler WITH prosody/timing metadata.
@@ -769,6 +774,9 @@ async def create_stt_handler_with_prosody(
             new list arrives, a Configure message is sent on the open Flux
             connection to swap vocabulary for the next student utterance.
             Used to boost transcription accuracy per question.
+        on_reconnect: Optional async callback run after the Flux connection dropped and a new one
+            is open (for example, to ask the student to repeat). A drop is a failed send, a close or
+            error event, or FLUX_STALL_SECONDS without any message from Flux while audio flows.
     """
     transcript_buffer = []
 
@@ -777,187 +785,242 @@ async def create_stt_handler_with_prosody(
     had_eager_eot = False
     had_turn_resumed = False
 
-    try:
-        dg_client = AsyncDeepgramClient(api_key=DEEPGRAM_API_KEY)
+    # Reconnect state. One LiveKit audio stream for the whole session; the Flux connection
+    # under it can be replaced. Frames that arrive while reconnecting wait in the stream's queue
+    # and are sent to the new connection, so speech after the drop is not lost.
+    from livekit import rtc as lk_rtc
+    audio_stream = lk_rtc.AudioStream(track)
+    current_keyterms: Optional[list] = None
+    reconnects = 0
+    frame_count = 0
+    bytes_sent = 0
+    stream_done = False
 
-        async with dg_client.listen.v2.connect(
-            model="flux-general-en",
-            encoding="linear16",
-            sample_rate="48000",
-            eot_threshold=FLUX_EOT_THRESHOLD,
-            eot_timeout_ms="5000",
-        ) as connection:
+    print(f"📊 Track info: kind={track.kind}, sid={track.sid}")
 
-            def on_message(message) -> None:
-                # SDK 7.x: Listen v2 messages arrive as plain dicts.
-                nonlocal transcript_buffer, turn_start_time, had_eager_eot, had_turn_resumed
+    while not stream_done:
+        last_msg = time.monotonic()   # Flux sends a TurnInfo Update about every 0.25 s, even in silence
+        dead = asyncio.Event()
+        listen_task: Optional[asyncio.Task] = None
+        keyterm_task: Optional[asyncio.Task] = None
+        try:
+            dg_client = AsyncDeepgramClient(api_key=DEEPGRAM_API_KEY)
+            async with dg_client.listen.v2.connect(
+                model="flux-general-en",
+                encoding="linear16",
+                sample_rate="48000",
+                eot_threshold=FLUX_EOT_THRESHOLD,
+                eot_timeout_ms="5000",
+            ) as connection:
 
-                if not isinstance(message, dict):
-                    return
+                def on_message(message) -> None:
+                    # SDK 7.x: Listen v2 messages arrive as plain dicts.
+                    nonlocal transcript_buffer, turn_start_time, had_eager_eot, had_turn_resumed, last_msg
+                    last_msg = time.monotonic()
 
-                msg_type = message.get("type")
+                    if not isinstance(message, dict):
+                        return
 
-                if msg_type == "Connected":
-                    print(f"✅ Connected to Deepgram Flux v2 (with prosody tracking)")
-                    return
+                    msg_type = message.get("type")
 
-                if msg_type == "TurnInfo":
-                    event = message.get("event")
-                    transcript = (message.get("transcript") or "").strip()
+                    if msg_type == "Connected":
+                        print(f"✅ Connected to Deepgram Flux v2 (with prosody tracking)")
+                        return
 
-                    if event == "Update":
-                        if transcript and len(transcript) > 10 and on_partial:
-                            on_partial(transcript)
+                    if msg_type == "TurnInfo":
+                        event = message.get("event")
+                        transcript = (message.get("transcript") or "").strip()
 
-                    elif event == "StartOfTurn":
-                        print(f"🎤 StartOfTurn - user started speaking")
-                        turn_start_time = time.time()
-                        had_eager_eot = False
-                        had_turn_resumed = False
-                        if on_start_of_turn:
-                            on_start_of_turn()
+                        if event == "Update":
+                            if transcript and len(transcript) > 10 and on_partial:
+                                on_partial(transcript)
 
-                    elif event == "EagerEndOfTurn":
-                        print(f"⚡ EagerEndOfTurn detected")
-                        had_eager_eot = True
-                        if transcript:
-                            transcript_buffer.append(transcript)
-
-                    elif event == "TurnResumed":
-                        print(f"🔄 TurnResumed - user continued speaking")
-                        had_turn_resumed = True
-
-                    elif event == "EndOfTurn":
-                        if transcript:
-                            transcript_buffer.append(transcript)
-
-                        if transcript_buffer:
-                            print(f"🎤 EndOfTurn! Processing with prosody data...")
-                            full_transcript = " ".join(transcript_buffer)
-                            transcript_buffer = []
-
-                            # Calculate turn duration
-                            duration_ms = 0.0
-                            if turn_start_time:
-                                duration_ms = (time.time() - turn_start_time) * 1000
-
-                            # Create metadata
-                            metadata = TurnMetadata(
-                                duration_ms=duration_ms,
-                                had_eager_eot=had_eager_eot,
-                                had_turn_resumed=had_turn_resumed,
-                                word_count=len(full_transcript.split())
-                            )
-
-                            print(f"📝 Transcript: '{full_transcript}' | Duration: {duration_ms:.0f}ms | EagerEOT: {had_eager_eot} | Resumed: {had_turn_resumed}")
-
-                            # Reset for next turn
-                            turn_start_time = None
+                        elif event == "StartOfTurn":
+                            print(f"🎤 StartOfTurn - user started speaking")
+                            turn_start_time = time.time()
                             had_eager_eot = False
                             had_turn_resumed = False
+                            if on_start_of_turn:
+                                on_start_of_turn()
 
-                            _spawn(on_end_of_turn(full_transcript, metadata))
+                        elif event == "EagerEndOfTurn":
+                            print(f"⚡ EagerEndOfTurn detected")
+                            had_eager_eot = True
+                            if transcript:
+                                transcript_buffer.append(transcript)
 
-            def on_error(error) -> None:
-                print(f"❌ Deepgram Flux error: {error}")
+                        elif event == "TurnResumed":
+                            print(f"🔄 TurnResumed - user continued speaking")
+                            had_turn_resumed = True
 
-            connection.on(EventType.OPEN, lambda _: print("Flux connection opened (prosody)"))
-            connection.on(EventType.MESSAGE, on_message)
-            connection.on(EventType.CLOSE, lambda _: print("Flux connection closed"))
-            connection.on(EventType.ERROR, on_error)
+                        elif event == "EndOfTurn":
+                            if transcript:
+                                transcript_buffer.append(transcript)
 
-            listen_task = asyncio.create_task(connection.start_listening())
-            print("✅ Deepgram Flux v2 (with prosody) started")
+                            if transcript_buffer:
+                                print(f"🎤 EndOfTurn! Processing with prosody data...")
+                                full_transcript = " ".join(transcript_buffer)
+                                transcript_buffer = []
 
-            # Consumer: when the exam agent pushes a new keyterm list onto
-            # the queue (per question advance), push it to Flux as Configure.
-            # Server replaces the active keyterm list; effect is immediate
-            # and applies retroactively to in-flight audio (verified in probe).
-            keyterm_task: Optional[asyncio.Task] = None
-            if keyterm_queue is not None:
-                async def consume_keyterms():
+                                # Calculate turn duration
+                                duration_ms = 0.0
+                                if turn_start_time:
+                                    duration_ms = (time.time() - turn_start_time) * 1000
+
+                                # Create metadata
+                                metadata = TurnMetadata(
+                                    duration_ms=duration_ms,
+                                    had_eager_eot=had_eager_eot,
+                                    had_turn_resumed=had_turn_resumed,
+                                    word_count=len(full_transcript.split())
+                                )
+
+                                print(f"📝 Transcript: '{full_transcript}' | Duration: {duration_ms:.0f}ms | EagerEOT: {had_eager_eot} | Resumed: {had_turn_resumed}")
+
+                                # Reset for next turn
+                                turn_start_time = None
+                                had_eager_eot = False
+                                had_turn_resumed = False
+
+                                _spawn(on_end_of_turn(full_transcript, metadata))
+
+                def on_error(error) -> None:
+                    print(f"❌ Deepgram Flux error: {error}")
+                    dead.set()
+
+                def on_close(_) -> None:
+                    print("Flux connection closed")
+                    dead.set()
+
+                connection.on(EventType.OPEN, lambda _: print("Flux connection opened (prosody)"))
+                connection.on(EventType.MESSAGE, on_message)
+                connection.on(EventType.CLOSE, on_close)
+                connection.on(EventType.ERROR, on_error)
+
+                listen_task = asyncio.create_task(connection.start_listening())
+                print("✅ Deepgram Flux v2 (with prosody) started")
+
+                # A new connection starts without vocabulary: give it the current question's keyterms.
+                if current_keyterms:
+                    try:
+                        await connection.send_configure({"type": "Configure", "keyterms": list(current_keyterms)})
+                    except Exception as e:
+                        print(f"⚠️ Keyterm Configure failed after reconnect (continuing): {e}")
+
+                # Consumer: when the exam agent pushes a new keyterm list onto
+                # the queue (per question advance), push it to Flux as Configure.
+                # Server replaces the active keyterm list; effect is immediate
+                # and applies retroactively to in-flight audio (verified in probe).
+                if keyterm_queue is not None:
+                    async def consume_keyterms():
+                        nonlocal current_keyterms
+                        while True:
+                            try:
+                                terms = await keyterm_queue.get()
+                                if terms is None:
+                                    break
+                                current_keyterms = list(terms)
+                                cfg = {"type": "Configure", "keyterms": list(terms)}
+                                await connection.send_configure(cfg)
+                                print(f"🔑 Flux keyterms updated: {len(terms)} terms")
+                            except asyncio.CancelledError:
+                                raise
+                            except Exception as e:
+                                print(f"⚠️ Keyterm Configure failed (continuing): {e}")
+                    keyterm_task = asyncio.create_task(consume_keyterms())
+
+                if reconnects and on_reconnect:
+                    _spawn(on_reconnect())
+
+                try:
                     while True:
                         try:
-                            terms = await keyterm_queue.get()
-                            if terms is None:
-                                break
-                            cfg = {"type": "Configure", "keyterms": list(terms)}
-                            await connection.send_configure(cfg)
-                            print(f"🔑 Flux keyterms updated: {len(terms)} terms")
-                        except asyncio.CancelledError:
-                            raise
-                        except Exception as e:
-                            print(f"⚠️ Keyterm Configure failed (continuing): {e}")
-                keyterm_task = asyncio.create_task(consume_keyterms())
+                            event = await audio_stream.__anext__()
+                        except StopAsyncIteration:
+                            stream_done = True   # the student's track ended: a normal exit
+                            break
+                        if dead.is_set():
+                            break
+                        frame = event.frame
 
-            from livekit import rtc as lk_rtc
-            audio_stream = lk_rtc.AudioStream(track)
-            frame_count = 0
-            bytes_sent = 0
+                        if frame_count == 0:
+                            print(f"🔍 First frame: rate={frame.sample_rate}Hz, ch={frame.num_channels}")
 
-            print(f"📊 Track info: kind={track.kind}, sid={track.sid}")
-
-            try:
-                async for event in audio_stream:
-                    frame = event.frame
-
-                    if frame_count == 0:
-                        print(f"🔍 First frame: rate={frame.sample_rate}Hz, ch={frame.num_channels}")
-
-                    try:
                         if frame.sample_rate != 48000 or frame.num_channels != 1:
                             resampled = frame.remix_and_resample(48000, 1)
                         else:
                             resampled = frame
-
                         pcm_bytes = resampled.data.tobytes()
+                        if not pcm_bytes:
+                            continue
 
-                        if len(pcm_bytes) > 0:
+                        try:
                             await connection.send_media(pcm_bytes)
-                            frame_count += 1
-                            bytes_sent += len(pcm_bytes)
+                        except Exception as e:
+                            print(f"❌ Flux send failed at frame {frame_count}: {e}")
+                            dead.set()
+                            break
+                        frame_count += 1
+                        bytes_sent += len(pcm_bytes)
 
-                            if frame_count == 1:
-                                print(f"✅ First frame sent to Deepgram Flux!")
+                        if frame_count == 1:
+                            print(f"✅ First frame sent to Deepgram Flux!")
 
-                            if frame_count % 500 == 0:
-                                print(f"📡 Frame {frame_count}: {bytes_sent / 1024:.1f} KB sent")
+                        if frame_count % 500 == 0:
+                            print(f"📡 Frame {frame_count}: {bytes_sent / 1024:.1f} KB sent")
 
-                    except Exception as e:
-                        print(f"❌ Error processing frame {frame_count}: {e}")
-                        if frame_count == 0:
+                        # Watchdog: audio is going out but Flux has said nothing. A half-open socket
+                        # otherwise takes 20 to 40 s to fail on its keepalive ping.
+                        if time.monotonic() - last_msg > FLUX_STALL_SECONDS:
+                            print(f"❌ Flux silent for {time.monotonic() - last_msg:.1f} s while audio flows: treating the connection as dead")
+                            dead.set()
                             break
 
-            except Exception as e:
-                print(f"❌ Audio stream error: {e}")
-                import traceback
-                traceback.print_exc()
+                except Exception as e:
+                    print(f"❌ Audio stream error: {e}")
+                    import traceback
+                    traceback.print_exc()
+                    stream_done = True
 
-            finally:
-                if transcript_buffer:
-                    remaining = " ".join(transcript_buffer)
-                    print(f"🔄 Remaining transcript: '{remaining}'")
-                    if remaining and turn_start_time:
-                        duration_ms = (time.time() - turn_start_time) * 1000
-                        metadata = TurnMetadata(
-                            duration_ms=duration_ms,
-                            had_eager_eot=had_eager_eot,
-                            had_turn_resumed=had_turn_resumed,
-                            word_count=len(remaining.split())
-                        )
-                        await on_end_of_turn(remaining, metadata)
+                finally:
+                    if listen_task and not listen_task.done():
+                        listen_task.cancel()
+                    if keyterm_task and not keyterm_task.done():
+                        keyterm_task.cancel()
 
-                if listen_task and not listen_task.done():
-                    listen_task.cancel()
-                if keyterm_task and not keyterm_task.done():
-                    keyterm_task.cancel()
+        except Exception as e:
+            print(f"❌ Deepgram connection error: {e}")
 
-                print(f"📊 Total: {frame_count} frames, {bytes_sent / 1024:.1f} KB")
+        if stream_done:
+            break
 
-    except Exception as e:
-        print(f"❌ Deepgram connection error: {e}")
-        import traceback
-        traceback.print_exc()
+        # The connection dropped (or could not be opened). Whatever Flux had of a turn in progress is gone.
+        reconnects += 1
+        if reconnects > FLUX_MAX_RECONNECTS:
+            print(f"❌ Flux dropped {reconnects} times; giving up on speech input for this session")
+            break
+        transcript_buffer = []
+        turn_start_time = None
+        had_eager_eot = False
+        had_turn_resumed = False
+        wait = min(0.5 * reconnects, 3.0)
+        print(f"🔁 Reopening Flux in {wait:.1f} s (reconnect {reconnects}/{FLUX_MAX_RECONNECTS})")
+        await asyncio.sleep(wait)
+
+    if transcript_buffer:
+        remaining = " ".join(transcript_buffer)
+        print(f"🔄 Remaining transcript: '{remaining}'")
+        if remaining and turn_start_time:
+            duration_ms = (time.time() - turn_start_time) * 1000
+            metadata = TurnMetadata(
+                duration_ms=duration_ms,
+                had_eager_eot=had_eager_eot,
+                had_turn_resumed=had_turn_resumed,
+                word_count=len(remaining.split())
+            )
+            await on_end_of_turn(remaining, metadata)
+
+    print(f"📊 Total: {frame_count} frames, {bytes_sent / 1024:.1f} KB, Flux reconnects: {reconnects}")
 
 
 # [SARVAM DISABLED 2026-11-30] The Indian-language (Sarvam) voice pipeline is switched off; everything below is
