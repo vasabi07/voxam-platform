@@ -1,0 +1,196 @@
+{
+  "slug": "mock-ai-engineering",
+  "title": "AI Engineering Fundamentals (mock exam)",
+  "duration_minutes": 15,
+  "questions": [
+    {
+      "question_id": "mock-ai-eng::q::0",
+      "text": "In a retrieval-augmented generation system, what is the main job of the retrieval step?",
+      "context": "RAG fundamentals",
+      "question_type": "multiple_choice",
+      "difficulty": "basic",
+      "bloom_level": "remember",
+      "expected_time": 60,
+      "options": [
+        "To make the language model's weights larger so that it remembers more.",
+        "To fetch relevant passages from your own documents and give them to the model, so the answer is grounded in them.",
+        "To translate the user's question into another language before answering.",
+        "To store the final answer so the model never has to answer the same question twice."
+      ],
+      "correct_answer": "B",
+      "key_points": [
+        "Fetches relevant passages from your own data at question time",
+        "Gives the model that text as context so the answer is grounded in it",
+        "Reduces hallucination and lets the answer point to a source"
+      ],
+      "explanation": "Retrieval supplies the evidence; the model writes the answer from it.",
+      "tested_concepts": ["retrieval-augmented generation"],
+      "stt_keyterms": ["RAG", "retrieval", "grounding", "hallucination"],
+      "image_key": null, "image_url": null, "image_description": null, "figure_ref": null
+    },
+    {
+      "question_id": "mock-ai-eng::q::1",
+      "text": "Why combine keyword search with vector search, instead of using vector search alone?",
+      "context": "Hybrid retrieval",
+      "question_type": "multiple_choice",
+      "difficulty": "basic",
+      "bloom_level": "understand",
+      "expected_time": 90,
+      "options": [
+        "Vector search cannot run on more than one document.",
+        "Keyword search is always more accurate, so vectors are only a backup.",
+        "Keyword search catches exact terms such as names and section numbers that embeddings blur, while vectors catch meaning, so together they cover both.",
+        "It removes the need to split documents into chunks."
+      ],
+      "correct_answer": "C",
+      "key_points": [
+        "Vector search matches meaning but can blur exact terms such as names, IDs and section numbers",
+        "Keyword search matches the exact words",
+        "Fusing the two rankings, for example with reciprocal rank fusion, covers both"
+      ],
+      "explanation": "Hybrid search plus rank fusion is the usual answer to exact-term misses.",
+      "tested_concepts": ["hybrid search", "rank fusion"],
+      "stt_keyterms": ["vector search", "keyword search", "embeddings", "reciprocal rank fusion", "chunks"],
+      "image_key": null, "image_url": null, "image_description": null, "figure_ref": null
+    },
+    {
+      "question_id": "mock-ai-eng::q::2",
+      "text": "What does a LangGraph checkpointer give you?",
+      "context": "LangGraph state",
+      "question_type": "multiple_choice",
+      "difficulty": "basic",
+      "bloom_level": "remember",
+      "expected_time": 60,
+      "options": [
+        "It saves the graph's state after each step for a thread, so a conversation can be resumed later.",
+        "It automatically rewrites your prompts to make them shorter.",
+        "It replaces the vector database.",
+        "It makes the model answer faster by skipping tokens."
+      ],
+      "correct_answer": "A",
+      "key_points": [
+        "State is saved after each step, per thread",
+        "A conversation can resume after a restart or a long gap",
+        "It is stored in a backend such as Redis or Postgres"
+      ],
+      "explanation": "Checkpointing persists graph state per thread id.",
+      "tested_concepts": ["LangGraph checkpointing"],
+      "stt_keyterms": ["LangGraph", "checkpointer", "Redis", "Postgres", "thread"],
+      "image_key": null, "image_url": null, "image_description": null, "figure_ref": null
+    },
+    {
+      "question_id": "mock-ai-eng::q::3",
+      "text": "Your FastAPI endpoint is declared async def, and inside it you call a slow synchronous database function. What happens, and what is the fix?",
+      "context": "Async Python",
+      "question_type": "multiple_choice",
+      "difficulty": "intermediate",
+      "bloom_level": "apply",
+      "expected_time": 90,
+      "options": [
+        "Nothing: FastAPI runs every async endpoint in its own thread.",
+        "It crashes with a syntax error, because sync and async code cannot be mixed.",
+        "It speeds up, because synchronous calls skip the queue.",
+        "It blocks the event loop so other requests wait; run it in a worker thread or use an async client."
+      ],
+      "correct_answer": "D",
+      "key_points": [
+        "A synchronous call inside async code blocks the event loop",
+        "Other requests, and the audio in a voice agent, stall while it waits",
+        "Fix: run it in a worker thread, for example asyncio.to_thread, or use an async client"
+      ],
+      "explanation": "Blocking the loop is the classic async bug.",
+      "tested_concepts": ["asyncio event loop", "FastAPI"],
+      "stt_keyterms": ["FastAPI", "async", "event loop", "asyncio", "to_thread"],
+      "image_key": null, "image_url": null, "image_description": null, "figure_ref": null
+    },
+    {
+      "question_id": "mock-ai-eng::q::4",
+      "text": "A voice agent takes about 3.2 seconds to reply. Measured: about 1.1 seconds deciding the student has finished speaking, 1.2 seconds for the model, 0.4 seconds for speech synthesis and 0.5 seconds for the return path. What is the best first move?",
+      "context": "Latency in voice agents",
+      "question_type": "multiple_choice",
+      "difficulty": "intermediate",
+      "bloom_level": "analyze",
+      "expected_time": 120,
+      "options": [
+        "Switch to the largest model available.",
+        "Move work the reply does not need, such as updating a running summary, to after the reply, and tune the end-of-turn threshold.",
+        "Remove speech synthesis and show text only.",
+        "Cache every model answer so questions never reach the model."
+      ],
+      "correct_answer": "B",
+      "key_points": [
+        "Measure each hop before changing anything",
+        "Take work off the critical path, such as the summary update, so the reply does not wait for it",
+        "Tune the end-of-turn threshold, which is about a third of the wait",
+        "A bigger model would make the 1.2 second model step slower, not faster"
+      ],
+      "explanation": "The largest saving for the least risk is removing work from the reply path and tuning detection.",
+      "tested_concepts": ["latency budget", "end-of-turn detection"],
+      "stt_keyterms": ["latency", "end of turn", "threshold", "summary", "critical path"],
+      "image_key": null, "image_url": null, "image_description": null, "figure_ref": null
+    },
+    {
+      "question_id": "mock-ai-eng::q::5",
+      "text": "Suppose you built a document question-answering system. How would you measure whether retrieval works, without using another language model as the judge?",
+      "context": "Evaluating RAG",
+      "question_type": "long_answer",
+      "difficulty": "intermediate",
+      "bloom_level": "apply",
+      "expected_time": 150,
+      "options": [],
+      "correct_answer": "",
+      "key_points": [
+        "Write test questions with the correct source page or chunk labelled by hand (gold labels)",
+        "Measure whether the right page ranks first and within the top five (hit at 1 and top-k)",
+        "Compare against a chance baseline and report confidence intervals so small differences are not over-read",
+        "Include questions the documents cannot answer, to check the system declines instead of guessing"
+      ],
+      "explanation": "Gold labels, rank metrics, a baseline and unanswerable questions.",
+      "tested_concepts": ["RAG evaluation", "retrieval metrics"],
+      "stt_keyterms": ["gold labels", "hit at one", "top k", "baseline", "confidence interval"],
+      "image_key": null, "image_url": null, "image_description": null, "figure_ref": null
+    },
+    {
+      "question_id": "mock-ai-eng::q::6",
+      "text": "A fast language model runs a spoken exam, but it sometimes invents tool calls and hints at the answer. Without relying only on the prompt, how would you keep the exam safe and on script?",
+      "context": "Guardrails for agents",
+      "question_type": "long_answer",
+      "difficulty": "advanced",
+      "bloom_level": "analyze",
+      "expected_time": 180,
+      "options": [],
+      "correct_answer": "",
+      "key_points": [
+        "Let code own the state: the model only writes the words, and code moves to the next question",
+        "Hard guards in code, such as blocking 'next question' until at least one probe has been asked, and capping probes per question",
+        "Check the reply before it is spoken, for example for the correct answer or key points, and replace it with a safe fallback",
+        "Measure rule breaks across many replies and keep a backup model"
+      ],
+      "explanation": "Deterministic control around a probabilistic model.",
+      "tested_concepts": ["guardrails", "state machines", "tool calling"],
+      "stt_keyterms": ["guardrails", "state machine", "tool call", "fallback", "probe"],
+      "image_key": null, "image_url": null, "image_description": null, "figure_ref": null
+    },
+    {
+      "question_id": "mock-ai-eng::q::7",
+      "text": "What is the difference between an LLM workflow and an agent, and which would you use to generate a question paper from a set of documents? Why?",
+      "context": "Workflows and agents",
+      "question_type": "long_answer",
+      "difficulty": "advanced",
+      "bloom_level": "evaluate",
+      "expected_time": 150,
+      "options": [],
+      "correct_answer": "",
+      "key_points": [
+        "A workflow is a fixed path of steps written in code, with the model used inside some of the steps",
+        "An agent lets the model decide the next action and which tools to call, in a loop",
+        "Use a workflow when the steps are known: it is cheaper, more predictable and easier to test",
+        "Question paper generation (fetch, plan, fetch content, group, store) is a workflow whose one model step is the planner, with code enforcing the quotas"
+      ],
+      "explanation": "Pick the least autonomy that does the job.",
+      "tested_concepts": ["workflow versus agent"],
+      "stt_keyterms": ["workflow", "agent", "LangGraph", "planner", "quota"],
+      "image_key": null, "image_url": null, "image_description": null, "figure_ref": null
+    }
+  ]
+}

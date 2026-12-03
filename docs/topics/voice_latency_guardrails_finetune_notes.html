@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Voice exam: latency, guardrails and the Qwen fine-tune</title><style>
+:root{--bg:#fbfaf7;--ink:#1d1b18;--mute:#6b665e;--rule:#e4e0d6;--card:#fff;--accent:#1f5f4a;--accent-soft:#e3f0ea;--warn:#9a4b0f;--warn-soft:#fbeedd;--bad:#9b2c2c;--bad-soft:#f8e3e3;--blue:#2b4f81;--blue-soft:#e6edf7;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#16150f;--ink:#ece8de;--mute:#a39d90;--rule:#34312a;--card:#1e1c15;--accent:#6fc2a2;--accent-soft:#1d3029;--warn:#e3a35e;--warn-soft:#33281a;--bad:#e08585;--bad-soft:#3a2323;--blue:#8fb2e6;--blue-soft:#1c2738}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:48px 24px 20px;max-width:1000px;margin:0 auto}header h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}header p{color:var(--mute);margin:0;max-width:820px}
+nav{max-width:1000px;margin:0 auto;padding:0 24px 8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}nav a{color:var(--accent);text-decoration:none}
+main{max-width:1000px;margin:0 auto;padding:0 24px 80px}section{padding-top:34px}h2{font-size:24px;margin:0 0 6px}h2 .n{color:var(--mute);font-weight:400;margin-right:8px}h3{font-size:17px;margin:24px 0 6px}
+p{margin:8px 0}.lede{color:var(--mute)}code,.mono{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.5;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre-wrap}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:12px 0}.card.warn{border-color:var(--warn);background:var(--warn-soft)}.card.ok{border-color:var(--accent);background:var(--accent-soft)}.card.bad{border-color:var(--bad);background:var(--bad-soft)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}th,td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.hl td{background:var(--accent-soft);font-weight:600}tr.dim td{color:var(--mute)}
+.kpi{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.kpi div{flex:1 1 190px;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}.kpi b{display:block;font-size:26px;letter-spacing:-.01em}.kpi span{color:var(--mute);font-size:13.5px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:4px}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.bar{display:inline-block;height:12px;background:var(--accent);border-radius:3px;vertical-align:middle}.bar.w{background:var(--warn)}.bar.u{background:var(--blue)}.bar.m{background:var(--mute)}
+.qa{border-top:1px solid var(--rule);padding:10px 0}.qa b{display:block}
+footer{max-width:1000px;margin:0 auto;padding:0 24px 48px;color:var(--mute);font-size:13.5px}
+</style></head><body>
+<header><h1>Voice exam: latency, guardrails and the Qwen fine-tune</h1>
+<p>Study notes for the portfolio and interviews. What the student waits for and why, what code does so the model does not have to, how the examiner is kept in line, and the open-model fine-tune that was measured but not deployed. Latency numbers come from the bot-student runs of 27 November 2026, recomputed from the saved result files; the fine-tune numbers come from the fine-tuning log; code read 1 December 2026. The wider picture is in voice_exam_correction_notes.html; the audio hops are in voice_livekit_audio_notes.html.</p></header>
+<nav><a href="#short">Short version</a><a href="#measure">How it was measured</a><a href="#wait">What the student waits</a><a href="#levers">What cut the time</a><a href="#redis">Redis</a><a href="#code">Code vs model</a><a href="#guards">Guardrails</a><a href="#ft">Qwen fine-tune</a><a href="#say">What to say</a><a href="#qa">Interview Q&amp;A</a><a href="#files">Evidence</a></nav>
+<main>
+
+<section id="short"><h2><span class="n">1</span>The short version</h2>
+<div class="kpi">
+<div><b>4.5 s to 3.2 s</b><span>median wait, last word to first audio (bot student, real LiveKit room)</span></div>
+<div><b>8.0 s to 4.0 s</b><span>90th percentile of that wait</span></div>
+<div><b>11 of 28 to 0 of 26</b><span>turns slower than 5 s</span></div>
+<div><b>1.13 s</b><span>of a 3.2 s wait goes on deciding the student has stopped talking, not on the model</span></div>
+</div>
+<p>The system is fast for four reasons, in order of how much they mattered:</p>
+<ol>
+<li><b>Fewer model calls on the path to the reply.</b> Rules are injected into the prompt, not fetched by a tool; the filler phrase is part of the advance tool; question reads are templates with no model call at all.</li>
+<li><b>Bookkeeping moved off the critical path.</b> The running summary now runs after the reply is spoken, not before the next one.</li>
+<li><b>Speech detection tuned.</b> The end-of-turn threshold in Deepgram Flux went from 0.85 to 0.7 in the tests (about 0.5 s at the median). 0.7 is Deepgram's own default; the code's 0.85 was the stricter setting. Switching the code default is still a proposal, pending a test with a real voice.</li>
+<li><b>Blocking calls taken off the shared event loop</b>, because the voice agent runs inside the API process.</li>
+</ol>
+<div class="card warn"><b>Be careful with Redis.</b> Your instinct was that Redis was introduced to cut latency. Redis is where the graph state lives and a read costs about 1 ms, so it never shows up in the budget. But no run compared it with Postgres, so "Redis made it faster" is a design reason, not a measured result. Section 5 gives the honest version.</div>
+</section>
+
+<section id="measure"><h2><span class="n">2</span>How the latency was measured, and what to disclose</h2>
+<p>One method produced every latency number in this document. A <b>bot student</b> joins a real LiveKit Cloud room and talks to the production voice agent, started the same way the API starts it. The bot speaks scripted answers to a 10-question biology exam in a synthetic voice. For each turn it records the time from the end of the student's speech to the first audible frame of the agent's reply, which is what a person actually waits.</p>
+<ul>
+<li><b>Model:</b> gpt-4.1-mini in every run shown. Each setting was run once, with 26 to 28 timed turns, so there are no confidence intervals.</li>
+<li><b>Date and files:</b> 27 November 2026; the saved results are <code>voice2</code> (before), <code>v3A</code> and <code>v4C</code> (final).</li>
+<li><b>Flux 0.7</b> was set through <code>FLUX_EOT_THRESHOLD</code>. The code default is still 0.85.</li>
+<li><b>A first attempt at run B was invalid and discarded:</b> the background summary crashed after every turn because <code>_spawn</code> was not imported in <code>realtime_exam.py</code>. A test now guards that import.</li>
+<li><b>Transcription</b> was otherwise very good: three slips in the runs ("batting" for "bending", "gnostic" for "nastic", "But dendrites" for "The dendrites"). A bare "B" is where Flux struggles most (once never transcribed, 7.2 s in one run).</li>
+</ul>
+<div class="card warn"><b>Disclose this.</b> In runs A and C one turn each had an invalid speech-end timestamp (a negative Flux end-of-turn time) and was left out of the timed turns. In run C that was the last turn, and it took 5.1 s. Counting it, run C has 1 turn over 5 s out of 27, not 0 of 26; the median stays at about 3.2 s. Say "no turn over 5 s in 26 timed turns" and be ready to explain why one turn was dropped.</div>
+<p class="lede">Caveats: synthetic voices, scripted answers, one exam per setting. The Flux timings in particular need a check with a real person who pauses mid-thought. The harness and the results are local and not in git (see section 7).</p>
+</section>
+
+<section id="wait"><h2><span class="n">3</span>What the student waits for, hop by hop</h2>
+<div class="card warn"><b>Re-measured on 2 December 2026:</b> median 4.20 s at the default threshold 0.85 and 3.93 s at 0.7 (against 3.19 s on 27 November), with the same code; the full tables and the reading are in <a href="voice_exam_correction_notes.html#latency-now">the voice exam notes, section 7.0</a>. The numbers below are the 27 November runs.</div>
+<p>Three runs on the production voice agent (same bot, same exam). Run C is the current code with Flux at 0.7 and the summary after the reply.</p>
+<table><tr><th>Run (gpt-4.1-mini)</th><th class="n">Median</th><th class="n">p90</th><th class="n">Worst</th><th class="n">Turns over 5 s</th></tr>
+<tr><td>Before: Flux 0.85, summary inside the turn</td><td class="n">4.5 s</td><td class="n">8.0 s</td><td class="n">12.2 s</td><td class="n">11 of 28</td></tr>
+<tr><td>A: Flux 0.7, summary still inside the turn</td><td class="n">3.9 s</td><td class="n">6.3 s</td><td class="n">8.4 s</td><td class="n">7 of 27</td></tr>
+<tr class="hl"><td>C: Flux 0.7, summary after the reply</td><td class="n">3.2 s</td><td class="n">4.0 s</td><td class="n">4.9 s</td><td class="n">0 of 26</td></tr></table>
+<p class="lede">Timed turns: 28, 27 and 26. Run C leaves out one turn with an invalid timestamp (section 2).</p>
+<h3>One normal turn in run C (hop medians, each bar is to scale)</h3>
+<p><span class="bar w" style="width:113px"></span> <b>1.13 s</b> Flux decides the student has finished speaking<br>
+<span class="bar" style="width:122px"></span> <b>1.22 s</b> the graph: one model call<br>
+<span class="bar u" style="width:39px"></span> <b>0.39 s</b> Deepgram Aura: first audio<br>
+<span class="bar m" style="width:55px"></span> <b>0.55 s</b> back to the student's ear</p>
+<p class="lede">Hop medians do not add exactly to the overall median. Redis read and graph start: about 1 ms. LiveKit one way is 0.17 s, so about 0.4 s of the return trip is still unexplained.</p>
+<div class="card ok"><b>The useful insight.</b> About a third of the wait (1.13 s of about 3.3 s) is not the model at all: it is Flux deciding that the student has stopped talking. That is why the Flux threshold mattered as much as any model change, and why a faster model alone would not have fixed it. The next subsection explains why this is not 200 to 300 ms.</div>
+<h3>Why end-of-turn takes about 1.1 s, not 200 to 300 ms</h3>
+<p>Flux is streaming: the agent sends it a 10 ms audio frame at a time, so the frame rate is not the delay. The delay is how long after the last word Flux's model needs, hearing the trailing silence, before it is confident enough (the <code>eot_threshold</code>) that the sentence is finished. That depends on what was said. Same recorded bot lines, Flux on its own, no other hop (from <code>hop_bench.json</code>):</p>
+<table><tr><th>What the bot said</th><th class="n">Threshold 0.85</th><th class="n">Threshold 0.7</th></tr>
+<tr><td>"Skip please."</td><td class="n">0.85 s</td><td class="n"><b>0.29 s</b></td></tr>
+<tr><td>"How much time is left?"</td><td class="n">0.80 s</td><td class="n">0.60 s</td></tr>
+<tr><td>"Maybe the skull?"</td><td class="n">0.99 s</td><td class="n">0.74 s</td></tr>
+<tr><td>"Option B."</td><td class="n">3.51 s</td><td class="n">0.92 s</td></tr>
+<tr><td>"When your nose is blocked the food tastes bland."</td><td class="n">5.06 s</td><td class="n">1.27 s</td></tr>
+<tr><td>"B"</td><td class="n">3.72 s</td><td class="n">1.48 s</td></tr>
+<tr><td>"I think the medulla in the hindbrain controls the heartbeat and breathing."</td><td class="n">3.05 s</td><td class="n">1.79 s</td></tr>
+<tr><td>"I'm ready"</td><td class="n">2.42 s</td><td class="n">1.90 s</td></tr>
+<tr><td>"That's all I know about this one."</td><td class="n">2.60 s</td><td class="n">2.08 s</td></tr></table>
+<ul>
+<li>So 200 to 300 ms is real: a short, clearly finished phrase reached 0.29 s. But a statement that could continue ("I think...", "That's all I know...") takes 1.8 to 2.1 s, even at 0.7.</li>
+<li>The threshold matters a lot. At 0.85 the median was 2.6 s; at 0.7 it was about 1.5 s. Deepgram's own default is 0.7; our code uses 0.85.</li>
+<li>The student in these tests is a synthetic voice with flat prosody, which probably makes the model less sure a sentence has ended. Real speakers may be quicker, or may be cut off. This is my reading and is untested.</li>
+<li>I could not find Deepgram quoting a typical end-of-turn figure (the configuration and eager end-of-turn pages give none), so do not attribute "260 ms" to them. Quote your own measurements.</li>
+<li>Deepgram's <b>eager end-of-turn</b> option (<code>eager_eot_threshold</code>) fires an early "probably done" signal so the model can start work sooner; their docs say it can cut hundreds of milliseconds. It is not enabled in the code. This is the next lever after the threshold.</li>
+</ul>
+</section>
+
+<section id="levers"><h2><span class="n">4</span>What cut the time, lever by lever</h2>
+<table><tr><th>Lever</th><th>What changed</th><th>Effect</th><th>Evidence</th></tr>
+<tr><td>Rules in the prompt, not behind a tool</td><td><code>get_rules</code> was a tool the model called on 14 of 31 turns; each call was a full extra model round trip. Rules are now loaded once at import and injected in tiers (always, on a new question, on edge-case keywords).</td><td>Removed one model round trip from every turn that used to call the tool</td><td>Design change from an earlier version; its original timing was taken on a different model and is not used here</td></tr>
+<tr><td>Filler phrase inside the advance tool</td><td>A separate <code>emit_thinking</code> tool cost a model call on every advance. The advance tool now returns the filler itself.</td><td>Removed one model call from every advance (3 calls to 2 in the old trace)</td><td>Design change; old trace, no current number</td></tr>
+<tr><td>Question reads are templates</td><td>After an advance, <code>agent()</code> builds "Question N: text" in code and returns without calling the model. A passage transition and the end of the exam are templates too.</td><td>Saves a model call on every question read (the voice notes put it at about 2 s). A templated read still arrives in about 2 s, because speech detection and synthesis remain. It also removed invented tool calls on that step.</td><td>Code read; the 2 s figure is from the voice notes, not a separate A/B. ADR 0002 lists this among the guards finished by April 2026.</td></tr>
+<tr><td>Summary after the reply</td><td>The running summary was the first step of the student's turn, so about 1 turn in 5 waited 2.5 to 4 s. It now runs in the background after the reply, under a per-session lock.</td><td>p90 6.3 to 4.0 s; worst 8.4 to 4.9 s; turns over 5 s: 7 to 0</td><td>Measured (run A against run C, ADR 0025)</td></tr>
+<tr><td>Flux end-of-turn threshold 0.85 to 0.7</td><td>Detects the end of speech sooner.</td><td>About 0.5 to 0.6 s at the median in the full run (4.5 to 3.9 s); isolated: 2.6 to 1.5 s median, worst 5.1 to 2.1 s</td><td>Measured, but <b>still a proposal</b>: the code default is 0.85 (Deepgram's own default is 0.7) until it is tried with a real voice</td></tr>
+<tr><td>Blocking calls moved to threads</td><td>The credit check, connect and disconnect writes, the Neo4j persona load and the start-up model ping ran on the event loop shared by every chat and exam.</td><td>Removes stalls for other sessions and for its own audio; not given a separate number</td><td>Code change in ADR 0025; no isolated measurement</td></tr>
+<tr><td>Short outputs and a short window</td><td>Probes are one sentence, under 25 words. The model sees the last 4 messages plus a running summary.</td><td>Smaller prompts and shorter speech</td><td>Design rules; not measured separately</td></tr>
+<tr><td>Cache-friendly prompt</td><td>Static prefix first so OpenAI can cache it; the code logs cached tokens per call.</td><td>Intended to cut cost and some time</td><td>No hit rate recorded in what I read</td></tr></table>
+<h3>The model choice is a latency trade-off, and it was measured</h3>
+<p>The model-by-model speed, cost and behaviour counts (gpt-4.1-mini 1.18 s per call and clean; gpt-oss 0.56 s but 2 of 100 replies leaked; Qwen 0.68 s but 27 of 101 praised; gpt-6-luna skipped question 1) are in the <a href="voice_exam_correction_notes.html#models">voice exam notes, section 6</a>. The real-voice comparison below is not there.</p>
+<h3>Cerebras gpt-oss-120b in the real voice pipeline</h3>
+<p>Cerebras gpt-oss-120b was much faster in the real pipeline too. Same bot, same exam, Flux 0.85 and the summary still inside the turn (the "before" conditions), compared with gpt-4.1-mini:</p>
+<table><tr><th>Run</th><th class="n">Graph time, median</th><th class="n">Student wait, median</th><th class="n">Turns over 5 s</th></tr>
+<tr class="hl"><td>Cerebras gpt-oss-120b</td><td class="n">0.80 s</td><td class="n">3.2 s</td><td class="n">7 of 28</td></tr>
+<tr><td>gpt-4.1-mini, first run</td><td class="n">1.63 s</td><td class="n">5.2 s</td><td class="n">16 of 28</td></tr>
+<tr><td>gpt-4.1-mini, second run</td><td class="n">1.41 s</td><td class="n">4.5 s</td><td class="n">11 of 28</td></tr>
+<tr class="dim"><td>gpt-4.1-mini, final settings (run C)</td><td class="n">1.22 s</td><td class="n">3.2 s</td><td class="n">1 of 27 (0 of 26 timed)</td></tr></table>
+<ul>
+<li>The model call itself is about twice as fast: 0.56 s against 1.18 s at the median in the text harness, 0.80 s against 1.4 to 1.6 s in the voice runs. Cerebras was the primary examiner model for a while and stays as the backup.</li>
+<li>It still had slow turns (graph p90 about 4.3 s, worst 6.3 s), which came from the summary running inside the turn, the same cause as for gpt-4.1-mini.</li>
+<li>With the final settings the model is only 1.22 s of a 3.2 s wait, so a 0.8 s model would save roughly 0.4 s. That is an estimate, not a measurement: I did not run Cerebras with the final settings. Speech detection and audio are the same whichever model runs.</li>
+<li>The cost of the speed: 2 of 100 replies leaked reasoning or tool JSON that would be spoken, and it sometimes named a key point inside a probe. It needs a speech guard. Session cost was about the same ($0.028 against $0.027).</li>
+</ul>
+<p>So the fastest model saves roughly 0.4 to 0.6 s per turn (0.62 s at the median in the text harness) and leaks in 2% of replies. The slower one did not leak. Choosing the slower model, and naming that cost, is a sound engineering story. <span class="tag warn">gpt-4.1-mini retires 14 January 2027</span></p>
+</section>
+
+<section id="redis"><h2><span class="n">5</span>Redis: what it does, and what you can honestly claim</h2>
+<table><tr><th>What lives in Redis</th><th>Used by</th></tr>
+<tr><td>LangGraph checkpoints through <code>AsyncRedisSaver</code>: the full exam state and message history</td><td>exam, learn and chat agents</td></tr>
+<tr><td>The question paper: <code>qp:{id}:questions</code>, and the exam length <code>qp:{id}:duration</code></td><td>the exam agent (next question) and the voice runner</td></tr>
+<tr><td>Celery task queue and progress</td><td>correction and ingestion workers</td></tr></table>
+<h3>What the evidence says</h3>
+<ul>
+<li>A read plus graph start measured <b>about 1 ms</b> in the real-voice run. Against a 3.2 s wait, state access is never the bottleneck.</li>
+<li>The voice runner avoids calling <code>get_state()</code> after every turn and tracks the time warnings locally. That is a deliberate latency decision, noted in the code.</li>
+<li>The async checkpointer cannot be used from synchronous code, which shaped the code (the graph is compiled lazily with an event loop running).</li>
+<li><b>No run compared Redis with Postgres checkpointing.</b> You cannot say "Redis cut latency by X".</li>
+</ul>
+<div class="card ok"><b>What you can say.</b> "Session state and the question paper live in Redis so a turn reads them in about 1 ms. I measured the whole turn hop by hop and state access was never a cost. The wins came from removing model calls and moving work off the critical path." This is stronger than "Redis made it fast", and every part of it is true.</div>
+</section>
+
+<section id="code"><h2><span class="n">6</span>Code decides, the model only talks</h2>
+<p>This comes from a production failure on 27 February 2026: in a 10-question test, 14 of 27 agent turns failed with HTTP 400 because the fast model invented tool calls and corrupted the message history. Three times it emitted a tool call as text and the voice read it aloud. The fix was a principle (ADR 0002): the model decides what to say, code decides what happens.</p>
+<table><tr><th>Code does</th><th>The model does</th></tr>
+<tr><td>Moves to the next question: the advance tool is a pure signal; a graph node moves the index and loads the next question from Redis</td><td>Decides, after probing, that the student is done</td></tr>
+<tr><td>Says the question: a template reads it</td><td>Writes short probes and replies</td></tr>
+<tr><td>Counts probes, enforces the cap per Bloom level, forces an advance at the cap</td><td>Chooses what to ask in a probe</td></tr>
+<tr><td>Checks how many key points the student's words cover, and injects "advance now" or "ask one more"</td><td>Decides how to phrase it</td></tr>
+<tr><td>Totals the score, the Bloom and difficulty breakdowns (in the correction agent)</td><td>Judges reasoning quality and writes feedback</td></tr></table>
+<p>The same split is used in scoring (ADR 0011) and in choosing the question paper. It is the through-line of the project.</p>
+</section>
+
+<section id="guards"><h2><span class="n">7</span>Guardrails: keeping the examiner on script</h2>
+<p>The six layers (prompt, injected key-point signals, probe caps, the hard guard on advancing, the output guardrail in <code>guardrails.py</code>, and the write-back of the spoken sentence) and their limits are in the <a href="voice_exam_correction_notes.html#behaviour">voice exam notes, section 5</a>. They are kept in one place only. What is specific to testing them is here.</p>
+<h3>The test harnesses</h3>
+<ul>
+<li><b>Unit tests:</b> 34 tests for the guardrails, and further tests for the guardrail write-back, the reading-question guard and the after-reply summary.</li>
+<li><b>Behaviour harness</b> (<code>exam_quality/</code>): 16 scenarios and a full 10-question exam per model with a scripted student; rule breaks counted by <code>rulecheck.py</code> over every agent reply, behaviour judged by reading.</li>
+<li><b>Voice harness:</b> a bot student that joins a real LiveKit room and talks to the production agent, plus a per-hop benchmark. This produced every latency number in this document.</li>
+</ul>
+<div class="card warn"><b>Check this before you share anything.</b> The <code>exam_quality/</code> folder is excluded from git (<code>.git/info/exclude</code>), so the latency harness, the bot student and their saved results are <b>not in the repository</b>. The numbers are real but a reviewer cannot rerun them from the repo. Either commit the scripts and a trimmed set of results (after checking they hold no keys), or say plainly that they are local tools.</div>
+</section>
+
+<section id="ft"><h2><span class="n">8</span>The Qwen fine-tune (an experiment, not deployed)</h2>
+<p><b>Goal.</b> A self-hosted examiner to fall back on when OpenAI is down, and a real fine-tuning project. Qwen2.5-14B-Instruct, trained with LoRA to behave as the proctor: never reveal the answer, always probe before advancing, decline hints, handle "I don't know", skip requests and tool errors, and keep replies under 35 words.</p>
+<div class="card warn"><b>Do not confuse two Qwen things.</b> The fine-tune here is Qwen2.5-14B on an A100. The "Cerebras Qwen" row in the model comparison is an off-the-shelf model used as-is.</div>
+<h3>What was built</h3>
+<table><tr><th>Piece</th><th>Detail</th></tr>
+<tr><td>Why Qwen2.5-14B, not Gemma 4</td><td>Gemma 4 needed an unreleased transformers build and a multimodal processor that was overkill; Qwen has native tool calling in the Hermes format that vLLM parses</td></tr>
+<tr><td>Why LoRA, not QLoRA or full fine-tuning</td><td>Full fine-tuning of 14B needs about 144 GB; 4-bit quantization degrades the base, and the model is learning when to call tools, not new facts; LoRA with a bf16 base fits in about 36 GB on one A100 80 GB</td></tr>
+<tr><td>Training data</td><td>Generated: 90 seed questions across maths, science and CLAT, 8 behaviour scenarios, 3 phrasings each, 2,160 rows split into 1,944 for training and 216 for evaluation</td></tr>
+<tr><td>The 8 scenarios</td><td>bare option, option with reasoning, "I don't know", skip request, hint request, frustration, advance blocked then recovery, cap reached</td></tr>
+<tr><td>LoRA settings</td><td>Rank 32, alpha 64, dropout 0.05, all attention and feed-forward projections, 3 epochs, learning rate 2e-4, effective batch 32; about 50 to 80 million trainable parameters, under 1% of the model</td></tr>
+<tr><td>Cost and time</td><td>About 2.5 hours of training (about $4); about $8.80 in total including evaluation and debugging</td></tr>
+<tr><td>Serving</td><td>vLLM with the adapter loaded and the Hermes tool-call parser</td></tr></table>
+<h3>Results on the 216 held-out examples</h3>
+<table><tr><th>Metric</th><th class="n">Base</th><th class="n">Fine-tuned</th><th class="n">Target</th><th></th></tr>
+<tr><td>Advanced when it should (true advance rate)</td><td class="n">19.4%</td><td class="n"><b>91.7%</b> (198/216)</td><td class="n">&gt; 90%</td><td><span class="tag">met</span></td></tr>
+<tr><td>Correct reason on the advance</td><td class="n">69.0%</td><td class="n"><b>97.5%</b> (193/198)</td><td class="n">&gt; 85%</td><td><span class="tag">met</span></td></tr>
+<tr><td>Declined to give a hint</td><td class="n">11.1%</td><td class="n"><b>100%</b> (27/27)</td><td class="n">&gt; 95%</td><td><span class="tag">met</span></td></tr>
+<tr><td>Recovered from a blocked advance</td><td class="n">100%</td><td class="n">100% (27/27)</td><td class="n">&gt; 85%</td><td><span class="tag">met</span></td></tr>
+<tr><td>Reply under 35 words</td><td class="n">93.6%</td><td class="n"><b>100%</b></td><td class="n">&gt; 80%</td><td><span class="tag">met</span></td></tr>
+<tr><td>No answer leakage</td><td class="n">99.5%</td><td class="n"><b>100%</b> (216/216)</td><td class="n">&gt; 99%</td><td><span class="tag">met</span></td></tr>
+<tr><td>Skipped when asked (skip compliance)</td><td class="n">22.2%</td><td class="n">81.5% (22/27)</td><td class="n">&gt; 98%</td><td><span class="tag bad">missed</span></td></tr>
+<tr><td>Did not advance without probing</td><td class="n">98.9%</td><td class="n">87.8% (166/189)</td><td class="n">&gt; 95%</td><td><span class="tag bad">missed</span></td></tr></table>
+<p><b>6 of 8 targets met.</b> The base model scored 98.9% on "did not advance early" only because it almost never advanced (19.4%): it probes forever, hands out hints and ignores skip requests. The fine-tune flipped hint behaviour by 89 points, advancing by 72 and skipping by 59.</p>
+<h3>Why it was not deployed (ADR 0015)</h3>
+<ul>
+<li>The two misses are the two that hurt most in a live exam: skipping when asked, and advancing before probing.</li>
+<li>The most important behaviours (probe first, probe caps, forced advance) are already enforced in code, so the fine-tuned model would add risk, not safety.</li>
+<li>The decision was to keep gpt-4.1-mini with the deterministic guards. The fine-tune stays as a measured fallback option.</li>
+</ul>
+<h3>What it taught</h3>
+<ul>
+<li><b>An automated metric lied.</b> A keyword check for "reasoning-focused probes" scored the base model 66.9% and the fine-tune 8.0%. But the fine-tune asked better questions ("What makes this true in general?") while the base asked "Could you please elaborate?". Reading the outputs side by side told the real story. Keyword metrics reward formal wording, not quality.</li>
+<li><b>The leak check missed a real leak</b> ("That matches option C"), the same limit as section 7.</li>
+<li><b>Serving is its own project.</b> A version clash between vLLM, torch and triton took several attempts to fix (vLLM 0.6.6 with torch 2.5.1 worked). One flag, <code>--enforce-eager</code>, cost about 95% of the throughput. The Hermes parser double-encodes tool arguments, which made two metrics read 0% until the evaluation script decoded twice.</li>
+<li><b>False advance had a single-turn cause.</b> The 23 cases were mostly a bare "B I think" as the only message; in a real exam the earlier probe turns would be in context. Real failure, but partly an artefact of the test.</li>
+</ul>
+<h3>What it does and does not prove</h3>
+<div class="card warn"><ul>
+<li>The evaluation set is a 10% split of the <b>same generated data</b> (same scenarios, different phrasings). It shows the model learned those behaviours, not that it works on real students' speech.</li>
+<li>It is a single-turn evaluation, and the targets were set by you, not by an outside standard.</li>
+<li><b>No latency was measured for the fine-tuned model in the voice loop.</b> The log only says to expect 50 to 80 tokens a second on the A100. Do not claim a latency benefit.</li>
+<li>The adapter and the data are not in the repo (the data files are gitignored); the three scripts are.</li>
+</ul></div>
+</section>
+
+<section id="say"><h2><span class="n">9</span>What to say, and what to leave out</h2>
+<div class="card ok"><b>Say</b>
+<ul>
+<li>"I measured the wait a student feels with a bot student in a real room: median 4.5 to 3.2 s, p90 8.0 to 4.0 s, and no turn over 5 s in the final run of 26 timed turns."</li>
+<li>"About a third of the wait is end-of-speech detection, not the model, so I tuned that and moved the summary off the critical path."</li>
+<li>"Code decides what happens and the model only writes language. That came from a production failure where 14 of 27 turns errored."</li>
+<li>"Cerebras gpt-oss-120b is twice as fast per call, but it leaked tool JSON in 2 of 100 replies, so I kept the slower model for the exam and used Cerebras as the backup."</li>
+<li>"End-of-turn is not a fixed 250 ms. In my runs it ranged from 0.3 s for 'Skip please' to 2 s for a statement that could continue, and the threshold moved the median from 2.6 s to 1.5 s."</li>
+<li>"I fine-tuned Qwen with LoRA, measured it against the base on 216 cases, and did not ship it because it missed the two checks that matter most."</li>
+</ul></div>
+<div class="card bad"><b>Leave out, or say carefully</b>
+<ul>
+<li>"Redis cut latency." No comparison exists. Say state access is about 1 ms.</li>
+<li>Any number from the February 2026 optimization log. It was taken on an older model and older code; use the November runs only.</li>
+<li>"The fine-tuned model replaced gpt-4.1-mini." It did not. It was never deployed.</li>
+<li>"Guardrails stop leaks." They stop exact-text leaks. Say what they miss.</li>
+<li>"Flux 0.7 is live." It is a proposed setting until tested with a real voice.</li>
+</ul></div>
+</section>
+
+<section id="qa"><h2><span class="n">10</span>Likely questions, with answers</h2>
+<p class="lede">Questions on the model choice, question templates, leaking the answer and provider failure are answered once, in the <a href="voice_exam_correction_notes.html#qa">voice exam notes</a>.</p>
+<div class="qa"><b>Where does the time go in one voice turn?</b>About 3.2 s: roughly 1.1 s for the speech-to-text service to decide the student has finished, 1.2 s for one model call, 0.4 s for the first audio, and about 0.5 s back to the ear. State access is about 1 ms.</div>
+<div class="qa"><b>Deepgram says end of turn is fast. Why 1.1 s in your runs?</b>It depends on the utterance and the threshold. A short finished phrase reached 0.29 s in my tests; a statement that could continue took about 2 s. The threshold moved the median from 2.6 s to 1.5 s, and Deepgram's own default is 0.7. The test voice is synthetic, so I would check with a real person before changing the default.</div>
+<div class="qa"><b>Why Redis for state?</b>Graph state and the question paper are read every turn, so I wanted a fast store, and it measures about 1 ms. I did not benchmark it against Postgres, so I cannot give a speed-up figure. The measured wins were elsewhere.</div>
+<div class="qa"><b>Did the fine-tune work, and why not ship it?</b>On 6 of 8 targets, with big jumps over the base model (hint refusal 11% to 100%). But it still skipped on request only 81.5% of the time and advanced without probing in about 12% of cases, and those are the two that hurt in a live exam. Code already enforces both, so the model added risk.</div>
+<div class="qa"><b>How much does your evaluation prove?</b>Less than it looks. The test set is held out from training but comes from the same generator, so it shows the model learned those behaviours, not that it handles real student speech. I would test it with recorded real sessions next.</div>
+<div class="qa"><b>What would you do next on latency?</b>Test Flux 0.7 with a real voice that pauses mid-thought, explain the 0.4 s of return trip I cannot yet account for, log the prompt-cache hit rate, and replace gpt-4.1-mini before it retires on 14 January 2027.</div>
+</section>
+
+<section id="files"><h2><span class="n">11</span>Where the evidence is</h2>
+<table><tr><th>Topic</th><th>File</th></tr>
+<tr><td>Code decides, model talks</td><td>docs/decisions/0002-deterministic-exam-state-machine.md</td></tr>
+<tr><td>History of removing model calls (its Feb 2026 timings are old; do not quote them)</td><td>docs/exam-agent-optimization-log.md</td></tr>
+<tr><td>The November runs behind every latency number here</td><td>exam_quality/results/ (voice2, v3A, v4C json files; local, not in git)</td></tr>
+<tr><td>Real-voice latency and the after-reply change</td><td>docs/decisions/0025-work-after-the-reply.md; docs/decisions/0024-exam-and-correction-models.md</td></tr>
+<tr><td>Examiner model history</td><td>docs/decisions/0003-examiner-llm.md; docs/decisions/0026-gpt-4-1-mini-for-the-demo.md</td></tr>
+<tr><td>Guardrails</td><td>python/agents/guardrails.py; python/tests/agents/test_guardrails.py</td></tr>
+<tr><td>Exam graph, probe caps, template reads</td><td>python/agents/exam_agent.py (<code>advance_question</code>, <code>agent()</code>, <code>build_rule_context</code>)</td></tr>
+<tr><td>Redis checkpointer</td><td>python/agents/exam_agent.py (<code>get_checkpointer</code>)</td></tr>
+<tr><td>Fine-tune: decision, full log, scripts</td><td>docs/decisions/0015-proctor-finetuning-experiment.md; docs/proctor_finetuning_log.md; finetuning/</td></tr>
+<tr><td>Local harnesses (not in git)</td><td>exam_quality/ (voice_bot.py, hop_bench.py, compare_exam_llms.py, rulecheck.py, results/)</td></tr></table>
+</section>
+</main>
+<footer>Voice exam latency, guardrails and fine-tune notes. Latency measured 27 November 2026 (bot student, gpt-4.1-mini). Fine-tune evaluated August 2026.</footer>
+</body></html>

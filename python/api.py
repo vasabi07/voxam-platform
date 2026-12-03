@@ -2530,43 +2530,18 @@ async def chat_stream(request: Request):
 
     async def event_generator():
         emitted_tool_calls = set()
-        GENERATOR_NODES = {"agent"}
         # Send thread_id back to the client so the frontend can update its URL
         # for newly-created threads.
-        yield f"data: {json.dumps({'type': 'thread', 'id': thread_pk})}\n\n"
+        yield chat_turn.sse({"type": "thread", "id": thread_pk})
 
         try:
             async for event in chat_graph.astream_events(
                 input_state, config=config, version="v2"
             ):
-                event_type = event.get("event")
-                node_name = event.get("metadata", {}).get("langgraph_node", "")
+                for frame in chat_turn.events_to_sse(event, emitted_tool_calls):
+                    yield frame
 
-                if event_type == "on_chat_model_stream":
-                    if node_name not in GENERATOR_NODES:
-                        continue
-                    chunk = event.get("data", {}).get("chunk")
-                    if chunk:
-                        content = getattr(chunk, "content", None)
-                        if content:
-                            yield f"data: {json.dumps({'type': 'token', 'content': content})}\n\n"
-
-                elif event_type == "on_chain_end":
-                    event_name = event.get("name", "")
-                    if event_name not in GENERATOR_NODES:
-                        continue
-                    output = event.get("data", {}).get("output")
-                    if isinstance(output, dict):
-                        messages = output.get("messages", [])
-                        for msg in messages:
-                            tool_calls = getattr(msg, "tool_calls", [])
-                            for tc in tool_calls:
-                                tc_id = tc.get("id", "")
-                                if tc_id and tc_id not in emitted_tool_calls:
-                                    emitted_tool_calls.add(tc_id)
-                                    yield f"data: {json.dumps({'type': 'tool_call', 'id': tc_id, 'name': tc.get('name', ''), 'args': tc.get('args', {})})}\n\n"
-
-            yield f"data: {json.dumps({'type': 'done'})}\n\n"
+            yield chat_turn.sse({"type": "done"})
 
             # Credit deduction, thread-memory update, persistence (+ embedding, first-turn title)
             # run in the background, so the stream closes now and the student can type again.
@@ -2579,7 +2554,7 @@ async def chat_stream(request: Request):
             print(f"❌ Chat stream error: {e}")
             import traceback
             traceback.print_exc()
-            yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
+            yield chat_turn.sse({"type": "error", "message": str(e)})
 
     return StreamingResponse(
         event_generator(),

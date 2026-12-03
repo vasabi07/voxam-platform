@@ -1,0 +1,348 @@
+{
+ "doc_id": "ncert_xii_physics_electrostatic_potential",
+ "pdf": "leph102.pdf",
+ "pdf_pages": 36,
+ "pdf_words": 8583,
+ "words": {
+  "vocabulary_recall": 0.972,
+  "vocabulary_precision": 0.995,
+  "token_recall": 0.959
+ },
+ "headings": {
+  "in_pdf": 15,
+  "recovered": 14,
+  "missing": [
+   "2.8 POTENTIAL ENERGY IN AN EXTERNAL FIELD"
+  ],
+  "graph_titles": 27,
+  "invented": []
+ },
+ "pages": {
+  "blocks_measured": 27,
+  "tight": 27,
+  "mean_stored_span": 2.3,
+  "mean_true_span": 2.2,
+  "pages_uncovered": [],
+  "rows": [
+   {
+    "title": "2.1 INTRODUCTION",
+    "stored": [
+     1,
+     3
+    ],
+    "true": [
+     1,
+     3
+    ]
+   },
+   {
+    "title": "2.2 ELECTROSTATIC POTENTIAL",
+    "stored": [
+     3,
+     4
+    ],
+    "true": [
+     3,
+     4
+    ]
+   },
+   {
+    "title": "2.3 POTENTIAL DUE TO A POINT CHARGE",
+    "stored": [
+     4,
+     5
+    ],
+    "true": [
+     4,
+     5
+    ]
+   },
+   {
+    "title": "2.4 POTENTIAL due to an ELECTRIC DIPOLE",
+    "stored": [
+     5,
+     7
+    ],
+    "true": [
+     5,
+     7
+    ]
+   },
+   {
+    "title": "2.5 POTENTIAL DUE TO A SYSTEM OF CHARGES",
+    "stored": [
+     7,
+     10
+    ],
+    "true": [
+     7,
+     9
+    ]
+   },
+   {
+    "title": "2.6 EQUIPOTENTIAL SURFACES",
+    "stored": [
+     10,
+     11
+    ],
+    "true": [
+     10,
+     10
+    ]
+   },
+   {
+    "title": "2.6.1 Relation between field and potential",
+    "stored": [
+     11,
+     11
+    ],
+    "true": [
+     11,
+     11
+    ]
+   },
+   {
+    "title": "2.7 POTENTIAL ENERGY OF A SYSTEM OF CHARGES",
+    "stored": [
+     11,
+     14
+    ],
+    "true": [
+     11,
+     14
+    ]
+   },
+   {
+    "title": "2.8.1 Potential energy of a single charge",
+    "stored": [
+     14,
+     15
+    ],
+    "true": [
+     14,
+     15
+    ]
+   },
+   {
+    "title": "2.8.2 Potential energy of a system of two charges in an external field",
+    "stored": [
+     15,
+     16
+    ],
+    "true": [
+     15,
+     16
+    ]
+   },
+   {
+    "title": "2.8.3 Potential energy of a dipole in an external field",
+    "stored": [
+     16,
+     17
+    ],
+    "true": [
+     16,
+     17
+    ]
+   },
+   {
+    "title": "2.9 ELECTROSTATICS OF CONDUCTORS",
+    "stored": [
+     17,
+     18
+    ],
+    "true": [
+     17,
+     18
+    ]
+   },
+   {
+    "title": "1. Inside a conductor, electrostatic field is zero",
+    "stored": [
+     18,
+     18
+    ],
+    "true": [
+     18,
+     18
+    ]
+   },
+   {
+    "title": "2. At the surface of a charged conductor, electrostatic field must be normal to the surface at every point",
+    "stored": [
+     18,
+     18
+    ],
+    "true": [
+     18,
+     18
+    ]
+   },
+   {
+    "title": "3. The interior of a conductor can have no excess charge in the static situation",
+    "stored": [
+     18,
+     18
+    ],
+    "true": [
+     18,
+     18
+    ]
+   },
+   {
+    "title": "4. Electrostatic potential is constant throughout the volume of the conductor and has the same value (as inside) on its surface",
+    "stored": [
+     18,
+     19
+    ],
+    "true": [
+     18,
+     19
+    ]
+   },
+   {
+    "title": "5. Electric field at the surface of a charged conductor",
+    "stored": [
+     19,
+     19
+    ],
+    "true": [
+     19,
+     19
+    ]
+   },
+   {
+    "title": "6. Electrostatic shielding",
+    "stored": [
+     19,
+     21
+    ],
+    "true": [
+     19,
+     21
+    ]
+   },
+   {
+    "title": "2.10 DIELECTRICS AND POLARISATION",
+    "stored": [
+     21,
+     23
+    ],
+    "true": [
+     21,
+     23
+    ]
+   },
+   {
+    "title": "2.11 CAPACITORS AND CAPACITANCE",
+    "stored": [
+     23,
+     24
+    ],
+    "true": [
+     23,
+     24
+    ]
+   },
+   {
+    "title": "2.12 THE PARALLEL PLATE CAPACITOR",
+    "stored": [
+     24,
+     25
+    ],
+    "true": [
+     24,
+     25
+    ]
+   },
+   {
+    "title": "2.13 EFFECT OF DIELECTRIC ON CAPACITANCE",
+    "stored": [
+     25,
+     27
+    ],
+    "true": [
+     25,
+     27
+    ]
+   },
+   {
+    "title": "2.14 COMBINATION OF CAPACITORS",
+    "stored": [
+     27,
+     27
+    ],
+    "true": [
+     27,
+     27
+    ]
+   },
+   {
+    "title": "2.14.1 Capacitors in series",
+    "stored": [
+     27,
+     28
+    ],
+    "true": [
+     27,
+     28
+    ]
+   },
+   {
+    "title": "2.14.2 Capacitors in parallel",
+    "stored": [
+     28,
+     29
+    ],
+    "true": [
+     28,
+     29
+    ]
+   },
+   {
+    "title": "2.15 ENERGY STORED IN A CAPACITOR",
+    "stored": [
+     29,
+     34
+    ],
+    "true": [
+     29,
+     34
+    ]
+   },
+   {
+    "title": "POINTS TO PONDER",
+    "stored": [
+     34,
+     36
+    ],
+    "true": [
+     34,
+     36
+    ]
+   }
+  ]
+ },
+ "maths": {
+  "equals_in_pdf": 263,
+  "equals_in_blocks": 265,
+  "latex_expressions": 867,
+  "flattened_exponents": 6
+ },
+ "noise": {
+  "header_or_page_number_lines": 0,
+  "examples": []
+ },
+ "figures": {
+  "images_in_pdf": 147,
+  "images_attached": 19
+ },
+ "size": {
+  "blocks": 27,
+  "chars_per_block_mean": 3137,
+  "chars_per_block_max": 10030,
+  "empty_blocks": 0,
+  "questions": 0,
+  "concepts": 156
+ }
+}

@@ -425,6 +425,9 @@ model ChatThread {
   // Id of the last ChatMessage already folded into summary + memory. An id, not a
   // position, because Redis and Postgres hold different message lists.
   summarizedThroughId String?
+  // text-embedding-3-small of the thread's title + memory (goal, topics, summary), so recall_history can
+  // pick the few threads worth searching before it searches their messages (python/services/chat_recall.py)
+  summaryEmbedding Unsupported("vector(1536)")?
 
   // Sort key for sidebar
   lastMessageAt DateTime @default(now())

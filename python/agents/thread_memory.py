@@ -63,6 +63,7 @@ class Check(BaseModel):
     verdict: Literal["correct", "wrong", "partly correct"]
     correction: str = Field(default="", description="The right answer when wrong or partly correct; empty when correct.")
     topic: str = Field(default="", description="Topic, a few words.")
+    by: str = Field(default="student", description="Who made the claim: 'student', or the person the student was repeating, e.g. 'the student's friend', 'the teacher'.")
     msg_id: str = Field(default="", description="The [id] of the student message this came from.")
 
 
@@ -93,7 +94,7 @@ NEW TURNS TO ADD (the [id] before each student message is its message id):
 
 Return only what these new turns add or change:
 - student_facts: anything the student said about themselves (name, class, exam or test dates, goals, what they find hard). Keep dates exactly as stated.
-- checks: every time the student stated something or answered a question and the assistant said it was right, wrong or partly right. Record the student's claim, the verdict and the correction. A student who asks "X, right?" and is told no is a wrong check.
+- checks: every time the student stated something or answered a question and the assistant said it was right, wrong or partly right. Record the student's claim, the verdict and the correction. A student who asks "X, right?" and is told no is a wrong check. When the student repeats what someone else said ("my friend says ...", "my teacher told me ..."), record that person in by; leave by as "student" for the student's own claims.
 - key_points: only things the student may point back to by position or name: any list the assistant gave (every item in its original order, a few words each), numbers, named definitions. At most 300 characters each. Do NOT copy ordinary answers: topics already record what was explained.
 - pending: anything left open at the end; resolved: existing pending items these turns closed.
 - narrative: rewrite the summary to cover the whole conversation so far in 3-6 sentences, keeping the existing summary's facts.
@@ -155,8 +156,10 @@ def merge_memory(memory: Optional[dict], delta: MemoryDelta, *, source_ids: list
             continue
         if any(_norm(x["claim"]) == _norm(c.claim) and x["verdict"] == c.verdict for x in mem["checks"]):
             continue
+        who = c.by.strip()
         mem["checks"].append({"claim": c.claim.strip(), "verdict": c.verdict,
-                              "correction": c.correction.strip(), "topic": c.topic.strip(), **stamp_for(c)})
+                              "correction": c.correction.strip(), "topic": c.topic.strip(),
+                              **({"by": who} if who and _norm(who) != "student" else {}), **stamp_for(c)})
 
     closed = {_norm(r) for r in delta.resolved}
     mem["pending"] = [p for p in mem["pending"] if _norm(p["text"]) not in closed]
@@ -189,7 +192,8 @@ def render_memory(mem: Optional[dict]) -> str:
         lines.append("Student's statements and answers that were checked:")
         for c in mem["checks"]:
             corr = f" -> {c['correction']}" if c.get("correction") else ""
-            lines.append(f"- {c['verdict'].upper()}: \"{c['claim']}\"{corr} ({c.get('date') or ''})")
+            who = f" (said by {c['by']}, not the student)" if c.get("by") else ""
+            lines.append(f"- {c['verdict'].upper()}{who}: \"{c['claim']}\"{corr} ({c.get('date') or ''})")
     if mem.get("key_points"):
         lines.append("Content given earlier that the student may refer back to:")
         for k in mem["key_points"]:

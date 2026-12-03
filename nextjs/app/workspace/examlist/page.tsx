@@ -74,7 +74,7 @@ export default function ExamListPage() {
     bloomLevels: ["remember", "understand", "apply", "analyze", "evaluate"] as string[],
     typeOfQp: "regular",
     mode: "exam" as "exam" | "learn",
-    language: "en" as "en",  // Voice is English only
+    language: "en" as const,  // Voice is English only
   })
 
   // Fetch data on mount

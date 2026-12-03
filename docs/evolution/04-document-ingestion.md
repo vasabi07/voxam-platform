@@ -155,6 +155,33 @@ retrieval A/B, see `03-chat-rag.md`).
 
 ---
 
+### Phase 6: Vision on every page, measured (Nov to Dec 2026)
+- The default OCR for the portfolio runs is Qwen3-VL-30B reading each page
+  (ADR 0019); Mistral OCR stays in the code. The legacy PyMuPDF path is only
+  the fallback.
+- Measured on NCERT Class XII Physics chapter 3 against the PDF's own text
+  layer (`evals/ingestion/`): headings recovered 5 of 12 on the legacy path,
+  11 to 12 of 12 with page vision; flattened exponents 17 to 7; LaTeX
+  expressions 0 to about 690; header and page-number noise 148 lines to 0;
+  figures attached 0 to 12-13 of 55. Two runs of the same chapter differed
+  (15 and 14 blocks), so results are quoted as ranges.
+- A silent failure found on the way: a non-200 response from OpenAI left the
+  whole chapter without context prefixes and logged nothing (now logged).
+- Why not a rule-based hybrid (text layer for prose pages, vision for the
+  rest): the workspace takes any upload, and per-page rules multiply (ADR
+  0032). Not built and not measured; planned as a side comparison.
+
+---
+
+### Phase 7: Option labels after the shuffle (Dec 3, 2026)
+The MCQ shuffle (Feb) moved options that still carried the model's printed "A." / "B." labels, and set the key
+by the new position. The screen relabels by position, so students never saw it, but the examiner and the grader
+read the stale labels: 1,070 of the 1,121 stored MCQs with printed letters had them out of order (found by the
+voice exam eval). Ingestion now strips the label before shuffling (`lib/mcq_options.clean_options`); stored
+questions are relabelled by position where models read them, so no migration was needed. Separately, one
+calculated answer key was simply wrong (a Wheatstone bridge, 75 ohm for 300): question generation has no check
+that a calculated key matches its own key points.
+
 ## 2. v0 vs now
 | | v0 (Nov 2025) | Now |
 |---|---|---|
@@ -188,7 +215,7 @@ retrieval A/B, see `03-chat-rag.md`).
 `expected_time` units and difficulty labels (A11 #1-#2); no images from
 DOCX/PPTX; credits charged in full on partial success; hardcoded model
 chains; a 4,100-line module (A11 #4); no golden-file test of the Mistral
-path on a known PDF (A11 #6).
+path on a known PDF (A11 #6). No check that a calculated MCQ key agrees with its key points (Dec 2026).
 
 ## 5. Interview talking points
 - "I ran an OCR bake-off across five methods and four subjects, then

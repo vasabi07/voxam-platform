@@ -46,3 +46,9 @@ Status values: `Proposed` (waiting on a decision), `Accepted`,
 | [0026](0026-gpt-4-1-mini-for-the-demo.md) | gpt-4.1-mini stays the model for the demo, helper calls included | Accepted (sprint) | 2026-11-27 |
 | [0027](0027-offline-chat-eval-gold-labels-no-judge.md) | Offline chat eval: gold page labels and hand grading, no LLM judge | Accepted | 2026-11-30 |
 | [0028](0028-chat-structure-query-model.md) | Chat structure queries: gpt-4.1-mini on OpenAI instead of the retired Groq llama | Accepted (sprint) | 2026-12-01 |
+| [0029](0029-chat-history-window.md) | Chat prompt: changing part after the history (adopted, 24% lower cost per turn); token-budget window not adopted yet | Accepted (prompt order); Proposed (budget) | 2026-12-02 |
+| [0030](0030-recall-routes-through-thread-summaries.md) | Recall picks chats by summary first, then searches their messages; one recall tool (36 ms against 6.5 s at 20,000 messages) | Accepted; recall-first step Proposed | 2026-12-02 |
+| [0031](0031-thread-memory-records-who-said-it.md) | Thread memory records who made a claim; single-thread memory measured (15 different probes; 14 right counting the first miss) | Accepted | 2026-12-02 |
+| [0032](0032-ingestion-read-every-page-with-vision.md) | Ingestion: read every page with vision (not a rule-based hybrid); hybrid kept as an untested experiment | Accepted (sprint); hybrid experiment | 2026-12-02 |
+| [0033](0033-examiner-probes-model-checks-coverage.md) | Examiner probes: the model writes a hidden coverage check first; code makes the action match it, asks for one rephrase when a probe gives the answer away or invents passage content (replay: 37% → 56-75% targeted) | Proposed | 2026-12-03 |
+| [0034](0034-examiner-context-rebuild-luna.md) | Examiner context: current question only, CLAT passage every turn, no running summary; gpt-6-luna; background planner built but off (good probes 44% → 81%, replay and live on the NYC server) | Proposed | 2026-12-03 |

@@ -47,6 +47,37 @@ describe('useChatStream', () => {
     ])
   })
 
+  it('shows what the agent is doing until the first word arrives', async () => {
+    const encoder = new TextEncoder()
+    let controller!: ReadableStreamDefaultController<Uint8Array>
+    const body = new ReadableStream<Uint8Array>({ start(c) { controller = c } })
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, body, json: async () => ({}) }) as unknown as typeof fetch
+    const send = (e: object) =>
+      act(async () => { controller.enqueue(encoder.encode(`data: ${JSON.stringify(e)}\n\n`)) })
+
+    const { result } = renderHook(() => useChatStream('t1'))
+    let finished!: Promise<void>
+    await act(async () => { finished = result.current.sendMessage('what did I get wrong last week?') })
+    expect(result.current.activity).toBeNull()
+
+    // the search the graph runs before the first model call
+    await send({ type: 'status', name: 'search_documents' })
+    await waitFor(() => expect(result.current.activity).toEqual({ name: 'search_documents' }))
+
+    // the model chooses a slow tool
+    await send({ type: 'tool_call', id: 'c1', name: 'recall_history', args: { scope: 'all_chats' } })
+    await waitFor(() => expect(result.current.activity).toEqual({ name: 'recall_history', args: { scope: 'all_chats' } }))
+
+    // the tool finished, the answer is next, then the first word clears it
+    await send({ type: 'status', name: 'compose' })
+    await waitFor(() => expect(result.current.activity).toEqual({ name: 'compose' }))
+    await send({ type: 'token', content: 'You' })
+    await waitFor(() => expect(result.current.activity).toBeNull())
+
+    await act(async () => { controller.close(); await finished })
+    expect(result.current.messages[1].content).toBe('You')
+  })
+
   it('does not replace the messages it is streaming when the new thread id comes back through props', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       sseResponse([

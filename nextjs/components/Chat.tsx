@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, FormEvent, useCallback } from 'react'
 import { useChatStream, Message, ToolCall, Quote } from '@/hooks/useChatStream'
+import { describeActivity } from '@/lib/chatActivity'
 import { QPForm } from '@/components/copilot/QPForm'
 import { IngestionUpload } from '@/components/copilot/IngestionUpload'
 import { LearnPackForm } from '@/components/copilot/LearnPackForm'
@@ -333,7 +334,7 @@ export function Chat({
   variant = 'general',
   pageSuggestions,
 }: ChatProps) {
-  const { messages, isStreaming, error, sendMessage, loadHistory } = useChatStream(threadId, docId)
+  const { messages, isStreaming, activity, error, sendMessage, loadHistory } = useChatStream(threadId, docId)
   const { credits, planState, refetch: refetchCredits } = useCredits()
   const [input, setInput] = useState('')
   const [quotaModalOpen, setQuotaModalOpen] = useState(false)
@@ -556,7 +557,7 @@ export function Chat({
               <span>voxam</span>
               <span style={{ color: 'var(--ws-ink-faint)' }}>·</span>
               <span className="ws-pulse-dot" />
-              <span style={{ color: 'var(--ws-ink-faint)', textTransform: 'none' }}>thinking</span>
+              <span style={{ color: 'var(--ws-ink-faint)', textTransform: 'none' }}>{describeActivity(activity)}</span>
             </div>
           )}
 

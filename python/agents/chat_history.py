@@ -203,15 +203,61 @@ def heal_tool_calls(messages: list[BaseMessage]) -> list[BaseMessage]:
     return out
 
 
-def build_llm_history(messages: list[BaseMessage], max_turns: int) -> list[BaseMessage]:
-    """The messages to send to the model: up to `max_turns` earlier turns as conversation only,
-    then the current turn in full (with unanswered tool calls healed)."""
+def estimate_tokens(text: str) -> int:
+    """Tokens in `text`, estimated as characters / 4.
+
+    No tokenizer on purpose: loading one can download its vocabulary on first use, which would
+    block the event loop that the voice agents share. On the chat answers in the eval the real
+    ratio is 4.6 characters per token (3.2 for maths-heavy text), so this is close enough for
+    a budget that is a soft limit."""
+    return max(1, len(text) // 4)
+
+
+def turn_tokens(turn: list[BaseMessage]) -> int:
+    """Estimated tokens of an earlier turn as the model sees it (conversation only)."""
+    return sum(estimate_tokens(m.content if isinstance(m.content, str) else str(m.content)) + 4
+               for m in collapse_turn(turn))
+
+
+def select_earlier_turns(earlier: list[list[BaseMessage]], max_turns: int, *, token_budget: int = 0,
+                         min_turns: int = 2, anchor_turns: int = 0) -> list[list[BaseMessage]]:
+    """Which earlier turns the model sees.
+
+    token_budget 0: the last `max_turns` turns (the original rule).
+    token_budget > 0: the newest turns that fit the budget, never fewer than `min_turns` and never
+        more than `max_turns`. A few long answers shrink the window, many short ones widen it.
+    anchor_turns > 0: the first turn shown only moves in steps of `anchor_turns`, so the start of
+        the history stays the same for several turns in a row. A model API that caches the
+        prompt prefix can then reuse it; a window that slides by one turn changes it every time.
+    """
+    n = len(earlier)
+    if max_turns <= 0 or n == 0:
+        return []
+    if token_budget <= 0:
+        return earlier[-max_turns:]
+    start = max(0, n - max_turns)
+    total = 0
+    for i in range(n - 1, start - 1, -1):          # newest first
+        total += turn_tokens(earlier[i])
+        if total > token_budget and n - i > min_turns:
+            start = i + 1
+            break
+    if anchor_turns > 1:
+        start = -(-start // anchor_turns) * anchor_turns      # round up to a multiple
+    start = min(start, max(0, n - min_turns))                 # rounding must not drop below the minimum
+    return earlier[start:]
+
+
+def build_llm_history_parts(messages: list[BaseMessage], max_turns: int, *, token_budget: int = 0,
+                            min_turns: int = 2, anchor_turns: int = 0) -> tuple[list[BaseMessage], list[BaseMessage]]:
+    """(earlier turns as conversation only, the current turn in full with unanswered tool calls healed)."""
     turns = split_turns(messages)
     if not turns:
-        return []
+        return [], []
     *earlier, current = turns
     view: list[BaseMessage] = []
-    for t in earlier[-max_turns:] if max_turns > 0 else []:
+    for t in select_earlier_turns(earlier, max_turns, token_budget=token_budget,
+                                  min_turns=min_turns, anchor_turns=anchor_turns):
         view.extend(collapse_turn(t))
 
     cur: list[BaseMessage] = []
@@ -220,8 +266,16 @@ def build_llm_history(messages: list[BaseMessage], max_turns: int) -> list[BaseM
             cur.append(HumanMessage(content=render_human(m), id=m.id))
         else:
             cur.append(m)
-    view.extend(heal_tool_calls(cur))
-    return view
+    return view, heal_tool_calls(cur)
+
+
+def build_llm_history(messages: list[BaseMessage], max_turns: int, *, token_budget: int = 0,
+                      min_turns: int = 2, anchor_turns: int = 0) -> list[BaseMessage]:
+    """The messages to send to the model: the chosen earlier turns as conversation only,
+    then the current turn in full (with unanswered tool calls healed)."""
+    earlier, current = build_llm_history_parts(messages, max_turns, token_budget=token_budget,
+                                               min_turns=min_turns, anchor_turns=anchor_turns)
+    return earlier + current
 
 
 def conversation_text(turns: list[list[BaseMessage]], answer_chars: int = 2500) -> str:

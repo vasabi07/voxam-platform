@@ -40,6 +40,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from typing import Optional, List, Literal
+from langchain_core.callbacks.manager import adispatch_custom_event
 from langchain_core.runnables import RunnableConfig
 from pydantic import BaseModel, Field
 from langgraph.graph import StateGraph, END, START, MessagesState
@@ -65,7 +66,7 @@ from agents.chat_tools import (
     get_questions,
     get_rules,
 )
-from agents.chat_history import build_llm_history, split_turns
+from agents.chat_history import build_llm_history, build_llm_history_parts, split_turns
 from agents import thread_memory as tm
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -135,6 +136,14 @@ LLM_BASE_URL = CHAT_BASE_URL
 # the last 16 raw messages, about three search turns. Older turns reach it through the thread
 # memory (always in the prompt) and the recall_history tool (on demand).
 CONTEXT_TURNS_TO_LLM = 8
+# Optional rules for which earlier turns the model sees (agents/chat_history.select_earlier_turns).
+# All off by default, which is the rule above. See docs/decisions/0029-chat-history-window.md.
+HISTORY_TOKEN_BUDGET = int(os.getenv("CHAT_HISTORY_TOKEN_BUDGET", "0"))   # >0: newest turns that fit, max HISTORY_MAX_TURNS
+HISTORY_MAX_TURNS = int(os.getenv("CHAT_HISTORY_MAX_TURNS", "12"))        # cap when a token budget is set
+HISTORY_ANCHOR_TURNS = int(os.getenv("CHAT_HISTORY_ANCHOR_TURNS", "0"))   # >1: window start moves in steps of this many turns
+# On by default for OpenAI models (measured: 25% -> 54% of input tokens served from the cache, about 24% lower cost
+# per turn; ADR 0029). Off for other providers, which may not accept a system message after the history.
+DYNAMIC_AFTER_HISTORY = os.getenv("CHAT_DYNAMIC_AFTER_HISTORY", "1" if _provider.startswith("openai") else "0") == "1"
 MAX_TURNS_IN_REDIS = 30                # older turns already folded into memory are removed from the checkpoint
 
 
@@ -262,7 +271,9 @@ def search_first_query(state: "ChatState", config: RunnableConfig = None) -> Opt
         return None
     _, doc_id = get_user_context_from_config(config)
     messages = state.get("messages", [])
-    if not doc_id or not messages or not isinstance(messages[-1], HumanMessage):
+    # With no document attached (general chat) the model decides whether to search, unless CHAT_SEARCH_FIRST_GENERAL=1
+    # (read on every call so a test can switch it). Off by default until its latency and answers are measured.
+    if (not doc_id and os.getenv("CHAT_SEARCH_FIRST_GENERAL", "0") != "1") or not messages or not isinstance(messages[-1], HumanMessage):
         return None
     last = messages[-1]
     text = last.content if isinstance(last.content, str) else ""
@@ -275,11 +286,22 @@ def search_first_query(state: "ChatState", config: RunnableConfig = None) -> Opt
     return text.strip()
 
 
+def search_first_tool(query: str):
+    """The tool the search-first step runs: comparisons use the concept search, the rest the hybrid search."""
+    return search_documents_concept if _COMPARISON.search(query) else search_documents
+
+
 async def search_first_node(state: "ChatState", config: RunnableConfig = None) -> dict:
     query = search_first_query(state, config)
     if not query:
         return {}
-    tool_fn = search_documents_concept if _COMPARISON.search(query) else search_documents
+    tool_fn = search_first_tool(query)
+    # Tell the stream what is happening: this search is code, so no tool_call event announces it.
+    # The status is cosmetic, so a failure to send it must never stop the answer.
+    try:
+        await adispatch_custom_event("status", {"name": tool_fn.name}, config=config)
+    except Exception:
+        pass
     t0 = time.time()
     try:
         result = await tool_fn.ainvoke({"query": query}, config=config)
@@ -479,7 +501,7 @@ def _chat_thread_pk(config) -> Optional[str]:
 async def recall_history(
     question: str,
     config: RunnableConfig,
-    scope: Literal["this_chat", "all_chats"] = "this_chat",
+    scope: Literal["auto", "this_chat", "all_chats"] = "auto",
     after: Optional[str] = None,
     before: Optional[str] = None,
 ) -> str:
@@ -491,7 +513,9 @@ async def recall_history(
 
     Args:
         question: what to find, self-contained (no pronouns), e.g. "what the student got wrong about the medulla".
-        scope: "this_chat" for this conversation; "all_chats" for other chats or other days.
+        scope: leave as "auto": it searches this chat plus the chats most related to the question,
+            so one call covers "earlier in this chat", "last week" and "in my other chat".
+            Use "this_chat" only to restrict it to the current conversation.
         after: optional start date YYYY-MM-DD (inclusive), computed from TODAY in the prompt.
         before: optional end date YYYY-MM-DD (exclusive).
     """
@@ -506,9 +530,9 @@ async def recall_history(
     except Exception as e:
         print(f"❌ recall_history failed: {type(e).__name__}: {e}")
         return "Recall failed; the saved history could not be searched right now."
-    print(f"🧠 recall_history scope={scope} hits={len(res['hits'])} found={res['found']}")
+    print(f"🧠 recall_history scope={res['scope']} threads={len(res.get('threads') or [])} hits={len(res['hits'])} found={res['found']}")
     if not res["found"]:
-        where = "this chat" if scope == "this_chat" else "any of the student's saved chats"
+        where = "this chat" if scope == "this_chat" else "this chat or the student's other saved chats"
         return f"Nothing in {where} answers that."
     return f"From the student's saved chats: {res['answer']}"
 
@@ -652,11 +676,13 @@ CORE RULES:
    presenting general knowledge as if it came from the document.
 7. MEMORY: THREAD MEMORY (when present) holds what was established earlier in this chat:
    facts the student told you, their answers you checked, lists you gave. For a question about
-   earlier in this conversation, look there and in the recent messages first; if the answer is
-   there, answer directly with no tool call. Only if it is in neither, call recall_history
-   before saying you don't know; never claim you "can't see" earlier messages without trying
-   it. Questions about other chats or other days ("yesterday", "4 days ago", "in my other
-   chat") always need recall_history with scope "all_chats"; compute after/before from TODAY.
+   something the student said, asked or was told earlier, look in the recent messages and in
+   THREAD MEMORY first, and answer directly if it is there. If it is in neither, you MUST call
+   recall_history before answering: the student's saved chats are searchable, and scope "auto"
+   (the default) covers this chat and the most related other chats in one call. Never tell the
+   student they "haven't mentioned" something, or that you "can't see" earlier messages,
+   without calling recall_history first. For other days ("yesterday", "4 days ago", "last
+   week") compute after/before from TODAY.
 8. Earlier assistant messages end with a line "[turn note: ...]" recording the tools used and
    pages cited in that turn. It is a note for you; never write such a line yourself.
 9. QUOTES: a student message may start with "[The student highlighted this part of ...]".
@@ -694,6 +720,14 @@ def _with_inline_rules(prompt: str) -> str:
 
 if RULES_INLINE:
     AGENT_PROMPT = _with_inline_rules(AGENT_PROMPT)
+
+# The prompt is a long static part followed by the parts that change per user or per turn. They are
+# split so DYNAMIC_AFTER_HISTORY can send the static part, then the history, then the changing part:
+# the history can then sit inside the cached prefix. The static part has no placeholders, so
+# AGENT_PROMPT_STATIC.format() only unescapes braces.
+_DYNAMIC_AT = AGENT_PROMPT.index("TODAY: {today}")
+AGENT_PROMPT_STATIC = AGENT_PROMPT[:_DYNAMIC_AT]
+AGENT_PROMPT_DYNAMIC = AGENT_PROMPT[_DYNAMIC_AT:]
 
 
 # Per-user TTL cache. The docs list rarely changes within a chat session and
@@ -801,6 +835,33 @@ def build_working_context(messages: list) -> str:
     return current_msg
 
 
+# Answer length is most of the time a student waits (about 75 tokens a second once the answer starts), so an answer of 350
+# tokens streams for about 5 s. Off by default (CHAT_CONCISE=1 turns it on) until its effect on answers is measured.
+CONCISE_NOTE = (
+    "\n\nANSWER LENGTH (this turn): give the direct answer in the first sentence. Definitions and one-fact questions: at most "
+    "80 words. Explanations and comparisons: at most 180 words. No closing summary and no offer to say more; the student "
+    "will ask if they want more. Keep the sources marker and any equations."
+)
+
+
+def assemble_llm_messages(messages: list, prompt_values: dict) -> list:
+    """What the agent model is sent: the system prompt, the earlier turns as conversation only
+    (user message + final answer + a one-line tool note), and the current turn in full; unanswered
+    form calls get a synthetic reply (agents/chat_history.py). The window rule and the prompt
+    order follow the HISTORY_* and DYNAMIC_AFTER_HISTORY settings above."""
+    if HISTORY_TOKEN_BUDGET > 0:
+        window = dict(max_turns=HISTORY_MAX_TURNS, token_budget=HISTORY_TOKEN_BUDGET,
+                      anchor_turns=HISTORY_ANCHOR_TURNS)
+    else:
+        window = dict(max_turns=CONTEXT_TURNS_TO_LLM, anchor_turns=HISTORY_ANCHOR_TURNS)
+    note = CONCISE_NOTE if os.getenv("CHAT_CONCISE", "0") == "1" else ""   # read per call so a test can switch it
+    if DYNAMIC_AFTER_HISTORY:
+        earlier_view, current_view = build_llm_history_parts(messages, **window)
+        return ([SystemMessage(content=AGENT_PROMPT_STATIC.format().rstrip())] + earlier_view
+                + [SystemMessage(content=AGENT_PROMPT_DYNAMIC.format(**prompt_values) + note)] + current_view)
+    return [SystemMessage(content=AGENT_PROMPT.format(**prompt_values) + note)] + build_llm_history(messages, **window)
+
+
 async def agent_node(state: ChatState, config: RunnableConfig = None) -> dict:
     """
     Unified agent node that can use any tool based on query needs.
@@ -842,18 +903,15 @@ THREAD MEMORY (established earlier in this chat; background, do NOT repeat unpro
         summary_section = ""
 
     now = datetime.now(timezone.utc)
-    system_content = AGENT_PROMPT.format(
+    prompt_values = dict(
         today=f"{now.date().isoformat()} ({now.strftime('%A')})",
         user_documents_section=user_documents_section,
         active_document_section=active_document_section,
         summary_section=summary_section,
-        working_context=working_context
+        working_context=working_context,
     )
 
-    # Earlier turns as conversation only (user message + final answer + a one-line tool note),
-    # the current turn in full; unanswered form calls get a synthetic reply (agents/chat_history.py).
-    llm_messages = [SystemMessage(content=system_content)]
-    llm_messages.extend(build_llm_history(messages, CONTEXT_TURNS_TO_LLM))
+    llm_messages = assemble_llm_messages(messages, prompt_values)
 
     # Stream response using unified agent_llm (has all tools)
     full_response = None

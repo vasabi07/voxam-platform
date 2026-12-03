@@ -1,0 +1,420 @@
+{
+ "doc_id": "ncert_xii_chemistry_electrochemistry",
+ "pdf": "lech102.pdf",
+ "pdf_pages": 30,
+ "pdf_words": 7065,
+ "words": {
+  "vocabulary_recall": 0.967,
+  "vocabulary_precision": 0.995,
+  "token_recall": 0.908
+ },
+ "headings": {
+  "in_pdf": 0,
+  "recovered": 0,
+  "missing": [],
+  "graph_titles": 33,
+  "invented": [
+   "2.4 Conductance of Electrolytic Solutions",
+   "Chemistry 46",
+   "2.5 Electrolytic Cells and Electrolysis",
+   "Chemistry 54",
+   "Chemistry 56"
+  ]
+ },
+ "pages": {
+  "blocks_measured": 28,
+  "tight": 28,
+  "mean_stored_span": 1.6,
+  "mean_true_span": 1.6,
+  "pages_uncovered": [],
+  "rows": [
+   {
+    "title": "Electrochemistry",
+    "stored": [
+     1,
+     1
+    ],
+    "true": null
+   },
+   {
+    "title": "Objectives",
+    "stored": [
+     1,
+     1
+    ],
+    "true": [
+     1,
+     1
+    ]
+   },
+   {
+    "title": "2.1 Electrochemical Cells",
+    "stored": [
+     2,
+     2
+    ],
+    "true": [
+     2,
+     2
+    ]
+   },
+   {
+    "title": "2.2 Galvanic Cells",
+    "stored": [
+     3,
+     4
+    ],
+    "true": [
+     3,
+     4
+    ]
+   },
+   {
+    "title": "2.2.1 Measurement of Electrode Potential",
+    "stored": [
+     4,
+     6
+    ],
+    "true": [
+     4,
+     6
+    ]
+   },
+   {
+    "title": "2.3 Nernst Equation",
+    "stored": [
+     6,
+     9
+    ],
+    "true": [
+     6,
+     8
+    ]
+   },
+   {
+    "title": "2.3.1 Equilibrium Constant from Nernst Equation",
+    "stored": [
+     9,
+     9
+    ],
+    "true": [
+     9,
+     9
+    ]
+   },
+   {
+    "title": "2.3.2 Electrochemical Cell and Gibbs Energy of the Reaction",
+    "stored": [
+     10,
+     10
+    ],
+    "true": [
+     10,
+     10
+    ]
+   },
+   {
+    "title": "Intext Questions",
+    "stored": [
+     11,
+     11
+    ],
+    "true": [
+     11,
+     11
+    ]
+   },
+   {
+    "title": "2.4 Conductance of Electrolytic Solutions",
+    "stored": [
+     11,
+     13
+    ],
+    "true": [
+     11,
+     13
+    ]
+   },
+   {
+    "title": "2.4.1 Measurement of the Conductivity of Ionic Solutions",
+    "stored": [
+     13,
+     15
+    ],
+    "true": [
+     13,
+     15
+    ]
+   },
+   {
+    "title": "Chemistry 46",
+    "stored": [
+     16,
+     16
+    ],
+    "true": [
+     16,
+     16
+    ]
+   },
+   {
+    "title": "2.4.2 Variation of Conductivity and Molar Conductivity with Concentration",
+    "stored": [
+     16,
+     17
+    ],
+    "true": [
+     16,
+     17
+    ]
+   },
+   {
+    "title": "Strong Electrolytes",
+    "stored": [
+     17,
+     20
+    ],
+    "true": [
+     17,
+     20
+    ]
+   },
+   {
+    "title": "2.5 Electrolytic Cells and Electrolysis",
+    "stored": [
+     21,
+     21
+    ],
+    "true": [
+     21,
+     21
+    ]
+   },
+   {
+    "title": "Quantitative Aspects of Electrolysis",
+    "stored": [
+     21,
+     21
+    ],
+    "true": [
+     21,
+     21
+    ]
+   },
+   {
+    "title": "Faraday's Laws of Electrolysis",
+    "stored": [
+     21,
+     22
+    ],
+    "true": [
+     21,
+     22
+    ]
+   },
+   {
+    "title": "2.5.1 Products of Electrolysis",
+    "stored": [
+     22,
+     23
+    ],
+    "true": [
+     22,
+     23
+    ]
+   },
+   {
+    "title": "Chemistry 54",
+    "stored": [
+     24,
+     24
+    ],
+    "true": [
+     24,
+     24
+    ]
+   },
+   {
+    "title": "2.6 Batteries",
+    "stored": [
+     24,
+     24
+    ],
+    "true": [
+     24,
+     24
+    ]
+   },
+   {
+    "title": "2.6.1 Primary Batteries",
+    "stored": [
+     24,
+     25
+    ],
+    "true": [
+     24,
+     25
+    ]
+   },
+   {
+    "title": "2.6.2 Secondary Batteries",
+    "stored": [
+     25,
+     25
+    ],
+    "true": [
+     25,
+     25
+    ]
+   },
+   {
+    "title": "Chemistry 56",
+    "stored": [
+     26,
+     26
+    ],
+    "true": [
+     26,
+     26
+    ]
+   },
+   {
+    "title": "2.7 Fuel Cells",
+    "stored": [
+     26,
+     26
+    ],
+    "true": [
+     26,
+     26
+    ]
+   },
+   {
+    "title": "2.8 Corrosion",
+    "stored": [
+     27,
+     27
+    ],
+    "true": [
+     27,
+     27
+    ]
+   },
+   {
+    "title": "Intext Questions",
+    "stored": [
+     28,
+     28
+    ],
+    "true": [
+     28,
+     28
+    ]
+   },
+   {
+    "title": "The Hydrogen Economy",
+    "stored": [
+     28,
+     29
+    ],
+    "true": [
+     28,
+     29
+    ]
+   },
+   {
+    "title": "2.10 The conductivity of sodium chloride at 298 K has been determined at different concentrations and the results are given below:",
+    "stored": [
+     30,
+     30
+    ],
+    "true": [
+     30,
+     30
+    ]
+   },
+   {
+    "title": "2.12 How much charge is required for the following reductions:",
+    "stored": [
+     30,
+     30
+    ],
+    "true": null
+   },
+   {
+    "title": "2.13 How much electricity in terms of Faraday is required to produce",
+    "stored": [
+     30,
+     30
+    ],
+    "true": null
+   },
+   {
+    "title": "2.14 How much electricity is required in coulomb for the oxidation of",
+    "stored": [
+     30,
+     30
+    ],
+    "true": null
+   },
+   {
+    "title": "2.17 Using the standard electrode potentials given in Table 3.1, predict if the reaction between the following is feasible:",
+    "stored": [
+     30,
+     30
+    ],
+    "true": null
+   },
+   {
+    "title": "2.18 Predict the products of electrolysis in each of the following:",
+    "stored": [
+     30,
+     30
+    ],
+    "true": [
+     30,
+     30
+    ]
+   },
+   {
+    "title": "Answers to Some Intext Questions",
+    "stored": [
+     30,
+     30
+    ],
+    "true": null
+   }
+  ]
+ },
+ "maths": {
+  "equals_in_pdf": 197,
+  "equals_in_blocks": 200,
+  "latex_expressions": 538,
+  "flattened_exponents": 2
+ },
+ "noise": {
+  "header_or_page_number_lines": 2,
+  "examples": [
+   [
+    "Chemistry 32",
+    1
+   ],
+   [
+    "Chemistry 60",
+    1
+   ]
+  ]
+ },
+ "figures": {
+  "images_in_pdf": 426,
+  "images_attached": 20
+ },
+ "size": {
+  "blocks": 34,
+  "chars_per_block_mean": 2222,
+  "chars_per_block_max": 7390,
+  "empty_blocks": 0,
+  "questions": 0,
+  "concepts": 184
+ }
+}

@@ -1,0 +1,324 @@
+{
+ "doc_id": "ncert_xii_physics_electric_charges_fields",
+ "pdf": "leph101.pdf",
+ "pdf_pages": 44,
+ "pdf_words": 11649,
+ "words": {
+  "vocabulary_recall": 0.984,
+  "vocabulary_precision": 0.993,
+  "token_recall": 0.971
+ },
+ "headings": {
+  "in_pdf": 14,
+  "recovered": 14,
+  "missing": [],
+  "graph_titles": 25,
+  "invented": []
+ },
+ "pages": {
+  "blocks_measured": 25,
+  "tight": 25,
+  "mean_stored_span": 2.7,
+  "mean_true_span": 2.7,
+  "pages_uncovered": [],
+  "rows": [
+   {
+    "title": "1.1 INTRODUCTION",
+    "stored": [
+     1,
+     1
+    ],
+    "true": [
+     1,
+     1
+    ]
+   },
+   {
+    "title": "1.2 ELECTRIC CHARGE",
+    "stored": [
+     1,
+     3
+    ],
+    "true": [
+     1,
+     3
+    ]
+   },
+   {
+    "title": "1.3 CONDUCTORS AND INSULATORS",
+    "stored": [
+     3,
+     4
+    ],
+    "true": [
+     3,
+     4
+    ]
+   },
+   {
+    "title": "1.4 BASIC PROPERTIES OF ELECTRIC CHARGE",
+    "stored": [
+     4,
+     4
+    ],
+    "true": [
+     4,
+     4
+    ]
+   },
+   {
+    "title": "1.4.1 Additivity of charges",
+    "stored": [
+     4,
+     4
+    ],
+    "true": [
+     4,
+     4
+    ]
+   },
+   {
+    "title": "1.4.2 Charge is conserved",
+    "stored": [
+     4,
+     5
+    ],
+    "true": [
+     4,
+     5
+    ]
+   },
+   {
+    "title": "1.4.3 Quantisation of charge",
+    "stored": [
+     5,
+     6
+    ],
+    "true": [
+     5,
+     6
+    ]
+   },
+   {
+    "title": "1.5 COULOMB'S LAW",
+    "stored": [
+     6,
+     11
+    ],
+    "true": [
+     6,
+     11
+    ]
+   },
+   {
+    "title": "1.6 FORCES BETWEEN MULTIPLE CHARGES",
+    "stored": [
+     11,
+     14
+    ],
+    "true": [
+     11,
+     14
+    ]
+   },
+   {
+    "title": "1.7 ELECTRIC FIELD",
+    "stored": [
+     14,
+     15
+    ],
+    "true": [
+     14,
+     15
+    ]
+   },
+   {
+    "title": "1.7.1 Electric field due to a system of charges",
+    "stored": [
+     15,
+     16
+    ],
+    "true": [
+     15,
+     16
+    ]
+   },
+   {
+    "title": "1.7.2 Physical significance of electric field",
+    "stored": [
+     16,
+     19
+    ],
+    "true": [
+     16,
+     19
+    ]
+   },
+   {
+    "title": "1.8 ELECTRIC FIELD LINES",
+    "stored": [
+     19,
+     21
+    ],
+    "true": [
+     19,
+     21
+    ]
+   },
+   {
+    "title": "1.9 ELECTRIC FLUX",
+    "stored": [
+     21,
+     23
+    ],
+    "true": [
+     21,
+     23
+    ]
+   },
+   {
+    "title": "1.10 ELECTRIC DIPOLE",
+    "stored": [
+     23,
+     23
+    ],
+    "true": [
+     23,
+     23
+    ]
+   },
+   {
+    "title": "1.10.1 The field of an electric dipole",
+    "stored": [
+     23,
+     25
+    ],
+    "true": [
+     23,
+     25
+    ]
+   },
+   {
+    "title": "1.10.2 Physical significance of dipoles",
+    "stored": [
+     25,
+     27
+    ],
+    "true": [
+     25,
+     27
+    ]
+   },
+   {
+    "title": "1.11 DIPOLE IN A UNIFORM EXTERNAL FIELD",
+    "stored": [
+     27,
+     28
+    ],
+    "true": [
+     27,
+     28
+    ]
+   },
+   {
+    "title": "1.12 CONTINUOUS CHARGE DISTRIBUTION",
+    "stored": [
+     28,
+     29
+    ],
+    "true": [
+     28,
+     29
+    ]
+   },
+   {
+    "title": "1.13 GAUSS'S LAW",
+    "stored": [
+     29,
+     33
+    ],
+    "true": [
+     29,
+     32
+    ]
+   },
+   {
+    "title": "1.14 APPLICATIONS OF GAUSS'S LAW",
+    "stored": [
+     33,
+     33
+    ],
+    "true": [
+     33,
+     33
+    ]
+   },
+   {
+    "title": "1.14.1 Field due to an infinitely long straight uniformly charged wire",
+    "stored": [
+     33,
+     34
+    ],
+    "true": [
+     33,
+     34
+    ]
+   },
+   {
+    "title": "1.14.2 Field due to a uniformly charged infinite plane sheet",
+    "stored": [
+     34,
+     35
+    ],
+    "true": [
+     34,
+     35
+    ]
+   },
+   {
+    "title": "1.14.3 Field due to a uniformly charged thin spherical shell",
+    "stored": [
+     35,
+     40
+    ],
+    "true": [
+     35,
+     40
+    ]
+   },
+   {
+    "title": "POINTS TO PONDER",
+    "stored": [
+     40,
+     44
+    ],
+    "true": [
+     40,
+     44
+    ]
+   }
+  ]
+ },
+ "maths": {
+  "equals_in_pdf": 293,
+  "equals_in_blocks": 294,
+  "latex_expressions": 1113,
+  "flattened_exponents": 0
+ },
+ "noise": {
+  "header_or_page_number_lines": 0,
+  "examples": []
+ },
+ "figures": {
+  "images_in_pdf": 110,
+  "images_attached": 27
+ },
+ "size": {
+  "blocks": 25,
+  "chars_per_block_mean": 4494,
+  "chars_per_block_max": 13012,
+  "empty_blocks": 0,
+  "questions": 0,
+  "concepts": 144
+ }
+}

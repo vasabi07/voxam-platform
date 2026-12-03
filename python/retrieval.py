@@ -7,12 +7,13 @@ Optional Cohere reranking on top-K candidates is gated behind RAG_RERANK_ENABLED
 """
 
 import os
+from concurrent.futures import ThreadPoolExecutor
 import re
 import time
 import logging
 from typing import List, Dict, Any, Optional
 from dotenv import load_dotenv
-from ingestion_workflow import embed_text, get_neo4j_driver
+from ingestion_workflow import embed_text, get_neo4j_driver, reset_neo4j_driver
 
 load_dotenv()
 
@@ -300,6 +301,9 @@ def fuse_rrf(vector_hits: List[Dict[str, Any]], keyword_hits: List[Dict[str, Any
     return sorted(fused.values(), key=lambda h: -h["score"])
 
 
+_LEG_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="retrieval-leg")   # shared; sessions are per call
+
+
 def _search_user_blocks(
     driver,
     query_text: str,
@@ -322,19 +326,36 @@ def _search_user_blocks(
         "content_type": content_type or "",
     }
     depth = limit * CANDIDATE_DEPTH_FACTOR
-    with driver.session() as session:
-        vector_hits = _rows_to_hits(session.run(
-            VECTOR_LEG_QUERY, qvec=qvec, min_vector_score=min_vector_score, depth=depth, **scope
-        ))
-        keyword_hits: List[Dict[str, Any]] = []
+
+    def vector_leg() -> List[Dict[str, Any]]:
+        with driver.session() as session:
+            return _rows_to_hits(session.run(
+                VECTOR_LEG_QUERY, qvec=qvec, min_vector_score=min_vector_score, depth=depth, **scope
+            ))
+
+    def keyword_leg() -> List[Dict[str, Any]]:
         kw_query = sanitize_keyword_query(query_text)
-        if kw_query:
-            try:
-                keyword_hits = _rows_to_hits(session.run(
+        if not kw_query:
+            return []
+        try:
+            with driver.session() as session:
+                return _rows_to_hits(session.run(
                     KEYWORD_LEG_QUERY, kw_query=kw_query, overfetch=KEYWORD_OVERFETCH, depth=depth, **scope
                 ))
-            except Exception as e:  # degrade to vector-only rather than fail the whole search
-                print(f"⚠️ Keyword leg failed (continuing with vector only): {e}")
+        except Exception as e:  # degrade to vector-only rather than fail the whole search
+            print(f"⚠️ Keyword leg failed (continuing with vector only): {e}")
+            return []
+
+    # The two legs are independent queries and each costs a network round trip to the database (about 0.1 to 0.5 s
+    # to Aura from here), so they run side by side instead of one after the other. One session per thread.
+    # Off by default (RETRIEVAL_PARALLEL_LEGS=1 turns it on): the first test of running them side by side was slower.
+    if os.getenv("RETRIEVAL_PARALLEL_LEGS", "0") == "1":
+        keyword_future = _LEG_POOL.submit(keyword_leg)
+        vector_hits = vector_leg()
+        keyword_hits = keyword_future.result()
+    else:
+        vector_hits = vector_leg()
+        keyword_hits = keyword_leg()
     return fuse_rrf(vector_hits, keyword_hits)[:limit]
 
 
@@ -409,6 +430,7 @@ def retrieve_context_with_sources(
         items = [item for item in items if item["score"] >= min_score]
     except Exception as e:
         print(f"❌ Neo4j query failed: {e}")
+        reset_neo4j_driver()   # a dead or moved connection: the next search reconnects instead of reusing it
         return "", []
     mark("vector+fulltext+RRF")
 
@@ -482,7 +504,8 @@ def retrieve_context_with_sources(
             if key not in section_context_cache:
                 section_context_cache[key] = None  # Placeholder, fetch below
 
-    if section_context_cache:
+    if section_context_cache and os.getenv("RETRIEVAL_SIBLINGS_ONE_QUERY", "0") != "1":
+        # The original: one query per matched section, in one session.
         try:
             with driver.session() as sibling_session:
                 for (sid_doc, sid_section) in list(section_context_cache.keys()):
@@ -494,6 +517,26 @@ def retrieve_context_with_sources(
                     sibling_texts = [r["text"] for r in result if r.get("text")]
                     if len(sibling_texts) > 1:
                         section_context_cache[(sid_doc, sid_section)] = "\n\n".join(sibling_texts)
+        except Exception as e:
+            print(f"⚠️ Section sibling expansion failed (non-fatal): {e}")
+    elif section_context_cache:
+        try:
+            # One query for every matched section (RETRIEVAL_SIBLINGS_ONE_QUERY=1; under test).
+            pairs = [{"doc_id": d, "title": t} for (d, t) in section_context_cache]
+            with driver.session() as sibling_session:
+                rows = sibling_session.run("""
+                    UNWIND $pairs AS p
+                    MATCH (s:Section {doc_id: p.doc_id, title: p.title})-[:CONTAINS]->(cb:ContentBlock)
+                    RETURN p.doc_id AS doc_id, p.title AS title, cb.text_content AS text, cb.chunk_index AS idx
+                    ORDER BY doc_id, title, idx
+                """, pairs=pairs)
+                grouped: Dict[tuple, List[str]] = {}
+                for r in rows:
+                    if r.get("text"):
+                        grouped.setdefault((r["doc_id"], r["title"]), []).append(r["text"])
+            for key, texts in grouped.items():
+                if len(texts) > 1:
+                    section_context_cache[key] = "\n\n".join(texts)
         except Exception as e:
             print(f"⚠️ Section sibling expansion failed (non-fatal): {e}")
     mark("section-expand")

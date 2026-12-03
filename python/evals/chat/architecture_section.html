@@ -1,6 +1,33 @@
 <section id="arch"><h2><span class="n">1</span>How the chat agent works (architecture)</h2>
 <p class="lede">Read this first. Everything the eval measures is a part of this picture, and every interview question about the eval turns into "where in the system is that?". File names are real; line numbers are left out on purpose because they move.</p>
 
+<h3 id="arch-now">1.0 The chat agent as it is today (2 December 2026) <span class="tag warn">NEWEST: read this first</span></h3>
+<p>This subsection is the current state of the code with default settings. The subsections after it (1.1 onwards) were written earlier and are still correct in outline; where they differ, this one wins. Measured numbers are from 2 December on the 21-document test account, on the home connection; the full reports are <a href="chat_general_eval_report.html">chat_general_eval_report.html</a> and <a href="neo4j_search_latency_investigation.html">neo4j_search_latency_investigation.html</a>.</p>
+<pre>
+Browser (Next.js, hooks/useChatStream.ts)
+  │ POST /api/chat/stream  (Next.js route, adds the Supabase JWT, streams back)
+  ▼
+FastAPI /chat/stream  (python/api.py → services/chat_turn.py)          Postgres (Supabase): ChatThread, messages
+  │ save the student's message, load the thread, wait for the previous turn to finish
+  │ build the input: last 8 earlier turns (conversation only) + THREAD MEMORY + the new message
+  ▼
+LangGraph chat graph (agents/chat_agent.py), checkpoint in Redis under chat-{thread}
+  credit_check ─► search_first ─► agent ⇄ tools ─► end
+                  (code, no model)  (gpt-4.1-mini; MiniMax-M2.5 on DeepInfra if OpenAI fails)
+  │ every step is streamed as SSE frames: thread, status, tool_call, token, done, error
+  ▼
+after the reply, off the student's wait: save the answer, update THREAD MEMORY every 2 turns,
+title, embeddings of the messages and of the thread summary (pgvector) for recall across chats
+</pre>
+<table><tr><th>Step</th><th>What happens now</th><th>Measured (2 Dec)</th></tr>
+<tr><td>search_first</td><td>Plain code. If a document is attached and the message is not small talk (skip list), it runs the document search with the student's own words before the model is called, so the model answers in one call. <b>In general chat (no document attached) it does not run</b>: the model first decides to call the search tool, then answers, which is two model calls. Switch under test: <code>CHAT_SEARCH_FIRST_GENERAL=1</code> runs it in general chat too.</td><td>General chat today: first word median 4.4 s on document questions (two model calls plus the search). With the switch on: 1.9 s faster at the median on the same questions, same answers on the 30 read.</td></tr>
+<tr><td>agent</td><td>gpt-4.1-mini with the tool guide, rules and THREAD MEMORY in the prompt. The long unchanging part of the prompt comes first so OpenAI can cache it; the parts that change per turn come after the history.</td><td>About 0.8 to 0.9 s to the first token of a call; the answer then streams at about 75 tokens a second.</td></tr>
+<tr><td>Search tool (retrieval.py)</td><td>1) Embed the question (OpenAI text-embedding-3-small). 2) Vector leg in Neo4j: compare the question with every block the student owns (or the attached document's), keep the top 15. 3) Keyword leg: full-text search, keep the top 15. 4) Merge the two lists with RRF in Python, keep 5. 5) For each kept block, fetch its whole section's text (one query per section). 6) Hand the model up to 16,000 characters with page numbers for citations.</td><td>Search step median 1.8 s, of which Neo4j about 1.0 s. Neo4j's own work is 2 to 60 ms; the rest is about 650 KB per search crossing the network. Recall at 5 after the merge: 96.6% (new questions) and 95.9% (original 154) over 21 documents.</td></tr>
+<tr><td>Other tools</td><td>search_documents_concept (comparisons), list_chapter_contents, query_structure (Cypher written by gpt-4.1-mini), get_questions, recall_history (two stages: pick chats by their summary embeddings, then search their messages), web_search (only after the student agrees), and the form tools.</td><td></td></tr>
+<tr><td>Answer quality</td><td></td><td>Right on 86 of 89 new and 137 of 145 original answerable questions in general chat; 141 of 145 with the document attached. Gold page in the final context: 94.4%, 88.3% and 95.2%.</td></tr></table>
+<div class="card warn"><b>Switches that exist but are off by default</b> (all measured or being measured, none is the default yet): <code>CHAT_SEARCH_FIRST_GENERAL</code> (search first in general chat), <code>CHAT_CONCISE</code> (shorter answers), <code>NEO4J_DIRECT</code> (skip the 10-second routing refresh), <code>RETRIEVAL_PARALLEL_LEGS</code> and <code>RETRIEVAL_SIBLINGS_ONE_QUERY</code> (both made things worse or no better in the first test). <b>Proposed, not built:</b> the lean search (one query returns block ids from both legs, a second fetches only the 5 kept blocks and their sections); same ranking, about a tenth of the data, 0.82 s against 1.50 s at the median in the prototype.</div>
+<div class="card bad"><b>Weak spots today.</b> In general chat a question the documents do not cover is usually answered from outside knowledge with no warning (5 of 6). A not-covered question can also make the model search again and again (one took 5 searches and 19 s). Two copies of the same chapter take most of the five search slots. The search moves far more data than it uses, which is what makes it slow on a weak connection.</div>
+
 <h3>1.1 The whole system in one picture</h3>
 <div class="svgwrap"><svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chat agent system architecture">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>
@@ -55,7 +82,7 @@
 <text class="s" x="34" y="450">LangGraph checkpoint:</text><text class="s" x="34" y="466">every message of the</text><text class="s" x="34" y="482">thread, so the next turn</text><text class="s" x="34" y="498">resumes fast. 24 h sliding</text><text class="s" x="34" y="514">expiry, then it is rebuilt</text><text class="s" x="34" y="528">from Postgres.</text>
 <rect class="b" x="240" y="406" width="200" height="130" rx="10"/>
 <text class="t h" x="254" y="430">Postgres (Supabase)</text>
-<text class="s" x="254" y="450">ChatThread: title, memory,</text><text class="s" x="254" y="466">summary, document scope.</text><text class="s" x="254" y="482">ChatMessage: text, quote,</text><text class="s" x="254" y="498">form calls, embedding</text><text class="s" x="254" y="514">(vector 1536). Source of</text><text class="s" x="254" y="528">truth. Credits live here too.</text>
+<text class="s" x="254" y="450">ChatThread: title, memory,</text><text class="s" x="254" y="466">summary, embedding, scope.</text><text class="s" x="254" y="482">ChatMessage: text, quote,</text><text class="s" x="254" y="498">form calls, embedding</text><text class="s" x="254" y="514">(vector 1536). Source of</text><text class="s" x="254" y="528">truth. Credits live here too.</text>
 <rect class="b" x="460" y="406" width="260" height="130" rx="10"/>
 <text class="t h" x="474" y="430">Neo4j (the documents)</text>
 <text class="s" x="474" y="450">User, UPLOADED, Document,</text><text class="s" x="474" y="466">Chapter, Section, ContentBlock</text><text class="s" x="474" y="482">(text + embedding + fulltext</text><text class="s" x="474" y="498">index). Concept nodes linked</text><text class="s" x="474" y="514">by TEACHES. Read only from</text><text class="s" x="474" y="528">chat; written by ingestion.</text>
@@ -165,12 +192,12 @@
 <rect class="w" x="680" y="20" width="270" height="110" rx="8"/><text class="s" x="692" y="44">Fixes: a window of raw messages held</text><text class="s" x="692" y="60">only about 3 search turns, because one</text><text class="s" x="692" y="76">search turn is about 6 messages, and</text><text class="s" x="692" y="92">tool text was most of the tokens.</text>
 <rect class="a" x="10" y="150" width="200" height="110" rx="8"/><text class="t h" x="24" y="176">2 Thread memory</text><text class="s" x="24" y="196">always in the prompt</text>
 <rect class="b" x="220" y="150" width="450" height="110" rx="8"/>
-<text class="s" x="234" y="172">A typed record: goal, things the student said about themselves, topics,</text><text class="s" x="234" y="188">checks (answers the student gave, the verdict, the correction), key points,</text><text class="s" x="234" y="204">open items, a short narrative. After every 2nd turn one model call returns a</text><text class="s" x="234" y="220">delta (new or changed items) and CODE merges it, so the model can never</text><text class="s" x="234" y="236">delete an earlier fact. Copy kept in ChatThread.memory (survives Redis).</text><text class="s" x="234" y="252">Code: agents/thread_memory.py.</text>
+<text class="s" x="234" y="172">A typed record: goal, things the student said about themselves, topics,</text><text class="s" x="234" y="188">checks (claim, who said it, verdict, correction), key points,</text><text class="s" x="234" y="204">open items, a short narrative. After every 2nd turn one model call returns a</text><text class="s" x="234" y="220">delta (new or changed items) and CODE merges it, so the model can never</text><text class="s" x="234" y="236">delete an earlier fact. Copy kept in ChatThread.memory (survives Redis).</text><text class="s" x="234" y="252">Code: agents/thread_memory.py.</text>
 <rect class="w" x="680" y="150" width="270" height="110" rx="8"/><text class="s" x="692" y="174">Fixes: the old single summary needed</text><text class="s" x="692" y="190">20 messages, kept 3 to 5 sentences,</text><text class="s" x="692" y="206">and its model had been retired, so it</text><text class="s" x="692" y="222">failed silently (docs/decisions/0022,</text><text class="s" x="692" y="238">0023).</text>
 <rect class="a" x="10" y="280" width="200" height="110" rx="8"/><text class="t h" x="24" y="306">3 recall_history</text><text class="s" x="24" y="326">a tool, on demand</text>
 <rect class="b" x="220" y="280" width="450" height="110" rx="8"/>
-<text class="s" x="234" y="302">For "what did we discuss last week" or "in my other chat". Searches every</text><text class="s" x="234" y="318">saved message of the student in Postgres: full-text (ts_rank) and pgvector</text><text class="s" x="234" y="334">similarity, fused with RRF, top 8 plus the neighbouring message. A second model</text><text class="s" x="234" y="350">call reads the excerpts and answers, or says NOT_FOUND. Optional date range.</text><text class="s" x="234" y="372">Code: services/chat_recall.py; the tool is in agents/chat_agent.py.</text>
-<rect class="w" x="680" y="280" width="270" height="110" rx="8"/><text class="s" x="692" y="304">Not covered by the eval: none of the</text><text class="s" x="692" y="320">three memory layers was tested here.</text><text class="s" x="692" y="342">They have unit tests (tests/agents/)</text><text class="s" x="692" y="358">and a harness in chat_quality/.</text>
+<text class="s" x="234" y="302">For things said earlier or in other chats. Each chat has an embedding of its</text><text class="s" x="234" y="318">title and memory; recall searches this chat, the 3 closest chats and the 2</text><text class="s" x="234" y="334">newest, with full text plus pgvector fused by RRF (top 8 + the neighbouring</text><text class="s" x="234" y="350">message). A second model call answers from the excerpts, or says NOT_FOUND.</text><text class="s" x="234" y="372">Code: services/chat_recall.py; the tool is in agents/chat_agent.py (ADR 0030).</text>
+<rect class="w" x="680" y="280" width="270" height="110" rx="8"/><text class="s" x="692" y="300">Measured (1.12): one 43-turn chat,</text><text class="s" x="692" y="316">15 of 15 probes right (11 of 12 before</text><text class="s" x="692" y="332">a fix). Recall over 12 synthetic chats:</text><text class="s" x="692" y="348">12 of 12. But the model calls the tool</text><text class="s" x="692" y="364">for only about half of the questions</text><text class="s" x="692" y="380">that need it (ADR 0030).</text>
 </svg></div>
 
 <h3>1.6 Tools the model can call</h3>
@@ -180,7 +207,7 @@
 <tr><td><code>list_chapter_contents</code></td><td>runs, then loops back</td><td>Outline of chapters and sections with no vector search; for "summarise" or "what is in this document".</td></tr>
 <tr><td><code>query_structure</code></td><td>runs, then loops back</td><td>Counts and lists ("how many chapters"). gpt-4.1-mini writes a Cypher query, a word check rejects anything that writes, and it runs in a read-only transaction. On any failure it falls back to a fixed structure query. Fixed in 1.9 (the old model had been retired).</td></tr>
 <tr><td><code>get_questions</code></td><td>runs, then loops back</td><td>Returns practice questions already generated for the document ("quiz me").</td></tr>
-<tr><td><code>recall_history</code></td><td>runs, then loops back</td><td>Searches the student's saved chats (1.5).</td></tr>
+<tr><td><code>recall_history</code></td><td>runs, then loops back</td><td>Searches this chat and the most related earlier chats (scope <code>auto</code>, 1.5).</td></tr>
 <tr><td><code>web_search</code></td><td>runs, then loops back</td><td>Tavily. Only after the student confirms; the prompt tells the model to ask first. Needs <code>TAVILY_API_KEY</code>; without it the tool returns a "not configured" note and the model uses general knowledge.</td></tr>
 <tr><td><code>request_qp_form</code>, <code>request_upload_ui</code>, <code>request_learn_form</code></td><td>ends the turn</td><td>The tool call itself is the reply. The browser sees a <code>tool_call</code> event and draws the exam form, the upload box or the voice-session form. Only on an explicit request ("create an exam"), not for "quiz me".</td></tr>
 <tr><td><code>get_rules</code></td><td>not offered</td><td>The citation, maths and style rules used to be fetched with this tool (one more model round trip). They are now part of the system prompt (<code>CHAT_RULES_INLINE=1</code>).</td></tr>
@@ -188,16 +215,17 @@
 
 <h3>1.7 What goes into the model's prompt</h3>
 <table><tr><th>Part</th><th>Content</th><th>Why it is there</th></tr>
-<tr><td>Static prefix</td><td>Role, tool guide, routing rules ("comparison words mean the concept tool"), the always-search rule, query rules (no pronouns), core rules (grounding, source transparency, memory, quotes), then the three rule files inlined (citations, maths, style)</td><td>Identical on every call, so OpenAI caches it. In the eval 34.5% of input tokens were cached.</td></tr>
-<tr><td>Per-turn part (last)</td><td>Today's date, the student's document list (cached 60 s), the active document id, thread memory, "working context" (the current message, or the clarifying question it answers)</td><td>Changes each turn, so it goes after the static part.</td></tr>
-<tr><td>Conversation</td><td>The view from 1.5 layer 1, then the current turn in full (including the search result)</td><td>About 9,000 input tokens and 325 output tokens per turn in the eval.</td></tr>
+<tr><td>Static prefix</td><td>Role, tool guide, routing rules ("comparison words mean the concept tool"), the always-search rule, query rules (no pronouns), core rules (grounding, source transparency, memory, quotes), then the three rule files inlined (citations, maths, style)</td><td>Identical on every call, so OpenAI caches it. In the offline eval 34.5% of input tokens were cached.</td></tr>
+<tr><td>Per-turn part</td><td>Today's date, the student's document list (cached 60 s), the active document id, thread memory, "working context" (the current message, or the clarifying question it answers)</td><td>Changes each turn. It is sent as a second system message after the earlier turns and just before the current turn (<code>CHAT_DYNAMIC_AFTER_HISTORY</code>, on for OpenAI models), so the history can sit inside the cached prefix. On a 10-turn test, cached input tokens went from 25% to 54% and cost per turn fell 24%; first-word time did not improve (ADR 0029).</td></tr>
+<tr><td>Conversation</td><td>The view from 1.5 layer 1 (last 8 turns; a token-budget window exists and is off, ADR 0029), then the current turn in full (including the search result)</td><td>About 9,000 input tokens and 325 output tokens per turn in the eval.</td></tr>
 <tr><td>Grounding rule</td><td>"State only what the passages support; if they answer part, say which part the document does not cover; if none, say so in the first sentence"</td><td>Added after the first eval round; it is why 8 of 9 not-covered questions were declined.</td></tr></table>
 
 <h3>1.8 Browser side</h3>
 <table><tr><th>Event from the server</th><th>What the browser does</th></tr>
 <tr><td><code>thread</code> {id}</td><td>Stores the thread id and updates the page address for a new chat.</td></tr>
 <tr><td><code>token</code> {content}</td><td>Appends text to the answer being drawn; <code>MarkdownContent</code> renders Markdown, KaTeX maths, code and Mermaid diagrams as it arrives.</td></tr>
-<tr><td><code>tool_call</code> {name, args}</td><td>Looks the name up in a table: exam form, upload box, voice-session form, or a "searching the web" line.</td></tr>
+<tr><td><code>status</code> {name}</td><td>The graph announces a step that is plain code: the search before the first model call (<code>search_documents</code>), or <code>compose</code> when a tool has finished. Updates the "thinking" line.</td></tr>
+<tr><td><code>tool_call</code> {name, args}</td><td>Looks the name up in a table: exam form, upload box, voice-session form, or a "searching the web" line. Also sets the "thinking" line from the tool name ("searching your documents", "searching your chats", ...), chosen in code, not by a model. Details: chat_sse_streaming_notes.html.</td></tr>
 <tr><td><code>done</code> / <code>error</code></td><td>Unlocks the input box / shows the error.</td></tr>
 <tr><td>Marker in the text</td><td><code>&lt;!-- SOURCES: [{page, title, doc}] --&gt;</code> is cut out and shown as clickable page chips; a click opens that page of the PDF beside the chat.</td></tr>
 <tr><td>Highlight and ask</td><td>Selecting text in any message shows an "ask" button; the selection is sent as <code>quote</code>, stored with the message, and the prompt tells the model that the highlighted text is what the question is about. Not covered by the eval.</td></tr></table>
@@ -209,7 +237,9 @@
 <li><b>Answers are not split by sentence.</b> The text streams token by token from the model; only the voice agent splits into sentences.</li>
 <li><b>Model deprecation.</b> gpt-4.1-mini is announced for shutdown on 2027-01-14 (docs/decisions/0026). The model is one environment variable (<code>CHAT_LLM_PROVIDER</code>), but the eval would need rerunning on the replacement.</li>
 <li><b>Hybrid is not proven over vector alone</b> (sign test p = 0.14), and the eval corpus is small (report section 8, limits).</li>
-<li><b>Not evaluated:</b> long conversations, memory and recall, highlight and ask, concurrency, users with many documents.</li></ul>
+<li><b>The model often does not call the recall tool.</b> Across chats it called it for 3 of 6 questions that needed it (2 of 6 before the prompt rule was tightened). A code-side "recall first" step, like search-first, is proposed (ADR 0030).</li>
+<li><b>No stop button, no keep-alive, and a closed tab probably loses the turn.</b> The save and the credit are started only after the last frame (read from the code, untested).</li>
+<li><b>Memory tested on small cases.</b> One 43-turn chat and 12 synthetic chats (1.12); not evaluated: very long conversations, highlight and ask, concurrency, users with many documents.</li></ul>
 
 <h3>1.10 Where the eval touches this picture</h3>
 <table><tr><th>Part of the system</th><th>Eval part</th><th>How it was measured</th></tr>
@@ -217,5 +247,26 @@
 <tr><td>Search-first, agent, tools, prompt (1.2, 1.7)</td><td>End-to-end eval</td><td>The real graph run in code, one question at a time; answers graded by reading; time to first word and tokens recorded.</td></tr>
 <tr><td>Two-turn follow-ups (the pronoun rule in <code>search_first</code>)</td><td>Follow-up set</td><td>12 conversations.</td></tr>
 <tr><td>API route, Next.js, SSE, Redis, Postgres, background work (1.1, 1.3)</td><td>Not measured</td><td>The harness calls the graph directly, so browser, network and the work after the reply are outside the numbers.</td></tr>
-<tr><td>Memory, recall, highlight and ask, forms, web search (1.5, 1.6, 1.8)</td><td>Not measured</td><td>Listed as "not tested" in the report.</td></tr></table>
+<tr><td>Thread memory and recall (1.5)</td><td>Memory eval, recall eval, history eval</td><td>Scripted chats through the production path, probes graded by reading (1.12). Small samples.</td></tr>
+<tr><td>Highlight and ask, forms, web search (1.6, 1.8)</td><td>Not measured</td><td>Listed as "not tested" in the report.</td></tr></table>
+
+<h3>1.11 What changed after the eval</h3>
+<table><tr><th>Change</th><th>Evidence</th><th>Record</th></tr>
+<tr><td>Structure queries use gpt-4.1-mini on OpenAI (the Groq model had been retired)</td><td>Tested with a stub and live once; none of the 154 questions used the tool</td><td>ADR 0028</td></tr>
+<tr><td>The changing part of the prompt goes after the history</td><td>Cached input tokens 25% to 54%, cost per turn down 24%, no first-word gain (10-turn runs, one each)</td><td>ADR 0029</td></tr>
+<tr><td>A token-budget history window with anchoring: built, off</td><td>No effect at 10 turns; needs a 30-turn test</td><td>ADR 0029</td></tr>
+<tr><td>Recall picks chats by their summary first, then searches their messages; one tool</td><td>36 ms against 6.5 s at 20,000 messages (synthetic); 12 of 12 answers right on 12 synthetic chats</td><td>ADR 0030</td></tr>
+<tr><td>Thread memory records who made a claim</td><td>A friend's claim was attributed to the student in the first memory run; right after the fix</td><td>ADR 0031</td></tr>
+<tr><td>Progress text while the agent works; the stream is documented</td><td>Unit tests for the stream events and the text; not looked at in a browser</td><td>chat_sse_streaming_notes.html</td></tr></table>
+
+<h3>1.12 How well does one chat remember?</h3>
+<p>One scripted study chat on the biology chapter, run through the production path (a real thread, the real memory update after every reply, messages saved and embedded), gpt-4.1-mini for the agent and the memory. Probes ask about something said earlier: a fact the student stated, an answer the agent corrected, a list it gave, a passing detail. Each answer was read against the transcript. The model sees the last 8 turns, so a probe more than 8 turns after the source can only be answered from thread memory or recall.</p>
+<table><tr><th>Run</th><th>Turns</th><th>Probes</th><th>Right</th><th>In the last 8 turns</th><th>Older</th></tr>
+<tr><td>1, before the attribution fix</td><td>31</td><td>12</td><td>11 (92%)</td><td>3 of 3</td><td>8 of 9</td></tr>
+<tr><td>2, after it</td><td>43</td><td>15</td><td>15 (100%)</td><td>3 of 3</td><td>12 of 12</td></tr></table>
+<ul>
+<li><b>The one miss.</b> "What was my friend wrong about?" was answered with the student's own earlier mistake (the medulla). The memory held both claims but did not record that one came from a friend. Claims now carry who said them, and the same question was right in run 2.</li>
+<li><b>No probe needed the recall tool.</b> Thread memory held every fact, including a mnemonic and a quiz score mentioned in passing, so the model never searched.</li>
+<li><b>How sure is that?</b> Run 2 repeats run 1's 12 probes and adds 3, so there are <b>15 different probes</b>, and run 2 came after fixing run 1's miss. Counting the first miss as a miss, 14 of 15 were right (about 93%, a 95% range of about 70% to 99%). One chat, one topic, probes written by the person who wrote the chat. "Above 90%" is plausible, not shown.</li>
+<li><b>Not tested:</b> hundreds of turns, details the memory does not keep, vague or contradictory statements, facts that change, things the student never said, a different memory model. A broader run (about 6 chats and 70 probes, roughly plus or minus 8 points) is needed before this goes in a claim.</li></ul>
 </section>

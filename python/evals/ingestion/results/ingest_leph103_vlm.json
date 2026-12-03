@@ -1,0 +1,210 @@
+{
+ "doc_id": "ncert_xii_physics_current_electricity",
+ "pdf": "leph103.pdf",
+ "pdf_pages": 26,
+ "pdf_words": 6338,
+ "words": {
+  "vocabulary_recall": 0.972,
+  "vocabulary_precision": 0.987,
+  "token_recall": 0.963
+ },
+ "headings": {
+  "in_pdf": 12,
+  "recovered": 11,
+  "missing": [
+   "3.10 CELLS, EMF, INTERNAL RESISTANCE"
+  ],
+  "graph_titles": 14,
+  "invented": [
+   "3.11 CELLS IN SERIES AND IN PARALLEL"
+  ]
+ },
+ "pages": {
+  "blocks_measured": 14,
+  "tight": 10,
+  "mean_stored_span": 2.6,
+  "mean_true_span": 2.8,
+  "pages_uncovered": [
+   25,
+   26
+  ],
+  "rows": [
+   {
+    "title": "3.1 INTRODUCTION",
+    "stored": [
+     1,
+     1
+    ],
+    "true": [
+     1,
+     1
+    ]
+   },
+   {
+    "title": "3.2 ELECTRIC CURRENT",
+    "stored": [
+     1,
+     2
+    ],
+    "true": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "3.3 ELECTRIC CURRENTS IN CONDUCTORS",
+    "stored": [
+     2,
+     3
+    ],
+    "true": [
+     2,
+     3
+    ]
+   },
+   {
+    "title": "3.4 OHM'S LAW",
+    "stored": [
+     3,
+     5
+    ],
+    "true": [
+     3,
+     5
+    ]
+   },
+   {
+    "title": "3.5 DRIFT OF ELECTRONS AND THE ORIGIN OF RESISTIVITY",
+    "stored": [
+     5,
+     8
+    ],
+    "true": [
+     5,
+     8
+    ]
+   },
+   {
+    "title": "3.5.1 Mobility",
+    "stored": [
+     8,
+     9
+    ],
+    "true": [
+     8,
+     9
+    ]
+   },
+   {
+    "title": "3.6 LIMITATIONS OF OHM'S LAW",
+    "stored": [
+     9,
+     9
+    ],
+    "true": [
+     9,
+     9
+    ]
+   },
+   {
+    "title": "3.7 RESISTIVITY OF VARIOUS MATERIALS",
+    "stored": [
+     9,
+     10
+    ],
+    "true": [
+     9,
+     10
+    ]
+   },
+   {
+    "title": "3.8 TEMPERATURE DEPENDENCE OF RESISTIVITY",
+    "stored": [
+     10,
+     12
+    ],
+    "true": [
+     10,
+     12
+    ]
+   },
+   {
+    "title": "3.9 ELECTRICAL ENERGY, POWER",
+    "stored": [
+     12,
+     13
+    ],
+    "true": [
+     12,
+     15
+    ]
+   },
+   {
+    "title": "3.11 CELLS IN SERIES AND IN PARALLEL",
+    "stored": [
+     13,
+     15
+    ],
+    "true": [
+     15,
+     17
+    ]
+   },
+   {
+    "title": "3.12 KIRCHHOFF'S RULES",
+    "stored": [
+     15,
+     17
+    ],
+    "true": [
+     17,
+     20
+    ]
+   },
+   {
+    "title": "3.13 WHEATSTONE BRIDGE",
+    "stored": [
+     17,
+     20
+    ],
+    "true": [
+     20,
+     24
+    ]
+   },
+   {
+    "title": "POINTS TO PONDER",
+    "stored": [
+     20,
+     24
+    ],
+    "true": [
+     24,
+     26
+    ]
+   }
+  ]
+ },
+ "maths": {
+  "equals_in_pdf": 202,
+  "equals_in_blocks": 204,
+  "latex_expressions": 696,
+  "flattened_exponents": 7
+ },
+ "noise": {
+  "header_or_page_number_lines": 0,
+  "examples": []
+ },
+ "figures": {
+  "images_in_pdf": 55,
+  "images_attached": 12
+ },
+ "size": {
+  "blocks": 14,
+  "chars_per_block_mean": 4404,
+  "chars_per_block_max": 9390,
+  "empty_blocks": 0,
+  "questions": 0,
+  "concepts": 81
+ }
+}

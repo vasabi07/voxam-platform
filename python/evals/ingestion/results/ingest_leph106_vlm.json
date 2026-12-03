@@ -1,0 +1,179 @@
+{
+ "doc_id": "ncert_xii_physics_electromagnetic_induction",
+ "pdf": "leph106.pdf",
+ "pdf_pages": 23,
+ "pdf_words": 5310,
+ "words": {
+  "vocabulary_recall": 0.973,
+  "vocabulary_precision": 0.991,
+  "token_recall": 0.973
+ },
+ "headings": {
+  "in_pdf": 8,
+  "recovered": 8,
+  "missing": [],
+  "graph_titles": 11,
+  "invented": []
+ },
+ "pages": {
+  "blocks_measured": 11,
+  "tight": 11,
+  "mean_stored_span": 3.0,
+  "mean_true_span": 2.9,
+  "pages_uncovered": [],
+  "rows": [
+   {
+    "title": "6.1 INTRODUCTION",
+    "stored": [
+     1,
+     2
+    ],
+    "true": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "6.2 THE EXPERIMENTS OF FARADAY AND HENRY",
+    "stored": [
+     2,
+     3
+    ],
+    "true": [
+     2,
+     3
+    ]
+   },
+   {
+    "title": "6.3 MAGNETIC FLUX",
+    "stored": [
+     3,
+     4
+    ],
+    "true": [
+     3,
+     4
+    ]
+   },
+   {
+    "title": "6.4 FARADAY'S LAW OF INDUCTION",
+    "stored": [
+     4,
+     7
+    ],
+    "true": [
+     4,
+     6
+    ]
+   },
+   {
+    "title": "6.5 LENZ'S LAW AND CONSERVATION OF ENERGY",
+    "stored": [
+     7,
+     9
+    ],
+    "true": [
+     7,
+     9
+    ]
+   },
+   {
+    "title": "6.6 MOTIONAL ELECTROMOTIVE FORCE",
+    "stored": [
+     9,
+     12
+    ],
+    "true": [
+     9,
+     12
+    ]
+   },
+   {
+    "title": "6.7 INDUCTANCE",
+    "stored": [
+     12,
+     12
+    ],
+    "true": [
+     12,
+     12
+    ]
+   },
+   {
+    "title": "6.7.1 Mutual inductance",
+    "stored": [
+     12,
+     15
+    ],
+    "true": [
+     12,
+     15
+    ]
+   },
+   {
+    "title": "6.7.2 Self-inductance",
+    "stored": [
+     15,
+     17
+    ],
+    "true": [
+     15,
+     17
+    ]
+   },
+   {
+    "title": "6.8 AC GENERATOR",
+    "stored": [
+     17,
+     21
+    ],
+    "true": [
+     17,
+     21
+    ]
+   },
+   {
+    "title": "POINTS TO PONDER",
+    "stored": [
+     21,
+     23
+    ],
+    "true": [
+     21,
+     23
+    ]
+   }
+  ]
+ },
+ "maths": {
+  "equals_in_pdf": 143,
+  "equals_in_blocks": 143,
+  "latex_expressions": 403,
+  "flattened_exponents": 2
+ },
+ "noise": {
+  "header_or_page_number_lines": 2,
+  "examples": [
+   [
+    "159",
+    1
+   ],
+   [
+    "164",
+    1
+   ]
+  ]
+ },
+ "figures": {
+  "images_in_pdf": 66,
+  "images_attached": 12
+ },
+ "size": {
+  "blocks": 11,
+  "chars_per_block_mean": 4488,
+  "chars_per_block_max": 8209,
+  "empty_blocks": 0,
+  "questions": 0,
+  "concepts": 66
+ }
+}

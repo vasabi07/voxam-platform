@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import time
 import uuid
@@ -21,6 +22,57 @@ from langchain_core.messages import AIMessage, HumanMessage
 from services import chat_thread_service as cts
 
 QUOTE_MAX_CHARS = 1000
+
+# The graph node whose model output is the student-facing answer; other nodes (memory, summary)
+# also call models and must not leak tokens into the stream.
+GENERATOR_NODES = {"agent"}
+
+
+def sse(payload: dict) -> str:
+    """One server-sent event frame: a `data:` line holding JSON, ended by a blank line."""
+    return f"data: {json.dumps(payload)}\n\n"
+
+
+def events_to_sse(event: dict, emitted_tool_calls: set) -> list[str]:
+    """Turn one LangGraph `astream_events` (v2) event into zero or more SSE frames.
+
+    token      a piece of the answer, from the agent node's model call
+    tool_call  the model chose a tool (sent once per call id, as the tool starts running)
+    status     a progress hint the graph itself announces: `search_documents` (the search that runs
+               before the first model call), or `compose` (a tool finished, the answer is next)
+    """
+    kind = event.get("event")
+    name = event.get("name", "")
+
+    if kind == "on_chat_model_stream":
+        if event.get("metadata", {}).get("langgraph_node", "") not in GENERATOR_NODES:
+            return []
+        chunk = event.get("data", {}).get("chunk")
+        content = getattr(chunk, "content", None) if chunk else None
+        return [sse({"type": "token", "content": content})] if content else []
+
+    if kind == "on_custom_event" and name == "status":
+        status = (event.get("data") or {}).get("name")
+        return [sse({"type": "status", "name": status})] if status else []
+
+    if kind == "on_chain_end":
+        if name == "tools":
+            return [sse({"type": "status", "name": "compose"})]
+        if name not in GENERATOR_NODES:
+            return []
+        output = event.get("data", {}).get("output")
+        frames = []
+        if isinstance(output, dict):
+            for msg in output.get("messages", []):
+                for tc in getattr(msg, "tool_calls", []):
+                    tc_id = tc.get("id", "")
+                    if tc_id and tc_id not in emitted_tool_calls:
+                        emitted_tool_calls.add(tc_id)
+                        frames.append(sse({"type": "tool_call", "id": tc_id,
+                                           "name": tc.get("name", ""), "args": tc.get("args", {})}))
+        return frames
+
+    return []
 
 
 def clean_quote(raw) -> Optional[dict]:
@@ -115,6 +167,17 @@ async def finish_turn(graph_config: dict, thread: dict, user_msg: HumanMessage, 
         await embed
     else:
         asyncio.create_task(embed)
+
+    # The chat's summary changed, so its embedding (what recall uses to pick chats) is out of date.
+    new_memory = cv.get("thread_memory")
+    if new_memory and new_memory != thread.get("memory"):
+        from services.chat_recall import embed_thread
+        thread_embed = embed_thread({"id": thread["id"], "title": thread.get("title"), "memory": new_memory,
+                                     "summary": cv.get("conversation_summary") or thread.get("summary")})
+        if wait_for_embedding:
+            await thread_embed
+        else:
+            asyncio.create_task(thread_embed)
 
     if is_first_turn and assistant_msg.content:
         async def _title_task():

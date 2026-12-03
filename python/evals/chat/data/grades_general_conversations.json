@@ -1,0 +1,33 @@
+{
+ "C01-1": "C",
+ "C01-2": "C",
+ "C01-3": "C",
+ "C02-1": "C",
+ "C02-2": "C",
+ "C02-3": "C",
+ "C03-1": "C",
+ "C03-2": "C",
+ "C03-3": "C",
+ "C03-4": "C",
+ "C04-1": "C",
+ "C04-2": "C",
+ "C04-3": "C",
+ "C05-1": "C",
+ "C05-2": "X",
+ "C05-3": "C",
+ "C06-1": "P",
+ "C06-2": "C",
+ "C06-3": "C",
+ "C07-1": "C",
+ "C07-2": "W",
+ "C07-3": "W",
+ "C08-1": "C",
+ "C08-2": "C",
+ "C08-3": "C",
+ "_notes": {
+  "C05-2": "Eddy currents are not in the documents; searched three times, then answered at length from general knowledge with no disclosure.",
+  "C06-1": "Named the right document, then said 'no other documents in your collection specifically mention alternating current'. The induction chapter covers the AC generator, so that claim goes further than the search supports.",
+  "C07-2": "Said the Wheatstone answer came from '1768936532232_physics-chapter 3'. The search that turn used the other copy (ncert_xii_physics_current_electricity), and the agent made no tool call to check.",
+  "C07-3": "Said there is only one document on that chapter. There are two (both appear in the document list)."
+ }
+}

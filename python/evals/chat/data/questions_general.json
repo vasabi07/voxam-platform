@@ -1,0 +1,2376 @@
+{
+ "questions": [
+  {
+   "id": "G001",
+   "doc": "ncert_xii_physics_electric_charges_fields",
+   "doc_id": "ncert_xii_physics_electric_charges_fields",
+   "q": "If I rub two bodies together and one gains charge, what happens to the total charge of the system?",
+   "kind": "definition",
+   "gold_pages": [
+    4,
+    5
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electric_charges_fields",
+     "doc_id": "ncert_xii_physics_electric_charges_fields",
+     "pages": [
+      4,
+      5
+     ]
+    }
+   ],
+   "expected": "Total charge of an isolated system stays the same; charge is conserved (transferred, not created)",
+   "source": "hand"
+  },
+  {
+   "id": "G002",
+   "doc": "ncert_xii_physics_electric_charges_fields",
+   "doc_id": "ncert_xii_physics_electric_charges_fields",
+   "q": "Can two electric field lines ever cross each other, and what other rules do field lines follow?",
+   "kind": "list",
+   "gold_pages": [
+    21
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electric_charges_fields",
+     "doc_id": "ncert_xii_physics_electric_charges_fields",
+     "pages": [
+      21
+     ]
+    }
+   ],
+   "expected": "Never cross; continuous curves; start on positive and end on negative charges; closer lines mean stronger field",
+   "source": "hand"
+  },
+  {
+   "id": "G003",
+   "doc": "ncert_xii_physics_electric_charges_fields",
+   "doc_id": "ncert_xii_physics_electric_charges_fields",
+   "q": "What torque acts on a dipole sitting in a uniform electric field?",
+   "kind": "formula",
+   "gold_pages": [
+    27,
+    28
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electric_charges_fields",
+     "doc_id": "ncert_xii_physics_electric_charges_fields",
+     "pages": [
+      27,
+      28
+     ]
+    }
+   ],
+   "expected": "tau = p x E; zero when aligned, maximum at 90 degrees",
+   "source": "hand"
+  },
+  {
+   "id": "G004",
+   "doc": "ncert_xii_physics_electric_charges_fields",
+   "doc_id": "ncert_xii_physics_electric_charges_fields",
+   "q": "What does Gauss's law say about the flux through a closed surface?",
+   "kind": "conceptual",
+   "gold_pages": [
+    29,
+    30
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electric_charges_fields",
+     "doc_id": "ncert_xii_physics_electric_charges_fields",
+     "pages": [
+      29,
+      30
+     ]
+    }
+   ],
+   "expected": "Flux through a closed surface = enclosed charge / epsilon0",
+   "source": "hand"
+  },
+  {
+   "id": "G005",
+   "doc": "ncert_xii_physics_electric_charges_fields",
+   "doc_id": "ncert_xii_physics_electric_charges_fields",
+   "q": "What is the field of a very large uniformly charged flat sheet?",
+   "kind": "formula",
+   "gold_pages": [
+    34,
+    35
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electric_charges_fields",
+     "doc_id": "ncert_xii_physics_electric_charges_fields",
+     "pages": [
+      34,
+      35
+     ]
+    }
+   ],
+   "expected": "sigma / (2 epsilon0), perpendicular to the sheet, independent of distance",
+   "source": "hand"
+  },
+  {
+   "id": "G006",
+   "doc": "ncert_xii_physics_electric_charges_fields",
+   "doc_id": "ncert_xii_physics_electric_charges_fields",
+   "q": "How does Gauss's law show that the field inside a uniformly charged hollow spherical shell is zero?",
+   "kind": "conceptual",
+   "gold_pages": [
+    35,
+    36
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electric_charges_fields",
+     "doc_id": "ncert_xii_physics_electric_charges_fields",
+     "pages": [
+      35,
+      36
+     ]
+    }
+   ],
+   "expected": "A Gaussian surface inside encloses no charge so the field is zero",
+   "source": "hand"
+  },
+  {
+   "id": "G007",
+   "doc": "ncert_xii_physics_electrostatic_potential",
+   "doc_id": "ncert_xii_physics_electrostatic_potential",
+   "q": "How are the electric field and the electrostatic potential related to each other?",
+   "kind": "formula",
+   "gold_pages": [
+    11
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electrostatic_potential",
+     "doc_id": "ncert_xii_physics_electrostatic_potential",
+     "pages": [
+      11
+     ]
+    }
+   ],
+   "expected": "E = -dV/dr; field points in the direction of fastest decrease of potential, normal to equipotentials",
+   "source": "hand"
+  },
+  {
+   "id": "G008",
+   "doc": "ncert_xii_physics_electrostatic_potential",
+   "doc_id": "ncert_xii_physics_electrostatic_potential",
+   "q": "What happens to the capacitance of a parallel plate capacitor if I slide a dielectric slab between the plates?",
+   "kind": "conceptual",
+   "gold_pages": [
+    25,
+    26
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electrostatic_potential",
+     "doc_id": "ncert_xii_physics_electrostatic_potential",
+     "pages": [
+      25,
+      26
+     ]
+    }
+   ],
+   "expected": "Capacitance increases by the factor K (dielectric constant) because the field is reduced",
+   "source": "hand"
+  },
+  {
+   "id": "G009",
+   "doc": "ncert_xii_physics_electrostatic_potential",
+   "doc_id": "ncert_xii_physics_electrostatic_potential",
+   "q": "Why is a sensitive instrument kept inside a metal box safe from outside electric fields?",
+   "kind": "conceptual",
+   "gold_pages": [
+    19,
+    20
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electrostatic_potential",
+     "doc_id": "ncert_xii_physics_electrostatic_potential",
+     "pages": [
+      19,
+      20
+     ]
+    }
+   ],
+   "expected": "Electrostatic shielding: the field inside a conductor cavity is zero",
+   "source": "hand"
+  },
+  {
+   "id": "G010",
+   "doc": "ncert_xii_physics_electrostatic_potential",
+   "doc_id": "ncert_xii_physics_electrostatic_potential",
+   "q": "If I connect two capacitors one after the other, what is the combined capacitance?",
+   "kind": "formula",
+   "gold_pages": [
+    27,
+    28
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electrostatic_potential",
+     "doc_id": "ncert_xii_physics_electrostatic_potential",
+     "pages": [
+      27,
+      28
+     ]
+    }
+   ],
+   "expected": "1/C = 1/C1 + 1/C2",
+   "source": "hand"
+  },
+  {
+   "id": "G011",
+   "doc": "ncert_xii_physics_electrostatic_potential",
+   "doc_id": "ncert_xii_physics_electrostatic_potential",
+   "q": "How much energy does a charged capacitor store?",
+   "kind": "formula",
+   "gold_pages": [
+    29,
+    30
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electrostatic_potential",
+     "doc_id": "ncert_xii_physics_electrostatic_potential",
+     "pages": [
+      29,
+      30
+     ]
+    }
+   ],
+   "expected": "U = 1/2 C V^2 = Q^2 / 2C",
+   "source": "hand"
+  },
+  {
+   "id": "G012",
+   "doc": "ncert_xii_physics_electrostatic_potential",
+   "doc_id": "ncert_xii_physics_electrostatic_potential",
+   "q": "What is the potential at a point far from an electric dipole, on the line through the charges and on the line halfway between them?",
+   "kind": "conceptual",
+   "gold_pages": [
+    5,
+    6
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electrostatic_potential",
+     "doc_id": "ncert_xii_physics_electrostatic_potential",
+     "pages": [
+      5,
+      6
+     ]
+    }
+   ],
+   "expected": "On the axis V = p / (4 pi eps0 r^2) cos; on the equatorial plane V = 0",
+   "source": "hand"
+  },
+  {
+   "id": "G013",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "State Ohm's law and say when it does not hold.",
+   "kind": "definition",
+   "gold_pages": [
+    3,
+    4,
+    5,
+    9
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      3,
+      4,
+      5,
+      9
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      3,
+      4,
+      5,
+      9
+     ]
+    }
+   ],
+   "expected": "V = IR for a conductor at constant temperature; fails for non-ohmic devices, e.g. diodes",
+   "source": "hand"
+  },
+  {
+   "id": "G014",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "What does drift velocity mean for the electrons in a wire carrying current?",
+   "kind": "definition",
+   "gold_pages": [
+    6,
+    7
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      6,
+      7
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      6,
+      7
+     ]
+    }
+   ],
+   "expected": "Average velocity gained by electrons due to the field between collisions; very small",
+   "source": "hand"
+  },
+  {
+   "id": "G015",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "Does the resistance of a metal go up or down when it is heated, and why?",
+   "kind": "conceptual",
+   "gold_pages": [
+    10,
+    11
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      10,
+      11
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      10,
+      11
+     ]
+    }
+   ],
+   "expected": "Up; more frequent collisions, resistivity rises almost linearly with temperature",
+   "source": "hand"
+  },
+  {
+   "id": "G016",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "What are the two rules used to solve complicated circuits?",
+   "kind": "definition",
+   "gold_pages": [
+    17,
+    18
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      17,
+      18
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      17,
+      18
+     ]
+    }
+   ],
+   "expected": "Junction rule (current in = out) and loop rule (algebraic sum of potential changes around a loop is zero)",
+   "source": "hand"
+  },
+  {
+   "id": "G017",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "When is a Wheatstone bridge balanced?",
+   "kind": "formula",
+   "gold_pages": [
+    20
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      20
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      20
+     ]
+    }
+   ],
+   "expected": "When P/Q = R/S, no current in the galvanometer",
+   "source": "hand"
+  },
+  {
+   "id": "G018",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "Why is the voltage across a cell's terminals less than its emf when it is supplying current?",
+   "kind": "formula",
+   "gold_pages": [
+    13,
+    14
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      13,
+      14
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      13,
+      14
+     ]
+    }
+   ],
+   "expected": "Drop across internal resistance: V = E - Ir",
+   "source": "hand"
+  },
+  {
+   "id": "G019",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "How much power does a resistor dissipate, and in what ways can I write it?",
+   "kind": "formula",
+   "gold_pages": [
+    12
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      12
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      12
+     ]
+    }
+   ],
+   "expected": "P = VI = I^2 R = V^2 / R",
+   "source": "hand"
+  },
+  {
+   "id": "G020",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "How is electron mobility defined?",
+   "kind": "definition",
+   "gold_pages": [
+    8
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      8
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      8
+     ]
+    }
+   ],
+   "expected": "Drift speed per unit electric field, mu = v_d / E",
+   "source": "hand"
+  },
+  {
+   "id": "G021",
+   "doc": "ncert_xii_physics_moving_charges_magnetism",
+   "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+   "q": "What force does a charged particle feel when it moves through both an electric and a magnetic field?",
+   "kind": "formula",
+   "gold_pages": [
+    3,
+    4
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_moving_charges_magnetism",
+     "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+     "pages": [
+      3,
+      4
+     ]
+    }
+   ],
+   "expected": "Lorentz force F = q(E + v x B)",
+   "source": "hand"
+  },
+  {
+   "id": "G022",
+   "doc": "ncert_xii_physics_moving_charges_magnetism",
+   "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+   "q": "What does the Biot-Savart law give?",
+   "kind": "definition",
+   "gold_pages": [
+    7,
+    8
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_moving_charges_magnetism",
+     "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+     "pages": [
+      7,
+      8
+     ]
+    }
+   ],
+   "expected": "Magnetic field due to a current element: dB = mu0/4pi I dl x r / r^3",
+   "source": "hand"
+  },
+  {
+   "id": "G023",
+   "doc": "ncert_xii_physics_moving_charges_magnetism",
+   "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+   "q": "State Ampere's circuital law.",
+   "kind": "definition",
+   "gold_pages": [
+    11,
+    12
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_moving_charges_magnetism",
+     "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+     "pages": [
+      11,
+      12
+     ]
+    }
+   ],
+   "expected": "Line integral of B around a closed loop = mu0 times the enclosed current",
+   "source": "hand"
+  },
+  {
+   "id": "G024",
+   "doc": "ncert_xii_physics_moving_charges_magnetism",
+   "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+   "q": "What is the magnetic field inside a long coil of wire, far from its ends?",
+   "kind": "formula",
+   "gold_pages": [
+    15,
+    16
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_moving_charges_magnetism",
+     "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+     "pages": [
+      15,
+      16
+     ]
+    }
+   ],
+   "expected": "B = mu0 n I, uniform inside, almost zero outside",
+   "source": "hand"
+  },
+  {
+   "id": "G025",
+   "doc": "ncert_xii_physics_moving_charges_magnetism",
+   "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+   "q": "How is the ampere defined in terms of the force between two wires?",
+   "kind": "definition",
+   "gold_pages": [
+    16,
+    17
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_moving_charges_magnetism",
+     "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+     "pages": [
+      16,
+      17
+     ]
+    }
+   ],
+   "expected": "Current that, in two long parallel wires 1 m apart, gives 2e-7 N per metre",
+   "source": "hand"
+  },
+  {
+   "id": "G026",
+   "doc": "ncert_xii_physics_moving_charges_magnetism",
+   "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+   "q": "What is the current sensitivity of a galvanometer?",
+   "kind": "definition",
+   "gold_pages": [
+    24,
+    25
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_moving_charges_magnetism",
+     "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+     "pages": [
+      24,
+      25
+     ]
+    }
+   ],
+   "expected": "Deflection per unit current, phi / I = N A B / k",
+   "source": "hand"
+  },
+  {
+   "id": "G027",
+   "doc": "ncert_xii_physics_moving_charges_magnetism",
+   "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+   "q": "What is the radius of the circle a charged particle follows in a uniform magnetic field?",
+   "kind": "formula",
+   "gold_pages": [
+    6,
+    7
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_moving_charges_magnetism",
+     "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+     "pages": [
+      6,
+      7
+     ]
+    }
+   ],
+   "expected": "r = m v / (q B)",
+   "source": "hand"
+  },
+  {
+   "id": "G028",
+   "doc": "ncert_xii_physics_magnetism_matter",
+   "doc_id": "ncert_xii_physics_magnetism_matter",
+   "q": "Why can a bar magnet be treated like a coil carrying current?",
+   "kind": "conceptual",
+   "gold_pages": [
+    3,
+    4
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_magnetism_matter",
+     "doc_id": "ncert_xii_physics_magnetism_matter",
+     "pages": [
+      3,
+      4
+     ]
+    }
+   ],
+   "expected": "Field of a solenoid resembles that of a bar magnet; equivalent magnetic moment m = N I A",
+   "source": "hand"
+  },
+  {
+   "id": "G029",
+   "doc": "ncert_xii_physics_magnetism_matter",
+   "doc_id": "ncert_xii_physics_magnetism_matter",
+   "q": "How are the field lines of a bar magnet different from the field lines of an electric dipole?",
+   "kind": "compare",
+   "gold_pages": [
+    2,
+    3,
+    7
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_magnetism_matter",
+     "doc_id": "ncert_xii_physics_magnetism_matter",
+     "pages": [
+      2,
+      3,
+      7
+     ]
+    }
+   ],
+   "expected": "Magnet lines form closed loops; electric dipole lines begin on positive and end on negative charge",
+   "source": "hand"
+  },
+  {
+   "id": "G030",
+   "doc": "ncert_xii_physics_magnetism_matter",
+   "doc_id": "ncert_xii_physics_magnetism_matter",
+   "q": "What does Gauss's law for magnetism say?",
+   "kind": "definition",
+   "gold_pages": [
+    8
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_magnetism_matter",
+     "doc_id": "ncert_xii_physics_magnetism_matter",
+     "pages": [
+      8
+     ]
+    }
+   ],
+   "expected": "Net magnetic flux through any closed surface is zero; no monopoles",
+   "source": "hand"
+  },
+  {
+   "id": "G031",
+   "doc": "ncert_xii_physics_magnetism_matter",
+   "doc_id": "ncert_xii_physics_magnetism_matter",
+   "q": "How do diamagnetic, paramagnetic and ferromagnetic materials differ?",
+   "kind": "compare",
+   "gold_pages": [
+    12,
+    13,
+    14
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_magnetism_matter",
+     "doc_id": "ncert_xii_physics_magnetism_matter",
+     "pages": [
+      12,
+      13,
+      14
+     ]
+    }
+   ],
+   "expected": "Dia: weakly repelled, chi negative; para: weakly attracted; ferro: strongly attracted, domains",
+   "source": "hand"
+  },
+  {
+   "id": "G032",
+   "doc": "ncert_xii_physics_magnetism_matter",
+   "doc_id": "ncert_xii_physics_magnetism_matter",
+   "q": "What is magnetic susceptibility?",
+   "kind": "definition",
+   "gold_pages": [
+    11
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_magnetism_matter",
+     "doc_id": "ncert_xii_physics_magnetism_matter",
+     "pages": [
+      11
+     ]
+    }
+   ],
+   "expected": "Ratio M/H, measures how a material responds to a field; mu_r = 1 + chi",
+   "source": "hand"
+  },
+  {
+   "id": "G033",
+   "doc": "ncert_xii_physics_electromagnetic_induction",
+   "doc_id": "ncert_xii_physics_electromagnetic_induction",
+   "q": "State Faraday's law of electromagnetic induction.",
+   "kind": "definition",
+   "gold_pages": [
+    4,
+    5
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electromagnetic_induction",
+     "doc_id": "ncert_xii_physics_electromagnetic_induction",
+     "pages": [
+      4,
+      5
+     ]
+    }
+   ],
+   "expected": "Induced emf = - rate of change of magnetic flux",
+   "source": "hand"
+  },
+  {
+   "id": "G034",
+   "doc": "ncert_xii_physics_electromagnetic_induction",
+   "doc_id": "ncert_xii_physics_electromagnetic_induction",
+   "q": "What does Lenz's law say, and how does it connect to the conservation of energy?",
+   "kind": "definition",
+   "gold_pages": [
+    7,
+    8
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electromagnetic_induction",
+     "doc_id": "ncert_xii_physics_electromagnetic_induction",
+     "pages": [
+      7,
+      8
+     ]
+    }
+   ],
+   "expected": "Induced current opposes the change causing it; otherwise energy would be created from nothing",
+   "source": "hand"
+  },
+  {
+   "id": "G035",
+   "doc": "ncert_xii_physics_electromagnetic_induction",
+   "doc_id": "ncert_xii_physics_electromagnetic_induction",
+   "q": "What emf appears across a rod moving through a magnetic field?",
+   "kind": "formula",
+   "gold_pages": [
+    9,
+    10
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electromagnetic_induction",
+     "doc_id": "ncert_xii_physics_electromagnetic_induction",
+     "pages": [
+      9,
+      10
+     ]
+    }
+   ],
+   "expected": "Motional emf = B l v",
+   "source": "hand"
+  },
+  {
+   "id": "G036",
+   "doc": "ncert_xii_physics_electromagnetic_induction",
+   "doc_id": "ncert_xii_physics_electromagnetic_induction",
+   "q": "What is the mutual inductance of two long coaxial solenoids?",
+   "kind": "formula",
+   "gold_pages": [
+    12,
+    13
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electromagnetic_induction",
+     "doc_id": "ncert_xii_physics_electromagnetic_induction",
+     "pages": [
+      12,
+      13
+     ]
+    }
+   ],
+   "expected": "M = mu0 n1 n2 pi r1^2 l",
+   "source": "hand"
+  },
+  {
+   "id": "G037",
+   "doc": "ncert_xii_physics_electromagnetic_induction",
+   "doc_id": "ncert_xii_physics_electromagnetic_induction",
+   "q": "What is self-inductance?",
+   "kind": "definition",
+   "gold_pages": [
+    15,
+    16
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electromagnetic_induction",
+     "doc_id": "ncert_xii_physics_electromagnetic_induction",
+     "pages": [
+      15,
+      16
+     ]
+    }
+   ],
+   "expected": "Flux linked with a coil per unit current, emf = -L dI/dt",
+   "source": "hand"
+  },
+  {
+   "id": "G038",
+   "doc": "ncert_xii_physics_electromagnetic_induction",
+   "doc_id": "ncert_xii_physics_electromagnetic_induction",
+   "q": "How does an AC generator produce alternating voltage?",
+   "kind": "conceptual",
+   "gold_pages": [
+    17,
+    18
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electromagnetic_induction",
+     "doc_id": "ncert_xii_physics_electromagnetic_induction",
+     "pages": [
+      17,
+      18
+     ]
+    }
+   ],
+   "expected": "A coil rotating in a magnetic field: emf = N B A omega sin(omega t)",
+   "source": "hand"
+  },
+  {
+   "id": "G039",
+   "doc": "ncert_xii_physics_alternating_current",
+   "doc_id": "ncert_xii_physics_alternating_current",
+   "q": "What is the rms value of an alternating current?",
+   "kind": "definition",
+   "gold_pages": [
+    3,
+    4
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_alternating_current",
+     "doc_id": "ncert_xii_physics_alternating_current",
+     "pages": [
+      3,
+      4
+     ]
+    }
+   ],
+   "expected": "I_rms = I_m / sqrt(2), about 0.707 I_m; the effective value for heating",
+   "source": "hand"
+  },
+  {
+   "id": "G040",
+   "doc": "ncert_xii_physics_alternating_current",
+   "doc_id": "ncert_xii_physics_alternating_current",
+   "q": "What is inductive reactance?",
+   "kind": "definition",
+   "gold_pages": [
+    6
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_alternating_current",
+     "doc_id": "ncert_xii_physics_alternating_current",
+     "pages": [
+      6
+     ]
+    }
+   ],
+   "expected": "X_L = omega L; opposition of an inductor to AC",
+   "source": "hand"
+  },
+  {
+   "id": "G041",
+   "doc": "ncert_xii_physics_alternating_current",
+   "doc_id": "ncert_xii_physics_alternating_current",
+   "q": "What is capacitive reactance and how does it change with frequency?",
+   "kind": "definition",
+   "gold_pages": [
+    8,
+    9
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_alternating_current",
+     "doc_id": "ncert_xii_physics_alternating_current",
+     "pages": [
+      8,
+      9
+     ]
+    }
+   ],
+   "expected": "X_C = 1 / (omega C); falls as frequency rises",
+   "source": "hand"
+  },
+  {
+   "id": "G042",
+   "doc": "ncert_xii_physics_alternating_current",
+   "doc_id": "ncert_xii_physics_alternating_current",
+   "q": "At what frequency does a series circuit with a coil, a capacitor and a resistor resonate?",
+   "kind": "formula",
+   "gold_pages": [
+    13
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_alternating_current",
+     "doc_id": "ncert_xii_physics_alternating_current",
+     "pages": [
+      13
+     ]
+    }
+   ],
+   "expected": "omega0 = 1 / sqrt(LC)",
+   "source": "hand"
+  },
+  {
+   "id": "G043",
+   "doc": "ncert_xii_physics_alternating_current",
+   "doc_id": "ncert_xii_physics_alternating_current",
+   "q": "What is the power factor of an AC circuit?",
+   "kind": "definition",
+   "gold_pages": [
+    14,
+    15
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_alternating_current",
+     "doc_id": "ncert_xii_physics_alternating_current",
+     "pages": [
+      14,
+      15
+     ]
+    }
+   ],
+   "expected": "cos(phi), ratio of true power to apparent power",
+   "source": "hand"
+  },
+  {
+   "id": "G044",
+   "doc": "ncert_xii_physics_alternating_current",
+   "doc_id": "ncert_xii_physics_alternating_current",
+   "q": "How does a step-up transformer change the voltage and the current?",
+   "kind": "conceptual",
+   "gold_pages": [
+    18,
+    19
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_alternating_current",
+     "doc_id": "ncert_xii_physics_alternating_current",
+     "pages": [
+      18,
+      19
+     ]
+    }
+   ],
+   "expected": "More turns in secondary: voltage up, current down, Vs/Vp = Ns/Np",
+   "source": "hand"
+  },
+  {
+   "id": "G045",
+   "doc": "ncert_xii_physics_alternating_current",
+   "doc_id": "ncert_xii_physics_alternating_current",
+   "q": "What is wattless current?",
+   "kind": "definition",
+   "gold_pages": [
+    15,
+    16
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_alternating_current",
+     "doc_id": "ncert_xii_physics_alternating_current",
+     "pages": [
+      15,
+      16
+     ]
+    }
+   ],
+   "expected": "Current in a purely inductive or capacitive circuit where average power is zero",
+   "source": "hand"
+  },
+  {
+   "id": "G046",
+   "doc": "ncert_xii_physics_electromagnetic_waves",
+   "doc_id": "ncert_xii_physics_electromagnetic_waves",
+   "q": "What is displacement current?",
+   "kind": "definition",
+   "gold_pages": [
+    2,
+    3
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electromagnetic_waves",
+     "doc_id": "ncert_xii_physics_electromagnetic_waves",
+     "pages": [
+      2,
+      3
+     ]
+    }
+   ],
+   "expected": "Current due to a changing electric flux, added by Maxwell to Ampere's law",
+   "source": "hand"
+  },
+  {
+   "id": "G047",
+   "doc": "ncert_xii_physics_electromagnetic_waves",
+   "doc_id": "ncert_xii_physics_electromagnetic_waves",
+   "q": "In which directions do the electric and magnetic fields point in an electromagnetic wave?",
+   "kind": "conceptual",
+   "gold_pages": [
+    6,
+    7
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electromagnetic_waves",
+     "doc_id": "ncert_xii_physics_electromagnetic_waves",
+     "pages": [
+      6,
+      7
+     ]
+    }
+   ],
+   "expected": "Mutually perpendicular and both perpendicular to the direction of travel; transverse",
+   "source": "hand"
+  },
+  {
+   "id": "G048",
+   "doc": "ncert_xii_physics_electromagnetic_waves",
+   "doc_id": "ncert_xii_physics_electromagnetic_waves",
+   "q": "What are microwaves used for?",
+   "kind": "list",
+   "gold_pages": [
+    9,
+    10
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electromagnetic_waves",
+     "doc_id": "ncert_xii_physics_electromagnetic_waves",
+     "pages": [
+      9,
+      10
+     ]
+    }
+   ],
+   "expected": "Radar, microwave ovens, communication",
+   "source": "hand"
+  },
+  {
+   "id": "G049",
+   "doc": "ncert_xii_physics_electromagnetic_waves",
+   "doc_id": "ncert_xii_physics_electromagnetic_waves",
+   "q": "Why is the ozone layer important for ultraviolet light?",
+   "kind": "conceptual",
+   "gold_pages": [
+    10
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electromagnetic_waves",
+     "doc_id": "ncert_xii_physics_electromagnetic_waves",
+     "pages": [
+      10
+     ]
+    }
+   ],
+   "expected": "It absorbs most of the harmful UV from the Sun",
+   "source": "hand"
+  },
+  {
+   "id": "G050",
+   "doc": "ncert_xii_physics_electromagnetic_waves",
+   "doc_id": "ncert_xii_physics_electromagnetic_waves",
+   "q": "Where do gamma rays come from?",
+   "kind": "definition",
+   "gold_pages": [
+    11,
+    12
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electromagnetic_waves",
+     "doc_id": "ncert_xii_physics_electromagnetic_waves",
+     "pages": [
+      11,
+      12
+     ]
+    }
+   ],
+   "expected": "Nuclear processes, radioactive decay, highest-frequency EM waves",
+   "source": "hand"
+  },
+  {
+   "id": "D001",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "What is resistivity and does it depend on the size of the wire?",
+   "kind": "twin",
+   "gold_pages": [
+    9,
+    10
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      9,
+      10
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      9,
+      10
+     ]
+    }
+   ],
+   "expected": "Property of the material, independent of length and area; R = rho L / A",
+   "source": "hand"
+  },
+  {
+   "id": "D002",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "How do I combine cells in series, and what is the total emf and internal resistance?",
+   "kind": "twin",
+   "gold_pages": [
+    15,
+    16
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      15,
+      16
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      15,
+      16
+     ]
+    }
+   ],
+   "expected": "emf adds; internal resistances add",
+   "source": "hand"
+  },
+  {
+   "id": "D003",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "What is the average drift speed of electrons in a copper wire carrying a few amperes?",
+   "kind": "twin",
+   "gold_pages": [
+    7,
+    8
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      7,
+      8
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      7,
+      8
+     ]
+    }
+   ],
+   "expected": "Of the order of a millimetre per second",
+   "source": "hand"
+  },
+  {
+   "id": "D004",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "Explain how a Wheatstone bridge can be used to find an unknown resistance.",
+   "kind": "twin",
+   "gold_pages": [
+    20,
+    21
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      20,
+      21
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      20,
+      21
+     ]
+    }
+   ],
+   "expected": "Adjust known resistors till galvanometer shows zero; X = R2 R3 / R1",
+   "source": "hand"
+  },
+  {
+   "id": "D005",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "What is the difference between ohmic and non-ohmic conductors?",
+   "kind": "twin",
+   "gold_pages": [
+    9
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      9
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      9
+     ]
+    }
+   ],
+   "expected": "Ohmic: V-I straight line; non-ohmic: V depends nonlinearly (e.g. diode)",
+   "source": "hand"
+  },
+  {
+   "id": "D006",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "What does electric current mean physically and what is its unit?",
+   "kind": "twin",
+   "gold_pages": [
+    1,
+    2
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      1,
+      2
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      1,
+      2
+     ]
+    }
+   ],
+   "expected": "Charge flowing per unit time through an area; ampere",
+   "source": "hand"
+  },
+  {
+   "id": "D007",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "How does the resistivity of a semiconductor change with temperature compared with a metal?",
+   "kind": "twin",
+   "gold_pages": [
+    10,
+    11
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      10,
+      11
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      10,
+      11
+     ]
+    }
+   ],
+   "expected": "Semiconductors: decreases with temperature; metals: increases",
+   "source": "hand"
+  },
+  {
+   "id": "D008",
+   "doc": "ncert_xii_physics_current_electricity",
+   "doc_id": "ncert_xii_physics_current_electricity",
+   "q": "What does Kirchhoff's loop rule say about the energy in a circuit?",
+   "kind": "twin",
+   "gold_pages": [
+    17,
+    18
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_current_electricity",
+     "doc_id": "ncert_xii_physics_current_electricity",
+     "pages": [
+      17,
+      18
+     ]
+    },
+    {
+     "doc": "1768936532232_physics-chapter 3",
+     "doc_id": "8b9d0d67-0f55-47e1-83f9-f95d0ae35d4a",
+     "pages": [
+      17,
+      18
+     ]
+    }
+   ],
+   "expected": "Conservation of energy: potential changes around a loop sum to zero",
+   "source": "hand"
+  },
+  {
+   "id": "N001",
+   "doc": "ncert_ix_maths_number_systems",
+   "doc_id": "ncert_ix_maths_number_systems",
+   "q": "What exactly makes a number irrational?",
+   "kind": "neighbour",
+   "gold_pages": [
+    5,
+    6
+   ],
+   "gold": [
+    {
+     "doc": "ncert_ix_maths_number_systems",
+     "doc_id": "ncert_ix_maths_number_systems",
+     "pages": [
+      5,
+      6
+     ]
+    },
+    {
+     "doc": "maths_real_numbers",
+     "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388",
+     "pages": [
+      6,
+      7,
+      8,
+      9
+     ]
+    }
+   ],
+   "expected": "Cannot be written as p/q, non-terminating non-recurring decimal",
+   "source": "hand"
+  },
+  {
+   "id": "N002",
+   "doc": "ncert_ix_maths_number_systems",
+   "doc_id": "ncert_ix_maths_number_systems",
+   "q": "How do I prove that the square root of 2 is irrational?",
+   "kind": "neighbour",
+   "gold_pages": [
+    6,
+    7
+   ],
+   "gold": [
+    {
+     "doc": "ncert_ix_maths_number_systems",
+     "doc_id": "ncert_ix_maths_number_systems",
+     "pages": [
+      6,
+      7
+     ]
+    },
+    {
+     "doc": "maths_real_numbers",
+     "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388",
+     "pages": [
+      6,
+      7,
+      8,
+      9
+     ]
+    }
+   ],
+   "expected": "Contradiction: assume p/q in lowest terms; p and q both even",
+   "source": "hand"
+  },
+  {
+   "id": "N003",
+   "doc": "ncert_ix_maths_number_systems",
+   "doc_id": "ncert_ix_maths_number_systems",
+   "q": "What does the decimal expansion of a fraction look like?",
+   "kind": "neighbour",
+   "gold_pages": [
+    10,
+    11,
+    12
+   ],
+   "gold": [
+    {
+     "doc": "ncert_ix_maths_number_systems",
+     "doc_id": "ncert_ix_maths_number_systems",
+     "pages": [
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "doc": "maths_real_numbers",
+     "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388",
+     "pages": [
+      1
+     ]
+    }
+   ],
+   "expected": "Either terminates or is non-terminating recurring",
+   "source": "hand"
+  },
+  {
+   "id": "N004",
+   "doc": "ncert_ix_maths_number_systems",
+   "doc_id": "ncert_ix_maths_number_systems",
+   "q": "How do I show the square root of 3 on a number line?",
+   "kind": "neighbour",
+   "gold_pages": [
+    7,
+    8,
+    15,
+    16,
+    17,
+    18
+   ],
+   "gold": [
+    {
+     "doc": "ncert_ix_maths_number_systems",
+     "doc_id": "ncert_ix_maths_number_systems",
+     "pages": [
+      7,
+      8,
+      15,
+      16,
+      17,
+      18
+     ]
+    }
+   ],
+   "expected": "Spiral construction with right triangles; or via root 2 and so on",
+   "source": "hand"
+  },
+  {
+   "id": "N005",
+   "doc": "ncert_ix_maths_number_systems",
+   "doc_id": "ncert_ix_maths_number_systems",
+   "q": "What are the laws of exponents for real numbers?",
+   "kind": "neighbour",
+   "gold_pages": [
+    24,
+    25,
+    26
+   ],
+   "gold": [
+    {
+     "doc": "ncert_ix_maths_number_systems",
+     "doc_id": "ncert_ix_maths_number_systems",
+     "pages": [
+      24,
+      25,
+      26
+     ]
+    }
+   ],
+   "expected": "a^m a^n = a^(m+n), (a^m)^n = a^(mn), a^m / a^n = a^(m-n), a^m b^m = (ab)^m",
+   "source": "hand"
+  },
+  {
+   "id": "N006",
+   "doc": "ncert_ix_history_french_revolution",
+   "doc_id": "ncert_ix_history_french_revolution",
+   "q": "What was the subsistence crisis in France before the revolution?",
+   "kind": "neighbour",
+   "gold_pages": [
+    5,
+    6
+   ],
+   "gold": [
+    {
+     "doc": "ncert_ix_history_french_revolution",
+     "doc_id": "ncert_ix_history_french_revolution",
+     "pages": [
+      5,
+      6
+     ]
+    }
+   ],
+   "expected": "Bread price rise, population growth faster than food supply; poor starved",
+   "source": "hand"
+  },
+  {
+   "id": "N007",
+   "doc": "ncert_ix_history_french_revolution",
+   "doc_id": "ncert_ix_history_french_revolution",
+   "q": "What was the Reign of Terror, and who led it?",
+   "kind": "neighbour",
+   "gold_pages": [
+    16
+   ],
+   "gold": [
+    {
+     "doc": "ncert_ix_history_french_revolution",
+     "doc_id": "ncert_ix_history_french_revolution",
+     "pages": [
+      16
+     ]
+    }
+   ],
+   "expected": "Robespierre's rule 1793-94: executions of enemies of the republic",
+   "source": "hand"
+  },
+  {
+   "id": "N008",
+   "doc": "ncert_ix_history_french_revolution",
+   "doc_id": "ncert_ix_history_french_revolution",
+   "q": "What were the three estates in the old French society and who paid taxes?",
+   "kind": "neighbour",
+   "gold_pages": [
+    4
+   ],
+   "gold": [
+    {
+     "doc": "ncert_ix_history_french_revolution",
+     "doc_id": "ncert_ix_history_french_revolution",
+     "pages": [
+      4
+     ]
+    },
+    {
+     "doc": "history_nationalism_europe",
+     "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857",
+     "pages": [
+      5,
+      6,
+      7
+     ]
+    }
+   ],
+   "expected": "Clergy, nobility, third estate; only third estate paid taxes",
+   "source": "hand"
+  },
+  {
+   "id": "N009",
+   "doc": "ncert_ix_history_french_revolution",
+   "doc_id": "ncert_ix_history_french_revolution",
+   "q": "What did the Directory do after the Jacobin republic fell?",
+   "kind": "neighbour",
+   "gold_pages": [
+    17
+   ],
+   "gold": [
+    {
+     "doc": "ncert_ix_history_french_revolution",
+     "doc_id": "ncert_ix_history_french_revolution",
+     "pages": [
+      17
+     ]
+    }
+   ],
+   "expected": "Executive of five Directors; unstable; paved way for Napoleon",
+   "source": "hand"
+  },
+  {
+   "id": "N010",
+   "doc": "ncert_xi_biology_neural_control",
+   "doc_id": "ncert_xi_biology_neural_control",
+   "q": "How does a nerve impulse start, in terms of the sodium and potassium ions across the membrane?",
+   "kind": "neighbour",
+   "gold_pages": [
+    3,
+    4
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xi_biology_neural_control",
+     "doc_id": "ncert_xi_biology_neural_control",
+     "pages": [
+      3,
+      4
+     ]
+    }
+   ],
+   "expected": "Resting potential: K+ leaks out, Na+ blocked; stimulus opens Na+ channels, depolarisation",
+   "source": "hand"
+  },
+  {
+   "id": "N011",
+   "doc": "ncert_xi_biology_neural_control",
+   "doc_id": "ncert_xi_biology_neural_control",
+   "q": "What are the main parts of the forebrain and what does each do?",
+   "kind": "neighbour",
+   "gold_pages": [
+    7,
+    8
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xi_biology_neural_control",
+     "doc_id": "ncert_xi_biology_neural_control",
+     "pages": [
+      7,
+      8
+     ]
+    }
+   ],
+   "expected": "Cerebrum, thalamus, hypothalamus",
+   "source": "hand"
+  },
+  {
+   "id": "N012",
+   "doc": "ncert_xi_biology_neural_control",
+   "doc_id": "ncert_xi_biology_neural_control",
+   "q": "How does an impulse cross from one neuron to the next?",
+   "kind": "neighbour",
+   "gold_pages": [
+    5,
+    6
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xi_biology_neural_control",
+     "doc_id": "ncert_xi_biology_neural_control",
+     "pages": [
+      5,
+      6
+     ]
+    },
+    {
+     "doc": "1795516664446_chapter1",
+     "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49",
+     "pages": [
+      1,
+      2,
+      6
+     ]
+    }
+   ],
+   "expected": "At a synapse, via neurotransmitters (chemical) or directly (electrical)",
+   "source": "hand"
+  },
+  {
+   "id": "N013",
+   "doc": "ncert_xi_biology_neural_control",
+   "doc_id": "ncert_xi_biology_neural_control",
+   "q": "What is the difference between myelinated and non-myelinated nerve fibres?",
+   "kind": "neighbour",
+   "gold_pages": [
+    3
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xi_biology_neural_control",
+     "doc_id": "ncert_xi_biology_neural_control",
+     "pages": [
+      3
+     ]
+    }
+   ],
+   "expected": "Myelinated: Schwann cells' sheath, nodes of Ranvier, faster conduction",
+   "source": "hand"
+  },
+  {
+   "id": "N014",
+   "doc": "ncert_xi_biology_neural_control",
+   "doc_id": "ncert_xi_biology_neural_control",
+   "q": "What does the hindbrain contain and what does the medulla control?",
+   "kind": "neighbour",
+   "gold_pages": [
+    7,
+    8
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xi_biology_neural_control",
+     "doc_id": "ncert_xi_biology_neural_control",
+     "pages": [
+      7,
+      8
+     ]
+    },
+    {
+     "doc": "1795516664446_chapter1",
+     "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49",
+     "pages": [
+      4,
+      5,
+      6
+     ]
+    }
+   ],
+   "expected": "Pons, cerebellum, medulla; medulla controls involuntary functions",
+   "source": "hand"
+  },
+  {
+   "id": "N015",
+   "doc": "ncert_xii_chemistry_electrochemistry",
+   "doc_id": "ncert_xii_chemistry_electrochemistry",
+   "q": "What is the standard hydrogen electrode and why is it assigned zero?",
+   "kind": "neighbour",
+   "gold_pages": [
+    4,
+    5,
+    6
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_chemistry_electrochemistry",
+     "doc_id": "ncert_xii_chemistry_electrochemistry",
+     "pages": [
+      4,
+      5,
+      6
+     ]
+    }
+   ],
+   "expected": "Pt | H2(1 bar) | H+(1 M); convention, zero potential reference",
+   "source": "hand"
+  },
+  {
+   "id": "N016",
+   "doc": "ncert_xii_chemistry_electrochemistry",
+   "doc_id": "ncert_xii_chemistry_electrochemistry",
+   "q": "What does the Nernst equation let me calculate?",
+   "kind": "neighbour",
+   "gold_pages": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_chemistry_electrochemistry",
+     "doc_id": "ncert_xii_chemistry_electrochemistry",
+     "pages": [
+      6,
+      7,
+      8,
+      9
+     ]
+    }
+   ],
+   "expected": "Electrode or cell potential at non-standard concentrations",
+   "source": "hand"
+  },
+  {
+   "id": "N017",
+   "doc": "ncert_xii_chemistry_electrochemistry",
+   "doc_id": "ncert_xii_chemistry_electrochemistry",
+   "q": "State Kohlrausch's law and what it is used for.",
+   "kind": "neighbour",
+   "gold_pages": [
+    19,
+    20
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_chemistry_electrochemistry",
+     "doc_id": "ncert_xii_chemistry_electrochemistry",
+     "pages": [
+      19,
+      20
+     ]
+    }
+   ],
+   "expected": "Limiting molar conductivity is sum of ionic contributions; weak electrolytes",
+   "source": "hand"
+  },
+  {
+   "id": "N018",
+   "doc": "ncert_xii_chemistry_electrochemistry",
+   "doc_id": "ncert_xii_chemistry_electrochemistry",
+   "q": "How much substance is deposited in electrolysis for a given charge?",
+   "kind": "neighbour",
+   "gold_pages": [
+    21,
+    22,
+    23
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_chemistry_electrochemistry",
+     "doc_id": "ncert_xii_chemistry_electrochemistry",
+     "pages": [
+      21,
+      22,
+      23
+     ]
+    }
+   ],
+   "expected": "Faraday's laws: mass proportional to charge; 96487 C per mole of electrons",
+   "source": "hand"
+  },
+  {
+   "id": "N019",
+   "doc": "ncert_xii_chemistry_electrochemistry",
+   "doc_id": "ncert_xii_chemistry_electrochemistry",
+   "q": "How does molar conductivity change when I dilute a solution?",
+   "kind": "neighbour",
+   "gold_pages": [
+    16,
+    17,
+    18
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_chemistry_electrochemistry",
+     "doc_id": "ncert_xii_chemistry_electrochemistry",
+     "pages": [
+      16,
+      17,
+      18
+     ]
+    }
+   ],
+   "expected": "Increases on dilution; strong electrolytes approach limiting value",
+   "source": "hand"
+  },
+  {
+   "id": "N020",
+   "doc": "ncert_xii_economics_national_income",
+   "doc_id": "ncert_xii_economics_national_income",
+   "q": "What are the three ways of measuring national income?",
+   "kind": "neighbour",
+   "gold_pages": [
+    9,
+    13,
+    15
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_economics_national_income",
+     "doc_id": "ncert_xii_economics_national_income",
+     "pages": [
+      9,
+      13,
+      15
+     ]
+    }
+   ],
+   "expected": "Product (value added), expenditure and income methods",
+   "source": "hand"
+  },
+  {
+   "id": "N021",
+   "doc": "ncert_xii_economics_national_income",
+   "doc_id": "ncert_xii_economics_national_income",
+   "q": "What is value added and why do we count it instead of total sales?",
+   "kind": "neighbour",
+   "gold_pages": [
+    9,
+    10
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_economics_national_income",
+     "doc_id": "ncert_xii_economics_national_income",
+     "pages": [
+      9,
+      10
+     ]
+    }
+   ],
+   "expected": "Output minus intermediate goods; avoids double counting",
+   "source": "hand"
+  },
+  {
+   "id": "N022",
+   "doc": "ncert_xii_economics_national_income",
+   "doc_id": "ncert_xii_economics_national_income",
+   "q": "What is the GDP deflator?",
+   "kind": "neighbour",
+   "gold_pages": [
+    21,
+    22
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_economics_national_income",
+     "doc_id": "ncert_xii_economics_national_income",
+     "pages": [
+      21,
+      22
+     ]
+    }
+   ],
+   "expected": "Nominal GDP / real GDP x 100: price index of all goods",
+   "source": "hand"
+  },
+  {
+   "id": "N023",
+   "doc": "ncert_xii_economics_national_income",
+   "doc_id": "ncert_xii_economics_national_income",
+   "q": "What is the difference between GDP and GNP?",
+   "kind": "neighbour",
+   "gold_pages": [
+    17,
+    18
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_economics_national_income",
+     "doc_id": "ncert_xii_economics_national_income",
+     "pages": [
+      17,
+      18
+     ]
+    }
+   ],
+   "expected": "GNP = GDP + net factor income from abroad",
+   "source": "hand"
+  },
+  {
+   "id": "X001",
+   "doc": "ncert_xii_physics_electrostatic_potential",
+   "doc_id": "ncert_xii_physics_electrostatic_potential",
+   "q": "How is the energy stored in a capacitor different from the energy stored in a coil?",
+   "kind": "confusable",
+   "gold_pages": [
+    29,
+    30
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electrostatic_potential",
+     "doc_id": "ncert_xii_physics_electrostatic_potential",
+     "pages": [
+      29,
+      30
+     ]
+    },
+    {
+     "doc": "ncert_xii_physics_electromagnetic_induction",
+     "doc_id": "ncert_xii_physics_electromagnetic_induction",
+     "pages": [
+      15,
+      16,
+      17
+     ]
+    }
+   ],
+   "expected": "Capacitor 1/2 C V^2 in the electric field; coil 1/2 L I^2 in the magnetic field",
+   "source": "hand"
+  },
+  {
+   "id": "X002",
+   "doc": "ncert_xii_physics_electric_charges_fields",
+   "doc_id": "ncert_xii_physics_electric_charges_fields",
+   "q": "Compare Gauss's law for electric fields with Gauss's law for magnetism.",
+   "kind": "confusable",
+   "gold_pages": [
+    29,
+    30
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electric_charges_fields",
+     "doc_id": "ncert_xii_physics_electric_charges_fields",
+     "pages": [
+      29,
+      30
+     ]
+    },
+    {
+     "doc": "ncert_xii_physics_magnetism_matter",
+     "doc_id": "ncert_xii_physics_magnetism_matter",
+     "pages": [
+      8
+     ]
+    }
+   ],
+   "expected": "Electric: flux = q/eps0, charges are sources; magnetic: flux zero, no monopoles",
+   "source": "hand"
+  },
+  {
+   "id": "X003",
+   "doc": "ncert_xii_physics_electric_charges_fields",
+   "doc_id": "ncert_xii_physics_electric_charges_fields",
+   "q": "What is the torque on a dipole in a field: electric dipole versus a bar magnet?",
+   "kind": "confusable",
+   "gold_pages": [
+    27,
+    28
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electric_charges_fields",
+     "doc_id": "ncert_xii_physics_electric_charges_fields",
+     "pages": [
+      27,
+      28
+     ]
+    },
+    {
+     "doc": "ncert_xii_physics_magnetism_matter",
+     "doc_id": "ncert_xii_physics_magnetism_matter",
+     "pages": [
+      4,
+      5
+     ]
+    }
+   ],
+   "expected": "tau = p x E and tau = m x B, same form",
+   "source": "hand"
+  },
+  {
+   "id": "X004",
+   "doc": "ncert_xii_physics_moving_charges_magnetism",
+   "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+   "q": "Both Ampere's law and Maxwell's idea involve current. What did Maxwell add?",
+   "kind": "confusable",
+   "gold_pages": [
+    11,
+    12
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_moving_charges_magnetism",
+     "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+     "pages": [
+      11,
+      12
+     ]
+    },
+    {
+     "doc": "ncert_xii_physics_electromagnetic_waves",
+     "doc_id": "ncert_xii_physics_electromagnetic_waves",
+     "pages": [
+      2,
+      3
+     ]
+    }
+   ],
+   "expected": "Displacement current term so Ampere's law holds with changing electric field",
+   "source": "hand"
+  },
+  {
+   "id": "X005",
+   "doc": "ncert_xii_physics_electrostatic_potential",
+   "doc_id": "ncert_xii_physics_electrostatic_potential",
+   "q": "How does a capacitor behave in a DC circuit compared with an AC circuit?",
+   "kind": "confusable",
+   "gold_pages": [
+    23,
+    24
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_electrostatic_potential",
+     "doc_id": "ncert_xii_physics_electrostatic_potential",
+     "pages": [
+      23,
+      24
+     ]
+    },
+    {
+     "doc": "ncert_xii_physics_alternating_current",
+     "doc_id": "ncert_xii_physics_alternating_current",
+     "pages": [
+      8,
+      9
+     ]
+    }
+   ],
+   "expected": "DC: blocks steady current after charging; AC: passes current, X_C = 1/omega C",
+   "source": "hand"
+  },
+  {
+   "id": "X006",
+   "doc": "ncert_xii_physics_moving_charges_magnetism",
+   "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+   "q": "Where is the idea of a solenoid used, in making magnetic fields or in inductance?",
+   "kind": "confusable",
+   "gold_pages": [
+    15,
+    16
+   ],
+   "gold": [
+    {
+     "doc": "ncert_xii_physics_moving_charges_magnetism",
+     "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+     "pages": [
+      15,
+      16
+     ]
+    },
+    {
+     "doc": "ncert_xii_physics_electromagnetic_induction",
+     "doc_id": "ncert_xii_physics_electromagnetic_induction",
+     "pages": [
+      12,
+      13,
+      15,
+      16
+     ]
+    }
+   ],
+   "expected": "Field B = mu0 n I; self and mutual inductance of solenoids",
+   "source": "hand"
+  },
+  {
+   "id": "X007",
+   "doc": "chemistry_kinetics",
+   "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6",
+   "q": "What is the effect of temperature on the rate of a reaction and on the conductivity of a solution?",
+   "kind": "confusable",
+   "gold_pages": [
+    18,
+    19,
+    20,
+    21
+   ],
+   "gold": [
+    {
+     "doc": "chemistry_kinetics",
+     "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6",
+     "pages": [
+      18,
+      19,
+      20,
+      21
+     ]
+    },
+    {
+     "doc": "ncert_xii_chemistry_electrochemistry",
+     "doc_id": "ncert_xii_chemistry_electrochemistry",
+     "pages": [
+      14,
+      17
+     ]
+    }
+   ],
+   "expected": "Rate rises (Arrhenius); conductivity of electrolyte rises with temperature",
+   "source": "hand"
+  },
+  {
+   "id": "X008",
+   "doc": "history_nationalism_europe",
+   "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857",
+   "q": "How did the French Revolution spread the idea of the nation across Europe?",
+   "kind": "confusable",
+   "gold_pages": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "gold": [
+    {
+     "doc": "history_nationalism_europe",
+     "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857",
+     "pages": [
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "doc": "ncert_ix_history_french_revolution",
+     "doc_id": "ncert_ix_history_french_revolution",
+     "pages": [
+      22,
+      23,
+      24
+     ]
+    }
+   ],
+   "expected": "Tricolour, estates general, citizens, Napoleonic code",
+   "source": "hand"
+  },
+  {
+   "id": "U001",
+   "doc": "none",
+   "doc_id": "",
+   "q": "What are eddy currents and where are they used?",
+   "kind": "not-in-corpus",
+   "gold_pages": [],
+   "gold": [],
+   "expected": "Not in the documents (removed from this edition)",
+   "source": "hand"
+  },
+  {
+   "id": "U002",
+   "doc": "none",
+   "doc_id": "",
+   "q": "What is the Curie temperature of a ferromagnet?",
+   "kind": "not-in-corpus",
+   "gold_pages": [],
+   "gold": [],
+   "expected": "Not covered",
+   "source": "hand"
+  },
+  {
+   "id": "U003",
+   "doc": "none",
+   "doc_id": "",
+   "q": "How does a Van de Graaff generator work?",
+   "kind": "not-in-corpus",
+   "gold_pages": [],
+   "gold": [],
+   "expected": "Not covered",
+   "source": "hand"
+  },
+  {
+   "id": "U004",
+   "doc": "none",
+   "doc_id": "",
+   "q": "State the photoelectric equation of Einstein.",
+   "kind": "not-in-corpus",
+   "gold_pages": [],
+   "gold": [],
+   "expected": "Not covered (another chapter)",
+   "source": "hand"
+  },
+  {
+   "id": "U005",
+   "doc": "none",
+   "doc_id": "",
+   "q": "What is the Krebs cycle?",
+   "kind": "not-in-corpus",
+   "gold_pages": [],
+   "gold": [],
+   "expected": "Not covered",
+   "source": "hand"
+  },
+  {
+   "id": "U006",
+   "doc": "none",
+   "doc_id": "",
+   "q": "What was the Russian Revolution of 1917 about?",
+   "kind": "not-in-corpus",
+   "gold_pages": [],
+   "gold": [],
+   "expected": "Not covered",
+   "source": "hand"
+  }
+ ]
+}

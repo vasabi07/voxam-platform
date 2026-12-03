@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Why the chat search got slow: Neo4j latency investigation</title>
+<style>
+body{font:16px/1.6 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:980px;margin:30px auto;padding:0 18px;color:#1c1c1c}
+h1{font-size:28px}h2{margin-top:36px;border-bottom:2px solid #e3e3e3;padding-bottom:6px}h3{margin-top:24px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px}th,td{border:1px solid #ddd;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f5f5f5}td.n,th.n{text-align:right;white-space:nowrap}
+.card{border-left:4px solid #3b7;background:#f3faf6;padding:10px 14px;margin:14px 0}.warn{border-color:#d90;background:#fff8ec}.bad{border-color:#c33;background:#fff2f2}
+code{background:#f1f1f1;padding:1px 4px;border-radius:3px}pre{background:#f6f6f6;padding:10px;overflow-x:auto;font-size:13.5px}
+dl dt{font-weight:600;margin-top:8px}dl dd{margin-left:18px}
+</style></head><body>
+
+<h1>Why the chat search got slow, and what fixes it</h1>
+<p>Investigation of 2 December 2026. Every number below was measured today. No paid API was called during the
+investigation: question vectors came from the saved cache, and the tests only talk to Neo4j. Nothing in the app has been
+changed except putting the search back to exactly how it was this morning (the experimental changes are behind switches
+that are off).</p>
+
+<h2>1. The short version</h2>
+<div class="card"><b>Neo4j is not slow.</b> It finished every search query in <b>2 to 60 ms</b> on its own side, in
+every test, including the runs where the agent waited 7 to 20 seconds. The time is spent moving data between the
+database and this machine, and the search moves far more data than it needs: about <b>650 KB per search</b> to end up
+using 5 blocks. When your internet connection is in a good patch that costs about 1.5 s; when it dips, the same transfer
+takes 5 to 20 s.</div>
+<div class="card"><b>The fix is to change what the search asks for, not the database.</b> A lean version that asks for
+block ids and scores first, then fetches the text of only the 5 blocks it keeps, picked <b>the same top 5 blocks in 20 of
+20 searches</b>, moved <b>73 KB instead of 663 KB</b>, used <b>2 round trips instead of 7</b>, and took <b>0.82 s at the
+median against 1.50 s</b> (90th percentile 1.33 s against 3.40 s, worst 1.44 s against 4.53 s). That was measured in a
+good patch; the gain should be larger when the connection dips, because data volume is what dips.</div>
+<div class="card warn"><b>Why you never saw this before.</b> On 28 November (commit <code>55f4658</code>, decision record
+0020) the search was rewritten to fix ranking quality. The old search was one query that fused the vector and keyword
+results inside Neo4j and sent back only the top 5 blocks. The new one is two queries that each send back 15 whole blocks
+(about 320 KB each), fused in Python, followed by one more query per matched section. Since then the account has also
+grown from 8 to 21 documents. So: several times more data per search, more round trips, and a home connection whose speed
+varies.</div>
+
+<h2>2. Words used here</h2>
+<dl>
+<dt>Round trip</dt><dd>One request from this machine to Neo4j and the answer coming back. Neo4j Aura is in Singapore;
+from here the bare minimum for one round trip is about 60 to 70 ms. Every extra query in a search adds at least that.</dd>
+<dt>Server time</dt><dd>How long Neo4j itself spent on a query (it reports this with every answer). Client time minus
+server time is the network plus the driver.</dd>
+<dt>Payload</dt><dd>The size of the answer that has to travel back. A small payload (3 KB) arrives in one round trip; a
+large one (300 KB) needs many network packets, and on a weak link that is where time goes.</dd>
+<dt>Vector leg / keyword leg</dt><dd>The two halves of the hybrid search. The vector leg scores blocks by meaning
+(cosine similarity of embeddings); the keyword leg is a full-text search for the words. Their two ranked lists are merged
+with RRF (reciprocal rank fusion).</dd>
+<dt>Routing table</dt><dd>With a <code>neo4j+s://</code> address the driver first asks Aura which server to use. Aura's
+answer expires after 10 seconds, so a query that comes more than 10 s after the last refresh triggers a new request over a
+new encrypted connection first (about 0.2 to 0.8 s). For your instance the table lists one single server for every role,
+so the refresh buys nothing.</dd>
+</dl>
+
+<h2>3. What one search does today</h2>
+<table><tr><th>#</th><th>Step</th><th>Round trips</th><th>Data back</th><th>Measured</th></tr>
+<tr><td>1</td><td>Embed the question (OpenAI)</td><td>1 (OpenAI)</td><td>small</td><td>0.3 to 0.9 s</td></tr>
+<tr><td>2</td><td>Routing refresh, if more than 10 s since the last one (most chat turns)</td><td>1 to 2 on a new connection</td><td>small</td><td>0.2 to 0.8 s</td></tr>
+<tr><td>3</td><td>Vector leg: score all 369 blocks of the account, send back the top 15 whole blocks</td><td>1</td><td>about 320 KB</td><td>server 30 ms; wall 0.35 s good patch, 1 to 9 s bad patch</td></tr>
+<tr><td>4</td><td>Keyword leg: full-text search, send back the top 15 whole blocks</td><td>1</td><td>about 320 KB</td><td>server 3 ms; wall 0.07 to 0.9 s good patch, up to 19 s bad patch</td></tr>
+<tr><td>5</td><td>Merge in Python, keep 5</td><td>0</td><td></td><td>about 0 ms</td></tr>
+<tr><td>6</td><td>Fetch each kept block's whole section, one query per section</td><td>3 to 5</td><td>the section texts</td><td>0.35 to 1.2 s</td></tr>
+<tr><td>7</td><td>Build the 16,000-character context for the model</td><td>0</td><td></td><td>about 0 ms</td></tr></table>
+<p>So a search makes about 7 Neo4j round trips and pulls about 650 KB plus the section text, to hand the model 5 blocks.
+A whole block is large because it carries its text twice (the plain text and the "combined context": text plus the
+context prefix and figure notes) and other fields, about 20 KB each.</p>
+
+<h2>4. The tests, one cause at a time</h2>
+
+<h3>4.1 Is Neo4j itself slow? No.</h3>
+<p>Every query in every run returned Neo4j's own processing time. Vector leg: <b>28 to 60 ms</b>. Keyword leg: <b>2 to 4 ms</b>.
+This held in the slow periods too: in one run at about 19:50 the keyword leg took 15 to 19 s on the client while Neo4j
+reported 3 to 4 ms for it. There were no long-running or stuck transactions on the server (checked with
+<code>SHOW TRANSACTIONS</code>), and nothing else (Celery workers, the API server) was using the database.</p>
+
+<h3>4.2 Is it the amount of data? Yes.</h3>
+<p>The same search legs, run once sending back whole blocks and once sending back only block ids and scores. Same server
+work, different amount on the wire.</p>
+<table><tr><th>Run</th><th>Query</th><th class="n">Whole blocks back</th><th class="n">Ids and scores only</th></tr>
+<tr><td rowspan="2">Inside Docker, 16 searches</td><td>Vector leg</td><td class="n">median 0.42 s, 90th 0.75 s, worst 1.73 s (317 KB)</td><td class="n">median 0.13 s, worst 0.19 s (3 KB)</td></tr>
+<tr><td>Keyword leg</td><td class="n">median 0.21 s, 90th 0.70 s, worst 0.94 s (321 KB)</td><td class="n">median 0.07 s, worst 0.16 s</td></tr>
+<tr><td rowspan="2">On the Mac directly, 8 searches</td><td>Vector leg</td><td class="n">median 0.39 s, worst 0.85 s</td><td class="n">median 0.12 s (one outlier of 3.3 s)</td></tr>
+<tr><td>Keyword leg</td><td class="n">median 0.17 s, worst 0.77 s</td><td class="n">median 0.07 s, worst 0.11 s</td></tr></table>
+<p>These were taken in a good patch (about 20:00). Even then, sending whole blocks costs 3 to 10 times more than sending
+ids, and the worst cases come from the big answers.</p>
+
+<h3>4.3 Does the connection vary? Yes, a lot.</h3>
+<table><tr><th>When (today)</th><th>What ran</th><th>Search step</th></tr>
+<tr><td>about 18:30 to 18:50</td><td>The agent itself, 120 turns, per-stage timing on</td><td>Neo4j search stage median 1.97 s; <b>33 of 94 searches over 5 s</b>, worst 20 s. Embedding and section stages stayed normal.</td></tr>
+<tr><td>about 19:30</td><td>The app's search, every 10 s, 16 times (original code)</td><td>1.65 to 4.7 s each; 7 of 16 over 3 s</td></tr>
+<tr><td>about 19:50</td><td>The two legs, timed separately</td><td>vector 1.0 to 4.4 s, keyword 0.9 to 2.3 s (Neo4j: 31 to 40 ms and 2 to 4 ms)</td></tr>
+<tr><td>about 20:00</td><td>The same legs again, Docker and Mac</td><td>vector 0.35 to 0.85 s, keyword 0.07 to 0.77 s (the good patch in 4.2)</td></tr></table>
+<p>Plain downloads of about 300 KB from the database took 70 to 360 ms in the good patch. Your Mac's DNS server is on a
+Jio network (address prefix <code>2409:4091</code>), which usually means a phone hotspot or JioFiber; mobile links swing
+in throughput from minute to minute. Small requests barely notice; a search pulling 650 KB does.</p>
+
+<h3>4.4 Is it Docker? No.</h3>
+<p>The same benchmark run inside the Docker container and directly on the Mac gave the same numbers (4.2). One side
+finding: the Mac's own Python (installed by <code>uv</code>) cannot verify Aura's certificate ("self-signed certificate in
+chain") because its certificate store lacks the SSL.com root; the certificate the Mac receives is genuine. Docker's Python
+has the root, which is why the app works. It does not affect the app; the benchmark on the Mac needs
+<code>SSL_CERT_FILE</code> pointed at the standard bundle.</p>
+
+<h3>4.5 Is it the routing refresh? Partly, a fraction of a second.</h3>
+<p>The driver's debug log for every slow call in the 19:30 run showed the same pattern: one new encrypted connection and
+one routing request (because the 10 s table had expired), then 7 queries. With 12 s between queries, a small query took
+<b>272 ms at the median through routing and 82 ms over a direct connection</b> to the single server Aura lists. That is
+real but small next to the data problem, and in the 20:00 run the direct connection was no faster for the big queries.</p>
+
+<h3>4.6 Other things ruled out</h3>
+<table><tr><th>Suspect</th><th>Test</th><th>Result</th></tr>
+<tr><td>LangSmith tracing</td><td>Same 8 searches with tracing off and on</td><td>adds about 0.4 s to first word; not the cause</td></tr>
+<tr><td>Idle connections going bad</td><td>A query after 3, 10 and 25 s of idle, with and without the driver's liveness check</td><td>after 25 s idle: 0.5 to 1.6 s; the liveness check did not help; not the 5 to 20 s stalls</td></tr>
+<tr><td>The database being busy</td><td><code>SHOW TRANSACTIONS</code>, Celery and API logs</td><td>no other work on the database</td></tr>
+<tr><td>OpenAI or the model</td><td>Stage timing in the agent</td><td>the embedding stage stayed at 0.3 to 0.9 s while the search stage stalled</td></tr></table>
+
+<h2>5. What I got wrong today</h2>
+<div class="card bad">Before measuring payload, I changed three things at once: a direct connection, the two legs run in
+parallel, and one query for all section texts. Tested in a bad patch (about 19:40), every one of 16 searches took 9 to 38 s,
+worse than before. Running the two big downloads at the same time makes them compete for the same weak link, so parallel
+legs make a bandwidth problem worse, and the direct connection did not help either. I put the search back to its original
+behaviour; all three changes are now behind switches that are off (<code>NEO4J_DIRECT</code>,
+<code>RETRIEVAL_PARALLEL_LEGS</code>, <code>RETRIEVAL_SIBLINGS_ONE_QUERY</code>). Earlier I also blamed "a slow patch on
+OpenAI or the connection" for the three-way latency run before measuring the stages; the stage timing showed it was the
+Neo4j step.</div>
+
+<h2>6. The fix, measured</h2>
+<p>The lean search keeps the same two legs and the same RRF merge, so it ranks exactly the same. It changes what travels:</p>
+<ol><li>One query runs both legs inside Neo4j and returns only the block ids of each ranked list (a few KB).</li>
+<li>Python merges them with the same RRF and keeps the top 5.</li>
+<li>One more query fetches the text of those 5 blocks and the text of their sections, together.</li></ol>
+<p>Run against the current search on the same 10 questions, two rounds, taking turns, 10 s apart (so the routing refresh is
+included, as in a real chat), inside Docker:</p>
+<table><tr><th>Search</th><th class="n">searches</th><th class="n">median</th><th class="n">90th percentile</th><th class="n">worst</th><th class="n">data per search</th><th class="n">round trips</th></tr>
+<tr><td>Current</td><td class="n">20</td><td class="n">1.50 s</td><td class="n">3.40 s</td><td class="n">4.53 s</td><td class="n">539 to 755 KB (median 663)</td><td class="n">7</td></tr>
+<tr><td>Lean</td><td class="n">20</td><td class="n"><b>0.82 s</b></td><td class="n"><b>1.33 s</b></td><td class="n"><b>1.44 s</b></td><td class="n">36 to 104 KB (median 73)</td><td class="n">2</td></tr></table>
+<p>Both picked the same top 5 blocks in all 20 searches. The test is in <code>python/evals/chat/search_shape_bench.py</code>;
+it calls no paid API.</p>
+
+<h2>7. Recommendation</h2>
+<ol>
+<li><b>Put the lean search into <code>retrieval.py</code></b> (both legs in one query returning ids, then one query for
+the kept blocks and their sections). Same ranking, a tenth of the data, 2 round trips. Then re-run this benchmark and the
+agent latency comparison, and keep it only if the numbers hold. This is a contained change to one function.</li>
+<li><b>Leave the legs sequential</b> (or rather, in the same query); running them in parallel was worse.</li>
+<li><b>Treat the direct connection as optional.</b> It saves about 0.2 s per chat turn on small queries; it did not help
+the big ones. Retest it after the lean search, when payloads are small.</li>
+<li><b>For the demo, run the API next to the database.</b> Aura is on Google Cloud in Singapore. From a server in the same
+region a round trip is 1 to 2 ms and bandwidth is steady, so the search step should be about 0.1 to 0.3 s. That is an
+estimate; it can be checked for a few cents by running the two benchmark scripts on the smallest VM there before moving
+anything.</li>
+<li><b>Set expectations for first word.</b> Even with a fast search, the embedding call (0.3 to 0.5 s) and the model's first
+token (0.7 to 0.9 s) remain, so about 1.2 to 1.8 s with search-first on, on a server. On this home connection with the
+lean search, add about 0.8 s.</li>
+<li><b>Later, for 1,000 pages.</b> The vector leg compares the question with every block the account owns (369 today; it
+takes 30 ms). That grows with the account; past a few thousand blocks it should use the vector index with a filter.</li>
+</ol>
+
+<h2>8. How to rerun</h2>
+<pre># inside the API container (Neo4j only; uses cached question vectors)
+docker exec -w /app python-api-1 /app/.venv/bin/python -m evals.chat.neo4j_latency_bench --label docker
+docker exec -w /app python-api-1 /app/.venv/bin/python -m evals.chat.search_shape_bench --rounds 2 --gap 10 --label docker
+
+# on the Mac directly (needs the standard certificate bundle)
+cd python && SSL_CERT_FILE=$(uv run python -m certifi) uv run python -m evals.chat.neo4j_latency_bench --label mac</pre>
+<p>Results are appended to <code>python/evals/chat/results/neo4j_bench*.jsonl</code> and
+<code>search_shape_bench.jsonl</code>. Run them at different times of day: the point of section 4.3 is that one run is
+not enough on this connection.</p>
+</body></html>

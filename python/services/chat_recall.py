@@ -15,8 +15,16 @@ The user id always comes from the verified token (via the graph config), never f
 Messages are embedded when a turn is saved (embed_messages); older rows are filled by
 scripts/backfill_chat_embeddings.py. Rows without an embedding are still found by keyword.
 
-No index: one student's messages are scanned directly, which is fine at this scale (thousands
-of rows). Add a GIN index on to_tsvector(content) and an HNSW index on embedding when it is not.
+Two stages (docs/decisions/0030-recall-routes-through-thread-summaries.md): each thread keeps an
+embedding of its title and memory (ChatThread.summaryEmbedding, written when the memory changes).
+recall first picks the current thread, the few threads whose summary is closest to the question and the
+most recent ones, then runs the message search above on only those threads. The cost then depends on
+the number of threads, not the number of messages. If nothing is found it widens once to the 20 most
+recent threads before saying so.
+
+Without those two stages, searching every message has no index: one student's messages are scanned
+directly (about 140 ms at 2,000 messages, several seconds at 20,000). A GIN index on to_tsvector(content)
+and an HNSW index on embedding are the next step if that is ever needed.
 """
 
 from __future__ import annotations
@@ -24,7 +32,7 @@ from __future__ import annotations
 import asyncio
 import os
 import re
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from typing import Optional
 
 from agents.chat_history import strip_sources
@@ -33,6 +41,11 @@ EMBED_MODEL = "text-embedding-3-small"
 EMBED_MAX_CHARS = 6000
 TOP_K = 8
 RRF_K = 60
+THREAD_TOP_K = 3             # threads chosen by summary similarity
+THREAD_RECENT = 2            # plus the most recently active threads, for threads without a summary yet
+THREAD_WIDEN = 20            # the second, wider pass searches this many recent threads
+THREAD_SIGNATURE_MAX_CHARS = 3000
+TWO_STAGE = os.getenv("CHAT_RECALL_TWO_STAGE", "1") == "1"
 
 _STOP = set("""a an and are as at be but by can did do does for from had has have how i if in is it its
 me my of on or our so than that the their them then there these they this to was we were what when where
@@ -108,6 +121,95 @@ async def embed_messages(rows: list[dict]) -> None:
 
 
 # ────────────────────────────────────────────────────────────────────
+# Threads: one embedding per chat, from its title and memory
+# ────────────────────────────────────────────────────────────────────
+
+def thread_signature(title: Optional[str], memory: Optional[dict], summary: Optional[str] = None) -> str:
+    """The text that stands for a whole chat: its title and its memory (goal, facts, topics, checked
+    answers, lists given, summary). '' when the chat has nothing worth matching yet."""
+    from agents import thread_memory as tm
+    body = tm.render_memory(memory) or (summary or "").strip()
+    if not body:
+        return ""
+    title = (title or "").strip()
+    head = f"Chat: {title}\n" if title and title != "New chat" else ""
+    return (head + body)[:THREAD_SIGNATURE_MAX_CHARS]
+
+
+def embed_threads_sync(rows: list[dict]) -> int:
+    """rows: [{id, title, memory, summary}] -> stores each chat's embedding. Returns rows written."""
+    items = [(r["id"], thread_signature(r.get("title"), r.get("memory"), r.get("summary"))) for r in rows]
+    items = [(i, t) for i, t in items if t]
+    if not items:
+        return 0
+    vecs = embed_texts([t for _, t in items])
+    with _connect() as conn, conn.cursor() as cur:
+        for (tid, _), v in zip(items, vecs):
+            cur.execute('UPDATE "ChatThread" SET "summaryEmbedding" = %s::vector WHERE id = %s', (_vec(v), tid))
+    return len(items)
+
+
+async def embed_thread(thread: dict) -> None:
+    """Fire-and-forget wrapper used after a chat's memory changes; failures only log."""
+    try:
+        n = await asyncio.to_thread(embed_threads_sync, [thread])
+        if n:
+            print(f"   🧭 embedded the summary of chat {thread['id']} for recall")
+    except Exception as e:
+        print(f"⚠️ chat summary embedding failed: {type(e).__name__}: {e}")
+
+
+def choose_threads(rows: list[dict], current_id: Optional[str], *, top_k: int = THREAD_TOP_K,
+                   recent: int = THREAD_RECENT) -> list[str]:
+    """Which threads to search. rows: [{id, dist, last}] for the student's chats (dist is the cosine
+    distance of the chat's summary to the question, None if it has no summary yet; last sorts recency).
+
+    The current chat always; then the `top_k` closest summaries; then the `recent` most recently active
+    chats, so a chat too new to have a summary can still be found. Order: current, closest, recent."""
+    chosen: list[str] = []
+
+    def add(tid: str) -> None:
+        if tid not in chosen:
+            chosen.append(tid)
+
+    if current_id:
+        add(current_id)
+    for r in sorted((r for r in rows if r.get("dist") is not None), key=lambda r: r["dist"])[:top_k]:
+        add(r["id"])
+    for r in sorted(rows, key=lambda r: r["last"], reverse=True)[:recent]:
+        add(r["id"])
+    return chosen
+
+
+_THREADS_SQL = """
+SELECT t.id, t.title, t."lastMessageAt" AS last,
+       CASE WHEN t."summaryEmbedding" IS NULL OR %(emb)s::text IS NULL THEN NULL
+            ELSE t."summaryEmbedding" <=> %(emb)s::vector END AS dist
+FROM "ChatThread" t
+WHERE t."userId" = %(uid)s
+  AND (%(after)s::timestamp IS NULL OR t."lastMessageAt" >= %(after)s::timestamp)
+  AND (%(before)s::timestamp IS NULL OR t."createdAt" < %(before)s::timestamp)
+ORDER BY t."lastMessageAt" DESC
+LIMIT 300
+"""
+
+
+def list_threads_sync(user_id: str, emb: Optional[str], *, after: Optional[str] = None,
+                      before: Optional[str] = None, conn=None) -> list[dict]:
+    """The student's chats with their distance to the question: [{id, title, last, dist}], newest first.
+    Pass conn to reuse an open connection (opening one is the slowest part of a small query)."""
+    def run(c) -> list[dict]:
+        with c.cursor() as cur:
+            cur.execute(_THREADS_SQL, {"uid": user_id, "emb": emb, "after": after, "before": before})
+            cols = [d.name for d in cur.description]
+            return [dict(zip(cols, r)) for r in cur.fetchall()]
+    if conn is not None:
+        return run(conn)
+    with _connect() as own:
+        return run(own)
+
+
+# ────────────────────────────────────────────────────────────────────
 # Search
 # ────────────────────────────────────────────────────────────────────
 
@@ -117,7 +219,7 @@ WITH scope AS (
          row_number() OVER (PARTITION BY m."threadId" ORDER BY m."createdAt", (m.role = 'assistant')) AS rn
   FROM "ChatMessage" m JOIN "ChatThread" t ON t.id = m."threadId"
   WHERE t."userId" = %(uid)s
-    AND (%(tid)s::text IS NULL OR m."threadId" = %(tid)s::text)
+    AND (%(tids)s::text[] IS NULL OR m."threadId" = ANY(%(tids)s::text[]))
     AND (%(after)s::timestamp IS NULL OR m."createdAt" >= %(after)s::timestamp)
     AND (%(before)s::timestamp IS NULL OR m."createdAt" < %(before)s::timestamp)
     AND NOT (m.id = ANY(%(exclude)s::text[]))
@@ -150,22 +252,38 @@ ORDER BY f.score DESC, n."threadId", n.rn
 """
 
 
-def search_messages_sync(user_id: str, question: str, *, thread_id: Optional[str] = None,
-                         after: Optional[str] = None, before: Optional[str] = None,
-                         exclude_ids: Optional[list[str]] = None, k: int = TOP_K) -> list[dict]:
-    """Hybrid search; returns excerpts grouped as turns: [{thread_id, title, date, score, messages:[...]}]."""
-    emb = None
+def embed_question(question: str) -> Optional[str]:
+    """The question as a pgvector literal, or None if embedding failed (recall then runs on keywords alone)."""
     try:
-        emb = _vec(embed_texts([question])[0])
+        return _vec(embed_texts([question])[0])
     except Exception as e:
         print(f"⚠️ recall: query embedding failed, keyword only: {e}")
-    params = {"uid": user_id, "tid": thread_id, "after": after, "before": before,
+        return None
+
+
+def search_messages_sync(user_id: str, question: str, *, thread_id: Optional[str] = None,
+                         thread_ids: Optional[list[str]] = None, emb: Optional[str] = None,
+                         after: Optional[str] = None, before: Optional[str] = None,
+                         exclude_ids: Optional[list[str]] = None, k: int = TOP_K, conn=None) -> list[dict]:
+    """Hybrid search; returns excerpts grouped as turns: [{thread_id, title, date, score, messages:[...]}].
+    thread_id / thread_ids limit the search to those threads (None: all of the student's threads).
+    emb is the question's embedding if the caller already has it."""
+    if emb is None:
+        emb = embed_question(question)
+    tids = list(thread_ids) if thread_ids else ([thread_id] if thread_id else None)
+    params = {"uid": user_id, "tids": tids, "after": after, "before": before,
               "exclude": exclude_ids or [], "tsq": keyword_query(question), "emb": emb,
               "rrf": RRF_K, "k": k}
-    with _connect() as conn, conn.cursor() as cur:
-        cur.execute(_SEARCH_SQL, params)
-        cols = [d.name for d in cur.description]
-        rows = [dict(zip(cols, r)) for r in cur.fetchall()]
+    def run(c) -> list[dict]:
+        with c.cursor() as cur:
+            cur.execute(_SEARCH_SQL, params)
+            cols = [d.name for d in cur.description]
+            return [dict(zip(cols, r)) for r in cur.fetchall()]
+    if conn is not None:
+        rows = run(conn)
+    else:
+        with _connect() as own:
+            rows = run(own)
 
     groups: dict[str, dict] = {}
     seen_msgs: set[str] = set()
@@ -216,21 +334,64 @@ def format_excerpts(groups: list[dict], current_thread_id: Optional[str]) -> str
     return "\n\n".join(blocks)
 
 
-async def recall(llm, *, user_id: str, question: str, current_thread_id: Optional[str],
-                 scope: str = "this_chat", after: Optional[str] = None, before: Optional[str] = None,
-                 current_title: str = "this chat", exclude_ids: Optional[list[str]] = None) -> dict:
-    """Search + read. Returns {answer, found, hits, scope} (hits are kept for logging/tests)."""
-    thread_filter = current_thread_id if scope == "this_chat" else None
-    if scope == "this_chat" and not current_thread_id:
-        return {"answer": "This chat has no saved history yet.", "found": False, "hits": [], "scope": scope}
-    groups = await asyncio.to_thread(search_messages_sync, user_id, question, thread_id=thread_filter,
-                                     after=after, before=before, exclude_ids=exclude_ids)
-    if not groups:
-        return {"answer": "NOT_FOUND", "found": False, "hits": [], "scope": scope}
+def route_and_search_sync(user_id: str, question: str, emb: Optional[str], current_thread_id: Optional[str], *,
+                          after: Optional[str] = None, before: Optional[str] = None,
+                          exclude_ids: Optional[list[str]] = None) -> tuple[list[dict], list[str], list[dict]]:
+    """Both stages on one connection: pick the chats, then search their messages.
+    Returns (the student's chats with distances, the chats searched, the excerpts)."""
+    with _connect() as conn:
+        rows = list_threads_sync(user_id, emb, after=after, before=before, conn=conn)
+        tids = choose_threads(rows, current_thread_id)
+        groups = search_messages_sync(user_id, question, thread_ids=tids, emb=emb, after=after, before=before,
+                                      exclude_ids=exclude_ids, conn=conn)
+    return rows, tids, groups
+
+
+async def _read(llm, groups: list[dict], *, question: str, current_thread_id: Optional[str],
+                current_title: str) -> str:
+    """One small model call answers from the excerpts; '' when they do not answer."""
+    from langchain_core.messages import HumanMessage
     prompt = READER_PROMPT.format(today=datetime.now(timezone.utc).date().isoformat(), question=question,
                                   excerpts=format_excerpts(groups, current_thread_id), current_title=current_title)
-    from langchain_core.messages import HumanMessage
     res = await llm.ainvoke([HumanMessage(content=prompt)])
     answer = (res.content or "").strip()
-    found = bool(answer) and "NOT_FOUND" not in answer
-    return {"answer": answer if found else "NOT_FOUND", "found": found, "hits": groups, "scope": scope}
+    return answer if answer and "NOT_FOUND" not in answer else ""
+
+
+async def recall(llm, *, user_id: str, question: str, current_thread_id: Optional[str],
+                 scope: str = "auto", after: Optional[str] = None, before: Optional[str] = None,
+                 current_title: str = "this chat", exclude_ids: Optional[list[str]] = None) -> dict:
+    """Search + read. Returns {answer, found, hits, scope, threads} (hits and threads are kept for logging/tests).
+
+    scope "auto" (the default): this chat plus the chats most related to the question (two stages, above).
+    "this_chat": only this chat. "all_chats": every message of every chat (the old behaviour, slow at scale).
+    With CHAT_RECALL_TWO_STAGE off, "auto" means "all_chats"."""
+    if scope == "auto" and not TWO_STAGE:
+        scope = "all_chats"
+    if scope == "this_chat" and not current_thread_id:
+        return {"answer": "This chat has no saved history yet.", "found": False, "hits": [], "scope": scope, "threads": []}
+
+    emb = await asyncio.to_thread(embed_question, question)
+    search = lambda tids: asyncio.to_thread(  # noqa: E731
+        search_messages_sync, user_id, question, thread_ids=tids, emb=emb, after=after, before=before,
+        exclude_ids=exclude_ids)
+    read = lambda groups: _read(llm, groups, question=question, current_thread_id=current_thread_id,  # noqa: E731
+                                current_title=current_title)
+
+    rows: list[dict] = []
+    if scope == "auto":
+        rows, tids, groups = await asyncio.to_thread(route_and_search_sync, user_id, question, emb, current_thread_id,
+                                                     after=after, before=before, exclude_ids=exclude_ids)
+    else:
+        tids = [current_thread_id] if scope == "this_chat" else None
+        groups = await search(tids)
+    answer = await read(groups) if groups else ""
+    if not answer and scope == "auto":
+        # The summaries may have missed it: widen once to the most recent chats before giving up.
+        wider = choose_threads(rows, current_thread_id, top_k=0, recent=THREAD_WIDEN)
+        if len(wider) > len(tids):
+            tids = wider
+            groups = await search(tids)
+            answer = await read(groups) if groups else ""
+    return {"answer": answer or "NOT_FOUND", "found": bool(answer), "hits": groups, "scope": scope,
+            "threads": tids or []}

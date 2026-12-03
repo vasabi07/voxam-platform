@@ -1,0 +1,191 @@
+{
+ "doc_id": "ncert_ix_maths_number_systems",
+ "pdf": "9-Maths-NCERT-Book-Number-System.pdf",
+ "pdf_pages": 27,
+ "pdf_words": 4323,
+ "words": {
+  "vocabulary_recall": 0.956,
+  "vocabulary_precision": 0.994,
+  "token_recall": 0.952
+ },
+ "headings": {
+  "in_pdf": 0,
+  "recovered": 0,
+  "missing": [],
+  "graph_titles": 11,
+  "invented": []
+ },
+ "pages": {
+  "blocks_measured": 11,
+  "tight": 11,
+  "mean_stored_span": 3.3,
+  "mean_true_span": 3.0,
+  "pages_uncovered": [],
+  "rows": [
+   {
+    "title": "1.1 Introduction",
+    "stored": [
+     1,
+     5
+    ],
+    "true": [
+     1,
+     4
+    ]
+   },
+   {
+    "title": "EXERCISE 1.1",
+    "stored": [
+     5,
+     5
+    ],
+    "true": [
+     5,
+     5
+    ]
+   },
+   {
+    "title": "1.2 Irrational Numbers",
+    "stored": [
+     5,
+     8
+    ],
+    "true": [
+     5,
+     8
+    ]
+   },
+   {
+    "title": "EXERCISE 1.2",
+    "stored": [
+     8,
+     8
+    ],
+    "true": [
+     8,
+     8
+    ]
+   },
+   {
+    "title": "1.3 Real Numbers and their Decimal Expansions",
+    "stored": [
+     8,
+     15
+    ],
+    "true": [
+     8,
+     14
+    ]
+   },
+   {
+    "title": "1.4 Representing Real Numbers on the Number Line",
+    "stored": [
+     15,
+     18
+    ],
+    "true": [
+     15,
+     18
+    ]
+   },
+   {
+    "title": "EXERCISE 1.4",
+    "stored": [
+     18,
+     18
+    ],
+    "true": [
+     18,
+     18
+    ]
+   },
+   {
+    "title": "1.5 Operations on Real Numbers",
+    "stored": [
+     18,
+     23
+    ],
+    "true": [
+     18,
+     23
+    ]
+   },
+   {
+    "title": "EXERCISE 1.5",
+    "stored": [
+     24,
+     24
+    ],
+    "true": [
+     24,
+     24
+    ]
+   },
+   {
+    "title": "1.6 Laws of Exponents for Real Numbers",
+    "stored": [
+     24,
+     27
+    ],
+    "true": [
+     24,
+     26
+    ]
+   },
+   {
+    "title": "1.7 Summary",
+    "stored": [
+     27,
+     27
+    ],
+    "true": [
+     27,
+     27
+    ]
+   }
+  ]
+ },
+ "maths": {
+  "equals_in_pdf": 182,
+  "equals_in_blocks": 182,
+  "latex_expressions": 550,
+  "flattened_exponents": 0
+ },
+ "noise": {
+  "header_or_page_number_lines": 7,
+  "examples": [
+   [
+    "2",
+    1
+   ],
+   [
+    "4",
+    1
+   ],
+   [
+    "6",
+    1
+   ],
+   [
+    "12",
+    1
+   ],
+   [
+    "16",
+    1
+   ]
+  ]
+ },
+ "figures": {
+  "images_in_pdf": 70,
+  "images_attached": 22
+ },
+ "size": {
+  "blocks": 11,
+  "chars_per_block_mean": 4033,
+  "chars_per_block_max": 10362,
+  "empty_blocks": 0,
+  "questions": 0,
+  "concepts": 66
+ }
+}

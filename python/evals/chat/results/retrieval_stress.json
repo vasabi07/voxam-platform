@@ -1,0 +1,240 @@
+{
+ "n_questions": 234,
+ "variants": {
+  "plain": {
+   "n": 234,
+   "hit@1": 0.833,
+   "hit@3": 0.923,
+   "hit@5": 0.962,
+   "misses_at_5": [
+    "G007: How are the electric field and the electrostatic potential related to each other?",
+    "D006: What does electric current mean physically and what is its unit?",
+    "N020: What are the three ways of measuring national income?",
+    "B13: Why can electrical signals alone not coordinate every cell in the body?",
+    "P24: How do ohmic and non-ohmic conductors differ? Give examples.",
+    "P25: Is electric current a vector?",
+    "P26: What does equation (3.22) state?",
+    "C26: What does equation 3.17 say?",
+    "T11: What are two key recommendations for the Indian government to enable the growth of the tec"
+   ]
+  },
+  "typos": {
+   "n": 234,
+   "hit@1": 0.774,
+   "hit@3": 0.897,
+   "hit@5": 0.949,
+   "misses_at_5": [
+    "G015: Does the resistance of a meal go up or down when it is heated, and why?",
+    "G045: What is watltess current?",
+    "D006: What does electric current mean physically and what is its unit?",
+    "N018: How much subsatnce is deposietd in electrolsyis for a given charge?",
+    "N020: What are the three ways of measuring national income?",
+    "B13: Why can electrical signals alne not coordinate every cell in the body?",
+    "P04: What is dirft velocity and what is the expression for it?",
+    "P24: How do ohmic and non-ohmic conductors dffer? Give examples.",
+    "P30: What are the units and diensions of resistivtiy?",
+    "C18: What does the Arhenius equation say, and what do A and Ea stand for?",
+    "C26: What does eqaution 3.17 say?",
+    "T11: What are two key recommendatoins for the Inidan government to enable the growth of the tec"
+   ]
+  },
+  "keywords": {
+   "n": 234,
+   "hit@1": 0.701,
+   "hit@3": 0.893,
+   "hit@5": 0.949,
+   "misses_at_5": [
+    "D006: electric current mean physically unit",
+    "B13: electrical signals alone not coordinate",
+    "P05: meant relaxation time",
+    "P15: emf actually force",
+    "P17: storage battery car has emf",
+    "P26: equation 3 22",
+    "C21: rate constants reaction 0 02",
+    "C25: use log k2 k1 two",
+    "C26: equation 3 17",
+    "T06: US market particularly important India's",
+    "T09: two challenges India's technology services",
+    "T11: two key recommendations Indian government"
+   ]
+  },
+  "verbose": {
+   "n": 234,
+   "hit@1": 0.709,
+   "hit@3": 0.885,
+   "hit@5": 0.91,
+   "misses_at_5": [
+    "G007: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "G012: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "G015: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "D005: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "D006: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "N011: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "N016: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "N017: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "B13: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "P05: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "P08: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "P24: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "P26: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda",
+    "P28: Hi, I am in class 12 and my board exams are close. My teacher mentioned this in class toda"
+   ]
+  },
+  "paraphrase": {
+   "n": 35,
+   "hit@1": 0.6,
+   "hit@3": 0.914,
+   "hit@5": 0.943,
+   "misses_at_5": [
+    "G015: why does a bulb filament resistance go up when it glows?",
+    "G018: my battery says 12 v but gives less when connected, why?"
+   ]
+  },
+  "paraphrase_plain_same_questions": {
+   "n": 35,
+   "hit@1": 0.857,
+   "hit@3": 0.943,
+   "hit@5": 0.943,
+   "misses_at_5": [
+    "G007: How are the electric field and the electrostatic potential related to each other?",
+    "N020: What are the three ways of measuring national income?"
+   ]
+  }
+ },
+ "legs": {
+  "vector": {
+   "hit@1": 0.765,
+   "hit@3": 0.927,
+   "hit@5": 0.962
+  },
+  "keyword": {
+   "hit@1": 0.697,
+   "hit@3": 0.889,
+   "hit@5": 0.927
+  },
+  "hybrid": {
+   "hit@1": 0.833,
+   "hit@3": 0.923,
+   "hit@5": 0.962
+  }
+ },
+ "no_answer": {
+  "covered_n": 234,
+  "uncovered_n": 28,
+  "covered_cosine_p10_median_p90": [
+   0.734,
+   0.794,
+   0.849
+  ],
+  "uncovered_cosine_min_median_max": [
+   0.58,
+   0.67,
+   0.745
+  ],
+  "best_single_threshold": 0.68,
+  "accuracy_at_that_threshold": 0.95,
+  "covered_below_threshold": 6,
+  "uncovered_below_threshold": 21,
+  "uncovered_above_threshold": [
+   "What are eddy currents and where are they used?",
+   "What is the Curie temperature of a ferromagnet?",
+   "How does a Van de Graaff generator work?",
+   "State the photoelectric equation of Einstein.",
+   "What is Newton's third law?",
+   "What is inflation and how is it measured by CPI?",
+   "What is a prime number?"
+  ]
+ },
+ "fragments": [
+  {
+   "q": "and what about its units?",
+   "top_cosine": 0.645,
+   "top3": [
+    "ncert_xii_physics_electric_charges p5",
+    "chemistry_kinetics p3",
+    "ncert_xii_physics_electric_charges p40"
+   ]
+  },
+  {
+   "q": "why is that?",
+   "top_cosine": 0.615,
+   "top3": [
+    "ncert_xii_physics_electrostatic_po p19",
+    "ncert_xii_physics_electric_charges p3",
+    "ncert_xi_biology_neural_control p3"
+   ]
+  },
+  {
+   "q": "can you give an example?",
+   "top_cosine": 0.646,
+   "top3": [
+    "maths_real_numbers p6",
+    "ncert_ix_maths_number_systems p18",
+    "ncert_ix_maths_number_systems p1"
+   ]
+  },
+  {
+   "q": "explain it more simply",
+   "top_cosine": 0.653,
+   "top3": [
+    "ncert_xii_physics_moving_charges_m p2",
+    "maths_real_numbers p1",
+    "tech_services_report p28"
+   ]
+  },
+  {
+   "q": "what is the formula for that",
+   "top_cosine": 0.66,
+   "top3": [
+    "ncert_xii_physics_electrostatic_po p28",
+    "ncert_xii_physics_electrostatic_po p27",
+    "ncert_xii_physics_electric_charges p25"
+   ]
+  },
+  {
+   "q": "and for a sphere?",
+   "top_cosine": 0.694,
+   "top3": [
+    "ncert_xii_physics_electric_charges p29",
+    "ncert_xii_physics_electric_charges p40",
+    "ncert_xii_physics_electric_charges p35"
+   ]
+  },
+  {
+   "q": "what happens if it is doubled?",
+   "top_cosine": 0.622,
+   "top3": [
+    "chemistry_kinetics p6",
+    "chemistry_kinetics p24",
+    "ncert_xii_economics_national_incom p21"
+   ]
+  },
+  {
+   "q": "summarise the above",
+   "top_cosine": 0.683,
+   "top3": [
+    "history_nationalism_europe p4",
+    "ncert_xii_economics_national_incom p6",
+    "history_nationalism_europe p3"
+   ]
+  },
+  {
+   "q": "next topic please",
+   "top_cosine": 0.638,
+   "top3": [
+    "ncert_xii_physics_electric_charges p1",
+    "tech_services_report p28",
+    "ncert_xii_physics_magnetism_matter p1"
+   ]
+  },
+  {
+   "q": "go on",
+   "top_cosine": 0.592,
+   "top3": [
+    "maths_real_numbers p5",
+    "ncert_ix_maths_number_systems p24",
+    "tech_services_report p35"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chat streaming with SSE: study notes</title><style>
+:root{--bg:#fbfaf7;--ink:#1d1b18;--mute:#6b665e;--rule:#e4e0d6;--card:#fff;--accent:#1f5f4a;--accent-soft:#e3f0ea;--warn:#9a4b0f;--warn-soft:#fbeedd;--bad:#9b2c2c;--bad-soft:#f8e3e3;--blue:#2b4f81;--blue-soft:#e6edf7;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#16150f;--ink:#ece8de;--mute:#a39d90;--rule:#34312a;--card:#1e1c15;--accent:#6fc2a2;--accent-soft:#1d3029;--warn:#e3a35e;--warn-soft:#33281a;--bad:#e08585;--bad-soft:#3a2323;--blue:#8fb2e6;--blue-soft:#1c2738}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:48px 24px 20px;max-width:1000px;margin:0 auto}header h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}header p{color:var(--mute);margin:0;max-width:820px}
+nav{max-width:1000px;margin:0 auto;padding:0 24px 8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}nav a{color:var(--accent);text-decoration:none}
+main{max-width:1000px;margin:0 auto;padding:0 24px 80px}section{padding-top:34px}h2{font-size:24px;margin:0 0 6px}h2 .n{color:var(--mute);font-weight:400;margin-right:8px}h3{font-size:17px;margin:24px 0 6px}
+p{margin:8px 0}.lede{color:var(--mute)}code,.mono{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.5;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre-wrap}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:12px 0}.card.warn{border-color:var(--warn);background:var(--warn-soft)}.card.ok{border-color:var(--accent);background:var(--accent-soft)}.card.bad{border-color:var(--bad);background:var(--bad-soft)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}th,td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+tr.hl td{background:var(--accent-soft);font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:4px}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.qa{border-top:1px solid var(--rule);padding:10px 0}.qa b{display:block}
+.svgwrap{overflow-x:auto;margin:12px 0;border:1px solid var(--rule);border-radius:10px;background:var(--card)}.svgwrap svg{display:block;min-width:940px;width:100%;height:auto}
+.svgwrap .t{font:13px -apple-system,Segoe UI,Roboto,Arial,sans-serif;fill:var(--ink)}.svgwrap .s{font:11.5px -apple-system,Segoe UI,Roboto,Arial,sans-serif;fill:var(--mute)}.svgwrap .h{font-weight:600}
+.svgwrap rect{stroke-width:1.3}.svgwrap .b{fill:var(--card);stroke:var(--mute)}.svgwrap .a{fill:var(--accent-soft);stroke:var(--accent)}.svgwrap .w{fill:var(--warn-soft);stroke:var(--warn)}.svgwrap .u{fill:var(--blue-soft);stroke:var(--blue)}
+.svgwrap .ln{stroke:var(--mute);stroke-width:1.4;fill:none;marker-end:url(#ar)}.svgwrap .dash{stroke-dasharray:5 4}.svgwrap .life{stroke:var(--rule);stroke-width:1.4;stroke-dasharray:3 5}.svgwrap text{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+footer{max-width:1000px;margin:0 auto;padding:0 24px 48px;color:var(--mute);font-size:13.5px}
+</style></head><body>
+<header><h1>Chat streaming with server-sent events</h1>
+<p>How an answer gets from the model to the screen word by word, what travels over the wire, what each file does, and what can go wrong. Read from the code on 2 December 2026. The chat agent itself (retrieval, memory, tools) is in chat_agent_eval_notes.html.</p></header>
+<nav><a href="#short">In one minute</a><a href="#model">The right picture</a><a href="#sse">What SSE is</a><a href="#path">The path</a><a href="#events">The events</a><a href="#lg">From LangGraph to frames</a><a href="#client">The browser side</a><a href="#status">Progress status</a><a href="#proxy">Headers and proxies</a><a href="#fail">When things go wrong</a><a href="#after">After the reply</a><a href="#see">See it yourself</a><a href="#qa">Interview Q&amp;A</a><a href="#files">Files</a></nav>
+<main>
+
+<section id="short"><h2><span class="n">1</span>In one minute</h2>
+<ul>
+<li>The browser sends one <b>POST</b> with the question. The response is not a single JSON body: it stays open, and the server writes small <b>frames</b> into it as things happen. That is server-sent events (SSE): one request, a long-lived response, text frames each ending in a blank line.</li>
+<li>The browser does not call the Python API directly. It calls a <b>Next.js route</b> (<code>/api/chat/stream</code>) which adds the signed-in user's token and forwards the stream untouched to <b>FastAPI</b> (<code>/chat/stream</code>).</li>
+<li>The LangGraph agent runs <b>inside FastAPI</b>. FastAPI listens to the graph with <code>astream_events</code> and turns each event it cares about into a frame: a <code>token</code> (a piece of the answer), a <code>tool_call</code>, a <code>status</code>, then <code>done</code>.</li>
+<li>The browser reads the stream with <code>fetch</code> and a reader, not <code>EventSource</code>, because it needs POST and a JSON body.</li>
+</ul>
+<div class="card warn"><b>One correction to the picture in your head.</b> You said SSE runs "between Next.js and the LangGraph agent". More exactly: SSE runs from FastAPI to the browser, passing through a thin Next.js route. LangGraph is not a separate server; the graph is a Python object in the FastAPI process, and it streams to FastAPI through ordinary in-process async events, not through SSE.</div>
+</section>
+
+<section id="model"><h2><span class="n">2</span>The right picture</h2>
+<div class="svgwrap"><svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence of one chat turn from the browser through the Next.js route and FastAPI to the LangGraph graph and back as SSE frames">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>
+<rect class="u" x="20" y="14" width="200" height="50" rx="8"/><text class="t h" x="120" y="35" text-anchor="middle">Browser</text><text class="s" x="120" y="53" text-anchor="middle">useChatStream.ts</text>
+<rect class="a" x="260" y="14" width="200" height="50" rx="8"/><text class="t h" x="360" y="35" text-anchor="middle">Next.js route</text><text class="s" x="360" y="53" text-anchor="middle">/api/chat/stream</text>
+<rect class="w" x="500" y="14" width="200" height="50" rx="8"/><text class="t h" x="600" y="35" text-anchor="middle">FastAPI</text><text class="s" x="600" y="53" text-anchor="middle">/chat/stream</text>
+<rect class="b" x="740" y="14" width="200" height="50" rx="8"/><text class="t h" x="840" y="35" text-anchor="middle">LangGraph graph</text><text class="s" x="840" y="53" text-anchor="middle">in the same process</text>
+<line class="life" x1="120" y1="64" x2="120" y2="530"/><line class="life" x1="360" y1="64" x2="360" y2="530"/><line class="life" x1="600" y1="64" x2="600" y2="530"/><line class="life" x1="840" y1="64" x2="840" y2="530"/>
+
+<path class="ln" d="M120 108 L356 108"/><text class="t" x="238" y="100" text-anchor="middle">1. POST {message, thread_id}</text>
+<path class="ln" d="M360 148 L596 148"/><text class="t" x="478" y="140" text-anchor="middle">2. same body + Bearer token</text>
+<text class="s" x="612" y="176">3. check user, thread, credits</text>
+<path class="ln" d="M600 208 L836 208"/><text class="t" x="718" y="200" text-anchor="middle">4. astream_events(...)</text>
+
+<path class="ln dash" d="M840 252 L604 252"/><text class="t" x="722" y="244" text-anchor="middle">5. event: status</text>
+<path class="ln" d="M600 288 L364 288"/><text class="t" x="482" y="280" text-anchor="middle">6. data: {status}</text>
+<path class="ln" d="M360 324 L124 324"/><text class="t" x="242" y="316" text-anchor="middle">7. same bytes</text>
+<text class="s" x="136" y="352">status row shows a line</text>
+
+<text class="t h" x="480" y="396" text-anchor="middle">repeat: model tokens, tool_call, status, more tokens</text>
+<path class="ln dash" d="M840 428 L604 428"/><text class="t" x="722" y="420" text-anchor="middle">8. last event</text>
+<path class="ln" d="M600 462 L124 462"/><text class="t" x="362" y="454" text-anchor="middle">9. data: {"type":"done"}  (stream closes)</text>
+<text class="s" x="612" y="500">10. background: credits, memory, save</text>
+</svg></div>
+<p class="lede">The dashed arrows are in-process events (Python objects). The solid arrows are HTTP: the first two are the request, the rest are frames in the response body.</p>
+</section>
+
+<section id="sse"><h2><span class="n">3</span>What SSE is, and what this project does with it</h2>
+<p>A server-sent event stream is an ordinary HTTP response with <code>Content-Type: text/event-stream</code> that the server keeps open. The server writes text. Each <b>frame</b> is one or more lines ending with a blank line:</p>
+<pre>data: {"type": "token", "content": "Hello"}
+
+data: {"type": "token", "content": " there"}
+
+</pre>
+<table><tr><th>Part of the SSE standard</th><th>Meaning</th><th>Used here?</th></tr>
+<tr><td><code>data:</code></td><td>The payload of the frame (can span several lines)</td><td><b>Yes</b>: always one line of JSON</td></tr>
+<tr><td><code>event:</code></td><td>A name for the event type, so the browser can route it</td><td>No: the type is inside the JSON instead</td></tr>
+<tr><td><code>id:</code> and <code>Last-Event-ID</code></td><td>Lets a reconnecting client resume where it stopped</td><td>No</td></tr>
+<tr><td><code>retry:</code></td><td>How long the browser waits before reconnecting</td><td>No</td></tr>
+<tr><td>Lines starting with <code>:</code></td><td>Comments, often used as a keep-alive ping</td><td>No</td></tr></table>
+<h3>Why fetch and a reader, not EventSource</h3>
+<p>The browser's built-in <code>EventSource</code> can only send a <b>GET</b>, with no body and no custom headers. A chat turn is a POST with a JSON body (the message, the thread, a highlighted quote). So <code>useChatStream.ts</code> uses <code>fetch</code>, takes <code>response.body.getReader()</code>, decodes the bytes, and splits on blank lines itself. The cost: no automatic reconnection and no built-in <code>Last-Event-ID</code> resume. The project does not rebuild either (section 10).</p>
+<h3>Why SSE and not WebSocket</h3>
+<ul>
+<li>A chat answer is one-way: the client asks once, the server streams back. SSE is exactly that, over plain HTTP, with ordinary auth and logging, and it passes through proxies and serverless routes that handle streaming responses.</li>
+<li>A WebSocket adds a stateful connection to manage, for no benefit when the client never sends mid-answer.</li>
+<li>The real-time voice exam is a different case and uses WebRTC through LiveKit, not SSE.</li>
+</ul>
+</section>
+
+<section id="path"><h2><span class="n">4</span>The path, step by step</h2>
+<table><tr><th>#</th><th>Where</th><th>What happens</th></tr>
+<tr><td>1</td><td><code>useChatStream.sendMessage</code></td><td>Adds the student's message and an empty assistant message to the list, sets <code>isStreaming</code>, and calls <code>fetch('/api/chat/stream', {method:'POST', body: {message, thread_id, doc_id, quote}})</code>.</td></tr>
+<tr><td>2</td><td><code>app/api/chat/stream/route.ts</code></td><td>A Next.js route handler. Reads the Supabase session from the cookie (401 if none), then <code>fetch</code>es FastAPI with the same body and an <code>Authorization: Bearer</code> header. Returns <code>res.body</code> directly, with the SSE headers, so bytes pass through as they arrive.</td></tr>
+<tr><td>3</td><td>FastAPI middleware</td><td>Verifies the JWT (ES256, checked against Supabase's public keys) and puts the user on <code>request.state</code>.</td></tr>
+<tr><td>4</td><td><code>chat_stream</code> in <code>api.py</code></td><td>Starts the credit check in the background while it looks up or creates the thread. Waits for any unfinished work from the previous reply on this thread. Builds the graph input (reloading earlier messages from Postgres if Redis has dropped the checkpoint).</td></tr>
+<tr><td>5</td><td><code>event_generator()</code></td><td>An async generator, wrapped in a <code>StreamingResponse</code>. First frame: <code>thread</code>. Then it loops over <code>chat_graph.astream_events(...)</code> and yields the frames from <code>chat_turn.events_to_sse</code>. Last frame: <code>done</code> (or <code>error</code>).</td></tr>
+<tr><td>6</td><td>The graph</td><td>credit_check, then search_first (code), then agent (the model), looping through tools if the model asks for them, then memory.</td></tr>
+<tr><td>7</td><td>Browser reader loop</td><td>Reads chunks, splits on blank lines, parses each JSON, and updates React state: tokens are appended to the assistant message, tool calls are stored, <code>activity</code> drives the status line.</td></tr></table>
+</section>
+
+<section id="events"><h2><span class="n">5</span>The events (the whole protocol)</h2>
+<table><tr><th>type</th><th>Payload</th><th>When</th><th>The browser does</th></tr>
+<tr><td><code>thread</code></td><td><code>{id}</code></td><td>First frame, always</td><td>Tells the page which conversation this is, so a new chat gets its URL</td></tr>
+<tr><td><code>status</code></td><td><code>{name}</code></td><td>The search that runs before the first model call; a tool has finished (<code>compose</code>)</td><td>Updates the status line</td></tr>
+<tr><td><code>tool_call</code></td><td><code>{id, name, args}</code></td><td>The model chose a tool, once per call id, as the tool starts</td><td>Stores it on the message (forms and sources render from it) and updates the status line</td></tr>
+<tr><td><code>token</code></td><td><code>{content}</code></td><td>Each piece of the answer</td><td>Appends to the assistant message and clears the status line</td></tr>
+<tr><td><code>done</code></td><td>none</td><td>The answer is complete</td><td>Nothing special; the stream ends and input is enabled</td></tr>
+<tr><td><code>error</code></td><td><code>{message}</code></td><td>An exception in the stream</td><td>Shows the message</td></tr></table>
+<h3>A turn that searches the documents</h3>
+<pre>data: {"type":"thread","id":"3f1c..."}
+data: {"type":"status","name":"search_documents"}
+data: {"type":"token","content":"The"}
+data: {"type":"token","content":" medulla"}
+...
+data: {"type":"done"}</pre>
+<h3>A turn where the model recalls an earlier chat</h3>
+<pre>data: {"type":"thread","id":"3f1c..."}
+data: {"type":"tool_call","id":"call_9","name":"recall_history","args":{"question":"what I got wrong","scope":"all_chats"}}
+   ... the tool runs here (the slow part: full-text and vector search in Postgres) ...
+data: {"type":"status","name":"compose"}
+data: {"type":"token","content":"Last week you ..."}
+...
+data: {"type":"done"}</pre>
+</section>
+
+<section id="lg"><h2><span class="n">6</span>From LangGraph events to frames</h2>
+<p><code>astream_events(version="v2")</code> yields a flat stream of event dicts from every node and every model call inside the graph. The function <code>events_to_sse</code> in <code>services/chat_turn.py</code> picks the three kinds that matter and ignores the rest. It is a plain function with no I/O, so it is unit tested.</p>
+<table><tr><th>LangGraph event</th><th>Becomes</th><th>Detail</th></tr>
+<tr><td><code>on_chat_model_stream</code></td><td><code>token</code></td><td>One chunk of the model's output. Kept only when it comes from the <b>agent</b> node. The memory node also calls a model to update thread memory; without this filter its text would leak into the answer.</td></tr>
+<tr><td><code>on_chain_end</code> for the agent node</td><td><code>tool_call</code></td><td>When the agent node finishes, its output message may carry tool calls. Each is sent once (a set of ids prevents repeats). This fires just before the tool runs.</td></tr>
+<tr><td><code>on_chain_end</code> for the tools node</td><td><code>status: compose</code></td><td>The tools are done; the next thing is the answer.</td></tr>
+<tr><td><code>on_custom_event</code> named <code>status</code></td><td><code>status</code></td><td>A node announcing itself with <code>adispatch_custom_event</code>. Used by the search-first node (below).</td></tr></table>
+<h3>Why the status needs a custom event</h3>
+<p>For a document question, the graph runs the search as plain code before the first model call (search-first). Because no model chose it, there is no tool call and no <code>tool_call</code> frame. So that node announces itself: <code>await adispatch_custom_event("status", {"name": "search_documents"}, config=config)</code>. If dispatching fails for any reason, it is swallowed: the status is cosmetic and must never stop an answer.</p>
+</section>
+
+<section id="client"><h2><span class="n">7</span>The browser side, in detail</h2>
+<pre>const reader = res.body.getReader()
+const decoder = new TextDecoder()
+let buffer = ''
+while (true) {
+  const { done, value } = await reader.read()
+  if (done) break
+  buffer += decoder.decode(value, { stream: true })
+  const lines = buffer.split('\n\n')   // complete frames end in a blank line
+  buffer = lines.pop() || ''            // the last piece may be half a frame: keep it
+  for (const line of lines) { /* strip 'data: ', JSON.parse, switch on type */ }
+}</pre>
+<ul>
+<li><b>Why the buffer.</b> Network chunks do not line up with frames. One read can hold two frames, or half of one. Splitting on blank lines and keeping the unfinished tail is what makes it correct.</li>
+<li><b><code>decode(..., {stream: true})</code></b> handles a multi-byte character (Tamil letters, an accent) split across two chunks.</li>
+<li><b>State updates.</b> Each token runs <code>setMessages</code> on the matching assistant message. That re-renders on every token, which is fine at this speed; batching to once per animation frame would be the optimisation if it ever mattered.</li>
+<li><b>The status line.</b> While the assistant message is still empty the chat shows a row "voxam, thinking". The hook now keeps an <code>activity</code> value (the latest status or tool call) and the row shows the matching text from <code>lib/chatActivity.ts</code>.</li>
+</ul>
+</section>
+
+<section id="status"><h2><span class="n">8</span>Progress status: what the student sees while waiting</h2>
+<p>Before this change the student saw a generic "thinking" until the first word, which takes about 2.1 s at the median (and longer when a tool such as recall runs). The server already sent <code>tool_call</code> frames, but the page ignored the ones with no form to draw. Now the text is chosen in code from the tool name, so no model writes it and it appears instantly:</p>
+<table><tr><th>Tool or step</th><th>Text shown</th></tr>
+<tr><td><code>search_documents</code> (search-first or model-chosen)</td><td>searching your documents</td></tr>
+<tr><td><code>search_documents_concept</code> (comparisons)</td><td>connecting ideas across your documents</td></tr>
+<tr><td><code>query_structure</code></td><td>checking the structure of your document</td></tr>
+<tr><td><code>get_questions</code></td><td>finding practice questions</td></tr>
+<tr><td><code>recall_history</code>, scope <code>this_chat</code> / <code>all_chats</code></td><td>looking back through this chat / searching your earlier chats</td></tr>
+<tr><td><code>web_search</code></td><td>searching the web</td></tr>
+<tr><td>a tool finished (<code>compose</code>)</td><td>writing the answer</td></tr></table>
+<h3>Limits of this design</h3>
+<ul>
+<li>The <code>tool_call</code> frame is sent when the agent node <b>ends</b>, so the text appears after the model has decided on the tool (about a second in), not at the moment the question is sent. Only the search-first step is announced up front.</li>
+<li>A turn the model answers directly, with no tool, still shows "thinking".</li>
+<li>Search-first is skipped by a keyword list. "What did I get wrong <i>last week</i>?" is not on it (it has "earlier", "yesterday", "ago" but not "last week"), so that question searches the documents first and then recalls history. That wastes about a second. Adding "last week" to the list is a one-line fix, not made yet.</li>
+</ul>
+</section>
+
+<section id="proxy"><h2><span class="n">9</span>Headers and proxies</h2>
+<table><tr><th>Header</th><th>Why</th></tr>
+<tr><td><code>Content-Type: text/event-stream</code></td><td>Marks the response as a stream</td></tr>
+<tr><td><code>Cache-Control: no-cache</code></td><td>Stops anything caching a half-finished answer</td></tr>
+<tr><td><code>Connection: keep-alive</code></td><td>Keeps the connection open for the length of the answer</td></tr>
+<tr><td><code>X-Accel-Buffering: no</code></td><td>Tells an nginx-style reverse proxy not to buffer the response. Without it a proxy can hold the whole answer and release it at the end, which looks like no streaming at all.</td></tr></table>
+<p>Both FastAPI and the Next.js route set these. The Next.js route does not parse or re-chunk the stream: it hands the upstream <code>ReadableStream</code> to the response, so it adds almost no latency. When this is deployed, check that the host streams route handler responses and what its maximum request duration is; a long answer must finish inside it.</p>
+</section>
+
+<section id="fail"><h2><span class="n">10</span>When things go wrong</h2>
+<table><tr><th>Situation</th><th>What happens</th><th>Status</th></tr>
+<tr><td>An exception inside the stream</td><td>An <code>error</code> frame is sent and the hook shows the message. Tokens already shown stay.</td><td><span class="tag">handled</span></td></tr>
+<tr><td>The request itself fails (401, 404, 5xx)</td><td>The route returns JSON, the hook throws, the empty assistant message is removed and the error is shown.</td><td><span class="tag">handled</span></td></tr>
+<tr><td>The student closes the tab or loses the connection mid-answer</td><td>The server stops writing. By my reading of the code, the background step that deducts the credit and saves the turn is started only after <code>done</code>, so it would not run. I have not tested this.</td><td><span class="tag warn">likely gap, untested</span></td></tr>
+<tr><td>The student wants to stop an answer</td><td>There is no stop button and the hook has no <code>AbortController</code>, so the stream cannot be cancelled from the page.</td><td><span class="tag warn">gap</span></td></tr>
+<tr><td>The connection drops</td><td>No automatic reconnect and no resume of a half-finished answer; the student sends the message again.</td><td><span class="tag warn">by design</span></td></tr>
+<tr><td>A long silence (a slow tool)</td><td>No keep-alive comment is sent, so an idle-timeout proxy could cut it. The status row exists so the page does not look stuck, but it is not a heartbeat.</td><td><span class="tag warn">gap</span></td></tr></table>
+</section>
+
+<section id="after"><h2><span class="n">11</span>After the reply</h2>
+<p>When the last event arrives the server sends <code>done</code> and then starts a background task (<code>chat_turn.spawn_after_reply</code>): deduct the credit, update the thread memory, save the turn to Postgres, embed it for recall, and set the title on a first turn. The stream closes first, so the student can type again immediately. A per-thread lock makes the next message wait if this work is still running. Measured effect: the memory update (2.5 to 3.3 s) and the save (2.1 to 2.8 s) no longer sit between the answer and the end of the response (ADR 0025).</p>
+</section>
+
+<section id="see"><h2><span class="n">12</span>See it yourself</h2>
+<h3>In the browser</h3>
+<ol><li>Open the chat, open DevTools, go to the Network tab, and send a message.</li>
+<li>Click the request named <code>stream</code>. Open the <b>Response</b> (or <b>EventStream</b>) tab: the frames appear one by one as they arrive.</li>
+<li>Watch the timing column: the request stays "pending" for the whole answer. That is the open response.</li></ol>
+<h3>From a terminal</h3>
+<pre>curl -N -X POST http://localhost:8000/chat/stream \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"message": "What does the medulla do?", "doc_id": "&lt;document id&gt;"}'</pre>
+<p><code>-N</code> turns off curl's output buffering so frames print as they arrive. <code>$TOKEN</code> is the session's access token (copy it from the Network tab's request headers).</p>
+</section>
+
+<section id="qa"><h2><span class="n">13</span>Likely interview questions, with answers</h2>
+<div class="qa"><b>How does the answer get from the model to the browser?</b>The browser POSTs the question to a Next.js route, which adds the user's token and forwards to FastAPI. FastAPI runs the LangGraph agent in-process, listens to its events with <code>astream_events</code>, and writes each token as a small <code>data:</code> frame into a streaming HTTP response. The Next.js route passes the bytes straight through, and the browser reads them with a fetch reader and appends them to the message.</div>
+<div class="qa"><b>Why SSE and not WebSockets?</b>The traffic is one-way for the length of one answer. SSE is plain HTTP, so auth, logging and proxies work as usual, and there is no connection state to manage. WebSockets would only pay off if the client had to send things mid-answer. The voice exam does need two-way real-time audio, and that uses WebRTC.</div>
+<div class="qa"><b>Why not use EventSource?</b>It only does GET with no body or custom headers. A chat turn is a POST with JSON, so I read the stream with fetch. The trade-off is that I lose automatic reconnect.</div>
+<div class="qa"><b>How do you handle a frame split across two network chunks?</b>I keep a buffer, split on the blank line that ends a frame, and keep the unfinished last piece for the next read. I also decode with <code>stream: true</code> so a character split across chunks is not corrupted.</div>
+<div class="qa"><b>What does the Next.js route actually do?</b>Two things: it reads the Supabase session cookie and adds the Bearer token, so the browser never handles the token for this call, and it forwards the response body untouched. It does not parse the stream.</div>
+<div class="qa"><b>What is <code>astream_events</code>, and why use it?</b>It yields every event from the graph: model chunks, node starts and ends, custom events. I use it instead of plain <code>astream</code> because I need token-level chunks from the agent node and the moment a tool call is decided. I filter to the agent node so the memory node's model calls do not appear in the answer.</div>
+<div class="qa"><b>How do you show progress during a slow tool?</b>The server sends a <code>tool_call</code> frame as a tool starts, and the graph announces its search-first step with a custom event. The page maps the tool name to a line such as "searching your earlier chats". The text is chosen in code, so it costs nothing and is always accurate.</div>
+<div class="qa"><b>What happens if the user closes the tab mid-answer?</b>The server stops writing. The credit deduction and saving are started only after the last frame, so I believe that turn would not be saved. I have not tested it, and the fix would be to run them in a <code>finally</code> block or start them before the stream closes.</div>
+<div class="qa"><b>What would you add for production?</b>A keep-alive comment frame during long tools, an AbortController and a stop button, saving the turn even when the client disconnects, and a test that checks the stream through a real proxy.</div>
+<div class="qa"><b>How is it tested?</b>The event-to-frame function is a pure function with unit tests, including a real minimal graph that proves a custom status event reaches <code>astream_events</code>. The browser hook has tests that feed it a stream of frames and check tokens, tool calls and the status line.</div>
+</section>
+
+<section id="files"><h2><span class="n">14</span>Where the code is</h2>
+<table><tr><th>Part</th><th>File</th></tr>
+<tr><td>Browser reader loop and state</td><td>nextjs/hooks/useChatStream.ts</td></tr>
+<tr><td>Status line text</td><td>nextjs/lib/chatActivity.ts; nextjs/components/Chat.tsx (the "thinking" row)</td></tr>
+<tr><td>Next.js proxy route</td><td>nextjs/app/api/chat/stream/route.ts</td></tr>
+<tr><td>FastAPI endpoint</td><td>python/api.py (<code>chat_stream</code>, <code>event_generator</code>)</td></tr>
+<tr><td>Event to frame mapping</td><td>python/services/chat_turn.py (<code>sse</code>, <code>events_to_sse</code>)</td></tr>
+<tr><td>Search-first status</td><td>python/agents/chat_agent.py (<code>search_first_node</code>, <code>search_first_tool</code>)</td></tr>
+<tr><td>After-reply work</td><td>python/services/chat_turn.py (<code>spawn_after_reply</code>, <code>after_reply</code>)</td></tr>
+<tr><td>Tests</td><td>python/tests/agents/test_chat_stream_events.py; nextjs/tests/hooks/useChatStream.test.ts; nextjs/tests/lib/chatActivity.test.ts</td></tr></table>
+</section>
+</main>
+<footer>Chat streaming notes, read from the code on 2 December 2026. The disconnect behaviour in section 10 is from reading the code, not from a test.</footer>
+</body></html>

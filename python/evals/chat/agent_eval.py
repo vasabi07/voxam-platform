@@ -102,13 +102,16 @@ class Timer(AsyncCallbackHandler):
                 t["end"] = self.now()
                 t["found_nothing"] = "No relevant content found" in text
                 m = re.search(r"SOURCES_FOR_CITATION: (\[.*\])", text, re.S)
-                pages = []
+                pages, docs = [], []
                 if m:
                     try:
-                        pages = [[x.get("page"), x.get("page_end")] for x in json.loads(m.group(1))]
+                        srcs = json.loads(m.group(1))
+                        pages = [[x.get("page"), x.get("page_end")] for x in srcs]
+                        docs = [x.get("doc_title", "") for x in srcs]
                     except Exception:
                         pass
                 t["pages"] = pages
+                t["docs"] = docs
                 t["context_chars"] = len(text)
 
 
@@ -119,10 +122,10 @@ def cost_of(calls) -> float:
     return round((inp - cached) / 1e6 * PRICE[0] + cached / 1e6 * PRICE[1] + out / 1e6 * PRICE[2], 6)
 
 
-async def ask(graph, thread_id: str, doc_id: str, text: str) -> dict:
+async def ask(graph, thread_id: str, doc_id: str, text: str, timer_cls=Timer, chat_thread_id=None) -> dict:
     t0 = time.time()
-    timer = Timer(t0)
-    cfg = {"configurable": {"thread_id": thread_id, "chat_thread_id": None, "user_id": USER_ID, "doc_id": doc_id},
+    timer = timer_cls(t0)
+    cfg = {"configurable": {"thread_id": thread_id, "chat_thread_id": chat_thread_id, "user_id": USER_ID, "doc_id": doc_id},
            "callbacks": [timer]}
     answer = []
     async for ev in graph.astream_events({"messages": [HumanMessage(content=text, id=str(uuid.uuid4()))]}, config=cfg, version="v2"):
@@ -138,17 +141,19 @@ async def ask(graph, thread_id: str, doc_id: str, text: str) -> dict:
         "first_word_s": timer.first_word, "total_s": total, "llm_calls": len(calls),
         "tools": [{k: v for k, v in t.items() if k != "run_id"} for t in timer.tools],
         "tool_names": [t["name"] for t in timer.tools],
-        "cited_pages": pages, "found_nothing": any(t.get("found_nothing") for t in timer.tools),
+        "cited_pages": pages, "cited_docs": sorted({d for t in timer.tools for d in t.get("docs", [])}),
+        "found_nothing": any(t.get("found_nothing") for t in timer.tools),
         "tokens_in": sum(c["in"] for c in calls), "tokens_cached": sum(c["cached"] for c in calls),
         "tokens_out": sum(c["out"] for c in calls), "cost_usd": cost_of(calls),
         "llm_timeline": [{"start": c["start"], "first": c["first"], "end": c["end"], "tools": c["tools"]} for c in calls],
         "answer": raw.split("<!-- SOURCES")[0].strip(),
         "answer_raw_tail": raw[len(raw.split("<!-- SOURCES")[0]):][:400],
+        **({"prompt": timer.prompt} if hasattr(timer, "prompt") else {}),   # set by a timer that measures the prompt
     }
 
 
-def pick_single_turn(n: int, seed: int) -> list:
-    qs = load_questions()
+def pick_single_turn(n: int, seed: int, qs: list | None = None) -> list:
+    qs = list(qs) if qs is not None else load_questions()
     refusals = [q for q in qs if not q["gold_pages"]]
     answerable = [q for q in qs if q["gold_pages"]]
     rng = random.Random(seed)
@@ -178,24 +183,35 @@ async def main() -> None:
     ap.add_argument("--followups", action="store_true")
     ap.add_argument("--budget", type=float, default=0.70, help="stop when the estimated spend passes this many dollars")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--scope", choices=["doc", "all"], default="doc",
+                    help="doc: the question's own document is attached to the chat (study mode). "
+                         "all: no document attached, the agent searches all of the student's documents (general chat).")
+    ap.add_argument("--questions", default=None, help="a questions JSON file (default data/questions.json)")
+    ap.add_argument("--conversations", default=None,
+                    help="a JSON file of multi-turn conversations {id, turns:[{q, expect}]}, run in one thread each")
     args = ap.parse_args()
 
-    out_path = HERE / "results" / (args.out or ("agent_followups.jsonl" if args.followups else "agent_runs.jsonl"))
+    out_path = HERE / "results" / (args.out or ("agent_conversations.jsonl" if args.conversations else "agent_followups.jsonl" if args.followups else "agent_runs.jsonl"))
     out_path.parent.mkdir(exist_ok=True)
     done = {json.loads(l)["id"] for l in open(out_path)} if out_path.exists() else set()
     spent = sum(json.loads(l).get("cost_usd", 0) for l in open(out_path)) if out_path.exists() else 0.0
 
     graph = ca.get_chat_graph()
-    questions = {q["id"]: q for q in load_questions()}
+    qlist = json.load(open(args.questions)) if args.questions else load_questions()
+    qlist = qlist["questions"] if isinstance(qlist, dict) else qlist
+    questions = {q["id"]: q for q in qlist}
+    attach = (lambda doc_id: doc_id) if args.scope == "doc" else (lambda doc_id: None)   # general chat: no document attached
     await ca.get_user_documents_list(USER_ID)    # warm the 60 s document-list cache like a live session
-    await ask(graph, f"eval-warm-{uuid.uuid4().hex[:8]}", questions["B03"]["doc_id"], "What is a reflex arc?")   # warm connections
+    await ask(graph, f"eval-warm-{uuid.uuid4().hex[:8]}", attach(next(iter(questions.values()))["doc_id"]), "What is a reflex arc?")   # warm connections
 
     jobs = []
-    if args.followups:
+    if args.conversations:
+        jobs = json.load(open(args.conversations))["conversations"]
+    elif args.followups:
         for conv in json.load(open(HERE / "data" / "followups.json"))["conversations"]:
             jobs.append(conv)
     else:
-        jobs = pick_single_turn(args.n, args.seed)
+        jobs = pick_single_turn(args.n, args.seed, qlist)
 
     for i, job in enumerate(jobs, 1):
         jid = job["id"]
@@ -205,16 +221,24 @@ async def main() -> None:
             print(f"STOP: estimated spend ${spent:.3f} reached the ${args.budget:.2f} budget after {i - 1} items")
             break
         thread = f"eval-{uuid.uuid4().hex[:12]}"
-        if args.followups:
+        if args.conversations:
+            turns, line = [], ""
+            for t in job["turns"]:
+                r = await ask(graph, thread, None, t["q"])      # one thread, general chat, turn after turn
+                turns.append({"q": t["q"], "expect": t.get("expect", ""), "note": t.get("note", ""), **r})
+            rec = {"id": jid, "scope": "all", "theme": job.get("theme", ""), "turns": turns,
+                   "cost_usd": round(sum(x["cost_usd"] for x in turns), 6)}
+            line = " / ".join(f"{x['first_word_s']}s" for x in turns)
+        elif args.followups:
             first = questions[job["first"]]
-            r1 = await ask(graph, thread, first["doc_id"], first["q"])
-            r2 = await ask(graph, thread, first["doc_id"], job["follow"])
+            r1 = await ask(graph, thread, attach(first["doc_id"]), first["q"])
+            r2 = await ask(graph, thread, attach(first["doc_id"]), job["follow"])
             rec = {"id": jid, "first_id": job["first"], "doc": first["doc"], "q1": first["q"], "turn1": r1,
                    "q2": job["follow"], "expect2": job["expect"], "turn2": r2, "cost_usd": round(r1["cost_usd"] + r2["cost_usd"], 6)}
             line = f"first_word {r1['first_word_s']}s / {r2['first_word_s']}s, llm_calls {r1['llm_calls']}/{r2['llm_calls']}"
         else:
-            r = await ask(graph, thread, job["doc_id"], job["q"])
-            rec = {"id": jid, "doc": job["doc"], "kind": job["kind"], "q": job["q"], "gold_pages": job["gold_pages"],
+            r = await ask(graph, thread, attach(job["doc_id"]), job["q"])
+            rec = {"id": jid, "scope": args.scope, "doc": job["doc"], "kind": job["kind"], "q": job["q"], "gold_pages": job["gold_pages"],
                    "expected": job.get("expected", ""), **r}
             line = f"first_word {r['first_word_s']}s total {r['total_s']}s llm_calls {r['llm_calls']} tools {r['tool_names']}"
         spent += rec["cost_usd"]

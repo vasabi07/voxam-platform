@@ -82,6 +82,22 @@ class TestRender:
         assert "Open items: quiz offered" in out
         assert out.endswith("Summary: Summary text.")
 
+    def test_a_relayed_claim_keeps_who_said_it(self):
+        d = MemoryDelta(checks=[Check(claim="insulin is made by the thyroid", verdict="wrong", correction="the pancreas",
+                                      by="the student's friend"),
+                                Check(claim="medulla controls balance", verdict="wrong", correction="the cerebellum")],
+                        narrative="x")
+        m = tm.merge_memory(None, d, source_ids=["h1"], day="d")
+        assert m["checks"][0]["by"] == "the student's friend"
+        assert "by" not in m["checks"][1]                         # the student's own claim stays as before
+        text = tm.render_memory(m)
+        assert "WRONG (said by the student's friend, not the student): \"insulin is made by the thyroid\"" in text
+        assert 'WRONG: "medulla controls balance"' in text
+
+    def test_old_memory_without_by_still_renders(self):
+        old = {**tm.empty_memory(), "checks": [{"claim": "a", "verdict": "wrong", "correction": "b", "topic": "", "date": "d"}]}
+        assert 'WRONG: "a" -> b' in tm.render_memory(old)
+
     def test_render_empty(self):
         assert tm.render_memory(None) == ""
         assert tm.render_memory(tm.empty_memory()) == ""

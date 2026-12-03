@@ -1,0 +1,153 @@
+{
+ "conversations": [
+  {
+   "id": "C01",
+   "theme": "switch away and back",
+   "turns": [
+    {
+     "q": "What does Gauss's law say?",
+     "expect": "flux through closed surface = q_enclosed / eps0"
+    },
+    {
+     "q": "Who led the Reign of Terror in France?",
+     "expect": "Robespierre; topic switch to history"
+    },
+    {
+     "q": "Going back to the first thing, does it work for a sphere?",
+     "expect": "returns to Gauss's law, field of charged sphere/shell",
+     "note": "needs the first turn from history"
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "theme": "same physics topic across chapters",
+   "turns": [
+    {
+     "q": "What is the energy stored in a capacitor?",
+     "expect": "1/2 C V^2"
+    },
+    {
+     "q": "And in an inductor?",
+     "expect": "1/2 L I^2 (ch6) or says it's not stated; the word 'inductor' switches chapter"
+    },
+    {
+     "q": "Which of those two stores energy in a magnetic field?",
+     "expect": "the inductor"
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "theme": "follow-up that depends on the previous answer",
+   "turns": [
+    {
+     "q": "State Ohm's law.",
+     "expect": "V = IR"
+    },
+    {
+     "q": "When does it fail?",
+     "expect": "non-ohmic, temperature changes, diode"
+    },
+    {
+     "q": "Now switch topics: what is the GDP deflator?",
+     "expect": "nominal/real x 100"
+    },
+    {
+     "q": "Thanks. And what did you say about when Ohm's law fails?",
+     "expect": "recalls the earlier answer (this chat)"
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "theme": "neighbour chapters back to back",
+   "turns": [
+    {
+     "q": "How is a nerve impulse generated?",
+     "expect": "resting potential, Na+ influx"
+    },
+    {
+     "q": "How is that different from a reflex action?",
+     "expect": "reflex arc uses the nerve impulse; Class X chapter"
+    },
+    {
+     "q": "Which of my documents explains reflex arcs?",
+     "expect": "the Class X control and coordination chapter"
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "theme": "unanswerable in the middle",
+   "turns": [
+    {
+     "q": "What is electromagnetic induction?",
+     "expect": "Faraday: changing flux induces emf"
+    },
+    {
+     "q": "What are eddy currents?",
+     "expect": "says not covered in the documents (or gives a brief note clearly marked as general knowledge)"
+    },
+    {
+     "q": "OK, then explain Lenz's law.",
+     "expect": "induced current opposes the change"
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "theme": "what is in my documents",
+   "turns": [
+    {
+     "q": "Which of my documents talk about alternating current?",
+     "expect": "ncert_xii_physics_alternating_current; maybe the induction chapter for the AC generator"
+    },
+    {
+     "q": "Open that one and tell me what resonance is.",
+     "expect": "series LCR, omega0 = 1/sqrt(LC), current maximum"
+    },
+    {
+     "q": "And what is the quality factor?",
+     "expect": "Q = omega0 L / R"
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "theme": "duplicate chapter",
+   "turns": [
+    {
+     "q": "Explain the Wheatstone bridge.",
+     "expect": "balance condition P/Q=R/S"
+    },
+    {
+     "q": "Which of my documents did that come from?",
+     "expect": "Current Electricity (either copy); honest if two copies"
+    },
+    {
+     "q": "Is there more than one copy of that chapter?",
+     "expect": "yes, two documents; should say so if it can tell"
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "theme": "vague follow-ups",
+   "turns": [
+    {
+     "q": "Tell me about the Directory.",
+     "expect": "Directory ruled France after Jacobins"
+    },
+    {
+     "q": "Why did it fail?",
+     "expect": "unstable, paved way to Napoleon"
+    },
+    {
+     "q": "Who came next?",
+     "expect": "Napoleon"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,208 @@
+{
+ "doc_id": "ncert_xii_physics_current_electricity",
+ "pdf": "leph103.pdf",
+ "pdf_pages": 26,
+ "pdf_words": 6338,
+ "words": {
+  "vocabulary_recall": 0.953,
+  "vocabulary_precision": 0.995,
+  "token_recall": 0.951
+ },
+ "headings": {
+  "in_pdf": 12,
+  "recovered": 5,
+  "missing": [
+   "3.2 ELECTRIC CURRENT",
+   "3.3 ELECTRIC CURRENTS IN CONDUCTORS",
+   "3.5 DRIFT OF ELECTRONS AND THE ORIGIN",
+   "3.7 RESISTIVITY OF VARIOUS MATERIALS",
+   "3.9 ELECTRICAL ENERGY, POWER",
+   "3.10 CELLS, EMF, INTERNAL RESISTANCE",
+   "3.13 WHEATSTONE BRIDGE"
+  ],
+  "graph_titles": 11,
+  "invented": [
+   "Electron behavior in materials",
+   "Resistivity and temperature dependence",
+   "Electrical properties of semiconductors",
+   "Power dissipation and electrical power",
+   "Internal resistance of cells and batteries",
+   "Electrolytic cells and electrode potentials",
+   "Kirchhoff\u2019s rules and electrical circuits",
+   "Resistance of conductors and related calculations"
+  ]
+ },
+ "pages": {
+  "blocks_measured": 11,
+  "tight": 6,
+  "mean_stored_span": 6.2,
+  "mean_true_span": 5.5,
+  "pages_uncovered": [],
+  "rows": [
+   {
+    "title": "3.1  INTRODUCTION",
+    "stored": [
+     1,
+     2
+    ],
+    "true": [
+     1,
+     6
+    ]
+   },
+   {
+    "title": "Electron behavior in materials",
+    "stored": [
+     1,
+     1
+    ],
+    "true": [
+     2,
+     23
+    ]
+   },
+   {
+    "title": "3.4  OHM\u2019S LAW",
+    "stored": [
+     1,
+     9
+    ],
+    "true": [
+     3,
+     9
+    ]
+   },
+   {
+    "title": "Resistivity and temperature dependence",
+    "stored": [
+     1,
+     10
+    ],
+    "true": [
+     10,
+     11
+    ]
+   },
+   {
+    "title": "Electrical properties of semiconductors",
+    "stored": [
+     11,
+     11
+    ],
+    "true": [
+     11,
+     11
+    ]
+   },
+   {
+    "title": "3.6  LIMITATIONS OF OHM\u2019S LAW",
+    "stored": [
+     9,
+     9
+    ],
+    "true": [
+     9,
+     9
+    ]
+   },
+   {
+    "title": "Power dissipation and electrical power",
+    "stored": [
+     1,
+     13
+    ],
+    "true": [
+     13,
+     13
+    ]
+   },
+   {
+    "title": "Internal resistance of cells and batteries",
+    "stored": [
+     1,
+     1
+    ],
+    "true": [
+     14,
+     17
+    ]
+   },
+   {
+    "title": "Electrolytic cells and electrode potentials",
+    "stored": [
+     14,
+     17
+    ],
+    "true": [
+     14,
+     17
+    ]
+   },
+   {
+    "title": "Kirchhoff\u2019s rules and electrical circuits",
+    "stored": [
+     1,
+     22
+    ],
+    "true": [
+     18,
+     25
+    ]
+   },
+   {
+    "title": "Resistance of conductors and related calculations",
+    "stored": [
+     23,
+     26
+    ],
+    "true": [
+     23,
+     26
+    ]
+   }
+  ]
+ },
+ "maths": {
+  "equals_in_pdf": 202,
+  "equals_in_blocks": 197,
+  "latex_expressions": 0,
+  "flattened_exponents": 17
+ },
+ "noise": {
+  "header_or_page_number_lines": 148,
+  "examples": [
+   [
+    "1",
+    43
+   ],
+   [
+    "2",
+    39
+   ],
+   [
+    "Physics",
+    11
+   ],
+   [
+    "4",
+    6
+   ],
+   [
+    "10",
+    5
+   ]
+  ]
+ },
+ "figures": {
+  "images_in_pdf": 55,
+  "images_attached": 0
+ },
+ "size": {
+  "blocks": 11,
+  "chars_per_block_mean": 5179,
+  "chars_per_block_max": 11512,
+  "empty_blocks": 0,
+  "questions": 132,
+  "concepts": 61
+ }
+}

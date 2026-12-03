@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react'
+import type { Activity } from '@/lib/chatActivity'
 
 export interface Message {
   id: string
@@ -23,7 +24,7 @@ export interface ToolCall {
 }
 
 interface StreamEvent {
-  type: 'thread' | 'token' | 'tool_call' | 'done' | 'error'
+  type: 'thread' | 'token' | 'tool_call' | 'status' | 'done' | 'error'
   id?: string                 // thread id (when type='thread') or tool call id
   content?: string
   name?: string
@@ -46,6 +47,8 @@ export function useChatStream(threadId: string | null, docId?: string) {
   const [messages, setMessages] = useState<Message[]>([])
   const [isStreaming, setIsStreaming] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // What the agent is doing until the first word arrives (see lib/chatActivity.ts); null = nothing announced yet.
+  const [activity, setActivity] = useState<Activity | null>(null)
   // Thread this hook instance created on a first send. When the parent then puts that
   // id into the URL, loadHistory re-runs; it must not replace the messages we are
   // still streaming with the (still empty) copy in Postgres.
@@ -60,6 +63,7 @@ export function useChatStream(threadId: string | null, docId?: string) {
       if (!content.trim() || isStreaming) return
 
       setError(null)
+      setActivity(null)
 
       const userMsg: Message = {
         id: crypto.randomUUID(),
@@ -120,7 +124,10 @@ export function useChatStream(threadId: string | null, docId?: string) {
                 // Server tells us which thread we're in (newly created or resumed).
                 if (!threadId) ownThreadRef.current = data.id
                 onThreadCreated?.(data.id)
+              } else if (data.type === 'status' && data.name) {
+                setActivity({ name: data.name })
               } else if (data.type === 'token' && data.content) {
+                setActivity(null)
                 setMessages((prev) =>
                   prev.map((m) =>
                     m.id === assistantId
@@ -137,6 +144,7 @@ export function useChatStream(threadId: string | null, docId?: string) {
                       ? (data.args as Record<string, unknown>)
                       : {},
                 }
+                setActivity({ name: toolCall.name, args: toolCall.args })
                 setMessages((prev) =>
                   prev.map((m) => {
                     if (m.id !== assistantId) return m
@@ -159,6 +167,7 @@ export function useChatStream(threadId: string | null, docId?: string) {
         setMessages((prev) => prev.filter((m) => m.id !== assistantId))
       } finally {
         setIsStreaming(false)
+        setActivity(null)
       }
     },
     [threadId, docId, isStreaming]
@@ -203,6 +212,7 @@ export function useChatStream(threadId: string | null, docId?: string) {
   return {
     messages,
     isStreaming,
+    activity,
     error,
     sendMessage,
     loadHistory,

@@ -390,6 +390,33 @@ _NEO4J_DRIVER = None  # Module-level singleton — Neo4j drivers are
 # every chat turn. Initialize once per process.
 
 
+def _direct_uri_for(routing_uri: str, auth) -> Optional[str]:
+    """The address to connect to directly when the routing table has only one server, else None.
+
+    Aura hands out routing tables with a 10 second life. A single instance lists the same one address for the
+    write, read and route roles, so routing buys nothing, but the driver still refreshes the table every 10 s over
+    a brand-new TLS connection (about 0.8 s) on whichever query happens to come first after it expires, which is
+    most chat turns (they are more than 10 s apart). Connecting straight to that one address with bolt+s skips the
+    refresh. Measured with 12 s between queries: median 82 ms direct against 272 ms through routing.
+    Off by default (NEO4J_DIRECT=1 turns it on) until it is measured on the real search queries; it was fast on a
+    small query but the first real-search test was slower. Falls back to routing on any doubt."""
+    if os.getenv("NEO4J_DIRECT", "0") != "1" or not (routing_uri or "").startswith("neo4j+s://"):
+        return None
+    probe = None
+    try:
+        probe = GraphDatabase.driver(routing_uri, auth=auth)
+        with probe.session() as session:
+            rows = session.run("CALL dbms.routing.getRoutingTable({}, null)").data()
+        addresses = {a for server in rows[0]["servers"] for a in server["addresses"]}
+        return "bolt+s://" + next(iter(addresses)) if len(addresses) == 1 else None
+    except Exception as e:
+        print(f"⚠️ Could not read the routing table, using routing: {e}")
+        return None
+    finally:
+        if probe is not None:
+            probe.close()
+
+
 def get_neo4j_driver():
     """Get Neo4j database driver (cached singleton)."""
     global _NEO4J_DRIVER
@@ -397,17 +424,43 @@ def get_neo4j_driver():
         return _NEO4J_DRIVER
     if not all([NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD]):
         raise ValueError("Missing Neo4j credentials in .env: NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD")
+    auth = (NEO4J_USER, NEO4J_PASSWORD)
     try:
-        driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
-        # One-time connection sanity check on the very first call.
-        with driver.session() as session:
-            session.run("RETURN 1")
-        print("✅ Connected to Neo4j (singleton)")
+        direct = _direct_uri_for(NEO4J_URI, auth)
+        driver = None
+        if direct:
+            try:
+                driver = GraphDatabase.driver(direct, auth=auth)
+                with driver.session() as session:
+                    session.run("RETURN 1").consume()
+                print("✅ Connected to Neo4j directly (no routing refresh)")
+            except Exception as e:
+                print(f"⚠️ Direct connection failed, using routing: {e}")
+                if driver is not None:
+                    driver.close()
+                driver = None
+        if driver is None:
+            driver = GraphDatabase.driver(NEO4J_URI, auth=auth)
+            # One-time connection sanity check on the very first call.
+            with driver.session() as session:
+                session.run("RETURN 1")
+            print("✅ Connected to Neo4j (singleton)")
         _NEO4J_DRIVER = driver
         return driver
     except Exception as e:
         print(f"❌ Cannot connect to Neo4j: {e}")
         raise e
+
+
+def reset_neo4j_driver() -> None:
+    """Drop the cached driver so the next call reconnects (and re-reads the address). Used after a connection error."""
+    global _NEO4J_DRIVER
+    driver, _NEO4J_DRIVER = _NEO4J_DRIVER, None
+    if driver is not None:
+        try:
+            driver.close()
+        except Exception:
+            pass
 
 
 """
@@ -2595,6 +2648,8 @@ Output ONLY the hint, no preamble, no markdown, no quotes."""
                     time.sleep(2 ** attempt)
                     continue
                 if response.status_code != 200:
+                    # Said out loud: a silent empty prefix once left a whole document without them
+                    print(f"   ⚠️ context prefix: HTTP {response.status_code} for chunk {block.chunk_index}: {response.text[:200]}")
                     return ""
                 text = response.json()["choices"][0]["message"]["content"]
                 # Strip Qwen3 thinking tags. Handle both fully-closed `<think>..</think>`
@@ -3121,6 +3176,12 @@ Note: "figure_ref" should be the figure number (1 to {max_figure if max_figure e
                         q_type = QuestionType.LONG_ANSWER
                     else:
                         q_type = QuestionType.MULTIPLE_CHOICE
+
+                    # The model writes options as "A. text"; an option's letter is its position, so drop the
+                    # printed label before shuffling or it goes stale ("A. text" ends up in position C).
+                    if q_type == QuestionType.MULTIPLE_CHOICE and options:
+                        from lib.mcq_options import clean_options
+                        options = clean_options(options)
 
                     # MCQ answer shuffle — fix LLM bias toward "A"
                     if q_type == QuestionType.MULTIPLE_CHOICE and options and correct_answer:

@@ -1,0 +1,189 @@
+{
+ "doc_id": "ncert_xi_biology_neural_control",
+ "pdf": "kebo118.pdf",
+ "pdf_pages": 9,
+ "pdf_words": 2148,
+ "words": {
+  "vocabulary_recall": 0.994,
+  "vocabulary_precision": 0.997,
+  "token_recall": 0.968
+ },
+ "headings": {
+  "in_pdf": 0,
+  "recovered": 0,
+  "missing": [],
+  "graph_titles": 13,
+  "invented": []
+ },
+ "pages": {
+  "blocks_measured": 12,
+  "tight": 12,
+  "mean_stored_span": 1.2,
+  "mean_true_span": 1.2,
+  "pages_uncovered": [],
+  "rows": [
+   {
+    "title": "18.1 Neural System",
+    "stored": [
+     1,
+     1
+    ],
+    "true": [
+     1,
+     1
+    ]
+   },
+   {
+    "title": "18.4 Central Neural System",
+    "stored": [
+     1,
+     2
+    ],
+    "true": null
+   },
+   {
+    "title": "18.1 NEURAL SYSTEM",
+    "stored": [
+     2,
+     2
+    ],
+    "true": [
+     2,
+     2
+    ]
+   },
+   {
+    "title": "18.2 HUMAN NEURAL SYSTEM",
+    "stored": [
+     2,
+     2
+    ],
+    "true": [
+     2,
+     2
+    ]
+   },
+   {
+    "title": "18.3 NEURON AS STRUCTURAL AND FUNCTIONAL UNIT OF NEURAL SYSTEM",
+    "stored": [
+     2,
+     2
+    ],
+    "true": [
+     2,
+     2
+    ]
+   },
+   {
+    "title": "Biology",
+    "stored": [
+     3,
+     3
+    ],
+    "true": [
+     3,
+     3
+    ]
+   },
+   {
+    "title": "18.3.1 Generation and Conduction of Nerve Impulse",
+    "stored": [
+     3,
+     4
+    ],
+    "true": [
+     3,
+     4
+    ]
+   },
+   {
+    "title": "18.3.2 Transmission of Impulses",
+    "stored": [
+     5,
+     6
+    ],
+    "true": [
+     5,
+     6
+    ]
+   },
+   {
+    "title": "18.4 CENTRAL NEURAL SYSTEM",
+    "stored": [
+     6,
+     6
+    ],
+    "true": [
+     6,
+     6
+    ]
+   },
+   {
+    "title": "18.4.1 Forebrain",
+    "stored": [
+     7,
+     7
+    ],
+    "true": [
+     7,
+     7
+    ]
+   },
+   {
+    "title": "18.4.2 Midbrain",
+    "stored": [
+     7,
+     7
+    ],
+    "true": [
+     7,
+     7
+    ]
+   },
+   {
+    "title": "18.4.3 Hindbrain",
+    "stored": [
+     7,
+     8
+    ],
+    "true": [
+     7,
+     8
+    ]
+   },
+   {
+    "title": "238",
+    "stored": [
+     9,
+     9
+    ],
+    "true": [
+     9,
+     9
+    ]
+   }
+  ]
+ },
+ "maths": {
+  "equals_in_pdf": 0,
+  "equals_in_blocks": 0,
+  "latex_expressions": 0,
+  "flattened_exponents": 0
+ },
+ "noise": {
+  "header_or_page_number_lines": 0,
+  "examples": []
+ },
+ "figures": {
+  "images_in_pdf": 22,
+  "images_attached": 7
+ },
+ "size": {
+  "blocks": 13,
+  "chars_per_block_mean": 1289,
+  "chars_per_block_max": 3073,
+  "empty_blocks": 0,
+  "questions": 0,
+  "concepts": 81
+ }
+}

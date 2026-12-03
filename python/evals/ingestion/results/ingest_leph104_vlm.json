@@ -1,0 +1,205 @@
+{
+ "doc_id": "ncert_xii_physics_moving_charges_magnetism",
+ "pdf": "leph104.pdf",
+ "pdf_pages": 29,
+ "pdf_words": 7468,
+ "words": {
+  "vocabulary_recall": 0.969,
+  "vocabulary_precision": 0.995,
+  "token_recall": 0.962
+ },
+ "headings": {
+  "in_pdf": 9,
+  "recovered": 8,
+  "missing": [
+   "4.9 TORQUE ON CURRENT LOOP, MAGNETIC DIPOLE"
+  ],
+  "graph_titles": 14,
+  "invented": []
+ },
+ "pages": {
+  "blocks_measured": 14,
+  "tight": 14,
+  "mean_stored_span": 3.0,
+  "mean_true_span": 2.9,
+  "pages_uncovered": [],
+  "rows": [
+   {
+    "title": "4.1 INTRODUCTION",
+    "stored": [
+     1,
+     2
+    ],
+    "true": [
+     1,
+     2
+    ]
+   },
+   {
+    "title": "4.2.1 Sources and fields",
+    "stored": [
+     2,
+     3
+    ],
+    "true": [
+     2,
+     3
+    ]
+   },
+   {
+    "title": "4.2.2 Magnetic Field, Lorentz Force",
+    "stored": [
+     3,
+     4
+    ],
+    "true": [
+     3,
+     4
+    ]
+   },
+   {
+    "title": "4.2.3 Magnetic force on a current-carrying conductor",
+    "stored": [
+     4,
+     6
+    ],
+    "true": [
+     4,
+     5
+    ]
+   },
+   {
+    "title": "4.3 MOTION IN A MAGNETIC FIELD",
+    "stored": [
+     6,
+     7
+    ],
+    "true": [
+     6,
+     7
+    ]
+   },
+   {
+    "title": "4.4 MAGNETIC FIELD DUE TO A CURRENT ELEMENT, BIOT-SAVART LAW",
+    "stored": [
+     7,
+     9
+    ],
+    "true": [
+     7,
+     9
+    ]
+   },
+   {
+    "title": "4.5 MAGNETIC FIELD ON THE AXIS OF A CIRCULAR CURRENT LOOP",
+    "stored": [
+     9,
+     11
+    ],
+    "true": [
+     9,
+     11
+    ]
+   },
+   {
+    "title": "4.6 AMPERE'S CIRCUITAL LAW",
+    "stored": [
+     11,
+     15
+    ],
+    "true": [
+     11,
+     15
+    ]
+   },
+   {
+    "title": "4.7 THE SOLENOID",
+    "stored": [
+     15,
+     16
+    ],
+    "true": [
+     15,
+     16
+    ]
+   },
+   {
+    "title": "4.8 FORCE BETWEEN TWO PARALLEL CURRENTS, THE AMPERE",
+    "stored": [
+     16,
+     18
+    ],
+    "true": [
+     16,
+     18
+    ]
+   },
+   {
+    "title": "4.9.1 Torque on a rectangular current loop in a uniform magnetic field",
+    "stored": [
+     18,
+     22
+    ],
+    "true": [
+     18,
+     22
+    ]
+   },
+   {
+    "title": "4.9.2 Circular current loop as a magnetic dipole",
+    "stored": [
+     22,
+     23
+    ],
+    "true": [
+     22,
+     23
+    ]
+   },
+   {
+    "title": "4.10 THE MOVING COIL GALVANOMETER",
+    "stored": [
+     23,
+     28
+    ],
+    "true": [
+     23,
+     28
+    ]
+   },
+   {
+    "title": "POINTS TO PONDER",
+    "stored": [
+     28,
+     29
+    ],
+    "true": [
+     28,
+     29
+    ]
+   }
+  ]
+ },
+ "maths": {
+  "equals_in_pdf": 225,
+  "equals_in_blocks": 241,
+  "latex_expressions": 583,
+  "flattened_exponents": 2
+ },
+ "noise": {
+  "header_or_page_number_lines": 0,
+  "examples": []
+ },
+ "figures": {
+  "images_in_pdf": 62,
+  "images_attached": 12
+ },
+ "size": {
+  "blocks": 14,
+  "chars_per_block_mean": 5055,
+  "chars_per_block_max": 10961,
+  "empty_blocks": 0,
+  "questions": 0,
+  "concepts": 94
+ }
+}

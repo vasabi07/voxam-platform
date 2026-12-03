@@ -1,0 +1,170 @@
+{
+ "doc_id": "ncert_xii_physics_alternating_current",
+ "pdf": "leph107.pdf",
+ "pdf_pages": 24,
+ "pdf_words": 5238,
+ "words": {
+  "vocabulary_recall": 0.925,
+  "vocabulary_precision": 0.995,
+  "token_recall": 0.912
+ },
+ "headings": {
+  "in_pdf": 8,
+  "recovered": 8,
+  "missing": [],
+  "graph_titles": 11,
+  "invented": []
+ },
+ "pages": {
+  "blocks_measured": 11,
+  "tight": 11,
+  "mean_stored_span": 3.1,
+  "mean_true_span": 2.5,
+  "pages_uncovered": [],
+  "rows": [
+   {
+    "title": "7.1 INTRODUCTION",
+    "stored": [
+     1,
+     2
+    ],
+    "true": [
+     1,
+     1
+    ]
+   },
+   {
+    "title": "7.2 AC VOLTAGE APPLIED TO A RESISTOR",
+    "stored": [
+     2,
+     5
+    ],
+    "true": [
+     2,
+     4
+    ]
+   },
+   {
+    "title": "7.3 REPRESENTATION OF AC CURRENT AND VOLTAGE BY ROTATING VECTORS \u2014 PHASORS",
+    "stored": [
+     5,
+     5
+    ],
+    "true": [
+     5,
+     5
+    ]
+   },
+   {
+    "title": "7.4 AC VOLTAGE APPLIED TO AN INDUCTOR",
+    "stored": [
+     5,
+     8
+    ],
+    "true": [
+     5,
+     7
+    ]
+   },
+   {
+    "title": "7.5 AC VOLTAGE APPLIED TO A CAPACITOR",
+    "stored": [
+     8,
+     10
+    ],
+    "true": [
+     8,
+     9
+    ]
+   },
+   {
+    "title": "7.6 AC VOLTAGE APPLIED TO A SERIES LCR CIRCUIT",
+    "stored": [
+     10,
+     11
+    ],
+    "true": [
+     10,
+     10
+    ]
+   },
+   {
+    "title": "7.6.1 Phasor-diagram solution",
+    "stored": [
+     11,
+     12
+    ],
+    "true": [
+     11,
+     12
+    ]
+   },
+   {
+    "title": "7.6.2 Resonance",
+    "stored": [
+     12,
+     14
+    ],
+    "true": [
+     12,
+     14
+    ]
+   },
+   {
+    "title": "7.7 POWER IN AC CIRCUIT: THE POWER FACTOR",
+    "stored": [
+     14,
+     18
+    ],
+    "true": [
+     14,
+     17
+    ]
+   },
+   {
+    "title": "7.8 TRANSFORMERS",
+    "stored": [
+     18,
+     22
+    ],
+    "true": [
+     18,
+     22
+    ]
+   },
+   {
+    "title": "POINTS TO PONDER",
+    "stored": [
+     22,
+     24
+    ],
+    "true": [
+     22,
+     24
+    ]
+   }
+  ]
+ },
+ "maths": {
+  "equals_in_pdf": 286,
+  "equals_in_blocks": 286,
+  "latex_expressions": 552,
+  "flattened_exponents": 0
+ },
+ "noise": {
+  "header_or_page_number_lines": 0,
+  "examples": []
+ },
+ "figures": {
+  "images_in_pdf": 51,
+  "images_attached": 12
+ },
+ "size": {
+  "blocks": 11,
+  "chars_per_block_mean": 4624,
+  "chars_per_block_max": 10032,
+  "empty_blocks": 0,
+  "questions": 0,
+  "concepts": 77
+ }
+}

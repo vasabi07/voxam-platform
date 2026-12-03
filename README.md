@@ -16,8 +16,9 @@ record: every model choice, measurement and failure is written down (see [Eviden
 | Part | What it does | Code |
 |---|---|---|
 | **Chat agent** | Answers questions about your documents. Hybrid search (vector + keyword + rank fusion) scoped to your own files, tool-using LangGraph agent, three-layer memory, citations. | `python/agents/chat_agent.py`, `python/retrieval.py` |
-| **Voice exam agent** | An examiner that talks to the student in a LiveKit room: reads each question, asks short probes, never reveals the answer, moves on. Speech in with Deepgram Flux, out with Deepgram Aura. | `python/agents/exam_agent.py`, `python/agents/realtime_exam.py` |
-| **Correction agent** | Reads the whole exam transcript against the answer key and writes a scored report; the code recomputes every total. | `python/agents/correction_agent.py` |
+| **Voice exam agent** | An examiner that talks to the student in a LiveKit room. It does not just ask and move on: it probes the answer in layers (why that option, a missed detail, a counter-case), with the depth set by the question's Bloom level, and never reveals the answer. Code enforces this: advancing is blocked until a probe has been asked, probes are capped, and every reply is checked before it is spoken. Speech in with Deepgram Flux, out with Deepgram Aura. | `python/agents/exam_agent.py`, `python/agents/guardrails.py`, `python/agents/realtime_exam.py` |
+| **Correction agent** | Reads the whole exam transcript, including the probing, against the answer key. Each answer is scored as the option picked plus the quality of the reasoning; the code recomputes every total and the Bloom, difficulty and passage breakdowns. | `python/agents/correction_agent.py` |
+| **Question paper generator** | A LangGraph workflow, not an agent: a fixed chain of steps (fetch question metadata, plan, fetch content, group, store) with one model step, the planner. Code enforces a 40% quota of questions on the student's weak concepts after the model picks. A separate no-model generator builds the CLAT mock papers. | `python/qp_agent.py`, `python/mock_qp_agent.py` |
 | **Daily GK scraper** | Reads news feeds, extracts the article bodies, writes study cards and a quiz question for each, fact-checks them with a second model. | `python/agents/gk_scraper_agent.py`, `python/lib/article_text.py` |
 | **Ingestion** | PDF to structured sections, equations and figures, then embeddings and a concept graph in Neo4j. | `python/ingestion_workflow.py` |
 | **Web app** | Next.js 15 / React 19 / TypeScript: chat, documents, exam room, reports, daily GK, payments. | `nextjs/` |
@@ -67,6 +68,14 @@ The point of this repo is not only that the code runs but that its behaviour was
   hand-written gold pages. The right page is first in 82.8% of searches and in the top five in 98.6%; the agent
   answered 142 of 145 answerable questions correctly and declined 8 of 9 that the documents do not cover;
   median time to first word 2.14 s. Read the report: [docs/topics/chat_agent_eval_report.html](docs/topics/chat_agent_eval_report.html).
+- **Chat across 21 documents, none attached** (2 Dec 2026, no judge model, every answer graded by reading): with nine physics chapters, a duplicated chapter and five
+  neighbour-class chapters in one account, the right block was first for 87.6% of 89 new questions (top 5: 96.6%) and 80.7% of the original 154 (top 5: 95.9%). Answers were right for 86 of 89 new
+  and 137 of 145 original answerable questions. It also answers questions the documents do not cover from outside knowledge without saying so (5 of 6).
+  Read it: [docs/topics/chat_general_eval_report.html](docs/topics/chat_general_eval_report.html).
+- **Voice latency** (a bot student in a real LiveKit room, 27 Nov 2026, gpt-4.1-mini, 26 to 28 timed turns per
+  run): the wait from the student's last word to the first audio went from a 4.5 s median (8.0 s at the 90th
+  percentile) to 3.2 s (4.0 s) after moving the running summary to after the reply and tuning the end-of-turn
+  threshold. Details and caveats: [latency, guardrails and the Qwen fine-tune](docs/topics/voice_latency_guardrails_finetune_notes.html).
 - **Study notes with architecture diagrams** (open in a browser):
   [chat agent](docs/topics/chat_agent_eval_notes.html),
   [voice exam and correction](docs/topics/voice_exam_correction_notes.html),
@@ -110,7 +119,7 @@ the first boot is the test).
 ## Tests and checks
 
 ```bash
-# Python (more than 750 tests pass with no services running; tests that need the Docker stack are skipped)
+# Python (779 tests pass with no services running; 156 that need the Docker stack are skipped)
 cd python && uv sync --extra dev && uv run pytest -q
 
 # TypeScript
@@ -128,11 +137,18 @@ Listed here so nobody has to find them:
   lines) should be split into routers and modules.
 - **Logging.** Most diagnostics use `print`, not structured logging. There are many broad `except Exception`
   handlers; one of them hid a dead model for months (the story is in the voice exam notes).
+- **Observability.** Tracing is LangSmith, switched on with environment variables (off by default; see
+  `python/.env.example`). There is no structured logging, metrics or alerting yet.
+- **Local test tools.** The voice latency harness and its saved results (`exam_quality/`) are local and not in
+  git, so the voice numbers can be read but not rerun from this repository.
 - **Voice agents run inside the API process,** so a blocking call can stall other sessions, and restarting the API
   ends live sessions.
 - **Indic-language voice is switched off.** The Sarvam pipeline is commented out, not deleted, and English is the
   only supported voice language.
-- **Not evaluated:** the memory and recall layers of the chat agent, concurrent load, and the voice agent with a
-  human voice (the voice measurements used a scripted bot student).
+- **Memory is tested on small cases.** One 43-turn chat with 15 different probes about earlier turns: 14 right counting
+  the first miss (about 70% to 99% at this size), and recall over 12 synthetic chats answered 12 of 12 (ADR 0030, 0031). Across chats the model calls the
+  recall tool for only about half of the questions that need it; a code-side step is proposed. Not evaluated:
+  hundreds of turns, concurrent load, and the voice agent with a human voice (the voice measurements used a scripted
+  bot student).
 - **Model deprecation.** The default model, gpt-4.1-mini, is scheduled for shutdown on 14 January 2027. Models are
   set by environment variables.

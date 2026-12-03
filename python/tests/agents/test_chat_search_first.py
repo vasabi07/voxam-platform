@@ -37,6 +37,16 @@ def test_no_document_or_quote_means_no_search_first():
     assert ca.search_first_query(quoted, DOC_CFG) is None
 
 
+def test_general_chat_searches_first_only_when_the_switch_is_on(monkeypatch):
+    no_doc = {"configurable": {"user_id": "u1"}}
+    text = "What does the cerebellum do?"
+    monkeypatch.delenv("CHAT_SEARCH_FIRST_GENERAL", raising=False)
+    assert ca.search_first_query(_state(text), no_doc) is None            # default: the model routes
+    monkeypatch.setenv("CHAT_SEARCH_FIRST_GENERAL", "1")
+    assert ca.search_first_query(_state(text), no_doc) == text            # switch on: search before the model
+    assert ca.search_first_query(_state("thanks a lot!"), no_doc) is None  # the skip list still applies
+
+
 def test_first_message_with_a_pronoun_still_searches():
     text = "What is a reflex arc and how does it work?"
     assert ca.search_first_query(_state(text, history=False), DOC_CFG) == text

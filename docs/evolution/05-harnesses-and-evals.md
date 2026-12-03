@@ -78,6 +78,18 @@ and `docs/evolution/` are let through (8 TTFB runs, the latest retrieval
 A/B, 3 chat-agent runs, the model comparison, and all 87 exam session
 reports). All 114 files were secret-scanned first (no hits).
 
+## 3b. Live exam eval (2026-12-03)
+The scripted student could only test the first probe, because it cannot answer a probe it has not seen. The new
+runner (`python/evals/exam/live.py`) plays one turn per call against the production graph on the Redis checkpointer,
+with the voice loop's pre-filters, guardrails and data-channel decisions, so a student can be played live. Claude
+played five personas (strong, misconceptions, evasive, CLAT hint-seeker, CLAT bare letters) over 46 questions and
+graded all 118 model turns by reading (`grades.json`, labels with reasons); `analyze.py` does the deterministic
+checks. `voice_run.py` runs one real LiveKit exam per mode and checks data-channel order and timing.
+Result: graph median 1.35 s, p90 2.6 s; caps held everywhere; 27 of 58 content probes targeted. Found two data bugs
+(printed option letters out of order in 1,070 stored MCQs; a wrong key), two pipeline bugs (no question card for
+workspace Q1; no Flux reconnect) and wording faults. Report: `docs/topics/voice_exam_agent_eval_report.html`.
+Cost $0.15 of OpenAI for the text exams.
+
 ## 4. What's missing
 - **A gate.** Run the CLAT and replay harnesses (text-only, about a minute
   with a live LLM) before merging changes to `agents/exam_agent.py`; fail

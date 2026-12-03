@@ -321,8 +321,78 @@ Still in place but outdated (moved to `docs/notes/`): `COPILOTKIT_CORRECT_SETUP.
 - Local stack: `docs/local_setup.md` (Docker services + local Supabase +
   `scripts/bootstrap_local.sh`, then `scripts/dev_processes.sh` and `pnpm dev`).
 - Tests:
-  - `cd python && uv run --extra dev pytest` runs unit tests, offline (about 560).
+  - `cd python && uv run --extra dev pytest` runs unit tests, offline (about 800; 156 more need the stack).
   - `--run-integration` needs the stack; `--run-live` makes real LLM calls.
   - `cd nextjs && pnpm exec vitest run` runs the frontend tests.
 - Known issues and the plan: `docs/task_board_2026-10.md`,
   `docs/code_review/`, `docs/design/`.
+
+## 8. Evidence, limits and planned work, by agent
+As of 2 December 2026. First the evidence behind the numbers and how big each sample was, then what is known to be limited and
+what is planned. "Planned" means written down, not started. Decisions are in `docs/decisions/`; the numbers are in the study
+notes in `docs/topics/`. Ranges are 95% (Wilson) and show how little a small sample proves.
+
+### What was measured, and on how many
+| Area | Sample | Result | Caveat |
+|---|---|---|---|
+| Chat: answers over documents (ADR 0027) | 154 questions (145 answerable, 9 not covered) over 8 documents, 37 paraphrases, 12 two-turn chats; one run each | Right page first 82.8%, in the top 5 98.6%; 142 of 145 answers right (94% to 99%); 8 of 9 not-covered questions declined (56% to 98%); median first word 2.14 s, $0.0032 a turn | Written and graded by its builder. **Run before the prompt changes of 2 December (prompt order, memory rule): rerun to confirm no regression** |
+| Chat: no document attached, 21 documents (9 physics chapters, a duplicated chapter, 5 neighbour-class chapters; report `chat_general_eval_report.html`) | 95 new hand-labelled questions (89 answerable), the original 154 asked with nothing attached, 8 chats of 25 turns; one run each | Search alone: right block first 87.6%, top 5 96.6% on the new questions; first 80.7%, top 5 95.9% on the original 154 (82.8% and 98.6% with one document attached). Answers right: 86 of 89 new, 137 of 145 original | One run, one grader (Claude, reading); gold pages for some older documents are loose; latency in that run was measured on a busy, flaky connection and is not quoted |
+| Chat: prompt order and history window (ADR 0029) | 3 settings x 10 turns, one run each | Cached input tokens 25% to 54%, cost per turn down 24%; no first-word gain | Latency cannot be resolved at 8 turns a setting; window budget not shown |
+| Chat: recall across chats (ADR 0030) | 12 synthetic chats, 12 questions (11 answerable, 1 never discussed), run twice; 6 questions through the whole agent under 2 prompt versions | 12 of 12 answers right with the whole scan and with the two-stage search; model called the tool 2 of 6, then 3 of 6 | Synthetic, tidy chats; the agent-level sample is tiny |
+| Chat: memory in one thread (ADR 0031) | 1 chat, 43 turns, 15 different probes (12, then the same 12 plus 3) | 14 of 15 counting the first miss (70% to 99%) | One chat, one topic, probes written by the chat's author; run 2 was measured after fixing run 1's miss |
+| Voice: wait after the student stops (ADR 0025) | 3 runs of 26 to 28 turns, one exam each, a bot student, gpt-4.1-mini | Median 4.5 s to 3.2 s; p90 8.0 s to 4.0 s | Synthetic voice, one exam per setting; one turn dropped for an invalid timestamp; the harness is not in git |
+| Voice: examiner models (ADR 0024) | 16 scenarios and one 10-question exam per model; rule breaks counted over about 100 replies each | gpt-oss leaked tool text in 2 of 100 replies; gpt-4.1-mini in none | One scripted student |
+| Voice: Qwen2.5-14B fine-tune (ADR 0015) | 216 held-out examples from the same generator as the training data | 6 of 8 targets; 81.5% skip-when-asked, 87.8% no early advance | Same generator as training; single turn; no latency measured |
+| Correction grading | 3 transcripts, 3 Kimi runs | Kimi 64, 65, 64 against Claude's reading about 63 | Three transcripts |
+
+### Chat agent (`agents/chat_agent.py`, notes: `chat_agent_eval_notes.html`, `chat_sse_streaming_notes.html`)
+| Known limits | Planned |
+|---|---|
+| Memory in one thread: 15 of 15 probes right on a 43-turn script after a fix (11 of 12 before; the miss was a claim a friend made, now recorded with who said it). The second run repeats the first run's 12 probes and adds 3: 15 different probes, 14 right counting the first miss (range about 70% to 99%). One chat, one topic; hundreds of turns, facts that change and details the memory drops are untested (ADR 0031) | A broader run: about 6 chats and 70 probes, including facts that change and things never said |
+| The model calls the recall tool for about half the questions that need it (3 of 6 across chats) | Same recall-first step |
+| Recall across chats is two-stage (chat summaries first, then their messages); only 12 synthetic chats were tested for accuracy (ADR 0030) | Test on more and messier chats; GIN and HNSW indexes if a student passes tens of thousands of messages |
+| The history window is the last 8 turns. A token budget with anchoring was built, not adopted: 10-turn runs cannot show its value (ADR 0029) | 30-turn run to decide the budget and anchoring |
+| No stop button, no keep-alive during a slow tool, and a closed tab mid-answer probably loses that turn's save and credit (read from code, untested) | AbortController and a stop button; save the turn in a `finally` |
+| Search-first skip list misses "last week", so that question wastes about a second on a document search | Add the phrase to the list |
+| With no document attached, a question the documents do not cover is answered from outside knowledge with no warning in 5 of 6 test cases (with a document attached, 4 of 9 now, 1 of 9 in November). Twice the agent made no search and said the documents did not cover a topic they do (Technology Services report, 2 of 154) | Search before answering in general chat; say when an answer is not from the documents |
+| Two copies of one chapter in an account take about 3.9 of the 5 search slots on questions about it, and the agent could not say there were two copies (conversation C07). Nothing deduplicates uploads | Hash uploaded files; collapse near-identical blocks across documents; not built |
+| gpt-4.1-mini retires on 2027-01-14. Hybrid search is not proven better than vector alone (p = 0.14). The eval corpus is small and labelled by its builder | Pick and re-evaluate the replacement; second labeller; similarity threshold for "not covered" |
+
+### Voice exam agent (`agents/exam_agent.py`, `agents/realtime_exam.py`, notes: `voice_exam_correction_notes.html`, `voice_latency_guardrails_finetune_notes.html`, `voice_livekit_audio_notes.html`)
+| Known limits | Planned |
+|---|---|
+| Median wait 3.2 s, of which about 1.1 s is Flux deciding the student has stopped. Flux 0.7 is tested with a bot voice only; the code default is still 0.85 | Test 0.7 with a real voice; try eager end-of-turn; explain the 0.4 s of return path |
+| Latency numbers come from a bot student, one exam per setting; the harness and results are not in git | Commit the harness and a trimmed result set |
+| Guardrails match exact text: a paraphrased leak passes. Probe caps and the advance guard are code, but the model can still misjudge "covered" | Sentence-level leak check; more scenarios in the harness |
+| English only (Sarvam off). Voice agents run inside the API process, so blocking calls stall other sessions and a restart ends live exams. A dropped Flux socket is reopened in about 5 s (Dec 2026) but the answer said into it is lost | `ExamVoiceSession` class and a separate worker (ADR 0012, 0013) |
+| The Qwen2.5-14B fine-tune met 6 of 8 targets and is not deployed: it missed skip-when-asked (81.5%) and no early advance (87.8%) (ADR 0015) | Fix the two misses only if a self-hosted fallback is wanted |
+| gpt-4.1-mini retires on 2027-01-14; the replacement has not been chosen (ADR 0024, 0026) | Compare candidates on the 16-scenario harness |
+
+### Correction agent (`agents/correction_agent.py`)
+| Known limits | Planned |
+|---|---|
+| Kimi-K2.6 takes 94 to 236 s and about $0.055 per report. The DeepInfra balance ran out on 2026-11-27, so correction is down until it is topped up | Top up, or choose a faster model |
+| Agrees with Claude's reading on 3 transcripts (64, 65, 64 against about 63): too few to say how well it grades in general | Grade more transcripts by reading |
+| Scores the student's option and reasoning across the probing dialogue. It does not score the examiner's own probe quality | Decide whether to score probes |
+
+### Question paper generators (`qp_agent.py`, `mock_qp_agent.py`)
+| Known limits | Planned |
+|---|---|
+| `qp_agent.py` is a workflow with one model step (the planner, gpt-4.1, deprecated with the same date). It can return fewer questions than asked and has no eval | An eval; fix the shortfall (review A7) |
+| The CLAT mock generator has no model. It does not exclude passages a student has seen, and its blueprint totals 122 rather than 120 | Exclude seen passages; fix the total (ADR 0010) |
+
+### Daily GK scraper (`agents/gk_scraper_agent.py`, notes: `docs/demo/gk_scraper_architecture.html`)
+| Known limits | Planned |
+|---|---|
+| Some feeds are dead; The Hindu's Premium teasers pass the length check; the judge model fails closed and could empty a day's cards | Honour the Premium flag; repair or drop dead feeds; choose a fast non-thinking judge; one full run on a fresh date |
+
+### Ingestion (`ingestion_workflow.py`)
+| Known limits | Planned |
+|---|---|
+| One 4,139-line module; the OCR path depends on Mistral and falls back to an older, weaker path; no eval of extraction quality | Split into modules; an extraction check on the 8 eval documents |
+
+### Across the system
+- **Observability:** LangSmith tracing through environment variables only. About 1,200 `print` calls and about 240 broad `except Exception` blocks, no structured logging, metrics or alerts. Plan: structured logs with session and thread ids, then metrics for first-word and turn time.
+- **Code size:** `api.py` is 3,022 lines with 40 routes. Plan: split into routers.
+- **Deployment:** the API image has the code baked in (no bind mount), so edits need a rebuild; the first CI run on GitHub has not been checked; the history scan for secrets covered key patterns only.
+
