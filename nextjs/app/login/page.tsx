@@ -1,7 +1,7 @@
 'use client'
 
 import { createClient } from '@/lib/supabase/client'
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -16,8 +16,38 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { MeshGradientBg } from "@/components/ui/mesh-gradient-bg"
+import { postLoginPath } from '@/lib/auth/post-login'
+import { finishPasswordSignIn } from '@/app/actions/account'
 
 type AuthMode = 'signin' | 'signup'
+
+// One login page serves both products. The look follows where the user is
+// headed: CLAT (amber, scales icon) or the Workspace (blue, mic icon). Class
+// names are spelled out in full so Tailwind can see them.
+const THEMES = {
+  clat: {
+    Icon: Scale,
+    iconBox: 'bg-amber-500/20 text-amber-400',
+    ring: 'focus-visible:ring-amber-500/50',
+    btn: 'bg-amber-500 hover:bg-amber-600',
+    link: 'text-amber-400',
+    linkHover: 'hover:text-amber-400',
+    mesh: ['#000000', '#1a0f00', '#3d2200', '#f59e0b'],
+    signinText: 'Sign in to continue your exam preparation',
+    signupText: 'Start your AI-powered exam preparation',
+  },
+  workspace: {
+    Icon: Mic,
+    iconBox: 'bg-sky-500/20 text-sky-400',
+    ring: 'focus-visible:ring-sky-500/50',
+    btn: 'bg-sky-500 hover:bg-sky-600',
+    link: 'text-sky-400',
+    linkHover: 'hover:text-sky-400',
+    mesh: ['#000000', '#00131f', '#06324d', '#38bdf8'],
+    signinText: 'Sign in to your VOXAM workspace',
+    signupText: 'Create your VOXAM workspace account',
+  },
+} as const
 
 export default function LoginPage() {
   return (
@@ -35,10 +65,16 @@ function LoginPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const nextUrl = searchParams.get('next')
+  const authError = searchParams.get('error')
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [mode, setMode] = useState<AuthMode>('signin')
   const [showPassword, setShowPassword] = useState(false)
+  const [host, setHost] = useState('')
+  useEffect(() => {
+    setHost(window.location.host)
+  }, [])
+  const theme = postLoginPath(nextUrl, host).startsWith('/clat') ? THEMES.clat : THEMES.workspace
 
   const signinForm = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -50,6 +86,12 @@ function LoginPageContent() {
     defaultValues: { name: '', email: '', password: '' },
   })
 
+  useEffect(() => {
+    if (authError === 'oauth') {
+      toast.error('Sign-in did not complete', { description: 'Please try again.' })
+    }
+  }, [authError])
+
   // Access active form's errors (both types share email/password)
   const activeErrors = mode === 'signin' ? signinForm.formState.errors : signupForm.formState.errors
 
@@ -57,14 +99,11 @@ function LoginPageContent() {
     setGoogleLoading(true)
     const supabase = createClient()
 
-    // Redirect: explicit ?next param > CLAT subdomain detection > default
-    const isClat = typeof window !== 'undefined' && location.hostname === 'clat.voxam.in'
-    const callbackNext = nextUrl || (isClat ? '/clat/pre-exam' : null)
-
-    // Store next destination in cookie - Supabase OAuth drops query params
-    if (callbackNext) {
-      document.cookie = `auth_next=${callbackNext};path=/;max-age=600;SameSite=Lax`
-    }
+    // Where to land after sign-in: a same-site ?next, else this host's
+    // product home. Supabase OAuth drops query params, so park it in a cookie;
+    // the callback validates it again.
+    const callbackNext = postLoginPath(nextUrl, location.host)
+    document.cookie = `auth_next=${encodeURIComponent(callbackNext)};path=/;max-age=600;SameSite=Lax`
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -88,9 +127,8 @@ function LoginPageContent() {
     try {
       if (mode === 'signup') {
         const { name, email, password } = data as RegisterInput
-        const isClat = typeof window !== 'undefined' && location.hostname === 'clat.voxam.in'
-        const signupNext = nextUrl || (isClat ? '/clat/pre-exam' : null)
-        const nextParam = signupNext ? `?next=${signupNext}` : ''
+        const signupNext = postLoginPath(nextUrl, location.host)
+        const nextParam = `?next=${encodeURIComponent(signupNext)}`
 
         const { error } = await supabase.auth.signUp({
           email,
@@ -115,9 +153,11 @@ function LoginPageContent() {
 
         if (error) throw error
 
+        // Server side: create the User row and this product's trial if
+        // missing, and get back a validated destination.
+        const { next } = await finishPasswordSignIn(nextUrl)
         toast.success('Welcome back!')
-        const isClat = typeof window !== 'undefined' && location.hostname === 'clat.voxam.in'
-        router.push(nextUrl || (isClat ? '/clat/pre-exam' : '/coming-soon'))
+        router.push(next)
         router.refresh()
       }
     } catch (error) {
@@ -139,7 +179,7 @@ function LoginPageContent() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-black text-white p-4 overflow-hidden">
       <MeshGradientBg
-        colors={["#000000", "#1a0f00", "#3d2200", "#f59e0b"]}
+        colors={[...theme.mesh]}
         speed={0.3}
         distortion={0.6}
         swirl={0.5}
@@ -156,16 +196,16 @@ function LoginPageContent() {
 
       <Card className="relative z-10 w-full max-w-md border-white/10 bg-white/5 shadow-xl backdrop-blur-sm">
         <CardHeader className="space-y-1 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400">
-            <Scale className="h-6 w-6" />
+          <div className={cn('mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl', theme.iconBox)}>
+            <theme.Icon className="h-6 w-6" />
           </div>
           <CardTitle className="text-2xl font-bold text-white">
             {mode === 'signin' ? 'Welcome back' : 'Create an account'}
           </CardTitle>
           <CardDescription className="text-white/50">
             {mode === 'signin'
-              ? 'Sign in to continue your exam preparation'
-              : 'Start your AI-powered exam preparation'
+              ? theme.signinText
+              : theme.signupText
             }
           </CardDescription>
         </CardHeader>
@@ -232,7 +272,8 @@ function LoginPageContent() {
                   {...signupForm.register('name')}
                   aria-invalid={!!signupForm.formState.errors.name}
                   className={cn(
-                    'border-white/10 bg-white/5 text-white placeholder:text-white/30 focus-visible:ring-amber-500/50',
+                    'border-white/10 bg-white/5 text-white placeholder:text-white/30',
+                    theme.ring,
                     signupForm.formState.errors.name && 'border-red-500 focus-visible:ring-red-500'
                   )}
                 />
@@ -253,7 +294,8 @@ function LoginPageContent() {
                   type="email"
                   placeholder="you@example.com"
                   className={cn(
-                    'pl-10 border-white/10 bg-white/5 text-white placeholder:text-white/30 focus-visible:ring-amber-500/50',
+                    'pl-10 border-white/10 bg-white/5 text-white placeholder:text-white/30',
+                    theme.ring,
                     activeErrors.email && 'border-red-500 focus-visible:ring-red-500'
                   )}
                   disabled={loading}
@@ -272,7 +314,7 @@ function LoginPageContent() {
                 {mode === 'signin' && (
                   <Link
                     href="/forgot-password"
-                    className="text-xs text-amber-400 hover:underline"
+                    className={cn('text-xs hover:underline', theme.link)}
                   >
                     Forgot password?
                   </Link>
@@ -285,7 +327,8 @@ function LoginPageContent() {
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Enter your password"
                   className={cn(
-                    'pl-10 pr-10 border-white/10 bg-white/5 text-white placeholder:text-white/30 focus-visible:ring-amber-500/50',
+                    'pl-10 pr-10 border-white/10 bg-white/5 text-white placeholder:text-white/30',
+                    theme.ring,
                     activeErrors.password && 'border-red-500 focus-visible:ring-red-500'
                   )}
                   disabled={loading}
@@ -307,7 +350,7 @@ function LoginPageContent() {
 
             <Button
               type="submit"
-              className="w-full h-11 bg-amber-500 hover:bg-amber-600 text-black font-semibold"
+              className={cn('w-full h-11 text-black font-semibold', theme.btn)}
               disabled={loading || googleLoading}
             >
               {loading ? (
@@ -328,7 +371,7 @@ function LoginPageContent() {
                 Don&apos;t have an account?{' '}
                 <button
                   type="button"
-                  className="text-amber-400 hover:underline font-medium"
+                  className={cn('hover:underline font-medium', theme.link)}
                   onClick={() => switchMode('signup')}
                 >
                   Sign up
@@ -339,7 +382,7 @@ function LoginPageContent() {
                 Already have an account?{' '}
                 <button
                   type="button"
-                  className="text-amber-400 hover:underline font-medium"
+                  className={cn('hover:underline font-medium', theme.link)}
                   onClick={() => switchMode('signin')}
                 >
                   Sign in
@@ -352,11 +395,11 @@ function LoginPageContent() {
         <CardFooter className="flex flex-col gap-2 text-center text-xs text-white/30">
           <p>
             By continuing, you agree to our{" "}
-            <Link href="/terms" className="underline hover:text-amber-400">
+            <Link href="/terms" className={cn('underline', theme.linkHover)}>
               Terms of Service
             </Link>{" "}
             and{" "}
-            <Link href="/privacy" className="underline hover:text-amber-400">
+            <Link href="/privacy" className={cn('underline', theme.linkHover)}>
               Privacy Policy
             </Link>
             .

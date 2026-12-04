@@ -1,6 +1,6 @@
 "use client"
 
-// Track Q — Dark Engineering homepage for voxam.in (parent brand)
+// Track Q - Dark Engineering homepage for voxam.in (parent brand)
 // "The system that remembers." Calm, technical, engineering trust.
 
 import { Fragment, useEffect, useRef, useState } from "react"
@@ -28,7 +28,7 @@ const serif = Source_Serif_4({
   display: "swap",
 })
 
-// Color tokens — mirror the design exactly so desktop/mobile share palette.
+// Color tokens - mirror the design exactly so desktop/mobile share palette.
 const c = {
   bg: "#0b0c0e",
   bgRaised: "#121317",
@@ -50,6 +50,10 @@ const c = {
 const fSans = "var(--font-inter-q), -apple-system, system-ui, sans-serif"
 const fMono = "var(--font-mono-q), ui-monospace, monospace"
 const fSerif = "var(--font-serif-q), Georgia, serif"
+
+// After sign-in, land in the Workspace (the `next` value also picks the
+// Workspace trial in app/auth/callback/route.ts).
+const LOGIN_HREF = "/login?next=/workspace"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // NAV
@@ -74,8 +78,20 @@ function Nav() {
       <div className="hidden md:flex items-center gap-7 text-xs" style={{ color: c.fgDim }}>
         <a href="#subjects" className="hover:text-white transition-colors">/subjects</a>
         <a href="#method" className="hover:text-white transition-colors">/method</a>
-        <a href="#pricing" className="hover:text-white transition-colors">/pricing</a>
+        <a href="#memory" className="hover:text-white transition-colors">/memory</a>
         <Link href="/blog" className="hover:text-white transition-colors">/docs</Link>
+        <Link
+          href={LOGIN_HREF}
+          className="font-semibold text-xs hover:text-white transition-colors"
+          style={{
+            padding: "7px 14px",
+            border: `1px solid ${c.fgFaint}`,
+            color: c.fg,
+            fontFamily: fSans,
+          }}
+        >
+          Log in
+        </Link>
         <Link
           href="/clat/pre-exam"
           className="font-semibold text-xs"
@@ -90,8 +106,20 @@ function Nav() {
         </Link>
       </div>
 
-      {/* Mobile nav: just menu hint + start button */}
+      {/* Mobile nav: log in + start button */}
       <div className="flex md:hidden items-center gap-3">
+        <Link
+          href={LOGIN_HREF}
+          className="font-semibold text-xs"
+          style={{
+            padding: "10px 14px",
+            border: `1px solid ${c.fgFaint}`,
+            color: c.fg,
+            fontFamily: fSans,
+          }}
+        >
+          Log in
+        </Link>
         <Link
           href="/clat/pre-exam"
           className="font-semibold text-xs"
@@ -139,7 +167,7 @@ function StatusBar() {
       </span>
       <span>latency · ~1s</span>
       <span className="hidden md:inline">voice + text</span>
-      <span className="ml-auto" style={{ color: c.accent }}>► live transcript stream</span>
+      <span className="ml-auto hidden md:inline" style={{ color: c.accent }}>► live transcript stream</span>
     </div>
   )
 }
@@ -249,7 +277,7 @@ function Hero() {
             </a>
           </div>
 
-          {/* Stat strip — separate mobile (2x2) and desktop (4-col) for clean alignment */}
+          {/* Stat strip - separate mobile (2x2) and desktop (4-col) for clean alignment */}
           <HeroStats />
         </div>
       </div>
@@ -258,7 +286,7 @@ function Hero() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LIVE DEMO — animated sequence of an actual exam (Track Q themed)
+// LIVE DEMO - animated sequence of an actual exam (Track Q themed)
 // ─────────────────────────────────────────────────────────────────────────────
 function LiveDemo() {
   const ref = useRef<HTMLDivElement>(null)
@@ -278,10 +306,10 @@ function LiveDemo() {
   }, [inView])
 
   const options = [
-    { l: "A", t: "200 kJ — it doubles with the speed" },
-    { l: "B", t: "400 kJ — KE scales with velocity squared", picked: true },
-    { l: "C", t: "150 kJ — increases by half" },
-    { l: "D", t: "100 kJ — kinetic energy is constant" },
+    { l: "A", t: "200 kJ - it doubles with the speed" },
+    { l: "B", t: "400 kJ - KE scales with velocity squared", picked: true },
+    { l: "C", t: "150 kJ - increases by half" },
+    { l: "D", t: "100 kJ - kinetic energy is constant" },
   ]
 
   return (
@@ -290,7 +318,7 @@ function LiveDemo() {
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line }}
     >
-      <SectionLabel left="// 02 — live demo" right="watch one question play out" />
+      <SectionLabel left="// 02 - live demo" right="watch one question play out" />
       <SectionH2>The exam happens aloud.</SectionH2>
 
       <div
@@ -359,7 +387,7 @@ function LiveDemo() {
             >
               Kinetic energy is the energy of motion. For an object of mass m moving at velocity v,{" "}
               <span style={{ fontStyle: "italic", color: c.fgDim }}>KE = ½mv²</span>. The relationship is
-              quadratic — <span style={{ fontWeight: 600 }}>doubling velocity quadruples kinetic energy</span>.
+              quadratic - <span style={{ fontWeight: 600 }}>doubling velocity quadruples kinetic energy</span>.
             </p>
           </motion.div>
 
@@ -530,7 +558,7 @@ function Problem() {
     {
       n: "F-03",
       t: "A score ≠ a profile",
-      q: "You got 78% — and then the test forgot you.",
+      q: "You got 78% - and then the test forgot you.",
       a: "Voxam tracks every concept. Forgetting curves. Gaps. Decay.",
     },
   ]
@@ -539,7 +567,7 @@ function Problem() {
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line }}
     >
-      <SectionLabel left="// 03 — what every test misses" right="3 failures" />
+      <SectionLabel left="// 03 - what every test misses" right="3 failures" />
       <SectionH2>The exam was solved 100 years ago. Then nothing changed.</SectionH2>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
@@ -635,7 +663,7 @@ function Architecture() {
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line, background: c.bgRaised }}
     >
-      <SectionLabel left="// 04 — the loop" right="3 movements" />
+      <SectionLabel left="// 04 - the loop" right="3 movements" />
       <SectionH2>Three steps. Then it gets smarter every time.</SectionH2>
 
       <div className="grid grid-cols-1 md:grid-cols-[1fr_40px_1fr_40px_1fr] gap-3 md:gap-0 items-stretch">
@@ -723,9 +751,10 @@ function Architecture() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// BACKED BY
+// STARTUP PROGRAMS (Voxam is in these companies' startup programs; they are
+// not investors)
 // ─────────────────────────────────────────────────────────────────────────────
-function BackedBy() {
+function StartupPrograms() {
   const partners = [
     {
       fill: c.fg,
@@ -735,15 +764,6 @@ function BackedBy() {
         <path d="M11.203 24H1.517a.364.364 0 0 1-.258-.62l6.239-6.275a.366.366 0 0 1 .259-.108h3.52c2.723 0 5.025-2.127 5.107-4.845a5.004 5.004 0 0 0-4.999-5.148H7.613v4.646c0 .2-.164.364-.365.364H.968a.365.365 0 0 1-.363-.364V.364C.605.164.768 0 .969 0h10.416c6.684 0 12.111 5.485 12.01 12.187C23.293 18.77 17.794 24 11.202 24z" />
       ),
       name: "Deepgram",
-    },
-    {
-      fill: "#FF4438",
-      role: "memory",
-      meta: "session state · streaming",
-      svg: (
-        <path d="M22.71 13.145c-1.66 2.092-3.452 4.483-7.038 4.483-3.203 0-4.397-2.825-4.48-5.12.701 1.484 2.073 2.685 4.214 2.63 4.117-.133 6.94-3.852 6.94-7.239 0-4.05-3.022-6.972-8.268-6.972-3.752 0-8.4 1.428-11.455 3.685C2.59 6.937 3.885 9.958 4.35 9.626c2.648-1.904 4.748-3.13 6.784-3.744C8.12 9.244.886 17.05 0 18.425c.1 1.261 1.66 4.648 2.424 4.648.232 0 .431-.133.664-.365a100.49 100.49 0 0 0 5.54-6.765c.222 3.104 1.748 6.898 6.014 6.898 3.819 0 7.604-2.756 9.33-8.965.2-.764-.73-1.361-1.261-.73zm-4.349-5.013c0 1.959-1.926 2.922-3.685 2.922-.941 0-1.664-.247-2.235-.568 1.051-1.592 2.092-3.225 3.21-4.973 1.972.334 2.71 1.43 2.71 2.619z" />
-      ),
-      name: "Redis",
     },
     {
       fill: "#4581C3",
@@ -760,9 +780,15 @@ function BackedBy() {
       className="border-b px-5 md:px-12 py-10 md:py-16"
       style={{ borderColor: c.line, background: c.bg }}
     >
-      <SectionLabel left="// 05 — backed by · startup programs" right="infra partners" />
+      <SectionLabel left="// 05 - startup programs" right="deepgram · neo4j" />
+      <p
+        className="text-[13px] md:text-[15px] mb-6 md:mb-8"
+        style={{ fontFamily: fSans, color: c.fgDim, lineHeight: 1.6, maxWidth: 620 }}
+      >
+        Part of the startup programs of Deepgram and Neo4j.
+      </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-4">
         {partners.map((p, i) => (
           <div
             key={i}
@@ -813,7 +839,8 @@ function BackedBy() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MASTERY
+// MASTERY (the "brain": per-student memory). In progress, not shipped: the
+// copy and the panel say so.
 // ─────────────────────────────────────────────────────────────────────────────
 function Mastery() {
   const rows = [
@@ -821,20 +848,21 @@ function Mastery() {
     { c: "price_elasticity", s: "stable", d: "0.04", m: 78 },
     { c: "consumer_surplus", s: "fading", d: "0.18", m: 64, warn: true },
     { c: "price_ceilings", s: "fading", d: "0.21", m: 51, warn: true },
-    { c: "deadweight_loss", s: "gap", d: "—", m: 38, danger: true },
-    { c: "tax_incidence", s: "unseen", d: "—", m: 0, faint: true },
+    { c: "deadweight_loss", s: "gap", d: "-", m: 38, danger: true },
+    { c: "tax_incidence", s: "unseen", d: "-", m: 0, faint: true },
   ]
   const fns = [
-    { t: "forgetting_curve()", d: "Per-concept decay — re-examined right before it slips." },
-    { t: "prerequisite_trace()", d: "Stuck on Kirchhoff? Graph knows Ohm wasn't solid. Fixes the root." },
-    { t: "capability_profile()", d: "Pushes harder where weak. Skims where strong. Per session." },
+    { t: "forgetting_curve()", d: "Per-concept decay, so a concept is re-examined right before it slips." },
+    { t: "prerequisite_trace()", d: "Stuck on Kirchhoff? The graph should know Ohm wasn't solid and go back to the root." },
+    { t: "capability_profile()", d: "Push harder where you're weak, skim where you're strong, session by session." },
   ]
   return (
     <section
+      id="memory"
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line }}
     >
-      <SectionLabel left="// 06 — the memory" right="state.persists()" />
+      <SectionLabel left="// 06 - the memory" right="status: in progress" />
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_580px] gap-8 lg:gap-14 items-start">
         <div>
@@ -853,8 +881,31 @@ function Mastery() {
             <br />
             forget you.
             <br />
-            <span style={{ color: c.accent }}>This one doesn&apos;t.</span>
+            <span style={{ color: c.accent }}>This one won&apos;t.</span>
           </h2>
+          <div
+            className="inline-flex items-center gap-2 mb-5 uppercase"
+            style={{
+              fontFamily: fMono,
+              fontSize: 11,
+              color: c.warnSoft,
+              letterSpacing: "0.14em",
+              padding: "6px 10px",
+              border: `1px solid ${c.warnSoft}`,
+            }}
+          >
+            <span
+              className="inline-block"
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                background: c.warnSoft,
+                animation: "qPulse 1.6s ease-in-out infinite",
+              }}
+            />
+            work in progress
+          </div>
           <p
             className="text-[13px] md:text-[16px]"
             style={{
@@ -865,9 +916,11 @@ function Mastery() {
               maxWidth: 480,
             }}
           >
-            Voxam runs a per-student knowledge graph. Every concept you&apos;ve
-            touched lives in it. Decay rates, dependencies, mastery scores — all
-            updated every session.
+            I&apos;m working on it. The idea: a per-student knowledge graph
+            where every concept you&apos;ve touched lives, with its decay rate,
+            its dependencies and your mastery score, updated after every
+            session. The panel on the right is a mock-up of where this is
+            going, not live data.
           </p>
 
           <div style={{ borderTop: `1px solid ${c.line}` }}>
@@ -905,8 +958,8 @@ function Mastery() {
               color: c.fgDim,
             }}
           >
-            <span>~/student/sj-2847/graph</span>
-            <span style={{ color: c.ok }}>● synced 2m ago</span>
+            <span>~/student/demo/graph</span>
+            <span style={{ color: c.warnSoft }}>○ mock-up</span>
           </div>
 
           <div
@@ -1061,7 +1114,7 @@ function Subjects() {
       className="border-b px-5 md:px-12 py-12 md:py-24"
       style={{ borderColor: c.line, background: c.bgRaised }}
     >
-      <SectionLabel left="// 07 — subjects" right="2 deployed · more queued" />
+      <SectionLabel left="// 07 - subjects" right="2 deployed · more queued" />
       <SectionH2>Built libraries, or your own paper.</SectionH2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
@@ -1140,119 +1193,6 @@ function Subjects() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PRICING
-// ─────────────────────────────────────────────────────────────────────────────
-function Pricing() {
-  const tiers = [
-    { n: "trial", p: "₹0", sub: "a taste", f: ["15 min voice", "10 chat msgs", "1 doc · 20 pp"], hi: false },
-    { n: "starter", p: "₹399", sub: "first paper", f: ["100 min voice", "500 chat msgs", "100 doc pp", "AI report"], hi: false },
-    { n: "standard", p: "₹699", sub: "recommended", f: ["200 min voice", "1,000 chat msgs", "250 doc pp", "AI report"], hi: true },
-    { n: "achiever", p: "₹1,299", sub: "serious prep", f: ["350 min voice", "1,500 chat msgs", "500 doc pp", "AI report"], hi: false },
-  ]
-  return (
-    <section
-      id="pricing"
-      className="border-b px-5 md:px-12 py-12 md:py-24"
-      style={{ borderColor: c.line, background: c.bgRaised }}
-    >
-      <SectionLabel left="// 08 — pricing" right="credits, not subscriptions" />
-      <SectionH2>Pay for minutes. Use any time.</SectionH2>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
-        {tiers.map((tier, i) => (
-          <div
-            key={i}
-            className="relative p-5 md:p-7"
-            style={{
-              background: tier.hi ? c.bgPanel : c.bg,
-              border: `1px solid ${tier.hi ? c.accent : c.line}`,
-            }}
-          >
-            {tier.hi && (
-              <div
-                className="absolute uppercase"
-                style={{
-                  top: -1,
-                  right: -1,
-                  padding: "4px 10px",
-                  background: c.accent,
-                  color: c.bg,
-                  fontFamily: fMono,
-                  fontSize: 10,
-                  letterSpacing: "0.1em",
-                }}
-              >
-                recommended
-              </div>
-            )}
-            <div
-              className="mb-3"
-              style={{
-                fontFamily: fMono,
-                fontSize: 11,
-                color: tier.hi ? c.accent : c.fgDim,
-                letterSpacing: "0.14em",
-              }}
-            >
-              {tier.n}
-            </div>
-            <div
-              className="text-[32px] md:text-[44px]"
-              style={{
-                fontFamily: fSans,
-                fontWeight: 600,
-                color: c.fg,
-                lineHeight: 1,
-                letterSpacing: "-0.025em",
-                marginBottom: 8,
-              }}
-            >
-              {tier.p}
-            </div>
-            <div style={{ fontFamily: fMono, fontSize: 11, color: c.fgFaint, marginBottom: 20 }}>
-              {tier.sub}
-            </div>
-            <div style={{ borderTop: `1px solid ${c.line}`, paddingTop: 14 }}>
-              {tier.f.map((feat, j) => (
-                <div
-                  key={j}
-                  className="flex items-center gap-2"
-                  style={{
-                    fontFamily: fMono,
-                    fontSize: 12,
-                    padding: "5px 0",
-                    color: c.fgDim,
-                  }}
-                >
-                  <span style={{ color: c.ok }}>✓</span>
-                  <span>{feat}</span>
-                </div>
-              ))}
-            </div>
-            <Link
-              href="/clat/pre-exam"
-              className="block text-center mt-5"
-              style={{
-                padding: "10px 12px",
-                background: tier.hi ? c.accent : "transparent",
-                border: tier.hi ? "none" : `1px solid ${c.line}`,
-                color: tier.hi ? c.bg : c.fg,
-                fontFamily: fMono,
-                fontSize: 12,
-                fontWeight: 600,
-                letterSpacing: "0.04em",
-              }}
-            >
-              $ purchase →
-            </Link>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // CTA
 // ─────────────────────────────────────────────────────────────────────────────
 function CTA() {
@@ -1278,7 +1218,7 @@ function CTA() {
             letterSpacing: "0.18em",
           }}
         >
-          {`// 09 — cta`}
+          {`// 08 - cta`}
         </div>
         <h2
           className="text-[44px] md:text-[64px] lg:text-[88px] text-center"
@@ -1345,7 +1285,7 @@ function CTA() {
             letterSpacing: "0.1em",
           }}
         >
-          NO_CREDIT_CARD · 15_MIN_FREE · CANCEL_ANY_TIME
+          PORTFOLIO_PROJECT · NOT_FOR_SALE
         </div>
       </div>
     </section>
@@ -1378,9 +1318,9 @@ function Footer() {
       <div className="flex flex-wrap gap-4 md:gap-6">
         <Link href="/about" className="hover:text-white transition-colors">/about</Link>
         <a href="#method" className="hover:text-white transition-colors">/method</a>
-        <a href="#pricing" className="hover:text-white transition-colors">/pricing</a>
-        <Link href="/privacy" className="hover:text-white transition-colors">/privacy</Link>
+        <a href="#memory" className="hover:text-white transition-colors">/memory</a>
         <Link href="/blog" className="hover:text-white transition-colors">/blog</Link>
+        <Link href={LOGIN_HREF} className="hover:text-white transition-colors">/login</Link>
       </div>
     </footer>
   )
@@ -1389,13 +1329,13 @@ function Footer() {
 // ─────────────────────────────────────────────────────────────────────────────
 // SHARED HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
-// Hero stat strip — separate mobile and desktop layouts for clean alignment.
+// Hero stat strip - separate mobile and desktop layouts for clean alignment.
 // Each value cell needs equal width on desktop; on mobile we use a 2x2 grid.
 function HeroStats() {
   const stats = [
     { k: "response", v: "~1s" },
     { k: "follow-ups", v: "≤ 3 / Q" },
-    { k: "formats", v: "VOICE · TEXT" },
+    { k: "input", v: "voice + text" },
     { k: "concepts", v: "∞" },
   ]
   const Cell = ({ s }: { s: { k: string; v: string } }) => (
@@ -1451,7 +1391,7 @@ function HeroStats() {
         {stats.map((s, i) => (
           <div
             key={`m-${i}`}
-            className="px-3 py-3 first:pl-0"
+            className={`py-3 ${i % 2 === 0 ? "pl-0 pr-3" : "pl-3 pr-0"}`}
             style={{
               borderRight: i % 2 === 0 ? `1px solid ${c.line}` : "none",
               borderBottom: i < 2 ? `1px solid ${c.line}` : "none",
@@ -1521,10 +1461,9 @@ export default function Home() {
       <LiveDemo />
       <Problem />
       <Architecture />
-      <BackedBy />
+      <StartupPrograms />
       <Mastery />
       <Subjects />
-      <Pricing />
       <CTA />
       <Footer />
     </div>

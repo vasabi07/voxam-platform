@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { db } from '@/lib/prisma'
 import { Product } from '@/app/generated/prisma'
+import { postLoginPath } from '@/lib/auth/post-login'
 import { Resend } from 'resend'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
@@ -54,7 +55,9 @@ export async function GET(request: Request) {
 
   const cookieStore = await cookies()
   const cookieNext = cookieStore.get('auth_next')?.value
-  const next = searchParams.get('next') || cookieNext || '/coming-soon'
+  // Same-site paths only (blocks open redirects); without one, the product home for this host
+  // (/workspace, or /clat/pre-exam on clat.voxam.in) instead of the old /coming-soon default.
+  const next = postLoginPath(searchParams.get('next') || cookieNext, new URL(request.url).host)
 
   if (code) {
     const supabase = await createClient()

@@ -58,8 +58,10 @@ export async function updateSession(request: NextRequest) {
   const isPublicMarketing =
     pathname === '/clat' ||
     pathname.startsWith('/clat/lawyer-review')
+  // `/workspace` itself used to slip through: only `/workspace/...` matched.
+  const isWorkspace = pathname === '/workspace' || pathname.startsWith('/workspace/')
   const requiresAuth =
-    pathname.startsWith('/workspace/') ||
+    isWorkspace ||
     pathname.startsWith('/exam/') ||
     pathname === '/exam' ||
     (pathname.startsWith('/clat/') && !isPublicMarketing)
@@ -129,7 +131,7 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith('/clat/') ||
     pathname.startsWith('/exam/') ||
     pathname === '/exam' ||
-    (pathname.startsWith('/workspace/') && workspaceLive)
+    (isWorkspace && workspaceLive)
 
   // Not logged in (or claims timed out) → /login, preserving the original
   // destination on the `next` param.
@@ -141,7 +143,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Logged in but landing on a not-yet-live product → coming-soon
-  if (pathname.startsWith('/workspace/') && !isLiveProduct) {
+  if (isWorkspace && !isLiveProduct) {
     const url = request.nextUrl.clone()
     url.pathname = '/coming-soon'
     const redirectResponse = NextResponse.redirect(url)
