@@ -4,7 +4,8 @@ import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import Link from "next/link"
-import { Source_Serif_4, JetBrains_Mono } from "next/font/google"
+import { monoPre as mono } from "@/app/fonts/sans-mono"
+import { serifPre as serif } from "@/app/fonts/source-serif"
 import {
   Mic,
   MicOff,
@@ -16,20 +17,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-const serif = Source_Serif_4({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
-  variable: "--font-serif-pre",
-  display: "swap",
-})
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono-pre",
-  display: "swap",
-})
 
 const clash: React.CSSProperties = { fontFamily: "'Clash Display', sans-serif" }
 const serifFont: React.CSSProperties = { fontFamily: "var(--font-serif-pre), Georgia, serif" }

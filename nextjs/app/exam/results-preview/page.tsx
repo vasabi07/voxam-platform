@@ -3,14 +3,9 @@
 import { useState, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Source_Serif_4 } from "next/font/google"
+import { serifResults as serifFont } from "@/app/fonts/source-serif"
 import { ArrowLeft, Check, X } from "lucide-react"
 
-const serifFont = Source_Serif_4({
-    subsets: ["latin"],
-    weight: ["400", "500", "600"],
-    variable: "--font-serif-results",
-})
 
 // ─── Types ───
 

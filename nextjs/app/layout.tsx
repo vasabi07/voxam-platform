@@ -1,41 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Inter, IBM_Plex_Mono, Source_Serif_4 } from "next/font/google";
+import { geistSans, geistMono, workspaceSans, workspaceMono } from "@/app/fonts/sans-mono"
+import { serifWorkspace as workspaceSerif } from "@/app/fonts/source-serif"
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 // Workspace fonts — used by /workspace/chat + /workspace/documents (Track Q chrome + paper canvas).
-const workspaceSans = Inter({
-  variable: "--font-workspace-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
 
-const workspaceMono = IBM_Plex_Mono({
-  variable: "--font-workspace-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
 
-const workspaceSerif = Source_Serif_4({
-  variable: "--font-workspace-serif",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
 
 export const viewport: Viewport = {
   width: "device-width",

@@ -1,16 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Source_Serif_4 } from "next/font/google";
+import { serifPassage as serifFont } from "@/app/fonts/source-serif"
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { BookOpen } from "lucide-react";
 
-const serifFont = Source_Serif_4({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-serif-passage",
-});
 
 // ── Mock Data (P01 + P02 from CLAT Legal Reasoning Batch 1) ──
 

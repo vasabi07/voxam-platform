@@ -3,7 +3,8 @@
 import { useState, useEffect, useMemo, Suspense } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
-import { Source_Serif_4, JetBrains_Mono } from "next/font/google"
+import { monoResults as monoFont } from "@/app/fonts/sans-mono"
+import { serifResults as serifFont } from "@/app/fonts/source-serif"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -40,18 +41,7 @@ import {
     Tooltip
 } from "recharts"
 
-const serifFont = Source_Serif_4({
-    subsets: ["latin"],
-    weight: ["400", "500", "600"],
-    variable: "--font-serif-results",
-})
 
-const monoFont = JetBrains_Mono({
-    subsets: ["latin"],
-    weight: ["400", "500"],
-    variable: "--font-mono-results",
-    display: "swap",
-})
 
 const clash: React.CSSProperties = { fontFamily: "'Clash Display', sans-serif" }
 const serifStyle: React.CSSProperties = { fontFamily: "var(--font-serif-results), Georgia, serif" }

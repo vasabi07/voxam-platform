@@ -9,10 +9,15 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Custom fonts - Clash Display + Outfit */
+/* Custom fonts - Clash Display + Outfit.
+   Clash Display (Indian Type Foundry, ITF Free Font License): loaded from Fontshare's own CDN, the supported way to
+   use it; the license allows web use but not redistributing the files, so they are not in the repo. (It used to
+   come from a personal GitHub repo through jsDelivr, which started returning 404 and left the CLAT headings in a
+   fallback font.) Outfit (SIL OFL): self-hosted in public/fonts. */
 @font-face {
   font-family: 'Clash Display';
-  src: url('https://cdn.jsdelivr.net/gh/nicotordev/fonts@main/ClashDisplay-Variable.woff2') format('woff2');
+  src: url('https://cdn.fontshare.com/wf/DK2FOA46SRWJ5HXWWU5TK4N4CMHYD236/FPEAXZZSH5L2K5MTJFRIWD2MC32IJMN3/THOOS4VOCKT7H2XEB27NQDYM2NYS4AAR.woff2') format('woff2'),
+       url('https://cdn.fontshare.com/wf/DK2FOA46SRWJ5HXWWU5TK4N4CMHYD236/FPEAXZZSH5L2K5MTJFRIWD2MC32IJMN3/THOOS4VOCKT7H2XEB27NQDYM2NYS4AAR.woff') format('woff');
   font-weight: 200 700;
   font-style: normal;
   font-display: swap;
@@ -20,7 +25,7 @@
 
 @font-face {
   font-family: 'Outfit';
-  src: url('https://fonts.gstatic.com/s/outfit/v11/QGYvz_MVcBeNP4NJuktqQ4E.woff2') format('woff2');
+  src: url('/fonts/Outfit-100-900-latin.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;

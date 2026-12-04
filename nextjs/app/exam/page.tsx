@@ -6,7 +6,7 @@ import { LiveKitRoom, RoomAudioRenderer, useVoiceAssistant, useLocalParticipant,
 import "@livekit/components-styles"
 import { Room } from "livekit-client"
 import { v4 as uuidv4 } from "uuid"
-import { Source_Serif_4 } from "next/font/google"
+import { serifPassage as serifFont } from "@/app/fonts/source-serif"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -27,11 +27,6 @@ import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { PassageText } from "./_passage-highlight"
 
-const serifFont = Source_Serif_4({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-serif-passage",
-})
 
 interface ExamSessionResponse {
   success: boolean

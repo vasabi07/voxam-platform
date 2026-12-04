@@ -3,26 +3,14 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { motion } from "motion/react"
-import { Source_Serif_4, JetBrains_Mono } from "next/font/google"
+import { monoClat as mono } from "@/app/fonts/sans-mono"
+import { serifClat as serif } from "@/app/fonts/source-serif"
 import {
   ArrowRight, Mic, MessageSquare, Brain, Check,
   Linkedin, Newspaper
 } from "lucide-react"
 
-const serif = Source_Serif_4({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
-  variable: "--font-serif-clat",
-  display: "swap",
-})
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono-clat",
-  display: "swap",
-})
 
 const clash: React.CSSProperties = { fontFamily: "'Clash Display', sans-serif" }
 const serifFont: React.CSSProperties = { fontFamily: "var(--font-serif-clat), Georgia, serif" }

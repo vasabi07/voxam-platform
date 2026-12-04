@@ -1,22 +1,10 @@
-import { Source_Serif_4, JetBrains_Mono } from "next/font/google"
+import { monoReview as mono } from "@/app/fonts/sans-mono"
+import { serifReview as serif } from "@/app/fonts/source-serif"
 import { Badge } from "@/components/ui/badge"
 import passagesData from "@/data/clat-legal/passages.json"
 import type { Metadata } from "next"
 
-const serif = Source_Serif_4({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-serif-review",
-  display: "swap",
-})
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono-review",
-  display: "swap",
-})
 
 export const metadata: Metadata = {
   title: "CLAT Legal Reasoning — Lawyer Review",

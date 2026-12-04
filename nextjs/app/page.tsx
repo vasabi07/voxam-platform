@@ -6,27 +6,9 @@
 import { Fragment, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { motion, useInView } from "motion/react"
-import { Inter, IBM_Plex_Mono, Source_Serif_4 } from "next/font/google"
+import { interLanding as inter, monoLanding as mono } from "@/app/fonts/sans-mono"
+import { serifLanding as serif } from "@/app/fonts/source-serif"
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter-q",
-  display: "swap",
-})
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono-q",
-  display: "swap",
-})
-const serif = Source_Serif_4({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
-  variable: "--font-serif-q",
-  display: "swap",
-})
 
 // Color tokens - mirror the design exactly so desktop/mobile share palette.
 const c = {
@@ -244,7 +226,7 @@ function Hero() {
             }}
           >
             Voxam is an AI examiner that listens to you explain concepts aloud,
-            probes your reasoning, and remembers what you struggle with — across
+            probes your reasoning, and remembers what you struggle with, across
             every session.
           </p>
 
