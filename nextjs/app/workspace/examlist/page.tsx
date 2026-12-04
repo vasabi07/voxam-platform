@@ -41,6 +41,10 @@ type Exam = {
   language?: string
 }
 
+// Backend base URL. These calls were hard-coded to http://localhost:8000, so on voxam.in the browser
+// tried the student's own machine and failed with "Failed to fetch" before reaching the server.
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+
 // Wizard steps configuration
 const WIZARD_STEPS = [
   { id: 1, title: "Select Document", icon: FileText },
@@ -122,6 +126,22 @@ export default function ExamListPage() {
     fetchData()
   }, [session?.user?.id])
 
+  // Arriving from a document's "Start Exam" button (/workspace/examlist?doc=<id>): open the create
+  // wizard with that document already chosen, on the Mode & Duration step. Read once the user's
+  // documents are loaded, and only for a document the user actually has. window.location is used
+  // instead of useSearchParams so the page needs no Suspense boundary.
+  const [docParamHandled, setDocParamHandled] = useState(false)
+  useEffect(() => {
+    if (docParamHandled || isLoading) return
+    const docId = new URLSearchParams(window.location.search).get("doc")
+    setDocParamHandled(true)
+    if (docId && availableDocuments.some((d) => d.id === docId)) {
+      setFormData((f) => ({ ...f, documentId: docId }))
+      setWizardStep(2)
+      setOpen(true)
+    }
+  }, [docParamHandled, isLoading, availableDocuments])
+
   const currentExams = activeTab === "upcoming" ? upcomingExams : pastExams
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -185,7 +205,7 @@ export default function ExamListPage() {
         throw new Error('Not authenticated')
       }
 
-      const qpResponse = await fetch('http://localhost:8000/create-qp', {
+      const qpResponse = await fetch(`${API_URL}/create-qp`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -203,9 +223,12 @@ export default function ExamListPage() {
         })
       })
 
-      if (!qpResponse.ok) {
+      // The API reports problems as {"error": "..."} with status 200 (e.g. no questions matched the
+      // filters), so check the body too, or an empty paper would go on to start an exam.
+      const qpData = await qpResponse.json().catch(() => ({}))
+      if (!qpResponse.ok || qpData.error) {
         await updateQuestionPaperStatus(qpId, 'FAILED')
-        throw new Error('Failed to generate question paper')
+        throw new Error(qpData.error || 'Failed to generate question paper')
       }
 
       // Step 4: Create ExamSession linked to QuestionPaper (status: SCHEDULED)
@@ -224,7 +247,7 @@ export default function ExamListPage() {
       }
 
       // Step 5: Start the exam immediately (calls LiveKit, spawns agent)
-      const startResponse = await fetch('http://localhost:8000/start-exam-session', {
+      const startResponse = await fetch(`${API_URL}/start-exam-session`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -240,11 +263,11 @@ export default function ExamListPage() {
         })
       })
 
-      if (!startResponse.ok) {
-        throw new Error('Failed to start exam session')
+      // Same {"error": ...}-with-200 convention: e.g. not enough voice minutes for this exam's duration.
+      const startData = await startResponse.json().catch(() => ({}))
+      if (!startResponse.ok || startData.error || !startData.room_name) {
+        throw new Error(startData.error || 'Failed to start exam session')
       }
-
-      const startData = await startResponse.json()
 
       // Close dialog and redirect to exam page
       setOpen(false)
@@ -290,7 +313,7 @@ export default function ExamListPage() {
       }
 
       // Call the API to start the exam session
-      const startResponse = await fetch('http://localhost:8000/start-exam-session', {
+      const startResponse = await fetch(`${API_URL}/start-exam-session`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -306,14 +329,9 @@ export default function ExamListPage() {
         })
       })
 
-      if (!startResponse.ok) {
-        throw new Error('Failed to start exam session')
-      }
-
-      const startData = await startResponse.json()
-
-      if (startData.error) {
-        throw new Error(startData.error)
+      const startData = await startResponse.json().catch(() => ({}))
+      if (!startResponse.ok || startData.error || !startData.room_name) {
+        throw new Error(startData.error || 'Failed to start exam session')
       }
 
       // Redirect to exam page

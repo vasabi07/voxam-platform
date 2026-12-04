@@ -517,18 +517,23 @@ function ResultsContent() {
     useEffect(() => {
         let cancelled = false
         let attempts = 0
-        const MAX_ATTEMPTS = 48
+        // Poll every 5 s for up to 15 minutes. The correction agent takes 2.5 to 9.5 minutes per report
+        // (measured Dec 2026), so the old 4-minute limit (48 polls) showed "taking longer than expected" while
+        // most reports were still being written. A report that really failed still stops this early ("failed").
+        const MAX_ATTEMPTS = 180
 
         const messages = [
             "Analyzing your responses...",
             "Evaluating key concepts...",
             "Generating detailed feedback...",
+            "A full report takes a few minutes. You can leave this page and open it later from your exams.",
         ]
 
         const messageInterval = setInterval(() => {
             if (attempts < 3) setLoadingMessage(messages[0])
-            else if (attempts < 10) setLoadingMessage(messages[1])
-            else setLoadingMessage(messages[2])
+            else if (attempts < 6) setLoadingMessage(messages[1])
+            else if (attempts < 12) setLoadingMessage(messages[2])
+            else setLoadingMessage(messages[3])
         }, 1000)
 
         async function pollReport() {

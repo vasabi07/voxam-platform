@@ -2058,6 +2058,11 @@ def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_token)):
         from supabase import create_client
         from credits import deduct_voice_minutes, calculate_session_minutes
         from datetime import datetime, timezone
+        # Imported here, not inside the credits branch below: an import inside a function makes the name local
+        # to the whole function, so when credits were already deducted (the voice agent does it after the
+        # reconnect grace period; a retry after a failed /end-exam does it too) the status update further down
+        # raised UnboundLocalError, the session stayed unfinished and no correction was ever queued.
+        from lib.supabase_client import with_updated_at
 
         supabase_url = os.getenv("NEXT_PUBLIC_SUPABASE_URL")
         supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
@@ -2101,7 +2106,6 @@ def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_token)):
                 print(f"💳 Deducted {minutes_to_deduct} voice minutes ({session_product}) from {total_seconds}s connected")
 
             # Mark credits as deducted and update session
-            from lib.supabase_client import with_updated_at
             supabase.table("ExamSession").update(with_updated_at({
                 "creditsDeducted": True,
                 "totalConnectedSeconds": total_seconds,
@@ -2129,10 +2133,27 @@ def end_exam(request_data: EndExamRequest, user: dict = Depends(verify_token)):
                 "success": True,
                 "session_id": session_id,
                 "report_exists": True,
-                "score": existing_report.data.get("score"),
-                "grade": existing_report.data.get("grade"),
+                # .data is a list of rows; .data.get(...) raised AttributeError on every repeat call.
+                "score": existing_report.data[0].get("score"),
+                "grade": existing_report.data[0].get("grade"),
                 "minutes_deducted": minutes_to_deduct,
                 "message": "Exam already completed. Report available.",
+            }
+
+        # Queue the correction once per session. The page can call /end-exam more than once (End pressed again
+        # after an error, a retry, a double click) and each call used to queue another paid correction run.
+        # SET NX is atomic, so two calls arriving together cannot both get through; the key expires after an
+        # hour so a run that died can be queued again later.
+        from redis import Redis
+        _r = Redis.from_url(os.getenv("REDIS_URI", "redis://localhost:6379/0"), decode_responses=True)
+        if not _r.set(f"correction_queued:{session_id}", "1", nx=True, ex=3600):
+            print(f"✅ Correction already queued for session {session_id}, not queuing again")
+            return {
+                "success": True,
+                "session_id": session_id,
+                "correction_queued": True,
+                "minutes_deducted": minutes_to_deduct,
+                "message": "Exam ended. Correction report is being generated.",
             }
 
         # Trigger async correction via Celery
