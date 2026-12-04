@@ -7,7 +7,7 @@ import { postLoginPath } from '@/lib/auth/post-login'
 import { Resend } from 'resend'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'VOXAM <noreply@voxam.app>'
+const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'VOXAM <noreply@voxam.in>'
 
 /**
  * Pick the product a signup belongs to based on the post-auth redirect target.
@@ -95,7 +95,7 @@ export async function GET(request: Request) {
         console.log(`[Auth] User upserted: ${data.user.id} (${data.user.email}); trial=${product}`)
 
         if (!existingUser) {
-          const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://voxam.app'
+          const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.voxam.in'
           const ctaPath = product === Product.CLAT ? '/clat/pre-exam' : '/workspace/documents'
           const ctaLabel = product === Product.CLAT ? 'Start Your First CLAT Exam' : 'Upload Your First Document'
           try {

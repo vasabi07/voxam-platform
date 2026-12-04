@@ -438,6 +438,14 @@
   font-family: var(--font-workspace-sans), 'Inter', system-ui, sans-serif;
 }
 
+/* Headings inside the workspace use the workspace sans, not the marketing display face (Clash Display) that the
+   base layer gives every h1-h6; that is what made the non-themed workspace pages look like a different app. */
+.theme-workspace h1, .theme-workspace h2, .theme-workspace h3,
+.theme-workspace h4, .theme-workspace h5, .theme-workspace h6 {
+  font-family: var(--font-workspace-sans), 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
 .theme-workspace .ws-mono { font-family: var(--font-workspace-mono), 'IBM Plex Mono', ui-monospace, monospace; }
 .theme-workspace .ws-serif { font-family: var(--font-workspace-serif), 'Source Serif 4', Georgia, serif; }
 .theme-workspace .ws-sans { font-family: var(--font-workspace-sans), 'Inter', system-ui, sans-serif; }

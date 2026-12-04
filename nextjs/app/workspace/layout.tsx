@@ -10,7 +10,9 @@ export default function WorkspaceLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="relative flex h-screen w-full flex-col bg-background text-foreground overflow-hidden">
+    // theme-workspace here, once, so every /workspace page shares the workspace look (it used to be applied page
+    // by page, and only chat and the library had it).
+    <div className="theme-workspace relative flex h-screen w-full flex-col bg-background text-foreground overflow-hidden">
       <WorkspaceNavbar />
       <main className="flex-1 min-h-0 overflow-auto">
         {children}

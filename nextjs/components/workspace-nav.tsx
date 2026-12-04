@@ -1,6 +1,7 @@
 "use client"
 
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { cn } from "@/lib/utils"
 import { LogOut } from "lucide-react"
@@ -27,7 +28,25 @@ const SECONDARY_NAV: NavItem[] = [
 
 const VERSION_LABEL = 'v0.4.2'
 
+// Real API status for the "online" dot: one GET /health when the nav mounts (it used to be a fixed "online"
+// next to a made-up "p50 = 312ms").
+function useApiOnline(): boolean | null {
+    const [online, setOnline] = useState<boolean | null>(null)
+    useEffect(() => {
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+        const ctrl = new AbortController()
+        const timer = setTimeout(() => ctrl.abort(), 5000)
+        fetch(`${apiUrl}/health`, { signal: ctrl.signal })
+            .then((r) => setOnline(r.ok))
+            .catch(() => setOnline(false))
+            .finally(() => clearTimeout(timer))
+        return () => { clearTimeout(timer); ctrl.abort() }
+    }, [])
+    return online
+}
+
 export function WorkspaceNavbar() {
+    const apiOnline = useApiOnline()
     const pathname = usePathname()
     const router = useRouter()
 
@@ -48,7 +67,7 @@ export function WorkspaceNavbar() {
             <div className="flex h-13 items-center justify-between px-3 md:px-5" style={{ height: 52 }}>
                 {/* Left: brand + primary nav */}
                 <div className="flex items-center gap-2 sm:gap-4 md:gap-5 min-w-0">
-                    <Link href="/workspace/chat" className="flex items-center gap-2.5">
+                    <Link href="/workspace/documents" className="flex items-center gap-2.5">
                         <span
                             className="font-bold tracking-tight"
                             style={{ color: '#e8e6df', fontSize: 16, letterSpacing: '-0.01em' }}
@@ -97,12 +116,12 @@ export function WorkspaceNavbar() {
                     className="flex items-center gap-2 md:gap-3.5"
                     style={{ fontFamily: 'var(--font-workspace-mono), IBM Plex Mono, monospace', fontSize: 10.5, color: '#9b9a93' }}
                 >
-                    <span className="hidden lg:flex items-center gap-1.5">
-                        <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#34d399', boxShadow: '0 0 6px #34d399' }} />
-                        <span>online</span>
-                    </span>
-                    <span className="hidden lg:inline" style={{ color: '#5a5a55' }}>·</span>
-                    <span className="hidden lg:inline">p50 = 312ms</span>
+                    {apiOnline !== null && (
+                        <span className="hidden lg:flex items-center gap-1.5">
+                            <span style={{ width: 5, height: 5, borderRadius: '50%', background: apiOnline ? '#34d399' : '#f97316', boxShadow: `0 0 6px ${apiOnline ? '#34d399' : '#f97316'}` }} />
+                            <span>{apiOnline ? 'online' : 'api unreachable'}</span>
+                        </span>
+                    )}
 
                     <span className="hidden md:block" style={{ width: 1, height: 14, background: '#22242a' }} />
 

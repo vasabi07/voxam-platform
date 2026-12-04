@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import { PageHeader } from "@/components/workspace/PageHeader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
@@ -440,14 +441,12 @@ export default function AnalyticsPage() {
     }
 
     return (
-        <div className="container mx-auto max-w-6xl px-4 py-6 space-y-6">
-            {/* Header */}
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
-                    <p className="text-sm text-muted-foreground">Track your mastery across concepts and identify weak areas</p>
-                </div>
-                <Select value={selectedDocId} onValueChange={setSelectedDocId}>
+        <div className="min-h-full" style={{ background: "var(--ws-paper)" }}>
+            <PageHeader
+                eyebrow="analytics"
+                title="Your progress"
+                subtitle="How well you know each concept, from your exams, and where to go next"
+                actions={<Select value={selectedDocId} onValueChange={setSelectedDocId}>
                     <SelectTrigger className="w-64">
                         <SelectValue placeholder="Select a document" />
                     </SelectTrigger>
@@ -458,8 +457,8 @@ export default function AnalyticsPage() {
                             </SelectItem>
                         ))}
                     </SelectContent>
-                </Select>
-            </div>
+                </Select>} />
+            <div className="container mx-auto max-w-6xl px-4 py-6 space-y-6">
 
             {loading ? (
                 <div className="flex items-center justify-center min-h-[40vh]">
@@ -489,6 +488,7 @@ export default function AnalyticsPage() {
                     </TabsContent>
                 </Tabs>
             )}
+            </div>
         </div>
     )
 }

@@ -5,8 +5,8 @@ import { createClient } from '@/lib/supabase/server'
 const resend = new Resend(process.env.RESEND_API_KEY)
 
 // Your email to receive feedback
-const FEEDBACK_EMAIL = process.env.FEEDBACK_EMAIL || 'feedback@voxam.app'
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'VOXAM Feedback <feedback@voxam.app>'
+const FEEDBACK_EMAIL = process.env.FEEDBACK_EMAIL || 'vasanthan@voxam.in'
+const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'VOXAM Feedback <noreply@voxam.in>'
 
 export async function POST(req: NextRequest) {
   try {

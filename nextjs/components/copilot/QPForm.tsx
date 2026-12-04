@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { startExam } from "@/lib/exam/start-exam";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
@@ -34,6 +35,20 @@ export function QPForm({ docId, isFromHistory }: QPFormProps) { // docId is pass
     });
 
     const duration = watch("duration");
+    const [isStarting, setIsStarting] = useState(false);
+
+    // Start the voice exam on the paper just made. This used to send students to /exam/<qpId>, a page that does
+    // not exist (404), without creating a session; startExam() is the same code the exam list and document page use.
+    const launchExam = async () => {
+        if (!qpId || !docId) return;
+        setIsStarting(true);
+        try {
+            await startExam({ documentId: docId, qpId, mode: "exam", durationMins: Number(duration) || 15 });
+        } catch (e) {
+            toast.error("Could not start the exam", { description: e instanceof Error ? e.message : String(e) });
+            setIsStarting(false);
+        }
+    };
 
     // Subscribe to Realtime updates once we have a QPID
     useEffect(() => {
@@ -58,7 +73,7 @@ export function QPForm({ docId, isFromHistory }: QPFormProps) { // docId is pass
                         toast.success("Question Paper Generated!", {
                             action: {
                                 label: "Start Exam",
-                                onClick: () => window.location.href = `/exam/${qpId}` // Or trigger another action
+                                onClick: () => { void launchExam() }
                             }
                         });
                     } else if (newStatus === "FAILED") {
@@ -159,7 +174,8 @@ export function QPForm({ docId, isFromHistory }: QPFormProps) { // docId is pass
                 <h3 className="text-lg font-bold text-gray-800">Exam Ready!</h3>
                 <p className="text-sm text-gray-600">Your question paper has been generated successfully.</p>
                 <button
-                    onClick={() => window.location.href = `/exam/${qpId}`}
+                    onClick={() => { void launchExam() }}
+                    disabled={isStarting}
                     className="mt-2 w-full bg-green-600 text-white py-2 rounded-lg font-medium hover:bg-green-700 transition-colors"
                 >
                     Start Exam

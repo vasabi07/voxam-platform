@@ -747,7 +747,7 @@ export function Chat({
             className="ws-mono mt-2 flex items-center justify-between"
             style={{ fontSize: 10, color: 'var(--ws-ink-faint)' }}
           >
-            <span>haiku-4.5 · grounded · low latency</span>
+            <span>gpt-4.1-mini · answers cite your documents</span>
             {variant === 'general' && <span>open a doc to study →</span>}
             {variant === 'study' && pageSuggestions && (
               <span>scoped to p.{pageSuggestions.page}</span>

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { PageHeader } from "@/components/workspace/PageHeader"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -14,7 +15,6 @@ import {
     FileText,
     Check,
     Loader2,
-    ArrowLeft,
     Sparkles,
     Crown,
     Rocket,
@@ -200,21 +200,12 @@ export default function PricingPage() {
 
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 p-4 md:p-8">
-            <div className="max-w-6xl mx-auto space-y-8">
-                {/* Header */}
-                <div className="flex items-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                        <ArrowLeft className="h-5 w-5" />
-                    </Button>
-                    <div>
-                        <h1 className="text-3xl font-bold">Add Credits</h1>
-                        <p className="text-muted-foreground">Choose a plan to continue your learning journey</p>
-                    </div>
-                </div>
+        <div className="min-h-full" style={{ background: "var(--ws-paper)" }}>
+            <PageHeader eyebrow="credits" title="Add credits" subtitle="Voice minutes, document pages and chat messages" />
+            <div className="max-w-6xl mx-auto space-y-8 p-4 md:p-6">
 
                 {/* Current Balance */}
-                <Card className="border-2 border-primary/20 bg-gradient-to-r from-blue-50 to-violet-50">
+                <Card className="border">
                     <CardHeader className="pb-2">
                         <CardTitle className="flex items-center gap-2 text-lg">
                             <Sparkles className="h-5 w-5 text-primary" />

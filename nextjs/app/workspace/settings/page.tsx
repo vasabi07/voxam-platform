@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { PageHeader } from "@/components/workspace/PageHeader"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -16,7 +17,6 @@ import {
     Clock,
     FileText,
     MessageSquare,
-    ArrowLeft,
     Loader2,
     Save,
     Eye,
@@ -175,18 +175,9 @@ export default function SettingsPage() {
     }
 
     return (
-        <div className="min-h-screen bg-background p-4 md:p-8">
-            <div className="max-w-3xl mx-auto space-y-6">
-                {/* Header */}
-                <div className="flex items-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                        <ArrowLeft className="h-5 w-5" />
-                    </Button>
-                    <div>
-                        <h1 className="text-2xl font-bold">Settings</h1>
-                        <p className="text-muted-foreground">Manage your account and preferences</p>
-                    </div>
-                </div>
+        <div className="min-h-full" style={{ background: "var(--ws-paper)" }}>
+            <PageHeader eyebrow="settings" title="Settings" subtitle="Your account, credits and preferences" />
+            <div className="max-w-3xl mx-auto space-y-6 p-4 md:p-6">
 
                 {/* Profile Section */}
                 <Card>

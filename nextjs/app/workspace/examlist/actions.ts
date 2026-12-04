@@ -274,7 +274,8 @@ export async function getScheduledExams() {
     const sessions = await db.examSession.findMany({
       where: {
         userId: user.id,
-        status: "SCHEDULED"
+        status: "SCHEDULED",
+        product: "WORKSPACE",
       },
       orderBy: { createdAt: 'desc' },
       include: {
@@ -305,7 +306,8 @@ export async function getInProgressExams() {
     const sessions = await db.examSession.findMany({
       where: {
         userId: user.id,
-        status: "IN_PROGRESS"
+        status: "IN_PROGRESS",
+        product: "WORKSPACE",
       },
       orderBy: { startedAt: 'asc' },
       include: {
@@ -336,9 +338,11 @@ export async function getCompletedExams() {
     const sessions = await db.examSession.findMany({
       where: {
         userId: user.id,
-        status: "COMPLETED"
+        // Past = finished or left unfinished; the page labels which.
+        status: { in: ["COMPLETED", "ABANDONED"] },
+        product: "WORKSPACE",
       },
-      orderBy: { endedAt: 'desc' },
+      orderBy: { updatedAt: 'desc' },
       include: {
         document: true,
         questionPaper: true,
@@ -350,6 +354,32 @@ export async function getCompletedExams() {
   } catch (error) {
     console.error("Failed to fetch completed exams:", error)
     return { success: false, error: "Failed to fetch exams", sessions: [] }
+  }
+}
+
+/**
+ * Cancel a scheduled exam (the Cancel button in the exam list). Only the owner, and only while it is still
+ * SCHEDULED; it is kept as ABANDONED rather than deleted so its question paper and history stay intact.
+ *
+ * SECURITY: userId is derived from session, not from client input
+ */
+export async function cancelExamSession(sessionId: string) {
+  try {
+    const user = await getAuthenticatedUser()
+    if (!user) {
+      return { success: false, error: "Not authenticated" }
+    }
+    const result = await db.examSession.updateMany({
+      where: { id: sessionId, userId: user.id, status: "SCHEDULED" },
+      data: { status: "ABANDONED", endedAt: new Date() },
+    })
+    if (result.count === 0) {
+      return { success: false, error: "This exam can no longer be cancelled" }
+    }
+    return { success: true }
+  } catch (error) {
+    console.error("Failed to cancel exam:", error)
+    return { success: false, error: "Failed to cancel exam" }
   }
 }
 

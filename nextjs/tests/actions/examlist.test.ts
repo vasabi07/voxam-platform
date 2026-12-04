@@ -535,7 +535,7 @@ describe('Exam List Server Actions', () => {
 
       expect(result.success).toBe(true)
       expect(mockPrismaExamSession.findMany).toHaveBeenCalledWith({
-        where: { userId: TEST_USER_ID, status: 'SCHEDULED' },
+        where: { userId: TEST_USER_ID, status: 'SCHEDULED', product: 'WORKSPACE' },
         orderBy: { createdAt: 'desc' },
         include: expect.any(Object),
       })
@@ -565,7 +565,7 @@ describe('Exam List Server Actions', () => {
 
       expect(result.success).toBe(true)
       expect(mockPrismaExamSession.findMany).toHaveBeenCalledWith({
-        where: { userId: TEST_USER_ID, status: 'IN_PROGRESS' },
+        where: { userId: TEST_USER_ID, status: 'IN_PROGRESS', product: 'WORKSPACE' },
         orderBy: { startedAt: 'asc' },
         include: expect.any(Object),
       })
@@ -586,8 +586,8 @@ describe('Exam List Server Actions', () => {
 
       expect(result.success).toBe(true)
       expect(mockPrismaExamSession.findMany).toHaveBeenCalledWith({
-        where: { userId: TEST_USER_ID, status: 'COMPLETED' },
-        orderBy: { endedAt: 'desc' },
+        where: { userId: TEST_USER_ID, status: { in: ['COMPLETED', 'ABANDONED'] }, product: 'WORKSPACE' },
+        orderBy: { updatedAt: 'desc' },
         include: expect.objectContaining({
           report: true,
         }),

@@ -5,7 +5,7 @@ import { Resend } from 'resend';
 import type { Plan } from '@/app/generated/prisma';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'VOXAM <noreply@voxam.app>';
+const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'VOXAM <noreply@voxam.in>';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type WebhookPayload = any;
@@ -177,7 +177,7 @@ async function handlePaymentCaptured(payload: WebhookPayload) {
     try {
         const currencySymbol = plan.currency === 'INR' ? '₹' : '$';
         const displayAmount = (payment.amount / 100).toFixed(plan.currency === 'INR' ? 0 : 2);
-        const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://voxam.app';
+        const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.voxam.in';
         const ctaPath = plan.product === 'CLAT' ? '/clat/pre-exam' : '/workspace/documents';
 
         const creditLines = [

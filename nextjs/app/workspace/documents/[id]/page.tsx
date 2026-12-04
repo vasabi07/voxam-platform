@@ -1,33 +1,22 @@
 "use client"
 
+/**
+ * /workspace/documents/[id]: one document in the library.
+ *
+ * Everything you can do with the document starts here and stays here: Chat opens a chat scoped to it; Start exam
+ * and Learn open the shared CreateExamDialog for this document (no document step, no detour through the exam
+ * list); a ready question paper can be started directly; finished exams link to their report.
+ */
 import { useState, useEffect, useTransition } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
-import {
-  FileText,
-  ArrowLeft,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  Trash2,
-  RotateCcw,
-  Calendar,
-  HardDrive,
-  FileStack,
-  GraduationCap,
-  MessageSquare,
-  PlayCircle,
-  BookOpen,
-  Trophy,
-  ChevronRight,
-  Loader2,
-} from "lucide-react"
-import { cn } from "@/lib/utils"
-import { getDocumentDetails, deleteDocument, retryDocument } from "@/app/actions/document"
+import { ArrowLeft, Trash2, RotateCcw, MessageSquare, PlayCircle, BookOpen, Loader2 } from "lucide-react"
 import { toast } from "sonner"
+import { getDocumentDetails, deleteDocument, retryDocument } from "@/app/actions/document"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import { PageHeader } from "@/components/workspace/PageHeader"
+import { CreateExamDialog } from "@/components/exam/CreateExamDialog"
+import { startExam, type ExamMode } from "@/lib/exam/start-exam"
 
 type DocumentStatus = "PENDING" | "PROCESSING" | "READY" | "FAILED"
 type ExamStatus = "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "ABANDONED"
@@ -58,16 +47,8 @@ type DocumentDetails = {
     startedAt: Date | null
     endedAt: Date | null
     createdAt: Date
-    questionPaper: {
-      id: string
-      numQuestions: number
-      duration: number
-    }
-    report: {
-      id: string
-      score: number
-      grade: string
-    } | null
+    questionPaper: { id: string; numQuestions: number; duration: number }
+    report: { id: string; score: number; grade: string } | null
   }[]
   learnSessions: {
     id: string
@@ -81,28 +62,61 @@ type DocumentDetails = {
   }[]
 }
 
-function formatFileSize(bytes: number | null): string {
-  if (!bytes) return "Unknown"
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+const STATUS_LABEL: Record<DocumentStatus, { text: string; color: string }> = {
+  READY: { text: "ready", color: "#059669" },
+  PROCESSING: { text: "processing", color: "#d97706" },
+  PENDING: { text: "queued", color: "#0284c7" },
+  FAILED: { text: "failed", color: "#dc2626" },
 }
 
-function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(date))
+function day(d: Date) {
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(d))
+}
+function dayTime(d: Date) {
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(d))
 }
 
-function formatDateTime(date: Date): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(date))
+// A paper still PENDING or PROCESSING after 15 minutes was abandoned (generation takes seconds; before the
+// 4 Dec fix a failed request left papers in these states for good), so say so instead of "processing".
+function paperState(qp: { status: string; createdAt: Date }) {
+  const stuck = (qp.status === "PENDING" || qp.status === "PROCESSING") && Date.now() - new Date(qp.createdAt).getTime() > 15 * 60 * 1000
+  return stuck ? "did not finish" : qp.status.toLowerCase()
+}
+
+function Section({ label, count, children }: { label: string; count?: number; children: React.ReactNode }) {
+  return (
+    <section className="overflow-hidden" style={{ border: "1px solid var(--ws-rule)", borderRadius: 10, background: "var(--ws-paper-raised)" }}>
+      <div
+        className="ws-mono flex items-center justify-between px-4 py-2.5"
+        style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ws-ink-soft)", borderBottom: "1px solid var(--ws-rule)", background: "var(--ws-paper-sunken)" }}
+      >
+        <span>{label}</span>
+        {count !== undefined && <span style={{ color: "var(--ws-ink-faint)" }}>{count}</span>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Row({ title, meta, right, first }: { title: React.ReactNode; meta: React.ReactNode; right?: React.ReactNode; first?: boolean }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3" style={{ borderTop: first ? undefined : "1px solid var(--ws-rule)" }}>
+      <div className="min-w-0">
+        <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ws-ink)" }}>{title}</div>
+        <div className="ws-mono mt-0.5" style={{ fontSize: 11, color: "var(--ws-ink-faint)" }}>{meta}</div>
+      </div>
+      {right && <div className="flex items-center gap-2">{right}</div>}
+    </div>
+  )
+}
+
+function Empty({ text, action }: { text: string; action?: React.ReactNode }) {
+  return (
+    <div className="px-4 py-8 text-center">
+      <p className="text-sm" style={{ color: "var(--ws-ink-soft)" }}>{text}</p>
+      {action && <div className="mt-3">{action}</div>}
+    </div>
+  )
 }
 
 export default function DocumentDetailsPage() {
@@ -113,9 +127,12 @@ export default function DocumentDetailsPage() {
   const [document, setDocument] = useState<DocumentDetails | null>(null)
   const [loading, setLoading] = useState(true)
   const [isPending, startTransition] = useTransition()
+  const [dialog, setDialog] = useState<{ open: boolean; mode: ExamMode }>({ open: false, mode: "exam" })
+  const [startingQp, setStartingQp] = useState<string | null>(null)
 
   useEffect(() => {
     fetchDocument()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [documentId])
 
   async function fetchDocument() {
@@ -130,12 +147,9 @@ export default function DocumentDetailsPage() {
     setLoading(false)
   }
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!document) return
-    if (!confirm(`Are you sure you want to delete "${document.title}"? This cannot be undone.`)) {
-      return
-    }
-
+    if (!confirm(`Delete "${document.title}"? Its chats, question papers and exams go with it. This cannot be undone.`)) return
     startTransition(async () => {
       const result = await deleteDocument(documentId)
       if (result.success) {
@@ -147,12 +161,11 @@ export default function DocumentDetailsPage() {
     })
   }
 
-  const handleRetry = async () => {
-    if (!document) return
+  const handleRetry = () => {
     startTransition(async () => {
       const result = await retryDocument(documentId)
       if (result.success) {
-        toast.success("Retrying document processing")
+        toast.success("Processing the document again")
         fetchDocument()
       } else {
         toast.error(result.error || "Failed to retry")
@@ -160,395 +173,156 @@ export default function DocumentDetailsPage() {
     })
   }
 
-  const getStatusDisplay = (status: DocumentStatus) => {
-    switch (status) {
-      case "READY":
-        return { label: "Ready", icon: CheckCircle2, className: "bg-green-50 text-green-700 border-green-200" }
-      case "PROCESSING":
-        return { label: "Processing", icon: Clock, className: "bg-yellow-50 text-yellow-700 border-yellow-200" }
-      case "PENDING":
-        return { label: "Pending", icon: Clock, className: "bg-blue-50 text-blue-700 border-blue-200" }
-      case "FAILED":
-        return { label: "Failed", icon: AlertCircle, className: "bg-red-50 text-red-700 border-red-200" }
-      default:
-        return { label: status, icon: Clock, className: "bg-gray-50 text-gray-700 border-gray-200" }
-    }
-  }
-
-  const getExamStatusBadge = (status: ExamStatus) => {
-    switch (status) {
-      case "COMPLETED":
-        return <Badge variant="default" className="bg-green-100 text-green-700">Completed</Badge>
-      case "IN_PROGRESS":
-        return <Badge variant="default" className="bg-yellow-100 text-yellow-700">In Progress</Badge>
-      case "ABANDONED":
-        return <Badge variant="default" className="bg-gray-100 text-gray-600">Abandoned</Badge>
-      default:
-        return <Badge variant="secondary">{status}</Badge>
+  const startPaper = async (qp: DocumentDetails["questionPapers"][number]) => {
+    setStartingQp(qp.id)
+    try {
+      await startExam({ documentId, qpId: qp.id, mode: "exam", durationMins: qp.duration })
+    } catch (e) {
+      toast.error("Could not start the exam", { description: e instanceof Error ? e.message : String(e) })
+      setStartingQp(null)
     }
   }
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+      <div className="flex items-center justify-center min-h-[60vh]" style={{ background: "var(--ws-paper)" }}>
+        <Loader2 className="w-7 h-7 animate-spin" style={{ color: "var(--ws-accent)" }} />
       </div>
     )
   }
+  if (!document) return null
 
-  if (!document) {
-    return null
-  }
-
-  const status = getStatusDisplay(document.status)
-  const StatusIcon = status.icon
   const isReady = document.status === "READY"
-  const readyQPs = document.questionPapers.filter(qp => qp.status === "READY")
+  const status = STATUS_LABEL[document.status]
+  const papers = document.questionPapers
+  const exams = document.examSessions
+  const completed = exams.filter((e) => e.status === "COMPLETED").length
+
+  const summary = (
+    <span className="ws-mono" style={{ fontSize: 12 }}>
+      {document.fileName || "document"}
+      {document.pageCount ? ` · ${document.pageCount} pages` : ""}
+      {` · added ${day(document.createdAt)} · `}
+      <span style={{ color: status.color }}>{status.text}</span>
+    </span>
+  )
 
   return (
-    <div className="flex flex-col gap-6 p-6 md:p-10 max-w-5xl mx-auto">
-      {/* Back Button */}
-      <Link
-        href="/workspace/documents"
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors w-fit"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        Back to Documents
-      </Link>
+    <div className="min-h-full" style={{ background: "var(--ws-paper)" }}>
+      <div className="px-4 pt-3">
+        <Link href="/workspace/documents" className="ws-mono inline-flex items-center gap-1.5" style={{ fontSize: 11, color: "var(--ws-ink-soft)" }}>
+          <ArrowLeft className="w-3.5 h-3.5" /> /study
+        </Link>
+      </div>
 
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-        <div className="flex items-start gap-4">
-          <div className="flex items-center justify-center w-14 h-14 rounded-xl bg-blue-50 text-blue-600">
-            <FileText className="w-7 h-7" />
-          </div>
-          <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-bold text-foreground">{document.title}</h1>
-            <p className="text-sm text-muted-foreground">{document.fileName}</p>
-            <div className={cn(
-              "mt-2 px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 w-fit border",
-              status.className
-            )}>
-              <StatusIcon className={cn("w-3.5 h-3.5", document.status === "PROCESSING" && "animate-pulse")} />
-              <span>{status.label}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex items-center gap-2">
-          {document.status === "FAILED" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleRetry}
-              disabled={isPending}
-            >
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Retry
+      <PageHeader
+        eyebrow="study · document"
+        title={document.title}
+        subtitle={summary}
+        actions={
+          <>
+            {isReady && (
+              <>
+                <Link href={`/workspace/chat?doc=${documentId}`}>
+                  <Button variant="outline" size="sm"><MessageSquare className="w-4 h-4 mr-1.5" />Chat</Button>
+                </Link>
+                <Button variant="outline" size="sm" onClick={() => setDialog({ open: true, mode: "learn" })}>
+                  <BookOpen className="w-4 h-4 mr-1.5" />Learn
+                </Button>
+                <Button size="sm" onClick={() => setDialog({ open: true, mode: "exam" })}>
+                  <PlayCircle className="w-4 h-4 mr-1.5" />Start exam
+                </Button>
+              </>
+            )}
+            {document.status === "FAILED" && (
+              <Button variant="outline" size="sm" onClick={handleRetry} disabled={isPending}>
+                <RotateCcw className="w-4 h-4 mr-1.5" />Retry
+              </Button>
+            )}
+            <Button variant="ghost" size="sm" onClick={handleDelete} disabled={isPending} style={{ color: "#dc2626" }} aria-label="Delete document">
+              <Trash2 className="w-4 h-4" />
             </Button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleDelete}
-            disabled={isPending}
-            className="text-red-600 hover:text-red-700 hover:bg-red-50"
-          >
-            <Trash2 className="w-4 h-4 mr-2" />
-            Delete
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
-      {/* Metadata Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <HardDrive className="w-5 h-5 text-muted-foreground" />
-              <div>
-                <p className="text-xs text-muted-foreground">File Size</p>
-                <p className="font-medium">{formatFileSize(document.fileSize)}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <FileStack className="w-5 h-5 text-muted-foreground" />
-              <div>
-                <p className="text-xs text-muted-foreground">Pages</p>
-                <p className="font-medium">{document.pageCount || "—"}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <Calendar className="w-5 h-5 text-muted-foreground" />
-              <div>
-                <p className="text-xs text-muted-foreground">Uploaded</p>
-                <p className="font-medium">{formatDate(document.createdAt)}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <GraduationCap className="w-5 h-5 text-muted-foreground" />
-              <div>
-                <p className="text-xs text-muted-foreground">Exams Taken</p>
-                <p className="font-medium">{document.examSessions.filter(e => e.status === "COMPLETED").length}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <CreateExamDialog
+        open={dialog.open}
+        onOpenChange={(open) => setDialog((d) => ({ ...d, open }))}
+        lockedDocument={{ id: document.id, title: document.title }}
+        initialMode={dialog.mode}
+      />
 
-      {/* Quick Actions */}
-      {isReady && (
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg">Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-3">
-              <Link href={`/workspace/examlist?doc=${documentId}`}>
-                <Button className="bg-primary hover:bg-primary/90">
-                  <PlayCircle className="w-4 h-4 mr-2" />
-                  Start Exam
-                </Button>
-              </Link>
-              <Link href={`/workspace/learn?doc=${documentId}`}>
-                <Button variant="outline">
-                  <BookOpen className="w-4 h-4 mr-2" />
-                  Learn Mode
-                </Button>
-              </Link>
-              <Link href={`/workspace/chat?doc=${documentId}`}>
-                <Button variant="outline">
-                  <MessageSquare className="w-4 h-4 mr-2" />
-                  Chat
-                </Button>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      <div className="p-4 grid gap-4 max-w-5xl">
+        {!isReady && (
+          <div className="px-4 py-3 text-sm" style={{ border: `1px solid ${status.color}33`, borderRadius: 10, background: "var(--ws-paper-raised)", color: "var(--ws-ink)" }}>
+            {document.status === "PROCESSING" && "Reading the document: text, figures, sections and practice questions. This takes about a minute for 10 pages; the page updates when it is ready."}
+            {document.status === "PENDING" && "Queued. Processing starts in a moment."}
+            {document.status === "FAILED" && "Processing failed. Try again with Retry; if it fails again, the file may be scanned at low quality or protected."}
+          </div>
+        )}
 
-      {/* Processing Status */}
-      {!isReady && (
-        <Card className="border-yellow-200 bg-yellow-50/50">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              {document.status === "PROCESSING" ? (
-                <>
-                  <Loader2 className="w-8 h-8 text-yellow-600 animate-spin" />
-                  <div>
-                    <p className="font-medium text-yellow-900">Processing Document</p>
-                    <p className="text-sm text-yellow-700">
-                      Your document is being analyzed. This may take a few minutes.
-                    </p>
-                  </div>
-                </>
-              ) : document.status === "FAILED" ? (
-                <>
-                  <AlertCircle className="w-8 h-8 text-red-600" />
-                  <div>
-                    <p className="font-medium text-red-900">Processing Failed</p>
-                    <p className="text-sm text-red-700">
-                      There was an error processing your document. Click retry to try again.
-                    </p>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <Clock className="w-8 h-8 text-blue-600" />
-                  <div>
-                    <p className="font-medium text-blue-900">Pending Processing</p>
-                    <p className="text-sm text-blue-700">
-                      Your document is queued for processing.
-                    </p>
-                  </div>
-                </>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Question Papers */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <FileText className="w-5 h-5" />
-            Question Papers
-          </CardTitle>
-          <CardDescription>
-            {readyQPs.length} generated question paper{readyQPs.length !== 1 ? "s" : ""}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {document.questionPapers.length > 0 ? (
-            <div className="space-y-3">
-              {document.questionPapers.map((qp) => (
-                <div
-                  key={qp.id}
-                  className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                      <FileText className="w-5 h-5 text-blue-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">
-                        {qp.numQuestions} Questions - {qp.duration} min
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {qp.difficulty.join(", ")} | {formatDate(qp.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant={qp.status === "READY" ? "default" : "secondary"}>
-                      {qp.status}
-                    </Badge>
-                    {qp.status === "READY" && (
-                      <Link href={`/workspace/examlist?qp=${qp.id}`}>
-                        <Button variant="ghost" size="sm">
-                          <ChevronRight className="w-4 h-4" />
-                        </Button>
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+        <Section label="question papers" count={papers.length}>
+          {papers.length === 0 ? (
+            <Empty
+              text={isReady ? "No question papers yet. Start an exam and one is made from this document." : "Question papers can be made once the document is ready."}
+              action={isReady && <Button size="sm" onClick={() => setDialog({ open: true, mode: "exam" })}>Start exam</Button>}
+            />
           ) : (
-            <div className="text-center py-8 text-muted-foreground">
-              <FileText className="w-10 h-10 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">No question papers generated yet</p>
-              {isReady && (
-                <Link href={`/workspace/examlist?doc=${documentId}`}>
-                  <Button variant="link" size="sm" className="mt-2">
-                    Generate your first QP
+            papers.map((qp, i) => (
+              <Row
+                key={qp.id}
+                first={i === 0}
+                title={`${qp.numQuestions} questions · ${qp.duration} min`}
+                meta={`${qp.difficulty.join(", ")} · ${day(qp.createdAt)} · ${paperState(qp)}`}
+                right={qp.status === "READY" && (
+                  <Button size="sm" variant="outline" disabled={startingQp === qp.id} onClick={() => startPaper(qp)}>
+                    {startingQp === qp.id ? "Starting..." : "Start"}
                   </Button>
-                </Link>
-              )}
-            </div>
+                )}
+              />
+            ))
           )}
-        </CardContent>
-      </Card>
+        </Section>
 
-      {/* Exam History */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Trophy className="w-5 h-5" />
-            Exam History
-          </CardTitle>
-          <CardDescription>
-            {document.examSessions.filter(e => e.status === "COMPLETED").length} completed exam{document.examSessions.filter(e => e.status === "COMPLETED").length !== 1 ? "s" : ""}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {document.examSessions.length > 0 ? (
-            <div className="space-y-3">
-              {document.examSessions.map((exam) => (
-                <div
-                  key={exam.id}
-                  className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={cn(
-                      "w-10 h-10 rounded-full flex items-center justify-center",
-                      exam.report ? "bg-green-100" : "bg-gray-100"
-                    )}>
-                      {exam.report ? (
-                        <span className="text-lg font-bold text-green-700">{exam.report.grade}</span>
-                      ) : (
-                        <GraduationCap className="w-5 h-5 text-gray-500" />
-                      )}
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">
-                        {exam.mode === "EXAM" ? "Formal Exam" : "Learn Mode"} - {exam.questionPaper.numQuestions} Q
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {exam.startedAt ? formatDateTime(exam.startedAt) : formatDateTime(exam.createdAt)}
-                        {exam.report && ` - Score: ${exam.report.score}%`}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {getExamStatusBadge(exam.status)}
-                    {exam.report && (
-                      <Link href={`/exam/results/${exam.id}`}>
-                        <Button variant="ghost" size="sm">
-                          <ChevronRight className="w-4 h-4" />
-                        </Button>
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+        <Section label="exams" count={exams.length}>
+          {exams.length === 0 ? (
+            <Empty text={`No exams on this document yet.`} />
           ) : (
-            <div className="text-center py-8 text-muted-foreground">
-              <GraduationCap className="w-10 h-10 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">No exams taken yet</p>
-              {isReady && (
-                <Link href={`/workspace/examlist?doc=${documentId}`}>
-                  <Button variant="link" size="sm" className="mt-2">
-                    Take your first exam
-                  </Button>
-                </Link>
-              )}
+            exams.map((e, i) => (
+              <Row
+                key={e.id}
+                first={i === 0}
+                title={`${e.mode === "LEARN" ? "Learn session" : "Exam"} · ${e.questionPaper.numQuestions} questions`}
+                meta={`${dayTime(e.startedAt || e.createdAt)} · ${e.report ? `${e.report.score}% · ${e.report.grade}` : e.status.toLowerCase().replace("_", " ")}`}
+                right={e.status === "COMPLETED" && (
+                  <Link href={`/exam/${e.id}/results`}>
+                    <Button size="sm" variant="outline">{e.report ? "View report" : "Report in progress"}</Button>
+                  </Link>
+                )}
+              />
+            ))
+          )}
+          {completed > 0 && (
+            <div className="ws-mono px-4 py-2" style={{ fontSize: 11, color: "var(--ws-ink-faint)", borderTop: "1px solid var(--ws-rule)" }}>
+              {completed} completed
             </div>
           )}
-        </CardContent>
-      </Card>
+        </Section>
 
-      {/* Learn Sessions */}
-      {document.learnSessions.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <BookOpen className="w-5 h-5" />
-              Learn Sessions
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {document.learnSessions.map((session) => (
-                <div
-                  key={session.id}
-                  className="flex items-center justify-between p-3 rounded-lg border bg-card"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                      <BookOpen className="w-5 h-5 text-blue-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">{session.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {session.topicsCompleted}/{session.topicsPlanned} topics | {session.overallUnderstanding}% understanding
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant={session.status === "COMPLETED" ? "default" : "secondary"}>
-                    {session.status}
-                  </Badge>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+        {document.learnSessions.length > 0 && (
+          <Section label="learn packs" count={document.learnSessions.length}>
+            {document.learnSessions.map((s, i) => (
+              <Row
+                key={s.id}
+                first={i === 0}
+                title={s.title}
+                meta={`${s.topicsCompleted}/${s.topicsPlanned} topics · ${s.overallUnderstanding}% understanding · ${s.status.toLowerCase()}`}
+              />
+            ))}
+          </Section>
+        )}
+      </div>
     </div>
   )
 }

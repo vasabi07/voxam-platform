@@ -126,7 +126,7 @@ function KnowledgeGraphViz() {
       {/* Title bar */}
       <div className="h-8 border-b border-white/[0.08] flex items-center px-3.5 gap-2.5 text-[10px] text-white/40" style={monoFont}>
         <Brain className="h-3 w-3 text-amber-400" />
-        <span>your_graph.neo4j · legal_reasoning</span>
+        <span>your progress map · legal reasoning</span>
         <span className="ml-auto text-amber-400">mock-up</span>
       </div>
 
@@ -422,29 +422,29 @@ export default function CLATPage() {
                 </Link>
               </motion.div>
 
-              {/* Right: the agent's pipeline */}
+              {/* Right: what happens each morning, in students' words (the agent's internal steps are in the
+                  technical docs, not on the landing page) */}
               <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.15 }}>
                 <div className="border border-white/[0.14] rounded-[10px] bg-[#09090b] overflow-hidden shadow-[0_30px_80px_-30px_rgba(245,158,11,0.15)]">
                   <div className="h-8 border-b border-white/[0.08] flex items-center px-3.5 gap-2.5 text-[10px] text-white/40" style={monoFont}>
                     <Newspaper className="h-3 w-3 text-amber-400" />
-                    <span>gk_scraper_agent · langgraph</span>
-                    <span className="ml-auto text-amber-400">cron 04:00 IST</span>
+                    <span>every morning</span>
+                    <span className="ml-auto text-amber-400">ready by 04:00 IST</span>
                   </div>
                   <ol>
                     {[
-                      ["load_history", "what the feed has already covered"],
-                      ["fetch_and_curate", "RSS feeds in, an LLM picks the CLAT-relevant stories"],
-                      ["extract_content", "full article text for each pick"],
-                      ["research_static_gk", "one static-GK topic a day"],
-                      ["generate_nuggets", "short write-ups with practice MCQs"],
-                      ["quality_gate", "drops paywall, partisan, hyperlocal and unsafe items"],
-                      ["match_stories", "links follow-ups to earlier stories"],
-                      ["persist", "stories and embeddings into the Neo4j graph"],
-                    ].map(([node, what], i) => (
-                      <li key={node} className={`grid grid-cols-[28px_1fr] md:grid-cols-[28px_170px_1fr] gap-x-3 gap-y-0.5 px-4 py-2.5 ${i > 0 ? "border-t border-dashed border-white/[0.08]" : ""}`}>
+                      ["Reads the day's news", "14 trusted sources, from LiveLaw and Bar & Bench to PIB"],
+                      ["Keeps what CLAT asks about", "legal, constitutional, national and international stories"],
+                      ["Reads each story in full", "not just the headline"],
+                      ["Adds one static GK topic", "a fact from the syllabus, every day"],
+                      ["Writes short notes with practice questions", "about 10 a day, each a few minutes to read"],
+                      ["Checks every note", "no paywalled, one-sided, local-only or unsuitable stories"],
+                      ["Connects running stories", "follow a story as it develops over several days"],
+                    ].map(([title, what], i) => (
+                      <li key={title} className={`grid grid-cols-[28px_1fr] gap-x-3 gap-y-0.5 px-4 py-2.5 ${i > 0 ? "border-t border-dashed border-white/[0.08]" : ""}`}>
                         <span className="text-[10.5px] text-amber-500/70 pt-px" style={monoFont}>{String(i + 1).padStart(2, "0")}</span>
-                        <span className="text-[12px] text-white/90" style={monoFont}>{node}</span>
-                        <span className="col-start-2 md:col-start-3 text-[12px] text-white/55 leading-snug" style={serifFont}>{what}</span>
+                        <span className="text-[13px] text-white/90 font-medium">{title}</span>
+                        <span className="col-start-2 text-[12px] text-white/55 leading-snug" style={serifFont}>{what}</span>
                       </li>
                     ))}
                   </ol>

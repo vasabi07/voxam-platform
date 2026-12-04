@@ -582,7 +582,7 @@ function ExamRoomContent({
   const [questionProgress, setQuestionProgress] = useState<{
     current: number
     total: number
-  }>({ current: 0, total: 10 })
+  }>({ current: 0, total: 0 })  // 0 = not known yet (the first question card brings it); was a fixed 10
   const [currentProbe, setCurrentProbe] = useState<string | null>(null)
   const [selectedOption, setSelectedOption] = useState<string | null>(null)
   const [passageInfo, setPassageInfo] = useState<{ num: number; total: number } | null>(null)
@@ -780,7 +780,7 @@ function ExamRoomContent({
         <div className="flex items-center gap-3">
           {/* Progress */}
           <span className="text-xs text-zinc-500 font-medium tabular-nums">
-            Q{questionProgress.current}<span className="text-zinc-700 mx-0.5">/</span>{questionProgress.total}
+            Q{questionProgress.current}{questionProgress.total > 0 && (<><span className="text-zinc-700 mx-0.5">/</span>{questionProgress.total}</>)}
           </span>
 
           {/* Timer - CLAT: count-up elapsed, others: countdown */}

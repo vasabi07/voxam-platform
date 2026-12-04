@@ -14,7 +14,7 @@
 
 export const POST_LOGIN_HOME = {
   CLAT: "/clat/pre-exam",
-  WORKSPACE: "/workspace",
+  WORKSPACE: "/workspace/documents",
 } as const
 
 export function isClatHost(host: string | null | undefined): boolean {

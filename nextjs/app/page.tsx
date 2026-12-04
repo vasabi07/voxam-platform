@@ -834,9 +834,9 @@ function Mastery() {
     { c: "tax_incidence", s: "unseen", d: "-", m: 0, faint: true },
   ]
   const fns = [
-    { t: "forgetting_curve()", d: "Per-concept decay, so a concept is re-examined right before it slips." },
-    { t: "prerequisite_trace()", d: "Stuck on Kirchhoff? The graph should know Ohm wasn't solid and go back to the root." },
-    { t: "capability_profile()", d: "Push harder where you're weak, skim where you're strong, session by session." },
+    { t: "Knows when you will forget", d: "Per-concept decay, so a concept is re-examined right before it slips." },
+    { t: "Finds the missing foundation", d: "Stuck on Kirchhoff? The graph should know Ohm wasn't solid and go back to the root." },
+    { t: "Adjusts to your level", d: "Push harder where you're weak, skim where you're strong, session by session." },
   ]
   return (
     <section

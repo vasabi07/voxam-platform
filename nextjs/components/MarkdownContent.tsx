@@ -33,11 +33,28 @@ const SOURCES_MARKER_REGEX = /<!--\s*SOURCES:\s*(\[[\s\S]*?\])\s*-->/
  * Parse and extract sources from content.
  * Returns { cleanContent, sources } where sources is null if no marker found.
  */
+// While an answer streams, the model writes the sources marker token by token, so until the closing "-->" arrives
+// the complete-marker regex does not match and the raw JSON showed as text (median 31% of a cited answer, ~1.6 s
+// of streaming). Hide an unfinished marker, and a trailing beginning of one ("<!-", "<!-- SOU"), but never an
+// ordinary "<!--" elsewhere in an answer (an answer about HTML may contain one). Also hides a marker whose closing
+// "-->" the model dropped.
+const OPEN_SOURCES_MARKER_REGEX = /<!--\s*SOURCES[\s\S]*$/
+const MARKER_START = "<!-- SOURCES:"
+
+function stripUnfinishedMarker(text: string): string {
+  const open = text.match(OPEN_SOURCES_MARKER_REGEX)
+  if (open && open.index !== undefined) return text.slice(0, open.index).trimEnd()
+  for (let k = MARKER_START.length - 1; k >= 2; k--) {
+    if (text.endsWith(MARKER_START.slice(0, k))) return text.slice(0, text.length - k).trimEnd()
+  }
+  return text
+}
+
 function extractSources(text: string): { cleanContent: string; sources: ParsedSource[] | null } {
   const match = text.match(SOURCES_MARKER_REGEX)
 
   if (!match) {
-    return { cleanContent: text, sources: null }
+    return { cleanContent: stripUnfinishedMarker(text), sources: null }
   }
 
   try {

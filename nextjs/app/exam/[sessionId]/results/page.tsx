@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect, useMemo, Suspense } from "react"
+import { WorkspaceNavbar } from "@/components/workspace-nav"
+import { PageHeader } from "@/components/workspace/PageHeader"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { monoResults as monoFont } from "@/app/fonts/sans-mono"
@@ -106,7 +108,7 @@ type Report = {
     } | null
     examSession: {
         product: "CLAT" | "WORKSPACE"
-        document: { title: string }
+        document: { id: string; title: string }
         questionPaper: { numQuestions: number; duration: number }
     }
 }
@@ -573,7 +575,7 @@ function ResultsContent() {
 
     if (loading) {
         return (
-            <div className={`min-h-screen flex items-center justify-center ${isClat ? "bg-[#0a0a0b]" : ""}`}>
+            <div className={`min-h-screen flex items-center justify-center ${isClat ? "bg-[#0a0a0b]" : "theme-workspace"}`}>
                 <div className="text-center space-y-4">
                     <Loader2 className={`h-12 w-12 animate-spin mx-auto ${isClat ? "text-amber-500" : "text-primary"}`} />
                     <p className={isClat ? "text-white/50" : "text-muted-foreground"}>{loadingMessage}</p>
@@ -623,7 +625,8 @@ function ResultsContent() {
 
     if (isClat) return <ClatResults report={report} />
 
-    // ─── Generic VOXAM branch (unchanged) ───
+    // ─── Workspace branch: same nav, header and theme as the rest of the workspace (it used to be a generic
+    // light page with no nav) ───
     const getGradeColor = (grade: string) => {
         if (grade.startsWith("A")) return "text-green-500"
         if (grade.startsWith("B")) return "text-blue-500"
@@ -643,15 +646,16 @@ function ResultsContent() {
     const hasBloomData = bloomBreakdown && Object.values(bloomBreakdown).some(v => v > 0)
 
     return (
-        <div className="min-h-screen p-4 md:p-8 bg-background">
-            <div className="max-w-4xl mx-auto space-y-6">
-                <div className="flex items-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => router.push("/workspace/examlist")}><ArrowLeft className="h-5 w-5" /></Button>
-                    <div>
-                        <h1 className="text-2xl font-bold">Exam Results</h1>
-                        <p className="text-muted-foreground">{report.examSession.document.title}</p>
-                    </div>
-                </div>
+        <div className="theme-workspace flex w-full flex-col overflow-hidden" style={{ height: "100dvh" }}>
+            <WorkspaceNavbar />
+            <div className="flex-1 min-h-0 overflow-auto" style={{ background: "var(--ws-paper)" }}>
+            <PageHeader
+                eyebrow="exams · report"
+                title={report.examSession.document.title}
+                subtitle={<span className="ws-mono" style={{ fontSize: 12 }}>{report.score}% · grade {report.grade}</span>}
+                actions={<Button variant="outline" size="sm" onClick={() => router.push("/workspace/examlist")}><ArrowLeft className="h-4 w-4 mr-1.5" />/exams</Button>}
+            />
+            <div className="max-w-4xl mx-auto space-y-6 p-4 md:p-6">
 
                 <Card className="border-2">
                     <CardContent className="pt-6">
@@ -681,7 +685,11 @@ function ResultsContent() {
                             <CardDescription>Your performance across different cognitive levels</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <BloomTaxonomyChart breakdown={bloomBreakdown!} isClat={false} />
+                            {/* A radar needs at least three axes; with one or two levels it draws a stray line, so the
+                                list below carries it alone. */}
+                            {Object.values(bloomBreakdown!).filter(v => v != null).length >= 3 && (
+                                <BloomTaxonomyChart breakdown={bloomBreakdown!} isClat={false} />
+                            )}
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
                                 {BLOOM_LEVELS.filter(level => bloomBreakdown?.[level.key as keyof BloomBreakdown] != null).map(level => {
                                     const score = bloomBreakdown?.[level.key as keyof BloomBreakdown] || 0
@@ -724,9 +732,10 @@ function ResultsContent() {
                 )}
 
                 <div className="flex justify-center gap-4 py-6">
-                    <Button variant="outline" onClick={() => router.push("/workspace/examlist")}>Back to Exams</Button>
-                    <Button onClick={() => router.push("/workspace/chat")}>Practice More in Chat</Button>
+                    <Button variant="outline" onClick={() => router.push("/workspace/examlist")}>Back to exams</Button>
+                    <Button onClick={() => router.push(`/workspace/chat?doc=${report.examSession.document.id}`)}>Practise this document in chat</Button>
                 </div>
+            </div>
             </div>
         </div>
     )
