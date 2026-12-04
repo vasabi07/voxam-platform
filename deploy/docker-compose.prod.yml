@@ -1,0 +1,192 @@
+# Production stack on the DigitalOcean droplet (one box, Docker Compose). Study notes:
+# docs/topics/deployment_notes.html.
+#
+# On the server the repo is mirrored as /opt/voxam/python (the code, from `git archive` of one commit) and
+# /opt/voxam/deploy (this file and .env). From /opt/voxam/deploy:
+#
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Built up one service at a time (December 2026): Neo4j, Redis, the API, then the Celery worker, nginx and the
+# backup job. Postgres stays on Supabase. Secrets come from deploy/.env on the server (mode 600, never in git).
+#
+# Rule for every service: pinned image, restart policy, health check, memory limit, named volume for data, and no
+# port published to the internet except nginx's 80/443. Docker's published ports bypass ufw, so anything bound to
+# 0.0.0.0 here would be open to the world even with the firewall on. Until nginx exists, the API and Neo4j are
+# published on 127.0.0.1 only and reached through an SSH tunnel.
+
+name: voxam
+
+services:
+  # Neo4j 5.26 is the long-term-support release (patched for years, unlike the monthly 2026.x releases); the same
+  # line the dev stack uses. Community edition: no online backup, so the nightly dump stops it for a few seconds.
+  neo4j:
+    image: neo4j:5.26.34-community
+    restart: unless-stopped
+    environment:
+      # Every other NEO4J_* variable is read as a config setting (NEO4J_server_memory_... -> server.memory...), and
+      # an unknown one stops the server, so the health check takes the password from NEO4J_AUTH.
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env}
+      # Heap holds queries and transactions; the page cache holds the store files in memory. The store is ~150 MB
+      # today, so 512 MB of page cache keeps all of it (vectors included) in RAM with room to grow.
+      NEO4J_server_memory_heap_initial__size: 1G
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512M
+      NEO4J_dbms_usage__report_enabled: "false"
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+    # Bolt on the server's loopback only: reachable through an SSH tunnel for the data copy and admin, never from
+    # the internet. The API reaches it as bolt://neo4j:7687 on the Compose network.
+    ports:
+      - "127.0.0.1:7687:7687"
+    mem_limit: 2500m
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1' >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  # Redis Stack, not plain redis: the code needs RedisJSON (r.json()) and RediSearch (LangGraph's AsyncRedisSaver).
+  # Holds exam and chat checkpoints, the QP cache during exams, progress keys and the Celery queue.
+  # Persistence: AOF (every write appended, fsync once a second, so a crash loses at most ~1 s) plus RDB snapshots
+  # (compact files for the nightly off-box backup). No maxmemory eviction policy on purpose: evicting a checkpoint
+  # or a queued task would lose work silently; the container limit and the alert catch growth instead.
+  redis:
+    image: redis/redis-stack-server:7.4.0-v1
+    restart: unless-stopped
+    environment:
+      REDIS_ARGS: "--appendonly yes --appendfsync everysec --save 3600 1 --save 300 100"
+    volumes:
+      - redis-data:/data
+    mem_limit: 1500m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # FastAPI plus the LiveKit voice agent (it runs inside this process). Built from the code in ../python at one
+  # git commit. A restart drops live voice sessions (decision 0013), so redeploy between exams.
+  api:
+    build: ../python
+    image: voxam-api:latest
+    restart: unless-stopped
+    env_file: .env
+    # These win over .env: the containers' own addresses on the Compose network.
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD}
+      REDIS_URI: redis://redis:6379/0
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # No published port: nginx reaches api:8000 on the Compose network. For debugging, `docker exec` into it.
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # Celery workers: two containers so a long document ingestion (OCR, up to 25 min) never sits in front of a
+  # student's correction report, and a bad PDF that eats memory can't take correction down with it.
+  # celery_app.py: task_acks_late + task_reject_on_worker_lost, so a job in progress when a worker dies or is
+  # redeployed goes back on the queue and runs again instead of being lost; worker_max_memory_per_child recycles a
+  # worker process that leaks past 500 MB.
+  worker-correction:
+    image: voxam-api:latest
+    command: /app/.venv/bin/celery -A celery_app worker -Q correction,celery -n correction@%h --concurrency=2 --loglevel=info
+    restart: unless-stopped
+    env_file: .env
+    environment: &internal_addresses
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD}
+      REDIS_URI: redis://redis:6379/0
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started  # only so the image is built first
+    mem_limit: 1500m
+    stop_grace_period: 2m  # let a running report finish; if it can't, acks_late puts it back on the queue
+    healthcheck:
+      test: ["CMD-SHELL", "/app/.venv/bin/celery -A celery_app inspect ping -d correction@$$HOSTNAME -t 10 >/dev/null"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+
+  worker-ingestion:
+    image: voxam-api:latest
+    command: /app/.venv/bin/celery -A celery_app worker -Q ingestion -n ingestion@%h --concurrency=1 --loglevel=info
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      <<: *internal_addresses
+      # Decision 0019: page OCR with Qwen3-VL on DeepInfra, not Mistral (the Mistral key has no API quota).
+      OCR_PROVIDER: vlm
+      VLM_OCR_MODEL: Qwen/Qwen3-VL-30B-A3B-Instruct
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started
+    mem_limit: 2g
+    stop_grace_period: 2m
+    healthcheck:
+      test: ["CMD-SHELL", "/app/.venv/bin/celery -A celery_app inspect ping -d ingestion@$$HOSTNAME -t 10 >/dev/null"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+
+  # The only service published to the internet. Terminates TLS and forwards to api:8000 on the Compose network.
+  # Config: ./nginx/conf.d (00-http.conf always; api-ssl.conf once the certificate exists).
+  nginx:
+    image: nginx:1.30.8-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - certbot-www:/var/www/certbot:ro
+      - letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Let's Encrypt client, run on demand (profile "tools"): issue once, then renew from the host's cron job
+  # (deploy/README.md). Webroot method: certbot writes the challenge file into certbot-www, nginx serves it,
+  # so nginx never stops for a certificate.
+  certbot:
+    image: certbot/certbot:v5.10.0
+    profiles: ["tools"]
+    volumes:
+      - certbot-www:/var/www/certbot
+      - letsencrypt:/etc/letsencrypt
+
+volumes:
+  certbot-www:
+  letsencrypt:
+  neo4j-data:
+  neo4j-logs:
+  redis-data:

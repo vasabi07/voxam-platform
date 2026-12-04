@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Production deployment: study notes</title><style>
+:root{--bg:#fbfaf7;--ink:#1d1b18;--mute:#6b665e;--rule:#e4e0d6;--card:#fff;--accent:#1f5f4a;--accent-soft:#e3f0ea;--warn:#9a4b0f;--warn-soft:#fbeedd;--bad:#9b2c2c;--bad-soft:#f8e3e3;--blue:#2b4f81;--blue-soft:#e6edf7;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#16150f;--ink:#ece8de;--mute:#a39d90;--rule:#34312a;--card:#1e1c15;--accent:#6fc2a2;--accent-soft:#1d3029;--warn:#e3a35e;--warn-soft:#33281a;--bad:#e08585;--bad-soft:#3a2323;--blue:#8fb2e6;--blue-soft:#1c2738}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:48px 24px 20px;max-width:1000px;margin:0 auto}header h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}header p{color:var(--mute);margin:0;max-width:820px}
+nav{max-width:1000px;margin:0 auto;padding:0 24px 8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}nav a{color:var(--accent);text-decoration:none}
+main{max-width:1000px;margin:0 auto;padding:0 24px 80px}section{padding-top:34px}h2{font-size:24px;margin:0 0 6px}h2 .n{color:var(--mute);font-weight:400;margin-right:8px}h3{font-size:17px;margin:24px 0 6px}
+p{margin:8px 0}.lede{color:var(--mute)}code,.mono{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.5;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre-wrap}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:12px 0}.card.warn{border-color:var(--warn);background:var(--warn-soft)}.card.ok{border-color:var(--accent);background:var(--accent-soft)}.card.bad{border-color:var(--bad);background:var(--bad-soft)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}th,td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.hl td{background:var(--accent-soft);font-weight:600}tr.dim td{color:var(--mute)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:4px}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.bad{background:var(--bad-soft);color:var(--bad)}
+dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0 0}
+.qa{border-top:1px solid var(--rule);padding:10px 0}.qa b{display:block}
+.step{border-left:3px solid var(--accent);padding-left:16px;margin:18px 0}.step.todo{border-left-color:var(--rule)}
+.why{color:var(--ink)}.why b{color:var(--accent)}
+footer{max-width:1000px;margin:0 auto;padding:0 24px 48px;color:var(--mute);font-size:13.5px}
+.svgwrap{overflow-x:auto;margin:12px 0;border:1px solid var(--rule);border-radius:10px;background:var(--card)}.svgwrap svg{display:block;min-width:620px;width:100%;height:auto}
+.svgwrap .t{font:13px -apple-system,Segoe UI,Roboto,Arial,sans-serif;fill:var(--ink)}.svgwrap .s{font:11.5px -apple-system,Segoe UI,Roboto,Arial,sans-serif;fill:var(--mute)}.svgwrap .h{font-weight:600}
+.svgwrap rect{stroke-width:1.3}.svgwrap .b{fill:var(--card);stroke:var(--mute)}.svgwrap .a{fill:var(--accent-soft);stroke:var(--accent)}.svgwrap .w{fill:var(--warn-soft);stroke:var(--warn)}.svgwrap .u{fill:var(--blue-soft);stroke:var(--blue)}
+.svgwrap .ln{stroke:var(--mute);stroke-width:1.4;fill:none;marker-end:url(#ar)}.svgwrap .bus{stroke:var(--mute);stroke-width:1.4;fill:none}.svgwrap .dash{stroke-dasharray:5 4}
+</style></head><body>
+<header><h1>Production deployment: study notes</h1><p>How VOXAM is deployed on one server with Docker Compose, step by step: what was done, why it was done that way, what else could have been done, and how to say it in an interview. Written as the work happens (from 4 December 2026), so every step has the real commands and numbers.</p></header>
+<nav><a href="#picture">The picture</a><a href="#status">Status</a><a href="#host">0 Host</a><a href="#neo4j-choice">1 Neo4j: where</a><a href="#base">2 Base server</a><a href="#docker">3 Docker</a><a href="#neo4j-run">4 Neo4j container</a><a href="#neo4j-copy">5 Data copy</a><a href="#app">6 Redis + API</a><a href="#chat-latency">7 Chat latency</a><a href="#workers">8 Workers</a><a href="#https">9&ndash;10 DNS, HTTPS</a><a href="#words">Words</a><a href="#qa">Interview Q&amp;A</a><a href="#todo">Still to do</a></nav>
+<main>
+
+<section id="picture"><h2><span class="n">&#9679;</span>The picture (target)</h2>
+<p class="lede">One DigitalOcean droplet in New York runs everything that is ours. Managed services stay outside: Postgres and auth (Supabase), file storage (Cloudflare R2), voice rooms (LiveKit Cloud), models (OpenAI, Deepgram, DeepInfra). The front end stays on Vercel.</p>
+<div class="svgwrap"><svg viewBox="0 0 960 610" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VOXAM production deployment: one droplet running nginx, API, workers, Redis, Neo4j and a backup job, with managed services outside">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>
+<!-- browser -->
+<rect class="u" x="320" y="14" width="320" height="54" rx="10"/>
+<text class="t h" x="336" y="37">Browser: voxam.in</text>
+<text class="s" x="336" y="56">Next.js front end on Vercel; students take exams here</text>
+<path class="ln" d="M480 68 V 116"/>
+<text class="s" x="490" y="97">HTTPS to api.voxam.in</text>
+<!-- droplet -->
+<rect class="b dash" x="20" y="120" width="920" height="330" rx="12"/>
+<text class="t h" x="36" y="144">Droplet 192.241.189.55 · DigitalOcean NYC2 · 4 vCPU, 8 GB · Ubuntu 24.04 LTS</text>
+<text class="s" x="36" y="162">Firewall (ufw): only 22, 80, 443 in. Docker Compose project "voxam". Every service: pinned image, restart policy, health check, memory limit.</text>
+<!-- nginx -->
+<rect class="a" x="340" y="176" width="280" height="52" rx="8"/>
+<text class="t h" x="356" y="198">nginx :80 / :443</text>
+<text class="s" x="356" y="216">TLS from Let's Encrypt; the only published ports</text>
+<path class="ln" d="M400 228 L 210 260"/>
+<!-- row 2: api and workers -->
+<rect class="a" x="50" y="262" width="270" height="62" rx="8"/>
+<text class="t h" x="64" y="285">api</text>
+<text class="s" x="64" y="303">FastAPI + LiveKit voice agent</text>
+<text class="s" x="64" y="318">chat, exams, /health</text>
+<rect class="a" x="345" y="262" width="260" height="62" rx="8"/>
+<text class="t h" x="359" y="285">worker-correction</text>
+<text class="s" x="359" y="303">Celery: correction reports</text>
+<text class="s" x="359" y="318">queues correction, celery</text>
+<rect class="a" x="630" y="262" width="290" height="62" rx="8"/>
+<text class="t h" x="644" y="285">worker-ingestion</text>
+<text class="s" x="644" y="303">Celery: document upload, OCR, questions</text>
+<text class="s" x="644" y="318">queue ingestion, one at a time</text>
+<!-- internal network bus -->
+<path class="bus" d="M185 324 V 340 M475 324 V 340 M775 324 V 340 M185 340 H 775"/>
+<text class="s" x="36" y="345">internal network</text>
+<path class="ln" d="M290 340 V 360"/>
+<path class="ln" d="M590 340 V 360"/>
+<!-- row 3: data -->
+<rect class="a" x="160" y="362" width="260" height="62" rx="8"/>
+<text class="t h" x="174" y="385">redis (Redis Stack)</text>
+<text class="s" x="174" y="403">checkpoints, exam cache, job queue</text>
+<text class="s" x="174" y="418">AOF + snapshots, volume redis-data</text>
+<rect class="a" x="460" y="362" width="260" height="62" rx="8"/>
+<text class="t h" x="474" y="385">neo4j 5.26 Community</text>
+<text class="s" x="474" y="403">documents, questions, embeddings</text>
+<text class="s" x="474" y="418">volume neo4j-data; 127.0.0.1 only</text>
+<rect class="w" x="755" y="362" width="165" height="62" rx="8"/>
+<text class="t h" x="769" y="385">backup job</text>
+<text class="s" x="769" y="403">nightly dump +</text>
+<text class="s" x="769" y="418">snapshot to R2</text>
+<path class="ln dash" d="M755 393 H 722"/>
+<!-- outside -->
+<text class="s" x="145" y="474">Outside the box, managed by others</text>
+<rect class="u" x="20" y="488" width="220" height="56" rx="8"/>
+<text class="t h" x="34" y="510">Supabase</text>
+<text class="s" x="34" y="528">Postgres + Auth: users, reports</text>
+<rect class="u" x="260" y="488" width="200" height="56" rx="8"/>
+<text class="t h" x="274" y="510">LiveKit Cloud</text>
+<text class="s" x="274" y="528">voice rooms (browser and agent)</text>
+<rect class="u" x="480" y="488" width="260" height="56" rx="8"/>
+<text class="t h" x="494" y="510">Model APIs</text>
+<text class="s" x="494" y="528">OpenAI, Deepgram, DeepInfra</text>
+<rect class="u" x="760" y="488" width="180" height="56" rx="8"/>
+<text class="t h" x="774" y="510">Cloudflare R2</text>
+<text class="s" x="774" y="528">uploaded files, backups</text>
+<path class="ln dash" d="M130 450 V 486"/>
+<path class="ln dash" d="M360 450 V 486"/>
+<path class="ln dash" d="M610 450 V 486"/>
+<path class="ln dash" d="M850 424 V 486"/>
+<!-- legend -->
+<rect class="a" x="20" y="566" width="16" height="12" rx="3"/><text class="s" x="42" y="577">running now</text>
+<rect class="w" x="140" y="566" width="16" height="12" rx="3"/><text class="s" x="162" y="577">this afternoon</text>
+<rect class="u" x="280" y="566" width="16" height="12" rx="3"/><text class="s" x="302" y="577">outside services</text>
+<text class="s" x="430" y="577">solid arrow: request path · dashed: calls out / backup</text>
+</svg></div>
+<div class="card ok"><b>The idea in one line:</b> data that matters to customers (accounts, payments, exam sessions, reports) lives in managed Postgres; everything on the box is either rebuildable or backed up every night to a different provider, and every service can crash and restart on its own without taking the others down.</div>
+</section>
+
+<section id="status"><h2><span class="n">&#9679;</span>Status</h2>
+<table><tr><th>#</th><th>Step</th><th>State</th></tr>
+<tr><td>0</td><td>Pick the host: DigitalOcean droplet, New York, 8 GB</td><td><span class="tag">done</span></td></tr>
+<tr><td>1</td><td>Decide where Neo4j runs: on the box, not Aura</td><td><span class="tag">done</span></td></tr>
+<tr><td>2</td><td>Secure the base server (updates, firewall, deploy user, no root login, swap)</td><td><span class="tag">done</span></td></tr>
+<tr><td>3</td><td>Install Docker with log rotation and live-restore</td><td><span class="tag">done</span></td></tr>
+<tr><td>4</td><td>Neo4j container (pinned LTS, health check, memory limit, volume, loopback only)</td><td><span class="tag">done</span></td></tr>
+<tr><td>5</td><td>Copy the data from Aura and verify it; restart test</td><td><span class="tag">done</span></td></tr>
+<tr><td>6</td><td>Code and secrets on the server; Redis and API containers</td><td><span class="tag">done</span></td></tr>
+<tr><td>7</td><td>Chat latency on the server against local Neo4j (before/after): first word 5.31 s to 1.67 s</td><td><span class="tag">done</span></td></tr>
+<tr><td>8</td><td>Celery workers (correction, ingestion), crash test, a real PDF ingested and cleaned up, voice exam smoke test</td><td><span class="tag">done</span> (report end to end: with the first real exam)</td></tr>
+<tr><td>9</td><td>DNS: api.voxam.in to the droplet</td><td><span class="tag">done</span></td></tr>
+<tr><td>10</td><td>HTTPS with nginx and certbot; renewal; CORS and production mode</td><td><span class="tag">done</span></td></tr>
+<tr><td>11</td><td>Front end: NEXT_PUBLIC_API_URL on Vercel (CORS_ORIGINS done)</td><td><span class="tag warn">next</span></td></tr>
+<tr><td>12</td><td>Nightly backups to R2 and one tested restore</td><td><span class="tag warn">afternoon</span></td></tr>
+<tr><td>13</td><td>Uptime check from outside; ADR and runbook</td><td><span class="tag warn">afternoon</span></td></tr></table>
+</section>
+
+<section id="host"><h2><span class="n">0</span>The host: one droplet, Docker Compose</h2>
+<div class="step">
+<p><b>What:</b> a DigitalOcean Basic droplet, 4 vCPU, 8 GB RAM, 160 GB disk, Ubuntu 24.04 LTS, region NYC2, $48 a month. Logged in with an SSH key that was already on the account. Free monitoring agent ticked. DigitalOcean's paid automated backups left off (see below).</p>
+<p class="why"><b>Why New York:</b> OpenAI, LiveKit Cloud and Deepgram all have capacity on the US east coast. Measured on 3 December from the first droplet: OpenAI about 5 ms away, against about 940 ms for a one-token call from home. The voice exam waits on those services every turn, so the box sits next to them.</p>
+<p class="why"><b>Why 8 GB:</b> Neo4j wants memory of its own (heap plus page cache, 2.5 GB limit here), next to the API with the voice agent, Redis, a Celery worker and nginx. 4 GB would work until the first spike; 8 GB leaves room, plus 2 GB swap as a safety margin.</p>
+<p class="why"><b>Why Docker Compose and not Kubernetes:</b> one server, one person. Compose gives what matters at this size (restart policies, health checks, memory limits, volumes, an internal network) in one file. Kubernetes adds value when there are many servers to spread containers over, rolling updates across replicas and autoscaling; here it would be cost and moving parts with nothing to schedule.</p>
+<p class="why"><b>Why not DigitalOcean's automated backups (about $10 a month):</b> they image the whole disk while the database is running, so the copy can be caught in the middle of a write, and they live with the same provider as the server. We back up the data instead: a proper Neo4j dump and a Redis snapshot every night, sent to Cloudflare R2 (a different provider, cents a month), with one restore actually tested. The server's setup is rebuilt from git and the runbook, not from a disk image.</p>
+</div>
+</section>
+
+<section id="neo4j-choice"><h2><span class="n">1</span>Where Neo4j runs: on the box, not Aura</h2>
+<div class="step">
+<p><b>The problem:</b> Neo4j was Aura Free in Singapore. From New York every query paid the distance. Measured 4 December: round trip 216 ms; the vector search leg 1,312 ms (420 ms from home); chat turns that search were about 2 s slower on the server than at home (first word 5.47 s against 3.42 s).</p>
+<table><tr><th>Option</th><th>For</th><th>Against</th></tr>
+<tr><td>Keep Aura Free (Singapore)</td><td>Nothing to do</td><td>2 s slower chat; Free pauses when idle; no export</td></tr>
+<tr><td>Aura Professional in AWS US East (N. Virginia), paid with Neo4j startup credits</td><td>Managed: Neo4j does backups, patches, failover. A few ms from the droplet.</td><td>Credits need billing set up and may expire; still a network hop per query; the backup and restore story belongs to Neo4j, not to us</td></tr>
+<tr class="hl"><td>Neo4j Community in Docker on the droplet (chosen)</td><td>Under 1 ms away; free; we own and can show backups and restore</td><td>One box is one point of failure; we patch it; Community has no online backup (the nightly dump stops it for seconds)</td></tr></table>
+<p class="why"><b>Why this is defensible:</b> the data in Neo4j is mostly rebuildable. CLAT content comes from JSON files in git, uploaded documents can be re-ingested from the originals in R2, GK stories can be scraped again. The data that cannot be rebuilt (accounts, payments, exam sessions, reports) is in managed Postgres. The one exception inside Neo4j is the per-student mastery graph, which is why Neo4j gets a nightly backup and not just "we can rebuild it".</p>
+<p class="why"><b>When we would change it:</b> more than one app server, an uptime promise to customers, or mastery data that cannot lose a day. Then: Aura Professional in AWS N. Virginia (the closest region to the droplet and to OpenAI).</p>
+<div class="card"><b>Interview line:</b> "Critical data is in managed Postgres. Neo4j holds data I can mostly rebuild, so I self-hosted it next to the API: search went from 1.3 s to milliseconds and it costs nothing extra. It's backed up nightly to R2 with a tested restore, my recovery point is 24 hours, and I'd move it to managed Aura once there's more than one app server."</div>
+</div>
+</section>
+
+<section id="base"><h2><span class="n">2</span>Securing the base server</h2>
+<div class="step">
+<p class="lede">A new IP on the internet gets scanned by bots within minutes. Everything here is standard hardening, done before any app runs.</p>
+<table><tr><th>What</th><th>Why</th></tr>
+<tr><td>Installed all OS updates; Ubuntu's unattended security updates stay on</td><td>Known holes get patched without anyone remembering to do it</td></tr>
+<tr><td>Firewall (ufw): deny everything incoming, allow SSH, 80, 443. SSH was allowed <i>before</i> the firewall was switched on</td><td>Only the three doors we use exist. Allowing SSH first means we can't lock ourselves out</td></tr>
+<tr><td>A <code>deploy</code> user with the same SSH key and sudo; root SSH login switched off (after checking that deploy could log in)</td><td>Day-to-day work is not done as root, and the most attacked login name does not accept connections at all. Order matters: test the new login before closing the old one</td></tr>
+<tr><td>Password login was already off (DigitalOcean does this when you pick an SSH key)</td><td>Keys can't be guessed; passwords can</td></tr>
+<tr><td>2 GB swap, swappiness 10</td><td>Under memory pressure the box gets slower instead of the kernel killing a container. Swappiness 10 means swap is used only when RAM is really short</td></tr></table>
+<p>Check that root is refused: <code>ssh root@192.241.189.55</code> gives <code>Permission denied (publickey)</code>.</p>
+</div>
+</section>
+
+<section id="docker"><h2><span class="n">3</span>Docker, set up for a server</h2>
+<div class="step">
+<p><b>What:</b> Docker Engine 29.10 and Compose v5.8 from Docker's own apt repository (Ubuntu's own package lags behind). <code>deploy</code> is in the <code>docker</code> group. <code>/etc/docker/daemon.json</code>:</p>
+<pre>{"log-driver": "json-file", "log-opts": {"max-size": "10m", "max-file": "3"}, "live-restore": true}</pre>
+<table><tr><th>Setting</th><th>Why</th></tr>
+<tr><td>Log rotation: at most 3 files of 10 MB per container</td><td>Without it, container logs grow forever and one day fill the disk. A full disk is one of the most common ways a small server dies (databases can't write, then everything fails)</td></tr>
+<tr><td><code>live-restore</code></td><td>Containers keep running while the Docker daemon itself restarts or is upgraded. Unattended upgrades can update Docker; without this, each update would drop every live voice exam</td></tr></table>
+<div class="card warn"><b>The trap to know about:</b> Docker writes its own iptables rules, and a port published as <code>"8000:8000"</code> is open to the whole internet <b>even with ufw on</b>, because Docker's rules run before ufw's. So in our Compose file nothing publishes a port except nginx (80/443). Neo4j is published only on <code>127.0.0.1</code> (the server itself), and the other services are reachable only on the internal Compose network. Being able to explain this is a good signal in an interview.</div>
+<p><b>Note:</b> being in the <code>docker</code> group is effectively root (you can start a container that mounts the host's disk). It's accepted here because <code>deploy</code> is the only user and logs in with a key.</p>
+</div>
+</section>
+
+<section id="neo4j-run"><h2><span class="n">4</span>The Neo4j container</h2>
+<div class="step">
+<p><b>File:</b> <code>deploy/docker-compose.prod.yml</code> (on the server <code>/opt/voxam/deploy</code>). The production stack grows in this file one service at a time.</p>
+<table><tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+<tr><td>Image</td><td><code>neo4j:5.26.34-community</code></td><td>5.26 is Neo4j's long-term-support line (patched for years; the monthly 2026.x releases are supported only until the next one). The exact patch version is pinned so a restart never pulls a different database under us. Same line as the dev stack. Aura was on 5.27; a copy through Cypher doesn't care about the version difference</td></tr>
+<tr><td>Restart</td><td><code>unless-stopped</code></td><td>If it crashes, or the server reboots, Docker starts it again. "unless-stopped" respects a deliberate stop during maintenance</td></tr>
+<tr><td>Health check</td><td><code>cypher-shell ... 'RETURN 1'</code> every 15 s</td><td>"Container running" is not "database answering". The API will wait for <code>healthy</code> before starting, and the status is visible in <code>docker compose ps</code></td></tr>
+<tr><td>Memory</td><td>heap 1 GB, page cache 512 MB, container limit 2.5 GB</td><td>Page cache keeps the store files in RAM (the whole store fits, vectors included). The container limit means a runaway Neo4j is killed and restarted instead of starving the API and the voice agent</td></tr>
+<tr><td>Data</td><td>named volumes <code>voxam_neo4j-data</code>, <code>voxam_neo4j-logs</code></td><td>Data lives outside the container, so recreating or upgrading the container keeps it. Tested: restarted the container, all 7,252 nodes and 12,736 relationships were still there, indexes online</td></tr>
+<tr><td>Port</td><td><code>127.0.0.1:7687</code> only</td><td>Reachable from the server itself (and through an SSH tunnel for admin), never from the internet. The API will use <code>bolt://neo4j:7687</code> on the internal network</td></tr>
+<tr><td>Password</td><td>generated on the server (<code>openssl rand</code>), in <code>/opt/voxam/deploy/.env</code>, mode 600</td><td>Never printed, never in git, never on a laptop. Only <code>deploy</code> can read it</td></tr></table>
+<div class="card bad"><b>What went wrong first (a real gotcha):</b> the Neo4j image turns every environment variable that starts with <code>NEO4J_</code> into a config setting (<code>NEO4J_server_memory_heap_max__size</code> becomes <code>server.memory.heap.max_size</code>). An extra <code>NEO4J_PASSWORD</code> variable, added so the health check could log in, became an unknown setting called "password", and strict config validation refused to start; the container restarted in a loop. Fix: the health check reads the password out of <code>NEO4J_AUTH</code> instead. Lesson: read the logs before changing anything (<code>docker logs voxam-neo4j-1</code>).</div>
+</div>
+</section>
+
+<section id="neo4j-copy"><h2><span class="n">5</span>Copying the data from Aura</h2>
+<div class="step">
+<p><b>Options:</b></p>
+<table><tr><th>Way</th><th>Verdict</th></tr>
+<tr><td>Aura snapshot export (a <code>.backup</code> file) then <code>neo4j-admin database load</code> on the server</td><td>Neo4j's official way, byte-exact. <b>Not available on Aura Free</b> (export is a paid-tier feature)</td></tr>
+<tr><td>Re-ingest everything from the source files</td><td>Only rebuilds the CLAT sections; loses uploaded documents and GK; costs OpenAI money for embeddings</td></tr>
+<tr class="hl"><td>A copy script over Bolt (chosen): <code>python/scripts/copy_neo4j.py</code></td><td>Works on any tier, needs no APOC, never writes to the source, verifies itself</td></tr></table>
+<p><b>How the script works:</b> it reads the source in read-only sessions, 500 at a time. Nodes are created with a temporary label and the source id, behind a temporary index, so that relationships can find both ends quickly; then relationships; then the temporary markers are removed; then constraints and indexes are recreated from the source's own definitions. Last, it <b>verifies</b>: count per label and per relationship type, embeddings per vector index, and the same vector search on both sides (same top hit, top-5 overlap). It refuses to write into a database that already has data unless told <code>--wipe-target</code>.</p>
+<p><b>How it was run:</b> tested first against a throwaway local Neo4j 5.26 (about 60 s). Then for real from the laptop through an SSH tunnel (<code>ssh -L 27687:127.0.0.1:7687 deploy@...</code>) to the server's loopback-only port, so neither the code nor the Aura password had to be on the server. 6 minutes (every batch crossed India to New York and back).</p>
+<table><tr><th>Check</th><th class="n">Aura</th><th class="n">Server</th></tr>
+<tr><td>Nodes (11 labels)</td><td class="n">7,252</td><td class="n">7,252</td></tr>
+<tr><td>Relationships (11 types)</td><td class="n">12,736</td><td class="n">12,736</td></tr>
+<tr><td>ContentBlock / Concept embeddings</td><td class="n">686 / 2,443</td><td class="n">686 / 2,443</td></tr>
+<tr><td>Vector search, top-5 overlap (both indexes)</td><td class="n"></td><td class="n">5 / 5, same first hit</td></tr></table>
+<p><b>One difference:</b> Aura's vector indexes use binary quantization, a newer setting 5.26 does not accept; the server's use the standard quantization instead, with the same HNSW settings. The search check above shows the same results.</p>
+<p>Aura is untouched and stays as a fallback: switching back is one line in <code>.env</code>.</p>
+</div>
+</section>
+
+<section id="app"><h2><span class="n">6</span>Code, secrets, Redis and the API</h2>
+<div class="step">
+<h3>6a Getting the code and secrets onto the server</h3>
+<p><b>Layout:</b> the production files live in a top-level <code>deploy/</code> folder in the repo, and the server mirrors it: <code>/opt/voxam/python</code> is the code, <code>/opt/voxam/deploy</code> holds the Compose file and <code>.env</code>.</p>
+<pre>git archive --format=tar HEAD python | ssh deploy@server "tar -x -C /opt/voxam/python.new --strip-components=1"
+# then swap python.new into place and write the commit id to /opt/voxam/python/DEPLOYED_COMMIT</pre>
+<p class="why"><b>Why <code>git archive</code> and not copying the folder or <code>git clone</code>:</b> the server gets exactly what is in one commit (here <code>bf83cf8</code>), no uncommitted edits, no local junk, no <code>.git</code>. The server doesn't need GitHub credentials either. <code>DEPLOYED_COMMIT</code> answers "what is running in production?" in one command. Unpacking into a fresh folder and swapping means a half-finished copy never becomes the live code.</p>
+<p class="why"><b>Secrets:</b> the server's <code>.env</code> is built from the laptop's with the Neo4j and Redis lines left out (the server uses its own Neo4j password, generated on the box) and the Google credentials path dropped (it points at a file on the laptop). It is piped over SSH, never printed, and written with <code>umask 077</code> so only <code>deploy</code> can read it. <code>.dockerignore</code> keeps <code>.env</code> out of the image, so secrets are given to containers at run time and never baked into an image that could be pushed somewhere.</p>
+<div class="card warn"><b>Honest gap:</b> the server has every key the laptop has (47), including some the deployed services may never use (Twilio, Instagram, Runpod and so on). Least privilege would trim it to what the API and worker read. Noted for later; all of them are referenced somewhere in the live code, so trimming needs care.</div>
+
+<h3>6b Redis</h3>
+<table><tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+<tr><td>Image</td><td><code>redis/redis-stack-server:7.4.0-v1</code></td><td>The code needs RedisJSON and RediSearch (LangGraph's Redis checkpointer); plain <code>redis</code> doesn't have them. Checked on the server: <code>search</code> and <code>ReJSON</code> modules loaded</td></tr>
+<tr><td>Persistence</td><td>AOF on, fsync every second; RDB snapshots (<code>save 3600 1 300 100</code>)</td><td>AOF writes every change to a log, so a crash loses at most about a second. RDB snapshots are compact files, which is what the nightly backup ships to R2</td></tr>
+<tr><td>Eviction</td><td>none (no <code>maxmemory-policy</code>)</td><td>Redis here holds exam checkpoints and the Celery queue. An eviction policy would silently delete a live exam's state or a queued correction job when memory is tight. Better to have a memory limit and an alert than silent data loss</td></tr>
+<tr><td>Memory limit</td><td>1.5 GB</td><td>Uses 6 MB now. The limit stops a leak from taking the box down</td></tr>
+<tr><td>Ports</td><td>none published</td><td>Only containers on the Compose network can reach it</td></tr></table>
+
+<h3>6c The API</h3>
+<table><tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+<tr><td>Build</td><td><code>build: ../python</code>, tagged <code>voxam-api:latest</code> (3.4 GB, Chromium included for the GK crawler)</td><td>Built on the server from the deployed commit. Later improvement: build once, tag with the commit id, push to a registry, so a rollback is "run the previous tag"</td></tr>
+<tr><td>Addresses</td><td><code>NEO4J_URI=bolt://neo4j:7687</code>, <code>REDIS_URI=redis://redis:6379/0</code> in <code>environment:</code></td><td>On the Compose network each service is reachable by its name. <code>environment:</code> overrides <code>.env</code>, so the same <code>.env</code> keys can't point the server at Aura by mistake</td></tr>
+<tr><td>Start order</td><td><code>depends_on: condition: service_healthy</code> for Neo4j and Redis</td><td>The API starts only after both databases answer their health checks, so it never boots into connection errors. Seen working: Neo4j healthy, Redis healthy, then API started</td></tr>
+<tr><td>Health check</td><td><code>GET /health</code> every 30 s</td><td>Docker marks it unhealthy if it stops answering; the outside uptime check (step 13) will watch the same URL</td></tr>
+<tr><td>Memory</td><td>3 GB limit (uses about 200 MB idle)</td><td>Room for voice sessions and chat turns; a leak gets the API restarted, not the box frozen</td></tr>
+<tr><td>Port</td><td><code>127.0.0.1:8000</code></td><td>For testing through an SSH tunnel until nginx sits in front</td></tr></table>
+<p><b>Checked from inside the API container:</b> it reaches Neo4j at <code>bolt://neo4j:7687</code> (686 content blocks) with a <b>median round trip of 5 ms, against 216 ms to Aura in Singapore</b>; Redis answers, with AOF on. The API log shows the Redis checkpointer, the chat graph and the Neo4j connection all starting cleanly.</p>
+<table><tr><th>Memory after start</th><th class="n">Used</th><th class="n">Limit</th></tr>
+<tr><td>neo4j</td><td class="n">1.32 GB</td><td class="n">2.44 GB</td></tr>
+<tr><td>api</td><td class="n">0.20 GB</td><td class="n">3 GB</td></tr>
+<tr><td>redis</td><td class="n">0.01 GB</td><td class="n">1.47 GB</td></tr>
+<tr><td>whole server</td><td class="n">2.2 GB</td><td class="n">7.8 GB (+2 GB swap)</td></tr></table>
+</div>
+</section>
+
+<section id="chat-latency"><h2><span class="n">7</span>Did it work? Chat latency before and after</h2>
+<div class="step">
+<p class="lede">The reason Neo4j moved onto the box was chat search speed. This is the measurement that proves it, run the same way as the day before so only one thing changed.</p>
+<p><b>How it was measured:</b> the chat latency harness (<code>python/evals/chat/latency_ab.py --n-doc 8 --variants off</code>) inside the API container on the server, default chat settings, the same test account and the same 18 questions as the run on 3 December (when the server still used Aura in Singapore). 17 questions appear in all three runs below, so the comparison is question for question. The live agent on OpenAI was called (it's the thing under test); cost $0.054. Answers were read, not scored by a model.</p>
+<table><tr><th>Chat turns that search the documents (14 paired)</th><th class="n">Home + Aura (2 Dec)</th><th class="n">Server + Aura Singapore (3 Dec)</th><th class="n">Server + Neo4j on the box (4 Dec)</th></tr>
+<tr class="hl"><td>First word, median</td><td class="n">4.29 s</td><td class="n">5.31 s</td><td class="n">1.67 s</td></tr>
+<tr><td>First word, p90</td><td class="n">7.58 s</td><td class="n">8.59 s</td><td class="n">2.18 s</td></tr>
+<tr><td>Whole answer, median</td><td class="n">6.89 s</td><td class="n">9.51 s</td><td class="n">5.37 s</td></tr>
+<tr><td>Turns with no search (3), first word</td><td class="n">0.95 s</td><td class="n">0.46 s</td><td class="n">0.52 s</td></tr></table>
+<p><b>Every one of the 14 searched questions got faster</b>, by 2.4 to 6.9 s to first word (for example "What are eddy currents": 8.96 s to 2.08 s). Turns that don't search didn't change, which is what you'd expect: they never touch Neo4j.</p>
+<table><tr><th>Neo4j query (median, 8 rounds, no paid API: <code>neo4j_latency_bench.py</code>)</th><th class="n">Home to Aura</th><th class="n">Server to Aura</th><th class="n">Server, same box</th></tr>
+<tr><td>Round trip (<code>RETURN 1</code>)</td><td class="n">83 ms</td><td class="n">216 ms</td><td class="n">5 ms</td></tr>
+<tr><td>Vector leg, whole blocks back (about 300 KB)</td><td class="n">420 ms</td><td class="n">1,312 ms</td><td class="n">60 ms</td></tr>
+<tr><td>Keyword leg, whole blocks back</td><td class="n">214 ms</td><td class="n">440 ms</td><td class="n">24 ms</td></tr></table>
+<p>The search step inside a chat turn (embed the question, both legs, merge, fetch sections) now takes about <b>0.3 s</b> (logged: 283 to 368 ms, of which about 200 ms is the OpenAI embedding call), against about 1.8 s before. Neo4j itself was never slow: its own work was 20 to 70 ms all along. The time was distance (216 ms per round trip, several round trips per search) and 300 KB results crossing an ocean.</p>
+<p><b>Same answers?</b> 12 of 15 searched turns cite exactly the same documents as with Aura. The 3 that differ were read: all three are correct; they are questions the documents don't cover, and on this run the model answered from general knowledge without saying so, where the Aura run had said so. That is a known weak spot of the chat agent (it varies from run to run, see the chat notes), not a change caused by the move.</p>
+<p><b>What the remaining time is:</b> the whole answer still takes about 5.4 s because two model calls are needed (decide to search, then answer) and the answer streams at roughly 75 tokens a second. That is the model's speed, not the infrastructure's; the next gains are in the agent (search first in code, shorter answers), already measured in the chat notes.</p>
+<div class="card ok"><b>Interview line:</b> "I measured before I moved anything. Chat search on the server was 2 seconds slower than from my laptop because the graph database was in Singapore: 216 ms a round trip, several per search. I moved Neo4j onto the same box, verified the data copy, and reran the same 18 questions: median time to first word on document questions went from 5.3 to 1.7 seconds, p90 from 8.6 to 2.2."</div>
+<p>Files: <code>python/evals/chat/results/latency_server_localneo4j.jsonl</code> (today), <code>latency_server.jsonl</code> (3 Dec, Aura), <code>latency_normal.jsonl</code> (home), <code>neo4j_bench_nyc_local.jsonl</code>, <code>neo4j_bench_nyc.jsonl</code>, <code>neo4j_bench.jsonl</code>.</p>
+</div>
+</section>
+
+<section id="workers"><h2><span class="n">8</span>Background workers and a real crash test</h2>
+<div class="step">
+<p><b>What the workers do:</b> when an exam ends, the API puts a job on the Redis queue; a Celery worker picks it up, builds the correction report (Kimi K2.6 on DeepInfra, 2.5 to 9.5 minutes) and writes it to the <code>CorrectionReport</code> table in Supabase. Document uploads work the same way on another queue (OCR and embedding, up to 25 minutes). The day before, the server had no worker at all, so reports were never made: a real gap this step closes.</p>
+<table><tr><th>Decision</th><th>Why</th></tr>
+<tr><td><b>Two worker containers</b>: <code>worker-correction</code> (queues <code>correction</code>, <code>celery</code>; 2 at a time) and <code>worker-ingestion</code> (queue <code>ingestion</code>; 1 at a time)</td><td>A 25-minute PDF never sits in front of a student's report, and a bad PDF that eats memory can only crash the ingestion container. Same image as the API, different command: one build, three roles</td></tr>
+<tr><td>Jobs are acknowledged only after they finish (<code>task_acks_late</code>) and put back if the worker dies (<code>task_reject_on_worker_lost</code>), already in <code>celery_app.py</code></td><td>A worker that crashes or is redeployed mid-report doesn't lose the report; the job runs again. The cost is that a job can run twice, so the task must be safe to repeat (the API skips correction if a report already exists)</td></tr>
+<tr><td><code>stop_grace_period: 2m</code></td><td>On a redeploy Docker asks the worker to stop and waits 2 minutes so a running job can finish before it is forced</td></tr>
+<tr><td>Health check: <code>celery inspect ping</code> to this worker's own name every 60 s</td><td>A worker can be "running" but disconnected from Redis; the ping goes through the broker, so healthy means "can actually receive jobs"</td></tr>
+<tr><td>Memory limits 1.5 GB (correction) and 2 GB (ingestion); <code>worker_max_memory_per_child</code> 500 MB recycles a leaking process</td><td>Two layers: Celery restarts a bloated child process gently; the container limit is the hard stop</td></tr>
+<tr><td>No <code>celery-beat</code> and no <code>renderer</code></td><td>They run the daily GK scrape and render marketing images; not needed for the demo. Added later if the GK feed should update on the server</td></tr></table>
+<div class="card warn"><b>Honest note on memory:</b> the container limits add up to about 10.5 GB on an 8 GB box (plus 2 GB swap). Limits are ceilings against runaway processes, not reservations; at rest the whole stack uses 2.6 GB. If everything peaked at once the box would swap; the monitoring alert (memory above 90%) is what catches that, and the answer would be a bigger droplet or moving ingestion to its own box.</div>
+
+<h3>The crash test</h3>
+<p>Killed the ingestion worker's main process from the host with <code>kill -9</code> (what an out-of-memory kill or a crash looks like; not <code>docker stop</code>, which Docker treats as deliberate and does not restart), while polling the API's <code>/health</code> every second:</p>
+<pre>before: restarts=0
+kill -9 &lt;worker pid&gt;
+1 s later: running again (Docker's restart policy)
+6 s later: healthy (answers its Celery ping); restarts=1
+API /health: 200 on every poll; correction worker, Neo4j, Redis untouched</pre>
+<div class="card ok"><b>Interview line:</b> "Each piece runs in its own container with its own restart policy, health check and memory limit. I tested it: I kill -9'd the ingestion worker; Docker had it back in a second and healthy in six, the API never missed a health check, and because jobs are acknowledged late a job that was running would simply have run again."</div>
+
+<h3>Ingestion test: a real PDF through the worker</h3>
+<p><b>Found first:</b> the ingestion code defaults to Mistral OCR, but the Mistral key has no quota (decision 0019 chose page OCR with Qwen3-VL on DeepInfra instead, and the demo stack set it). The production Compose file didn't have that setting yet, so the first real upload would have failed or dropped to the weaker fallback. Added <code>OCR_PROVIDER=vlm</code> and <code>VLM_OCR_MODEL</code> to <code>worker-ingestion</code>; only that container was recreated, the rest kept running.</p>
+<p><b>The test:</b> the first 3 pages of the NCERT science chapter "Control and Coordination" (<code>chapter1.pdf</code>), on the test account, started the same way the <code>/ingest</code> endpoint starts it after its checks: file uploaded to R2, a <code>Document</code> row in Postgres with status PENDING, the job put on the <code>ingestion</code> queue. Only the HTTP endpoint and the browser upload were skipped; those are covered by the real exam this afternoon.</p>
+<table><tr><th>Stage (worker log)</th><th class="n">Time</th></tr>
+<tr><td>Download from R2, status PROCESSING in Postgres</td><td class="n">about 5 s</td></tr>
+<tr><td>VLM OCR, 3 pages in parallel (Qwen3-VL-30B), 4 figures cropped and uploaded to R2</td><td class="n">22 s</td></tr>
+<tr><td>Embeddings, concepts (22), questions (36, two per Bloom level per block)</td><td class="n">16 s</td></tr>
+<tr><td>Written to Neo4j (document, chapter, 3 sections, 3 blocks, concepts, questions, links)</td><td class="n">4.5 s</td></tr>
+<tr class="hl"><td>Whole job, queued to READY</td><td class="n">60 s</td></tr></table>
+<p><b>Checked on all three stores:</b> Postgres status READY, page count 3, 3 pages deducted from the account's allowance; Neo4j 1 chapter, 3 sections ("6.1 Animals: nervous system", "6.1.1 What happens in reflex actions?"), 3 blocks all with embeddings, 36 questions, 21 concepts, owned by the test user through an <code>UPLOADED</code> edge; and a document-scoped search for "What happens in a reflex action?" returned section 6.1.1, page 3, as the top hit. The cost was a few cents (OpenAI for questions and embeddings, DeepInfra for OCR).</p>
+<p><b>Cleaned up afterwards</b> with the same Neo4j query the app's delete endpoint uses (scoped to the owner), plus the 5 R2 files (the PDF and 4 figures) and the Postgres row. The graph went back to exactly 7,252 nodes. A test that leaves junk in production data isn't finished.</p>
+
+<h3>Voice exam smoke test</h3>
+<p id="voice-smoke">The bot student (<code>evals/exam/voice_run.py --paper physics --questions 4</code>, run inside the API container) took a 4-question physics exam through LiveKit Cloud: Deepgram Flux hearing it, the exam graph on gpt-6-luna with its Redis checkpoints, Aura speaking. Result: finished, 8 student turns, every question card and the end-of-exam message arrived in a valid order, each card 0.4 to 0.7 s before the examiner started speaking it, <b>no sync issues</b>. Speech was transcribed correctly ("v equals i times r", "twelve over six"). From the student stopping to the examiner's voice: median 3.7 s (range 1.3 to 6.0 s, of which the end-of-turn detection is 0.7 to 2.1 s); 3.0 s on the 3 December server run. Eight turns is too few to call that a change, and voice turns don't query Neo4j, so the move doesn't affect them; it is OpenAI and speech timing, which vary. Result file: <code>python/evals/exam/results/server_deploy/voice_physics_1204_0829.json</code>.</p>
+<p><b>Why the full correction is tested through a real exam, not here:</b> the bot-student harness (<code>evals/exam/voice_run.py</code>) uses a test paper with no exam session in Supabase, so a report built from it would have nowhere to be written. Rather than create fake sessions in the real database, the first real exam through voxam.in (afternoon, after HTTPS) is the end-to-end check: real session, queue, worker, report in Supabase, report page.</p>
+</div>
+</section>
+
+<section id="https"><h2><span class="n">9&ndash;10</span>DNS, HTTPS, and a production-mode mistake caught</h2>
+<div class="step">
+<h3>9 DNS</h3>
+<p>The domain is registered at GoDaddy, and GoDaddy serves its DNS (<code>ns23/ns24.domaincontrol.com</code>). The existing A record <code>api</code> (pointing at an old server, 20.40.61.187) was edited to <b>192.241.189.55</b>, TTL 600 s. Edited, not added: two A records for one name would send half the visitors to the old server. <code>@</code> and <code>www</code> stay on Vercel. Checked on GoDaddy's own servers, Cloudflare (1.1.1.1) and Google (8.8.8.8) within minutes; a laptop can keep the old answer cached for a while, which doesn't matter because Let's Encrypt asks public DNS.</p>
+
+<h3>10 HTTPS with nginx and Let's Encrypt</h3>
+<p><b>Why HTTPS is required, not optional:</b> browsers only allow microphone access on secure pages and block a secure page (voxam.in) from calling an insecure API, so the voice exam cannot work without it. It also keeps tokens and answers from being read on the network.</p>
+<table><tr><th>Piece</th><th>Choice</th><th>Why</th></tr>
+<tr><td>Reverse proxy</td><td><code>nginx:1.30.8-alpine</code> container, the only one with published ports (80, 443)</td><td>One front door that terminates TLS and forwards to <code>api:8000</code> on the internal network. The API's own port is no longer published at all: checked on the server, only 80, 443 and Neo4j on 127.0.0.1 are listening</td></tr>
+<tr><td>Certificate</td><td>Let's Encrypt via <code>certbot/certbot:v5.10.0</code>, webroot method, registered without an email (the owner agreed to the subscriber agreement)</td><td>Free, trusted by every browser, 90-day certificates renewed automatically. Webroot: certbot writes a challenge file, nginx serves it at <code>/.well-known/acme-challenge/</code>, so nginx never stops, not to issue and not to renew</td></tr>
+<tr><td>Order</td><td><code>00-http.conf</code> (challenge + redirect) first; <code>api-ssl.conf</code> switched on only after the certificate existed</td><td>Chicken and egg: nginx won't start with a certificate file that doesn't exist yet, and the certificate can't be issued without nginx answering on port 80</td></tr>
+<tr><td>Staging dry run first</td><td><code>certbot ... --dry-run</code>, then the real request</td><td>Let's Encrypt rate-limits real issuance and failed attempts; staging tests the whole path without that risk</td></tr>
+<tr><td>Applying config</td><td><code>nginx -t</code>, then <code>nginx -s reload</code></td><td>Test before applying; reload is graceful (new workers take the new config, old ones finish their requests), so zero downtime</td></tr>
+<tr><td>TLS settings</td><td>TLS 1.2 and 1.3 only, HTTP/2, HSTS for this host (1 year, no <code>includeSubDomains</code>), <code>nosniff</code>, <code>server_tokens off</code></td><td>Modern defaults; HSTS tells browsers to never try plain HTTP for api.voxam.in; scoped to this host so voxam.in is unaffected</td></tr>
+<tr><td>Streaming</td><td>The chat route sends <code>X-Accel-Buffering: no</code>; 300 s proxy timeouts</td><td>nginx buffers responses by default, which would make a streamed answer arrive in one lump; the header turns that off per response</td></tr>
+<tr><td>Renewal</td><td><code>deploy/scripts/renew-cert.sh</code> from <code>/etc/cron.d/voxam-certbot</code> at 03:17 and 15:17 UTC; log rotated monthly</td><td>certbot renews only inside the last 30 days, so twice a day gives about 60 chances before expiry. Tested with <code>--dry-run</code>: renewal simulated, nginx reloaded</td></tr></table>
+<p><b>Checked from outside:</b> <code>https://api.voxam.in/health</code> returns 200 with a valid certificate (issuer Let's Encrypt, valid to 4 March 2027), TLS 1.3, HTTP/2; plain HTTP returns a 301 to HTTPS; <code>http://192.241.189.55:8000</code> is closed.</p>
+
+<div class="card bad"><b>A trap found and fixed before it bit: nginx and container IPs.</b> nginx looks up <code>api</code> once when it loads its config. Every deploy recreates the API container, and Docker may give it a new internal IP; nginx would keep sending traffic to the old one and answer <b>502 Bad Gateway</b> until someone reloaded it. Fix: Docker's internal DNS as nginx's <code>resolver</code> (127.0.0.11) and <code>server api:8000 resolve</code> in the upstream (nginx 1.27.3+), so the name is checked every 10 s. <b>Tested, not assumed:</b> a throwaway container was made to hold the API's old address (172.18.0.4), the API was recreated and came up on 172.18.0.8, and nginx, not reloaded, kept answering 200.</div>
+
+<h3>CORS, and the production-mode mistake</h3>
+<p>The browser calls some API routes directly (start/end exam, credits, text exam, upload, ingest), so the API must allow the front end's origin. The server's <code>.env</code> had been copied from the laptop and still said <code>CORS_ORIGINS=http://localhost:3000</code>.</p>
+<div class="card bad"><b>What that also did:</b> the API decides whether it is in production from that setting (<code>IS_PROD</code> = the first CORS origin starts with <code>https://</code>). With a localhost origin it ran in development mode, which publishes <code>/docs</code> and registers <code>/ingest-local</code>, a test endpoint with <b>no authentication</b> that ingests any file path on the server into any user's account. It was reachable over HTTPS for about four minutes after the certificate went live.<br><b>Fixed:</b> <code>CORS_ORIGINS=https://voxam.in,https://www.voxam.in</code>; <code>/docs</code>, <code>/openapi.json</code> and <code>/ingest-local</code> now return 404. <b>Checked the logs:</b> nginx's access log had zero requests to <code>/ingest-local</code>, and the one <code>/docs</code> request was our own check.<br><b>The real lesson:</b> production mode should not be inferred from an unrelated setting. A proper fix is an explicit <code>ENV=production</code> that dev-only routes check (noted below, not done today to avoid touching the app code on the last day). Until then, the runbook's checklist includes "<code>/docs</code> returns 404".</div>
+<p><b>CORS checked from outside</b> with a browser-style pre-flight (OPTIONS) on six routes the browser calls: <code>https://voxam.in</code> gets 200 and <code>Access-Control-Allow-Origin: https://voxam.in</code>; an unknown origin gets 400. Chat routes (<code>/chat/*</code>) answer a pre-flight with 401, because the auth middleware runs before CORS there; that is harmless today because the browser never calls them directly (chat goes through the Next.js server route, which adds the token), but it would bite if that changed.</p>
+<div class="card ok"><b>Interview line:</b> "nginx is the only thing published; TLS from Let's Encrypt with the webroot method so renewals never take it down, renewal tested with a dry run. Two things I caught on the way: nginx caches the upstream IP, so I made it re-resolve through Docker's DNS and proved it by forcing the API onto a new IP; and a copied env file had put the API in development mode, exposing an unauthenticated test endpoint. I fixed it in minutes, checked the access logs to confirm nothing hit it, and the root cause, inferring 'production' from the CORS list, is on the fix list."</div>
+</div>
+</section>
+
+<section id="words"><h2><span class="n">&#9679;</span>Words to know</h2>
+<dl>
+<dt>RPO / RTO</dt><dd>Recovery point objective: how much data you can lose (nightly backup means up to 24 hours). Recovery time objective: how long getting back takes (here: minutes to load a dump into a fresh container).</dd>
+<dt>Health check</dt><dd>A command Docker runs on a timer inside the container to ask "are you actually working?". Gives a state: starting, healthy, unhealthy.</dd>
+<dt>Restart policy</dt><dd>What Docker does when a container stops: <code>unless-stopped</code> brings it back after a crash or a reboot, but not after you stopped it on purpose.</dd>
+<dt>Named volume</dt><dd>Storage managed by Docker that outlives the container. Recreate the container and the data is still there.</dd>
+<dt>Loopback (127.0.0.1)</dt><dd>The machine talking to itself. A port bound there can't be reached from any other machine.</dd>
+<dt>SSH tunnel</dt><dd><code>ssh -L local:host:remote</code> carries a connection through an SSH login: the laptop's port 27687 arrives at the server's 127.0.0.1:7687. A safe way to reach a private port.</dd>
+<dt>LTS</dt><dd>Long-term support: a release that keeps getting fixes for years. The right choice for a server you don't want to upgrade every month.</dd>
+<dt>Heap / page cache (Neo4j)</dt><dd>Heap: memory for running queries. Page cache: the database files held in memory so reads don't touch the disk.</dd>
+<dt>Swap</dt><dd>Disk space used as overflow memory. Slow, but better than the kernel killing a process when RAM runs out.</dd>
+</dl>
+</section>
+
+<section id="qa"><h2><span class="n">&#9679;</span>Interview Q&amp;A</h2>
+<div class="qa"><b>Why not Kubernetes?</b>One server and one engineer. Compose gives restarts, health checks, limits, volumes and an internal network. Kubernetes earns its cost when you have many nodes, replicas and autoscaling; I'd move when there's more than one app server.</div>
+<div class="qa"><b>What happens if Neo4j crashes?</b>Docker restarts it (restart policy), its health check goes back to healthy, and the data is on a named volume so nothing is lost. The memory limit means it can't take the API down with it.</div>
+<div class="qa"><b>What happens if the whole server dies?</b>New droplet, run the setup from the runbook, clone the repo, put the .env back, restore last night's Neo4j dump and Redis snapshot from R2. Postgres was never on the box. Recovery point 24 hours, recovery time well under an hour.</div>
+<div class="qa"><b>Why self-host Neo4j when you had credits for Aura?</b>See section 1: latency (1.3 s to milliseconds), the data is mostly rebuildable, critical data is in managed Postgres, and I'd move to Aura in AWS N. Virginia with a second app server.</div>
+<div class="qa"><b>How did you migrate the data?</b>Aura Free can't export, so I wrote a copy script that reads with read-only sessions and verifies at the end: counts per label and type, embeddings, and the same vector search on both sides. Tested on a throwaway container first, then run through an SSH tunnel.</div>
+<div class="qa"><b>Is your firewall enough?</b>For SSH and the web, yes, but Docker bypasses ufw for published ports, so the real control is that only nginx publishes ports and the databases listen on loopback or the internal network.</div>
+</section>
+
+<section id="todo"><h2><span class="n">&#9679;</span>Still to do</h2>
+<p>Steps 11 to 13 in the status table, the end-to-end exam with a correction report, and: an explicit <code>ENV=production</code> switch instead of inferring it from <code>CORS_ORIGINS</code>; trim the server <code>.env</code> to the keys the services use. Each gets its own section here when it's done.</p>
+</section>
+
+</main><footer>VOXAM deployment notes. Started 4 December 2026. Files: <code>deploy/docker-compose.prod.yml</code>, <code>python/scripts/copy_neo4j.py</code>.</footer></body></html>

@@ -1,0 +1,2 @@
+# Redis snapshot of the server eval checkpoints (16 MB): kept locally for replay, not committed
+*.rdb
