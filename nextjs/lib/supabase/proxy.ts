@@ -55,9 +55,9 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Marketing surfaces stay public; everything else under product trees needs auth.
-  const isPublicMarketing =
-    pathname === '/clat' ||
-    pathname.startsWith('/clat/lawyer-review')
+  // /clat/lawyer-review* (internal content-review pages that shipped the full question banks with answers to any
+  // visitor) were removed on 4 Dec 2026; only the CLAT landing page is public.
+  const isPublicMarketing = pathname === '/clat'
   // `/workspace` itself used to slip through: only `/workspace/...` matched.
   const isWorkspace = pathname === '/workspace' || pathname.startsWith('/workspace/')
   const requiresAuth =
