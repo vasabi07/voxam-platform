@@ -9,6 +9,7 @@
 import Link from "next/link"
 import { ArrowRight, Mic, FileText, LineChart, Scale, BookOpen } from "lucide-react"
 import { SiteHeader, SiteFooter, BLUE, GREY, DIM, LOGIN_HREF } from "@/components/site/SiteChrome"
+import { HeroMedia } from "@/components/site/HeroMedia"
 
 const AMBER = "#E8C547"
 
@@ -89,7 +90,7 @@ function Hero() {
           <p className="text-[12px] mt-4" style={{ color: DIM }}>Free trial, no card needed. Sign in with Google or email.</p>
         </div>
         <div>
-          <ExamPreview />
+          <HeroMedia product="workspace" fallback={<ExamPreview />} />
         </div>
       </div>
     </section>

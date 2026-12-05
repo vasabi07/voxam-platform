@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { motion } from "motion/react"
+import { HeroMedia } from "@/components/site/HeroMedia"
 import {
   ArrowRight, Mic, Check,
   Linkedin, Newspaper
@@ -268,8 +269,13 @@ export default function CLATPage() {
 
             {/* Right: Live Demo */}
             <motion.div animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3 }}>
-              <div className="hidden lg:block"><LiveExamDemo /></div>
-              <div className="lg:hidden"><LiveExamDemo compact /></div>
+              <HeroMedia
+                product="clat"
+                fallback={<>
+                  <div className="hidden lg:block"><LiveExamDemo /></div>
+                  <div className="lg:hidden"><LiveExamDemo compact /></div>
+                </>}
+              />
             </motion.div>
           </div>
         </section>

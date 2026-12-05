@@ -9,6 +9,8 @@ import {
   INSTAGRAM_AD_HEIGHT,
 } from "./InstagramAd";
 import { GKCard } from "./GKCard";
+import { ExamReplay, REPLAY_FPS, REPLAY_WIDTH, REPLAY_HEIGHT } from "./ExamReplay";
+import { workspaceScript, clatScript } from "./ExamReplay/scripts";
 
 const defaultGKProps = {
   format: "post",
@@ -55,6 +57,25 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{ ...defaultGKProps, format: "post" }}
       />
 
+      {/* Landing-page hero replays of real exam sessions (nextjs/app/page.tsx, nextjs/app/clat/page.tsx) */}
+      <Composition
+        id="ExamReplayWorkspace"
+        component={ExamReplay}
+        durationInFrames={workspaceScript.durationSec * REPLAY_FPS}
+        fps={REPLAY_FPS}
+        width={REPLAY_WIDTH}
+        height={REPLAY_HEIGHT}
+        defaultProps={{ script: workspaceScript }}
+      />
+      <Composition
+        id="ExamReplayClat"
+        component={ExamReplay}
+        durationInFrames={clatScript.durationSec * REPLAY_FPS}
+        fps={REPLAY_FPS}
+        width={REPLAY_WIDTH}
+        height={REPLAY_HEIGHT}
+        defaultProps={{ script: clatScript }}
+      />
     </>
   );
 };
