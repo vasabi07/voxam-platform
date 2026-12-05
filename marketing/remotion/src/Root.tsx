@@ -11,6 +11,7 @@ import {
 import { GKCard } from "./GKCard";
 import { ExamReplay, REPLAY_FPS, REPLAY_WIDTH, REPLAY_HEIGHT } from "./ExamReplay";
 import { workspaceScript, clatScript } from "./ExamReplay/scripts";
+import { ChatReplay, CHAT_FPS, CHAT_WIDTH, CHAT_HEIGHT, CHAT_DURATION_SEC } from "./ChatReplay";
 
 const defaultGKProps = {
   format: "post",
@@ -75,6 +76,15 @@ export const RemotionRoot: React.FC = () => {
         width={REPLAY_WIDTH}
         height={REPLAY_HEIGHT}
         defaultProps={{ script: clatScript }}
+      />
+      {/* Home-page chat demo: a real conversation replayed on the chat screen (nextjs/app/page.tsx) */}
+      <Composition
+        id="ChatReplay"
+        component={ChatReplay}
+        durationInFrames={CHAT_DURATION_SEC * CHAT_FPS}
+        fps={CHAT_FPS}
+        width={CHAT_WIDTH}
+        height={CHAT_HEIGHT}
       />
     </>
   );

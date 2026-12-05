@@ -9,9 +9,10 @@
 // while the file loads.
 
 import { useEffect, useState } from "react"
+import { AutoplayVideo } from "./AutoplayVideo"
 
 type Variant = "demo" | "replay" | "recording"
-const DEFAULT_VARIANT: Variant = "demo"
+const DEFAULT_VARIANT: Variant = "replay"
 
 const CAPTION: Record<Exclude<Variant, "demo">, string> = {
   replay: "Replay of a real exam session. Sound off; captions show what was said.",
@@ -33,18 +34,13 @@ export function HeroMedia({ product, fallback }: { product: "workspace" | "clat"
   return (
     <figure className="m-0">
       <div className="rounded-xl overflow-hidden border border-white/[0.12] bg-[#09090B]" style={{ aspectRatio: "1200 / 820" }}>
-        <video
+        <AutoplayVideo
           key={base}
           className="block w-full h-full object-cover"
           src={`${base}.mp4`}
           poster={`${base}-poster.jpg`}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
           onError={() => setFailed(true)}
-          aria-label={CAPTION[variant]}
+          label={CAPTION[variant]}
         />
       </div>
       <figcaption className="text-[12px] mt-2.5 text-white/45">{CAPTION[variant]}</figcaption>

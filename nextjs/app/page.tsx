@@ -10,6 +10,7 @@ import Link from "next/link"
 import { ArrowRight, Mic, FileText, LineChart, Scale, BookOpen } from "lucide-react"
 import { SiteHeader, SiteFooter, BLUE, GREY, DIM, LOGIN_HREF } from "@/components/site/SiteChrome"
 import { HeroMedia } from "@/components/site/HeroMedia"
+import { AutoplayVideo } from "@/components/site/AutoplayVideo"
 
 const AMBER = "#E8C547"
 
@@ -92,6 +93,43 @@ function Hero() {
         <div>
           <HeroMedia product="workspace" fallback={<ExamPreview />} />
         </div>
+      </div>
+    </section>
+  )
+}
+
+// The study chat, the workspace's second half next to the voice exam. The video replays a real conversation from
+// voxam.in on the real chat screen (marketing/remotion/src/ChatReplay), with the actual pages of the uploaded PDF.
+function StudyChat() {
+  const points = [
+    { t: "Answers from your pages", d: "The chapter is searched before anything is written, and the answer is built from its own sections." },
+    { t: "The page, one click away", d: "Every answer lists the pages it used. Click one and the PDF beside the chat opens there." },
+    { t: "Says when it is not there", d: "Ask about something the chapter does not cover and it tells you so, first." },
+  ]
+  return (
+    <section id="chat" className="border-t border-white/[0.08]">
+      <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-14 md:py-20">
+        <Eyebrow>Study chat</Eyebrow>
+        <h2 className="text-[30px] md:text-[42px] font-light tracking-tight leading-tight max-w-[760px] text-white">
+          Ask your textbook a question, and see <span style={{ color: BLUE }}>the page</span> the answer came from.
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+          {points.map((x) => (
+            <div key={x.t}>
+              <h3 className="text-[16px] font-medium text-white">{x.t}</h3>
+              <p className="text-[14px] leading-relaxed mt-1.5" style={{ color: GREY }}>{x.d}</p>
+            </div>
+          ))}
+        </div>
+        <figure className="m-0 mt-10">
+          <div className="rounded-xl overflow-hidden border border-white/[0.12] bg-[#0A0A0A]" style={{ aspectRatio: "1600 / 1000" }}>
+            <AutoplayVideo className="block w-full h-full object-cover" src="/hero/chat-replay.mp4" poster="/hero/chat-replay-poster.jpg"
+              label="Replay of a real chat on a physics chapter" />
+          </div>
+          <figcaption className="text-[12px] mt-2.5 text-white/45">
+            Replay of a real chat on an uploaded NCERT physics chapter: the question and answer are word for word; the textbook pages are blurred apart from the headings.
+          </figcaption>
+        </figure>
       </div>
     </section>
   )
@@ -280,6 +318,7 @@ export default function Home() {
       <main>
         <Hero />
         <StartupPrograms />
+        <StudyChat />
         <Problem />
         <HowItWorks />
         <Memory />

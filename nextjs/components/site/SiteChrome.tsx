@@ -29,6 +29,7 @@ export function SiteHeader({ onHome = false }: { onHome?: boolean }) {
         <div className="flex items-center gap-8">
           <Logo />
           <nav className="hidden md:flex gap-6 text-xs tracking-[0.12em] font-semibold" style={{ color: GREY }}>
+            <a href={`${base}#chat`} className="hover:text-white transition-colors">STUDY CHAT</a>
             <a href={`${base}#how-it-works`} className="hover:text-white transition-colors">HOW IT WORKS</a>
             <a href={`${base}#subjects`} className="hover:text-white transition-colors">SUBJECTS</a>
             <Link href="/clat" className="hover:text-white transition-colors">CLAT</Link>

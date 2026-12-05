@@ -608,7 +608,7 @@ export default function CLATPage() {
             ))}
           </div>
           <div className="flex flex-col md:flex-row justify-between items-center pt-6 border-t border-white/[0.08] text-[10px] text-white/35">
-            <p style={serifFont} className="italic">Bengaluru · Remote</p>
+            <p style={serifFont}>Chennai, India</p>
             <p>&copy; {new Date().getFullYear()} VOXAM. All rights reserved.</p>
           </div>
         </div>
