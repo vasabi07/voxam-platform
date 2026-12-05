@@ -252,7 +252,7 @@ export default function CLATPage() {
                 CLAT 2027 beta
               </p>
               <h1 className="text-[46px] md:text-[56px] lg:text-[76px] font-light tracking-tight leading-[0.98] mt-4 md:mt-5" style={clash}>
-                The first AI<br />that <span className="text-amber-400">examines</span><br />your reasoning.
+                CLAT practice<br />that <span className="text-amber-400">examines</span><br />your reasoning.
               </h1>
               <p className="text-[14.5px] md:text-[17px] leading-relaxed text-white/65 max-w-[380px] mt-4 md:mt-5" style={serifFont}>
                 Not quizzes you. Not grades you. <em>Examines</em> you - the way a professor would, live, by voice.
