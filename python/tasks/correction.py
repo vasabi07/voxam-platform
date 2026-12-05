@@ -256,6 +256,11 @@ def run_correction(self, exam_id: str, qp_id: str, user_id: str, thread_id: str)
 
         set_correction_status(exam_id, "DONE")
 
+        # Email the student a short summary with a link to the full report. Never raises; sent once per
+        # session even if this task is retried (services/report_email.py).
+        from services.report_email import send_report_email
+        send_report_email(exam_id=exam_id, user_id=user_id, report=report, redis_client=r)
+
         update_progress(task_id, 90, "cleanup", "Cleaning up...")
 
         # 6. Cleanup per-session Redis payloads. The QP itself is left to its

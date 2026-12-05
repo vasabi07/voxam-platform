@@ -59,3 +59,32 @@ should jump to their page (7); hard-coded "haiku-4.5 · grounded · low latency"
 - The CLAT flows (pre-exam, mock, daily) were checked for wiring only (all use `NEXT_PUBLIC_API_URL`), not walked.
 - Payments (Razorpay order and webhook) were not exercised.
 - Nothing here was clicked in a browser; a browser pass after the fixes is the real check.
+
+## F. CLAT side (logged-in browser pass on voxam.in, 4 December, late)
+
+Login: one page for both products, themed CLAT (amber) or workspace by the `next` target or host; one account
+and one Postgres database, a separate Entitlement per product.
+
+| # | Page | Finding |
+|---|---|---|
+| F1 | Daily GK feed | **Stale.** Only 24 Nov 2026 exists (11 nuggets): the daily 4 AM scrape needs `celery-beat` and the card renderer, which are not in the production Compose stack, so nothing has been scraped since deploy. The CLAT landing says it is "rebuilt every morning". Instagram posting also needs a new long-lived token |
+| F2 | Daily GK viewer (`components/clat/GKStoryViewer.tsx`) | **Answers are not saved.** Quiz state lives in `useState`; a reload starts again at story 1 with every quiz unanswered (confirmed on voxam.in), and going back to an answered quiz clears it (`goPrev`). Wanted: an answered quiz shows read-only (the slides and the earlier answer), and the viewer resumes where the student stopped. Needs saved answers: localStorage (quick, one device) or a Postgres table (all devices, and a record for progress) |
+| F3 | Daily GK viewer | Quiz card has a fixed height: at a 900 px tall window option D and the "Correct!" explanation sit below the fold inside the card |
+| F4 | Daily GK entry | Only a "Daily GK" text link in the CLAT nav; no story-style icon/ring showing that today's stories are new or unread |
+| F5 | GK content | First 24 Nov card: headline about the **2027** UP polls, key fact says "elections scheduled for February-March **2025**". Generator consistency check needed (same family as fix-list item 18) |
+| F6 | `/clat/mock` | Title "CLAT 2026 — Full Mock Paper" (landing says CLAT 2027; em dash in copy). No list of past mocks or their scores on the CLAT side. Mock runner not exercised (opens a 120-minute timed paper). **Title fixed 5 Dec** (CLAT 2027, no em dash); past-mock list still open |
+| F7 | `/clat/pre-exam` (voice) | Own header without the CLAT app nav (no way to Daily/Mock/Pass except the logo); heading in Clash Display while the other CLAT app pages use a light sans; copy says "Say the option letter", but speech-to-text drops spoken letters (voice eval), tapping is the reliable path. Good: Start stays disabled until the microphone is allowed. **Fixed 5 Dec**: moved into the CLAT app shell (same header and nav, URL unchanged), CLAT theme, copy says tap the option |
+| F8 | `/clat/pricing` | Promises **"Unlimited chat with your AI tutor"**; CLAT has no chat (workspace only). Untrue claim on a paid page. Shows Buy even to an account that already holds a CLAT entitlement (to check). **Chat line replaced 5 Dec** with Daily GK stories and quizzes |
+
+### F10. One CLAT theme (5 December)
+
+The CLAT app pages (Get Pass, Daily GK, Mock) set the look the user chose: near-black `#0A0A0A`, one amber `#E8C547`,
+greys, Inter, light headings, small spaced uppercase labels. Found: those pages asked for `'Inter'` but no font of that
+name was loaded, so they rendered in each machine's system sans-serif. Now Inter is self-hosted under its own name
+(`public/fonts`, `@font-face` in `globals.css`) and a `.theme-clat` class (base layer; maps Tailwind's amber shades to
+`#E8C547`) wraps every CLAT page: the landing (`/clat`, now with the app's VO(X)AM CLAT header), the voice pre-exam,
+the beta page, the mock runner, CLAT exams in the shared exam room (`/exam?product=CLAT`), CLAT results (shared
+`components/clat/ClatHeader.tsx`), and the login page when it is headed to CLAT. Clash Display, Source Serif and the
+mono faces are gone from CLAT; workspace pages were already on the workspace theme and are unchanged (the login page
+now uses the workspace sans for workspace sign-ins).
+

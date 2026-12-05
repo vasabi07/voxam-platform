@@ -411,19 +411,20 @@ export default function DocumentsPage() {
             className="ws-mono"
             style={{
               fontSize: 11,
-              color: "var(--ws-accent-ink)",
-              letterSpacing: "0.14em",
+              color: "var(--ws-accent)",
+              fontWeight: 600,
+              letterSpacing: "0.2em",
               textTransform: "uppercase",
-              marginBottom: 6,
+              marginBottom: 8,
             }}
           >
-            study · library
+            library
           </div>
           <h1
             className="ws-sans"
             style={{
-              fontSize: 28,
-              fontWeight: 700,
+              fontSize: 30,
+              fontWeight: 300,
               color: "var(--ws-ink)",
               margin: 0,
               letterSpacing: "-0.02em",
@@ -545,7 +546,7 @@ export default function DocumentsPage() {
           )}
         </div>
 
-        <div className="flex gap-1 flex-wrap" style={{ fontFamily: "var(--font-workspace-mono), monospace" }}>
+        <div className="flex gap-1 flex-wrap" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
           {(["ALL", "READY", "PROCESSING", "FAILED"] as StatusFilter[]).map((s) => {
             const count = statusCounts[s]
             if (s !== "ALL" && count === 0) return null

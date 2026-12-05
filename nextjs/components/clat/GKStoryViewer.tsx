@@ -362,7 +362,7 @@ function CardSlide({
           <h2
             className="text-2xl font-bold leading-tight mb-4"
             style={{
-              fontFamily: "Georgia, serif",
+              fontFamily: "'Inter', sans-serif",
               color: "#0A0A0A",
             }}
           >
@@ -465,7 +465,7 @@ function QuizSlide({
       {/* Question */}
       <h3
         className="text-xl md:text-2xl font-semibold leading-snug text-white"
-        style={{ fontFamily: "Georgia, serif" }}
+        style={{ fontFamily: "'Inter', sans-serif" }}
       >
         {quiz.text}
       </h3>

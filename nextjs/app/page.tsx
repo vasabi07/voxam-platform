@@ -1,1452 +1,352 @@
 "use client"
 
-// Track Q - Dark Engineering homepage for voxam.in (parent brand)
-// "The system that remembers." Calm, technical, engineering trust.
+// voxam.in home page (the Workspace product, and the parent brand of CLAT).
+// Same design system as the CLAT pages: near-black #0A0A0A, Inter for everything, light headings, small spaced
+// uppercase labels, one accent colour. Workspace accent is blue #5B8DEF; CLAT's is amber #E8C547.
+// Plain language for students and parents: no code-style labels, model names or latency figures.
+// No entrance animations: content that starts at opacity 0 stays invisible where scripts run late or not at all.
 
-import { Fragment, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { motion, useInView } from "motion/react"
-import { interLanding as inter, monoLanding as mono } from "@/app/fonts/sans-mono"
-import { serifLanding as serif } from "@/app/fonts/source-serif"
+import { ArrowRight, Mic, FileText, LineChart, Scale, BookOpen } from "lucide-react"
 
+const BLUE = "#5B8DEF"
+const AMBER = "#E8C547"
+const GREY = "#BFBFBF"
+const DIM = "#7A7A7A"
 
-// Color tokens - mirror the design exactly so desktop/mobile share palette.
-const c = {
-  bg: "#0b0c0e",
-  bgRaised: "#121317",
-  bgPanel: "#16181d",
-  bgTicker: "#0d0e11",
-  bgTag: "#0a1820",
-  borderTag: "#1a3340",
-  fg: "#e8e6df",
-  fgDim: "#9b9a93",
-  fgFaint: "#5a5a55",
-  line: "#22242a",
-  accent: "#7dd3fc",
-  warn: "#f97316",
-  warnSoft: "#fbbf24",
-  ok: "#34d399",
-}
-
-// Font tokens
-const fSans = "var(--font-inter-q), -apple-system, system-ui, sans-serif"
-const fMono = "var(--font-mono-q), ui-monospace, monospace"
-const fSerif = "var(--font-serif-q), Georgia, serif"
-
-// After sign-in, land in the Workspace (the `next` value also picks the
-// Workspace trial in app/auth/callback/route.ts).
+// After sign-in, land in the Workspace (the `next` value also picks the Workspace trial in app/auth/callback/route.ts).
 const LOGIN_HREF = "/login?next=/workspace"
 
-// ─────────────────────────────────────────────────────────────────────────────
-// NAV
-// ─────────────────────────────────────────────────────────────────────────────
-function Nav() {
+function Eyebrow({ children, color = BLUE }: { children: React.ReactNode; color?: string }) {
+  return <div className="text-[10.5px] font-semibold tracking-[0.2em] uppercase mb-3" style={{ color }}>{children}</div>
+}
+
+function Logo() {
   return (
-    <div
-      className="flex items-center justify-between border-b px-5 md:px-12 py-4 md:py-5"
-      style={{ borderColor: c.line, fontFamily: fMono }}
-    >
-      <div className="flex items-center gap-7">
-        <Link
-          href="/"
-          className="font-bold text-base md:text-lg tracking-tight"
-          style={{ fontFamily: fSans, color: c.fg, letterSpacing: "-0.01em" }}
-        >
-          voxam
-        </Link>
-      </div>
+    <Link href="/" className="flex items-baseline gap-3" aria-label="VOXAM">
+      <span className="text-lg font-black tracking-[0.15em] text-white">VO<span style={{ color: BLUE }}>X</span>AM</span>
+    </Link>
+  )
+}
 
-      {/* Desktop nav */}
-      <div className="hidden md:flex items-center gap-7 text-xs" style={{ color: c.fgDim }}>
-        <a href="#subjects" className="hover:text-white transition-colors">/subjects</a>
-        <a href="#method" className="hover:text-white transition-colors">/method</a>
-        <a href="#memory" className="hover:text-white transition-colors">/memory</a>
-        <Link href="/blog" className="hover:text-white transition-colors">/docs</Link>
-        <Link
-          href={LOGIN_HREF}
-          className="font-semibold text-xs hover:text-white transition-colors"
-          style={{
-            padding: "7px 14px",
-            border: `1px solid ${c.fgFaint}`,
-            color: c.fg,
-            fontFamily: fSans,
-          }}
-        >
-          Log in
-        </Link>
-        <Link
-          href="/clat/pre-exam"
-          className="font-semibold text-xs"
-          style={{
-            padding: "8px 14px",
-            background: c.accent,
-            color: c.bg,
-            fontFamily: fSans,
-          }}
-        >
-          $ start_exam
-        </Link>
+function Header() {
+  return (
+    <header className="sticky top-0 z-50 bg-[#0A0A0A]/90 backdrop-blur-xl" style={{ borderBottom: `1px solid ${BLUE}` }}>
+      <div className="max-w-[1200px] mx-auto h-14 flex items-center justify-between px-5 md:px-9">
+        <div className="flex items-center gap-8">
+          <Logo />
+          <nav className="hidden md:flex gap-6 text-xs tracking-[0.12em] font-semibold" style={{ color: GREY }}>
+            <a href="#how-it-works" className="hover:text-white transition-colors">HOW IT WORKS</a>
+            <a href="#subjects" className="hover:text-white transition-colors">SUBJECTS</a>
+            <Link href="/clat" className="hover:text-white transition-colors">CLAT</Link>
+            <Link href="/blog" className="hover:text-white transition-colors">BLOG</Link>
+          </nav>
+        </div>
+        <div className="flex items-center gap-2 md:gap-3">
+          <Link href={LOGIN_HREF} className="border border-white/25 text-white/85 px-3.5 md:px-4 py-2 rounded-full text-[13px] font-medium hover:border-white/50 hover:text-white transition-colors">
+            Log in
+          </Link>
+          <Link href={LOGIN_HREF} className="px-4 py-2 rounded-full text-[13px] font-semibold text-white inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity" style={{ background: BLUE }}>
+            <span className="hidden sm:inline">Get started</span><span className="sm:hidden">Start</span> <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
+    </header>
+  )
+}
 
-      {/* Mobile nav: log in + start button */}
-      <div className="flex md:hidden items-center gap-3">
-        <Link
-          href={LOGIN_HREF}
-          className="font-semibold text-xs"
-          style={{
-            padding: "10px 14px",
-            border: `1px solid ${c.fgFaint}`,
-            color: c.fg,
-            fontFamily: fSans,
-          }}
-        >
-          Log in
-        </Link>
-        <Link
-          href="/clat/pre-exam"
-          className="font-semibold text-xs"
-          style={{
-            padding: "7px 12px",
-            background: c.accent,
-            color: c.bg,
-            fontFamily: fSans,
-          }}
-        >
-          $ start
-        </Link>
+// A still of the exam screen: one question, the student's choice, and the examiner's follow-up.
+function ExamPreview() {
+  const options = [
+    "It doubles",
+    "It quadruples",
+    "It stays the same",
+    "It halves",
+  ]
+  return (
+    <div className="border border-white/[0.12] rounded-xl overflow-hidden bg-[#111113]" style={{ boxShadow: "0 30px 80px -30px rgba(91,141,239,0.25)" }}>
+      <div className="h-9 border-b border-white/[0.08] flex items-center px-4 text-[11px] text-white/45">
+        <span>Physics · Work and energy</span>
+        <span className="ml-auto tabular-nums" style={{ color: BLUE }}>Question 3 of 10</span>
+      </div>
+      <div className="p-5 md:p-6">
+        <p className="text-[15px] md:text-[16px] text-white leading-snug">
+          A car doubles its speed. What happens to its kinetic energy?
+        </p>
+        <div className="mt-4 space-y-2">
+          {options.map((o, i) => {
+            const picked = i === 1
+            return (
+              <div key={o} className="flex items-center gap-3 rounded-md px-3 py-2.5 text-[13.5px]"
+                style={{ border: `1px solid ${picked ? BLUE : "rgba(255,255,255,0.08)"}`, background: picked ? "rgba(91,141,239,0.10)" : "transparent", color: picked ? "#fff" : GREY }}>
+                <span className="w-5 h-5 rounded text-[11px] font-semibold inline-flex items-center justify-center"
+                  style={{ background: picked ? "rgba(91,141,239,0.25)" : "rgba(255,255,255,0.06)", color: picked ? "#fff" : DIM }}>
+                  {String.fromCharCode(65 + i)}
+                </span>
+                {o}
+              </div>
+            )
+          })}
+        </div>
+        <div className="mt-5 rounded-md px-4 py-3" style={{ background: "rgba(91,141,239,0.06)", borderLeft: `2px solid ${BLUE}` }}>
+          <div className="text-[10px] font-semibold tracking-[0.2em] uppercase mb-1" style={{ color: BLUE }}>Examiner asks</div>
+          <p className="text-[13.5px] text-white/85 leading-relaxed">
+            Good. Now explain why it is four times and not two. What in the formula makes the difference?
+          </p>
+        </div>
+        <div className="mt-4 flex items-center gap-2 text-[12px]" style={{ color: DIM }}>
+          <Mic className="h-3.5 w-3.5" style={{ color: BLUE }} /> You answer out loud
+        </div>
       </div>
     </div>
   )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// STATUS BAR (live ticker under nav)
-// ─────────────────────────────────────────────────────────────────────────────
-function StatusBar() {
-  return (
-    <div
-      className="border-b px-5 md:px-12 py-2 flex items-center gap-5 md:gap-8 overflow-x-hidden whitespace-nowrap"
-      style={{
-        borderColor: c.line,
-        fontFamily: fMono,
-        fontSize: 11,
-        color: c.fgDim,
-        background: c.bgTicker,
-      }}
-    >
-      <span className="flex items-center gap-2">
-        <span
-          className="inline-block"
-          style={{
-            width: 6,
-            height: 6,
-            borderRadius: "50%",
-            background: c.ok,
-            boxShadow: `0 0 8px ${c.ok}`,
-          }}
-        />
-        <span style={{ color: c.fg }}>system.online</span>
-      </span>
-      <span>latency · ~1s</span>
-      <span className="hidden md:inline">voice + text</span>
-      <span className="ml-auto hidden md:inline" style={{ color: c.accent }}>► live transcript stream</span>
-    </div>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// HERO
-// ─────────────────────────────────────────────────────────────────────────────
 function Hero() {
   return (
-    <section
-      className="relative overflow-hidden border-b px-5 md:px-12 py-12 md:py-24"
-      style={{ borderColor: c.line }}
-    >
-      <div
-        className="absolute inset-0 pointer-events-none opacity-40"
-        style={{
-          backgroundImage: `radial-gradient(${c.line} 1px, transparent 1px)`,
-          backgroundSize: "32px 32px",
-        }}
-      />
-
-      <div className="relative max-w-[1100px]">
-        {/* Left: thesis */}
+    <section className="max-w-[1200px] mx-auto px-5 md:px-9">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-10 lg:gap-14 py-12 md:py-20 lg:items-center">
         <div>
-          <div
-            className="uppercase mb-5 md:mb-7"
-            style={{
-              fontFamily: fMono,
-              fontSize: 11,
-              color: c.accent,
-              letterSpacing: "0.14em",
-            }}
-          >
-            {`// problem statement`}
-          </div>
-
-          <h1
-            className="text-[44px] md:text-[72px] lg:text-[96px]"
-            style={{
-              fontFamily: fSans,
-              fontWeight: 600,
-              lineHeight: 0.96,
-              letterSpacing: "-0.04em",
-              color: c.fg,
-              margin: 0,
-            }}
-          >
-            MCQs measure
-            <br />
-            <span
-              style={{
-                color: c.fgFaint,
-                textDecoration: "line-through",
-                textDecorationColor: c.warn,
-                textDecorationThickness: 4,
-              }}
-            >
-              recognition.
-            </span>
-            <br />
-            We measure
-            <br />
-            <span style={{ color: c.accent }}>understanding.</span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium"
+            style={{ background: "rgba(91,141,239,0.10)", border: "1px solid rgba(91,141,239,0.3)", color: BLUE }}>
+            Voice examination for any subject
+          </span>
+          <h1 className="text-[42px] md:text-[56px] lg:text-[68px] font-light tracking-tight leading-[1.02] mt-5 text-white">
+            Find out what you <span style={{ color: BLUE }}>understand</span>, not just what you recognise.
           </h1>
-
-          <p
-            className="text-[14px] md:text-[18px]"
-            style={{
-              fontFamily: fSans,
-              lineHeight: 1.55,
-              color: c.fgDim,
-              margin: "24px 0 24px",
-              maxWidth: 580,
-            }}
-          >
-            Voxam is an AI examiner that listens to you explain concepts aloud,
-            probes your reasoning, and remembers what you struggle with, across
-            every session.
+          <p className="text-[15px] md:text-[17px] leading-relaxed mt-5 max-w-[520px]" style={{ color: GREY }}>
+            Upload your notes or a textbook chapter. VOXAM examines you on it out loud, asks follow-up questions the
+            way a good teacher would, and shows you exactly where your understanding breaks.
           </p>
-
-          <div className="flex flex-col md:flex-row gap-2 md:gap-3 mb-8 md:mb-10 md:items-center">
-            <Link
-              href="/clat/pre-exam"
-              className="text-[13px] text-center md:text-left"
-              style={{
-                padding: "14px 22px",
-                background: c.accent,
-                color: c.bg,
-                fontFamily: fMono,
-                fontWeight: 600,
-                letterSpacing: "0.02em",
-              }}
-            >
-              $ start_examination
+          <div className="flex flex-col sm:flex-row gap-3 mt-8">
+            <Link href={LOGIN_HREF} className="px-6 py-3 rounded-full text-[14px] font-semibold text-white inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity" style={{ background: BLUE }}>
+              Start with your notes <ArrowRight className="h-4 w-4" />
             </Link>
-            <a
-              href="#method"
-              className="text-[13px] text-center md:text-left"
-              style={{
-                padding: "14px 22px",
-                border: `1px solid ${c.line}`,
-                color: c.fg,
-                fontFamily: fMono,
-              }}
-            >
-              $ how_it_works
+            <a href="#how-it-works" className="px-6 py-3 rounded-full text-[14px] font-medium text-white/85 border border-white/20 hover:border-white/45 transition-colors text-center">
+              How it works
             </a>
           </div>
-
-          {/* Stat strip - separate mobile (2x2) and desktop (4-col) for clean alignment */}
-          <HeroStats />
+          <p className="text-[12px] mt-4" style={{ color: DIM }}>Free trial, no card needed. Sign in with Google or email.</p>
         </div>
-      </div>
-    </section>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// LIVE DEMO - animated sequence of an actual exam (Track Q themed)
-// ─────────────────────────────────────────────────────────────────────────────
-function LiveDemo() {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, amount: 0.3 })
-  const [step, setStep] = useState(0)
-  // 0=idle, 1=passage, 2=question, 3=options, 4=student answers, 5=examiner probes
-
-  useEffect(() => {
-    if (!inView) return
-    const timers: ReturnType<typeof setTimeout>[] = []
-    timers.push(setTimeout(() => setStep(1), 200))
-    timers.push(setTimeout(() => setStep(2), 1100))
-    timers.push(setTimeout(() => setStep(3), 2000))
-    timers.push(setTimeout(() => setStep(4), 3400))
-    timers.push(setTimeout(() => setStep(5), 5200))
-    return () => timers.forEach(clearTimeout)
-  }, [inView])
-
-  const options = [
-    { l: "A", t: "200 kJ - it doubles with the speed" },
-    { l: "B", t: "400 kJ - KE scales with velocity squared", picked: true },
-    { l: "C", t: "150 kJ - increases by half" },
-    { l: "D", t: "100 kJ - kinetic energy is constant" },
-  ]
-
-  return (
-    <section
-      ref={ref}
-      className="border-b px-5 md:px-12 py-12 md:py-24"
-      style={{ borderColor: c.line }}
-    >
-      <SectionLabel left="// 02 - live demo" right="watch one question play out" />
-      <SectionH2>The exam happens aloud.</SectionH2>
-
-      <div
-        className="max-w-[820px] mx-auto"
-        style={{ background: c.bgPanel, border: `1px solid ${c.line}` }}
-      >
-        {/* Window chrome */}
-        <div
-          className="flex items-center justify-between"
-          style={{
-            padding: "12px 16px",
-            borderBottom: `1px solid ${c.line}`,
-            fontFamily: fMono,
-            fontSize: 11,
-            color: c.fgDim,
-          }}
-        >
-          <div className="flex gap-1.5">
-            <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#3a3a3a" }} />
-            <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#3a3a3a" }} />
-            <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#3a3a3a" }} />
-          </div>
-          <span className="hidden sm:inline">voxam · physics · mechanics · q3 of 10</span>
-          <span className="sm:hidden">q3 of 10</span>
-          <span className="flex items-center gap-1.5">
-            <span
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: c.warn,
-                animation: step >= 4 ? "qPulse 1.4s infinite" : "none",
-              }}
-            />
-            12:34
-          </span>
-        </div>
-
-        {/* Body */}
-        <div className="p-5 md:p-7 space-y-5 md:space-y-6">
-          {/* Passage */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: step >= 1 ? 1 : 0, y: step >= 1 ? 0 : 8 }}
-            transition={{ duration: 0.4 }}
-          >
-            <div
-              className="uppercase mb-2"
-              style={{
-                fontFamily: fMono,
-                fontSize: 10,
-                color: c.fgFaint,
-                letterSpacing: "0.14em",
-              }}
-            >
-              passage · kinetic energy
-            </div>
-            <p
-              style={{
-                fontFamily: fSerif,
-                fontSize: 15,
-                lineHeight: 1.6,
-                color: c.fg,
-                margin: 0,
-              }}
-            >
-              Kinetic energy is the energy of motion. For an object of mass m moving at velocity v,{" "}
-              <span style={{ fontStyle: "italic", color: c.fgDim }}>KE = ½mv²</span>. The relationship is
-              quadratic - <span style={{ fontWeight: 600 }}>doubling velocity quadruples kinetic energy</span>.
-            </p>
-          </motion.div>
-
-          {/* Question */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: step >= 2 ? 1 : 0, y: step >= 2 ? 0 : 8 }}
-            transition={{ duration: 0.4 }}
-            style={{ borderTop: `1px solid ${c.line}`, paddingTop: 16 }}
-          >
-            <p
-              style={{
-                fontFamily: fSans,
-                fontSize: 15,
-                lineHeight: 1.55,
-                color: c.fg,
-                margin: 0,
-              }}
-            >
-              A car traveling at 30 km/h has 100 kJ of kinetic energy. What is its kinetic energy at 60 km/h?
-            </p>
-          </motion.div>
-
-          {/* Options */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: step >= 3 ? 1 : 0 }}
-            transition={{ duration: 0.4 }}
-            className="space-y-2"
-          >
-            {options.map((opt) => {
-              const showPicked = step >= 4 && opt.picked
-              return (
-                <div
-                  key={opt.l}
-                  className="flex items-center gap-3 transition-colors"
-                  style={{
-                    padding: "12px 14px",
-                    border: `1px solid ${showPicked ? c.accent : c.line}`,
-                    background: showPicked ? "#0a1820" : "transparent",
-                  }}
-                >
-                  <span
-                    className="flex items-center justify-center"
-                    style={{
-                      width: 28,
-                      height: 28,
-                      border: `1px solid ${showPicked ? c.accent : c.line}`,
-                      fontFamily: fMono,
-                      fontSize: 11,
-                      color: showPicked ? c.accent : c.fgDim,
-                      flexShrink: 0,
-                    }}
-                  >
-                    {opt.l}
-                  </span>
-                  <span
-                    className="flex-1 text-sm"
-                    style={{
-                      fontFamily: fSans,
-                      color: showPicked ? c.fg : c.fgDim,
-                    }}
-                  >
-                    {opt.t}
-                  </span>
-                  {showPicked && (
-                    <motion.span
-                      initial={{ opacity: 0, x: -4 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="uppercase whitespace-nowrap"
-                      style={{
-                        fontFamily: fMono,
-                        fontSize: 10,
-                        color: c.accent,
-                        letterSpacing: "0.12em",
-                      }}
-                    >
-                      ✓ your answer
-                    </motion.span>
-                  )}
-                </div>
-              )
-            })}
-          </motion.div>
-
-          {/* Examiner probe footer */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: step >= 5 ? 1 : 0 }}
-            transition={{ duration: 0.4 }}
-            className="flex items-center gap-3 flex-wrap"
-            style={{
-              borderTop: `1px solid ${c.line}`,
-              paddingTop: 16,
-            }}
-          >
-            <span
-              className="flex items-center justify-center"
-              style={{
-                width: 32,
-                height: 32,
-                border: `1px solid ${c.line}`,
-                borderRadius: "50%",
-                background: c.bg,
-              }}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={c.fgDim} strokeWidth="2">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                <line x1="12" y1="19" x2="12" y2="23" />
-                <line x1="8" y1="23" x2="16" y2="23" />
-              </svg>
-            </span>
-            <div className="flex items-center gap-1 flex-1 min-w-0" style={{ height: 22 }}>
-              {[6, 12, 18, 9, 14, 20, 12, 16, 7, 13, 18, 10, 14, 18, 8, 12, 16, 20, 14, 10, 7, 12, 18, 9].map(
-                (h, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      width: 1.5,
-                      height: h,
-                      background: c.accent,
-                      opacity: 0.4 + (i % 4) * 0.15,
-                    }}
-                  />
-                ),
-              )}
-            </div>
-            <span
-              className="uppercase whitespace-nowrap"
-              style={{
-                fontFamily: fMono,
-                fontSize: 10,
-                color: c.warn,
-                letterSpacing: "0.14em",
-                padding: "5px 9px",
-                border: `1px solid ${c.warn}40`,
-                background: "#1a0f08",
-              }}
-            >
-              examiner probing
-            </span>
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// PROBLEM CARDS
-// ─────────────────────────────────────────────────────────────────────────────
-function Problem() {
-  const cards = [
-    {
-      n: "F-01",
-      t: "Recognition ≠ recall",
-      q: "You picked from four. You never produced.",
-      a: "Voxam asks you to say the answer, in your own words.",
-    },
-    {
-      n: "F-02",
-      t: "Memory ≠ understanding",
-      q: "You repeated the formula, not the reasoning.",
-      a: "Voxam follows up. Why does it work? When does it fail?",
-    },
-    {
-      n: "F-03",
-      t: "A score ≠ a profile",
-      q: "You got 78% - and then the test forgot you.",
-      a: "Voxam tracks every concept. Forgetting curves. Gaps. Decay.",
-    },
-  ]
-  return (
-    <section
-      className="border-b px-5 md:px-12 py-12 md:py-24"
-      style={{ borderColor: c.line }}
-    >
-      <SectionLabel left="// 03 - what every test misses" right="3 failures" />
-      <SectionH2>The exam was solved 100 years ago. Then nothing changed.</SectionH2>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
-        {cards.map((card, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.4, delay: i * 0.05 }}
-            style={{
-              background: c.bgPanel,
-              border: `1px solid ${c.line}`,
-              padding: "24px 22px md:28px md:24px",
-            }}
-            className="p-6 md:p-7"
-          >
-            <div className="flex justify-between mb-4 md:mb-5">
-              <span style={{ fontFamily: fMono, fontSize: 11, color: c.warn, letterSpacing: "0.1em" }}>
-                {card.n}
-              </span>
-              <span style={{ fontFamily: fMono, fontSize: 11, color: c.fgFaint }}>↓</span>
-            </div>
-            <div
-              className="text-[18px] md:text-[22px]"
-              style={{
-                fontFamily: fSans,
-                fontWeight: 600,
-                color: c.fg,
-                marginBottom: 14,
-                letterSpacing: "-0.01em",
-              }}
-            >
-              {card.t}
-            </div>
-            <div
-              style={{
-                fontFamily: fSerif,
-                fontStyle: "italic",
-                fontSize: 13,
-                color: c.fgDim,
-                marginBottom: 12,
-                lineHeight: 1.5,
-                paddingLeft: 12,
-                borderLeft: `2px solid ${c.line}`,
-              }}
-            >
-              {card.q}
-            </div>
-            <div style={{ fontFamily: fSans, fontSize: 13, color: c.fg, lineHeight: 1.6 }}>
-              {card.a}
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// ARCHITECTURE / how it works
-// ─────────────────────────────────────────────────────────────────────────────
-function Architecture() {
-  const steps = [
-    {
-      n: "01",
-      t: "INGEST",
-      sub: "You bring the material.",
-      d: "PDFs · slides · handwritten notes. Voxam extracts every concept and builds your private knowledge graph.",
-      tag: "concepts → graph",
-      icon: "◰",
-    },
-    {
-      n: "02",
-      t: "EXAMINE",
-      sub: "You sit the exam.",
-      d: "Questions appear. You explain aloud. The examiner transcribes, evaluates, probes follow-ups, adapts in real time.",
-      tag: "voice ↔ examiner",
-      icon: "◊",
-    },
-    {
-      n: "03",
-      t: "CALIBRATE",
-      sub: "You see exactly where you stand.",
-      d: "Mastery per concept. Decay rates. Prerequisite gaps. Next session is calibrated to where understanding broke.",
-      tag: "graph → curriculum",
-      icon: "◉",
-    },
-  ]
-  return (
-    <section
-      id="method"
-      className="border-b px-5 md:px-12 py-12 md:py-24"
-      style={{ borderColor: c.line, background: c.bgRaised }}
-    >
-      <SectionLabel left="// 04 - the loop" right="3 movements" />
-      <SectionH2>Three steps. Then it gets smarter every time.</SectionH2>
-
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_40px_1fr_40px_1fr] gap-3 md:gap-0 items-stretch">
-        {steps.map((s, i) => (
-          <Fragment key={i}>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.4, delay: i * 0.08 }}
-              style={{
-                background: c.bgPanel,
-                border: `1px solid ${c.line}`,
-              }}
-              className="p-6 md:p-7"
-            >
-              <div className="flex justify-between items-center mb-5">
-                <span
-                  style={{
-                    fontFamily: fMono,
-                    fontSize: 11,
-                    color: c.accent,
-                    letterSpacing: "0.14em",
-                  }}
-                >
-                  {s.n}
-                </span>
-                <span style={{ fontFamily: fMono, fontSize: 22, color: c.accent }}>{s.icon}</span>
-              </div>
-              <div
-                className="mb-2"
-                style={{
-                  fontFamily: fMono,
-                  fontSize: 11,
-                  color: c.fgFaint,
-                  letterSpacing: "0.18em",
-                }}
-              >
-                {s.t}
-              </div>
-              <div
-                className="mb-3 text-[18px] md:text-[22px]"
-                style={{
-                  fontFamily: fSans,
-                  fontWeight: 600,
-                  color: c.fg,
-                  letterSpacing: "-0.01em",
-                }}
-              >
-                {s.sub}
-              </div>
-              <div
-                className="mb-5"
-                style={{ fontFamily: fSans, fontSize: 13, color: c.fgDim, lineHeight: 1.6 }}
-              >
-                {s.d}
-              </div>
-              <div
-                className="inline-block"
-                style={{
-                  fontFamily: fMono,
-                  fontSize: 11,
-                  color: c.accent,
-                  padding: "8px 10px",
-                  background: c.bgTag,
-                  border: `1px solid ${c.borderTag}`,
-                }}
-              >
-                {s.tag}
-              </div>
-            </motion.div>
-            {i < steps.length - 1 && (
-              <div
-                className="hidden md:flex items-center justify-center"
-                style={{ fontFamily: fMono, color: c.accent, fontSize: 18 }}
-              >
-                →
-              </div>
-            )}
-          </Fragment>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// STARTUP PROGRAMS (Voxam is in these companies' startup programs; they are
-// not investors)
-// ─────────────────────────────────────────────────────────────────────────────
-function StartupPrograms() {
-  const partners = [
-    {
-      fill: c.fg,
-      role: "speech",
-      meta: "Nova-3 STT · sub-300ms RTT",
-      svg: (
-        <path d="M11.203 24H1.517a.364.364 0 0 1-.258-.62l6.239-6.275a.366.366 0 0 1 .259-.108h3.52c2.723 0 5.025-2.127 5.107-4.845a5.004 5.004 0 0 0-4.999-5.148H7.613v4.646c0 .2-.164.364-.365.364H.968a.365.365 0 0 1-.363-.364V.364C.605.164.768 0 .969 0h10.416c6.684 0 12.111 5.485 12.01 12.187C23.293 18.77 17.794 24 11.202 24z" />
-      ),
-      name: "Deepgram",
-    },
-    {
-      fill: "#4581C3",
-      role: "graph",
-      meta: "concept dependencies",
-      svg: (
-        <path d="M9.629 13.227c-.593 0-1.139.2-1.58.533l-2.892-1.976a2.61 2.61 0 0 0 .101-.711 2.633 2.633 0 0 0-2.629-2.629A2.632 2.632 0 0 0 0 11.073a2.632 2.632 0 0 0 2.629 2.629c.593 0 1.139-.2 1.579-.533L7.1 15.145c-.063.226-.1.465-.1.711 0 .247.037.484.1.711l-2.892 1.976a2.608 2.608 0 0 0-1.579-.533A2.632 2.632 0 0 0 0 20.639a2.632 2.632 0 0 0 2.629 2.629 2.632 2.632 0 0 0 2.629-2.629c0-.247-.037-.485-.101-.711l2.892-1.976c.441.333.987.533 1.58.533a2.633 2.633 0 0 0 2.629-2.629c0-1.45-1.18-2.629-2.629-2.629ZM16.112.732c-4.72 0-7.888 2.748-7.888 8.082v3.802a3.525 3.525 0 0 1 3.071.008v-3.81c0-3.459 1.907-5.237 4.817-5.237s4.817 1.778 4.817 5.237v8.309H24V8.814C24 3.448 20.832.732 16.112.732Z" />
-      ),
-      name: "Neo4j",
-    },
-  ]
-  return (
-    <section
-      className="border-b px-5 md:px-12 py-10 md:py-16"
-      style={{ borderColor: c.line, background: c.bg }}
-    >
-      <SectionLabel left="// 05 - startup programs" right="deepgram · neo4j" />
-      <p
-        className="text-[13px] md:text-[15px] mb-6 md:mb-8"
-        style={{ fontFamily: fSans, color: c.fgDim, lineHeight: 1.6, maxWidth: 620 }}
-      >
-        Part of the startup programs of Deepgram and Neo4j.
-      </p>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-4">
-        {partners.map((p, i) => (
-          <div
-            key={i}
-            className="flex items-center gap-3 md:gap-4"
-            style={{
-              border: `1px solid ${c.line}`,
-              padding: "16px 18px",
-            }}
-          >
-            <svg width="28" height="28" viewBox="0 0 24 24" fill={p.fill}>
-              {p.svg}
-            </svg>
-            <div className="flex-1 min-w-0">
-              <div
-                className="text-[15px] md:text-[18px]"
-                style={{
-                  fontFamily: fSans,
-                  fontWeight: 600,
-                  color: c.fg,
-                  letterSpacing: "-0.01em",
-                }}
-              >
-                {p.name}
-              </div>
-              <div
-                className="truncate"
-                style={{ fontFamily: fMono, fontSize: 11, color: c.fgFaint, marginTop: 2 }}
-              >
-                {p.meta}
-              </div>
-            </div>
-            <div
-              className="uppercase"
-              style={{
-                fontFamily: fMono,
-                fontSize: 10,
-                color: c.accent,
-                letterSpacing: "0.14em",
-              }}
-            >
-              {p.role}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// MASTERY (the "brain": per-student memory). In progress, not shipped: the
-// copy and the panel say so.
-// ─────────────────────────────────────────────────────────────────────────────
-function Mastery() {
-  const rows = [
-    { c: "demand_supply", s: "stable", d: "0.02", m: 92 },
-    { c: "price_elasticity", s: "stable", d: "0.04", m: 78 },
-    { c: "consumer_surplus", s: "fading", d: "0.18", m: 64, warn: true },
-    { c: "price_ceilings", s: "fading", d: "0.21", m: 51, warn: true },
-    { c: "deadweight_loss", s: "gap", d: "-", m: 38, danger: true },
-    { c: "tax_incidence", s: "unseen", d: "-", m: 0, faint: true },
-  ]
-  const fns = [
-    { t: "Knows when you will forget", d: "Per-concept decay, so a concept is re-examined right before it slips." },
-    { t: "Finds the missing foundation", d: "Stuck on Kirchhoff? The graph should know Ohm wasn't solid and go back to the root." },
-    { t: "Adjusts to your level", d: "Push harder where you're weak, skim where you're strong, session by session." },
-  ]
-  return (
-    <section
-      id="memory"
-      className="border-b px-5 md:px-12 py-12 md:py-24"
-      style={{ borderColor: c.line }}
-    >
-      <SectionLabel left="// 06 - the memory" right="status: in progress" />
-
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_580px] gap-8 lg:gap-14 items-start">
         <div>
-          <h2
-            className="text-[28px] md:text-[48px] lg:text-[64px]"
-            style={{
-              fontFamily: fSans,
-              fontWeight: 600,
-              lineHeight: 1.0,
-              letterSpacing: "-0.035em",
-              color: c.fg,
-              margin: "0 0 20px",
-            }}
-          >
-            Most tests
-            <br />
-            forget you.
-            <br />
-            <span style={{ color: c.accent }}>This one won&apos;t.</span>
-          </h2>
-          <div
-            className="inline-flex items-center gap-2 mb-5 uppercase"
-            style={{
-              fontFamily: fMono,
-              fontSize: 11,
-              color: c.warnSoft,
-              letterSpacing: "0.14em",
-              padding: "6px 10px",
-              border: `1px solid ${c.warnSoft}`,
-            }}
-          >
-            <span
-              className="inline-block"
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: c.warnSoft,
-                animation: "qPulse 1.6s ease-in-out infinite",
-              }}
-            />
-            work in progress
-          </div>
-          <p
-            className="text-[13px] md:text-[16px]"
-            style={{
-              fontFamily: fSans,
-              lineHeight: 1.6,
-              color: c.fgDim,
-              margin: "0 0 28px",
-              maxWidth: 480,
-            }}
-          >
-            I&apos;m working on it. The idea: a per-student knowledge graph
-            where every concept you&apos;ve touched lives, with its decay rate,
-            its dependencies and your mastery score, updated after every
-            session. The panel on the right is a mock-up of where this is
-            going, not live data.
-          </p>
-
-          <div style={{ borderTop: `1px solid ${c.line}` }}>
-            {fns.map((row, i) => (
-              <div
-                key={i}
-                className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-2 md:gap-6 py-4 md:py-5"
-                style={{ borderBottom: `1px solid ${c.line}` }}
-              >
-                <div style={{ fontFamily: fMono, fontSize: 13, color: c.accent }}>{row.t}</div>
-                <div
-                  style={{
-                    fontFamily: fSans,
-                    fontSize: 13,
-                    color: c.fg,
-                    lineHeight: 1.55,
-                  }}
-                >
-                  {row.d}
-                </div>
-              </div>
-            ))}
-          </div>
+          <ExamPreview />
         </div>
+      </div>
+    </section>
+  )
+}
 
-        {/* Mastery panel */}
-        <div style={{ background: c.bgPanel, border: `1px solid ${c.line}` }}>
-          <div
-            className="flex justify-between items-center"
-            style={{
-              padding: "14px 20px",
-              borderBottom: `1px solid ${c.line}`,
-              fontFamily: fMono,
-              fontSize: 11,
-              color: c.fgDim,
-            }}
-          >
-            <span>~/student/demo/graph</span>
-            <span style={{ color: c.warnSoft }}>○ mock-up</span>
-          </div>
-
-          <div
-            className="hidden md:grid grid-cols-[1fr_90px_70px_70px]"
-            style={{
-              padding: "12px 20px",
-              borderBottom: `1px solid ${c.line}`,
-              fontFamily: fMono,
-              fontSize: 10,
-              color: c.fgFaint,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-            }}
-          >
-            <span>concept</span>
-            <span>state</span>
-            <span style={{ textAlign: "right" }}>decay</span>
-            <span style={{ textAlign: "right" }}>mastery</span>
-          </div>
-
-          {rows.map((row, i) => (
-            <div
-              key={i}
-              className="grid grid-cols-1 md:grid-cols-[1fr_90px_70px_70px] gap-2 md:gap-3 items-center"
-              style={{
-                padding: "14px 20px",
-                borderBottom: i < rows.length - 1 ? `1px solid ${c.line}` : "none",
-              }}
-            >
-              <div>
-                <div
-                  className="flex justify-between items-baseline md:block"
-                  style={{
-                    fontFamily: fMono,
-                    fontSize: 12,
-                    color: row.faint ? c.fgFaint : c.fg,
-                    marginBottom: 6,
-                  }}
-                >
-                  <span>{row.c}</span>
-                  <span className="md:hidden flex gap-2 items-baseline">
-                    <span
-                      style={{
-                        fontSize: 9,
-                        color: row.danger
-                          ? c.warn
-                          : row.warn
-                          ? c.warnSoft
-                          : row.faint
-                          ? c.fgFaint
-                          : c.ok,
-                        letterSpacing: "0.1em",
-                        textTransform: "uppercase",
-                      }}
-                    >
-                      {row.s}
-                    </span>
-                    <span style={{ color: c.fg }}>{row.m}%</span>
-                  </span>
-                </div>
-                <div
-                  style={{
-                    height: 2,
-                    background: c.line,
-                    position: "relative",
-                  }}
-                >
-                  <div
-                    style={{
-                      position: "absolute",
-                      left: 0,
-                      top: 0,
-                      height: "100%",
-                      width: `${row.m}%`,
-                      background: row.danger
-                        ? c.warn
-                        : row.warn
-                        ? c.warnSoft
-                        : c.accent,
-                    }}
-                  />
-                </div>
-              </div>
-              <span
-                className="hidden md:inline"
-                style={{
-                  fontFamily: fMono,
-                  fontSize: 10,
-                  color: row.danger
-                    ? c.warn
-                    : row.warn
-                    ? c.warnSoft
-                    : row.faint
-                    ? c.fgFaint
-                    : c.ok,
-                  letterSpacing: "0.1em",
-                  textTransform: "uppercase",
-                }}
-              >
-                {row.s}
-              </span>
-              <span
-                className="hidden md:inline"
-                style={{ fontFamily: fMono, fontSize: 11, color: c.fgDim, textAlign: "right" }}
-              >
-                {row.d}
-              </span>
-              <span
-                className="hidden md:inline"
-                style={{
-                  fontFamily: fMono,
-                  fontSize: 12,
-                  color: row.faint ? c.fgFaint : c.fg,
-                  textAlign: "right",
-                }}
-              >
-                {row.m}%
-              </span>
+function Problem() {
+  const items = [
+    { t: "Recognising is not recalling", d: "Picking the right option out of four is easier than producing the answer yourself. VOXAM asks you to say it in your own words." },
+    { t: "Remembering is not understanding", d: "Repeating a formula is not the same as knowing why it works. VOXAM follows up: why, and when would it fail?" },
+    { t: "A score is not a picture", d: "A percentage tells you little about what to study next. VOXAM reports concept by concept, with what to revisit." },
+  ]
+  return (
+    <section className="border-t border-white/[0.08]">
+      <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-14 md:py-20">
+        <div>
+          <Eyebrow>Why voice</Eyebrow>
+          <h2 className="text-[30px] md:text-[42px] font-light tracking-tight leading-tight max-w-[640px] text-white">
+            Most tests check whether you recognise the answer. Real exams check whether you can explain it.
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10">
+          {items.map((x, i) => (
+            <div key={x.t}
+              className="rounded-xl border border-white/[0.08] bg-[#111113] p-6">
+              <h3 className="text-[18px] font-medium text-white">{x.t}</h3>
+              <p className="text-[14px] leading-relaxed mt-2.5" style={{ color: GREY }}>{x.d}</p>
             </div>
           ))}
-
-          <div
-            className="flex flex-col md:flex-row md:justify-between gap-1"
-            style={{
-              padding: "14px 20px",
-              borderTop: `1px solid ${c.line}`,
-              fontFamily: fMono,
-              fontSize: 11,
-              color: c.accent,
-            }}
-          >
-            <span className="break-words">$ next_session.calibrate([&apos;consumer_surplus&apos;, &apos;price_ceilings&apos;, &apos;deadweight_loss&apos;])</span>
-            <span className="hidden md:inline">↵</span>
-          </div>
         </div>
       </div>
     </section>
   )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// SUBJECTS
-// ─────────────────────────────────────────────────────────────────────────────
-function Subjects() {
-  const subjects = [
-    { id: "clat", name: "CLAT", sub: "Common Law Admission Test", stat: "1,000+ passages", live: true, tag: "flagship", href: "/clat" },
-    { id: "custom", name: "Your own", sub: "PDFs · notes · slides", stat: "Any subject", live: true, tag: "open" },
+function HowItWorks() {
+  const steps = [
+    { n: "1", icon: FileText, t: "Upload your material", d: "PDFs, notes or slides. VOXAM reads them, including equations and figures, and writes questions from them." },
+    { n: "2", icon: Mic, t: "Sit the exam out loud", d: "Questions appear one at a time. You answer by speaking, and the examiner asks follow-ups when an answer is thin." },
+    { n: "3", icon: LineChart, t: "See where you stand", d: "A report a few minutes later: a score, how you did on each concept, and what to study before the next session." },
   ]
   return (
-    <section
-      id="subjects"
-      className="border-b px-5 md:px-12 py-12 md:py-24"
-      style={{ borderColor: c.line, background: c.bgRaised }}
-    >
-      <SectionLabel left="// 07 - subjects" right="2 deployed · more queued" />
-      <SectionH2>Built libraries, or your own paper.</SectionH2>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
-        {subjects.map((s, i) => {
-          const inner = (
-            <div
-              style={{
-                background: c.bgPanel,
-                border: `1px solid ${c.line}`,
-                padding: "20px 18px",
-                minHeight: 180,
-              }}
-              className="flex flex-col justify-between h-full"
-            >
-              <div>
-                <div className="flex justify-between items-center mb-5">
-                  <span
-                    className="uppercase"
-                    style={{
-                      fontFamily: fMono,
-                      fontSize: 10,
-                      color: s.live ? c.ok : c.fgFaint,
-                      letterSpacing: "0.12em",
-                    }}
-                  >
-                    {s.live ? "● live" : "○ " + s.tag}
-                  </span>
-                  <span style={{ fontFamily: fMono, fontSize: 10, color: c.fgFaint }}>
-                    0{i + 1}/0{subjects.length}
-                  </span>
-                </div>
-                <div
-                  className="text-[22px] md:text-[28px]"
-                  style={{
-                    fontFamily: fSans,
-                    fontWeight: 700,
-                    color: c.fg,
-                    lineHeight: 1.05,
-                    marginBottom: 6,
-                    letterSpacing: "-0.02em",
-                  }}
-                >
-                  {s.name}
-                </div>
-                <div style={{ fontFamily: fMono, fontSize: 11, color: c.fgDim }}>{s.sub}</div>
+    <section id="how-it-works" className="border-t border-white/[0.08]" style={{ background: "rgba(91,141,239,0.025)" }}>
+      <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-14 md:py-20">
+        <div>
+          <Eyebrow>How it works</Eyebrow>
+          <h2 className="text-[30px] md:text-[42px] font-light tracking-tight leading-tight text-white">Three steps, any subject.</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10">
+          {steps.map((s, i) => (
+            <div key={s.n}
+              className="rounded-xl border border-white/[0.08] bg-[#0A0A0A] p-6">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-8 rounded-full text-[14px] font-semibold inline-flex items-center justify-center text-white" style={{ background: BLUE }}>{s.n}</span>
+                <s.icon className="h-4 w-4" style={{ color: DIM }} />
               </div>
-              <div
-                className="flex justify-between items-center"
-                style={{
-                  marginTop: 20,
-                  paddingTop: 12,
-                  borderTop: `1px solid ${c.line}`,
-                  fontFamily: fMono,
-                  fontSize: 12,
-                  color: c.fg,
-                }}
-              >
-                <span>{s.stat}</span>
-                <span style={{ color: s.live ? c.accent : c.fgFaint }}>
-                  {s.live ? "→" : "○"}
-                </span>
+              <h3 className="text-[18px] font-medium text-white mt-5">{s.t}</h3>
+              <p className="text-[14px] leading-relaxed mt-2.5" style={{ color: GREY }}>{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Memory() {
+  const points = [
+    { t: "Comes back before you forget", d: "Concepts are re-examined just before they are likely to slip." },
+    { t: "Finds the missing foundation", d: "Stuck on a hard topic? It checks the earlier idea it depends on." },
+    { t: "Adjusts to your level", d: "Harder where you are weak, quicker where you are strong." },
+  ]
+  return (
+    <section className="border-t border-white/[0.08]">
+      <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-16">
+        <div>
+          <Eyebrow>Being built</Eyebrow>
+          <h2 className="text-[30px] md:text-[42px] font-light tracking-tight leading-tight text-white">
+            An examiner that <span style={{ color: BLUE }}>remembers</span> you.
+          </h2>
+          <p className="text-[15px] leading-relaxed mt-5 max-w-[460px]" style={{ color: GREY }}>
+            Every answer you give updates a private map of what you know. Today it already steers which questions you
+            get. Next, it will plan your revision for you.
+          </p>
+        </div>
+        <div className="space-y-3">
+          {points.map((p, i) => (
+            <div key={p.t}
+              className="rounded-xl border border-white/[0.08] bg-[#111113] px-5 py-4">
+              <div className="text-[15px] font-medium text-white">{p.t}</div>
+              <p className="text-[13.5px] leading-relaxed mt-1" style={{ color: GREY }}>{p.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Subjects() {
+  return (
+    <section id="subjects" className="border-t border-white/[0.08]">
+      <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-14 md:py-20">
+        <div>
+          <Eyebrow>Subjects</Eyebrow>
+          <h2 className="text-[30px] md:text-[42px] font-light tracking-tight leading-tight text-white">A ready course, or your own material.</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-10">
+          <Link href="/clat" className="group rounded-xl border border-white/[0.08] bg-[#111113] p-6 hover:border-[#E8C547]/60 transition-colors">
+            <div className="flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.2em] uppercase" style={{ color: AMBER }}>
+              <Scale className="h-3.5 w-3.5" /> CLAT 2027
+            </div>
+            <h3 className="text-[22px] font-light text-white mt-3">Common Law Admission Test</h3>
+            <p className="text-[14px] leading-relaxed mt-2" style={{ color: GREY }}>
+              Full mock papers, daily current-affairs stories and voice practice on legal reasoning.
+            </p>
+            <span className="inline-flex items-center gap-1 text-[13px] font-medium mt-4" style={{ color: AMBER }}>
+              Go to CLAT <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+          <Link href={LOGIN_HREF} className="group rounded-xl border border-white/[0.08] bg-[#111113] p-6 hover:border-[#5B8DEF]/60 transition-colors">
+            <div className="flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.2em] uppercase" style={{ color: BLUE }}>
+              <BookOpen className="h-3.5 w-3.5" /> Any subject
+            </div>
+            <h3 className="text-[22px] font-light text-white mt-3">Your own notes and textbooks</h3>
+            <p className="text-[14px] leading-relaxed mt-2" style={{ color: GREY }}>
+              Upload a chapter and get a voice exam, a study chat that cites your pages, and a report after every session.
+            </p>
+            <span className="inline-flex items-center gap-1 text-[13px] font-medium mt-4" style={{ color: BLUE }}>
+              Open the workspace <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function StartupPrograms() {
+  const partners = [
+    { name: "Deepgram", role: "Speech recognition", fill: "#FFFFFF", d: "M11.203 24H1.517a.364.364 0 0 1-.258-.62l6.239-6.275a.366.366 0 0 1 .259-.108h3.52c2.723 0 5.025-2.127 5.107-4.845a5.004 5.004 0 0 0-4.999-5.148H7.613v4.646c0 .2-.164.364-.365.364H.968a.365.365 0 0 1-.363-.364V.364C.605.164.768 0 .969 0h10.416c6.684 0 12.111 5.485 12.01 12.187C23.293 18.77 17.794 24 11.202 24z" },
+    { name: "Neo4j", role: "Knowledge graph", fill: "#4581C3", d: "M9.629 13.227c-.593 0-1.139.2-1.58.533l-2.892-1.976a2.61 2.61 0 0 0 .101-.711 2.633 2.633 0 0 0-2.629-2.629A2.632 2.632 0 0 0 0 11.073a2.632 2.632 0 0 0 2.629 2.629c.593 0 1.139-.2 1.579-.533L7.1 15.145c-.063.226-.1.465-.1.711 0 .247.037.484.1.711l-2.892 1.976a2.608 2.608 0 0 0-1.579-.533A2.632 2.632 0 0 0 0 20.639a2.632 2.632 0 0 0 2.629 2.629 2.632 2.632 0 0 0 2.629-2.629c0-.247-.037-.485-.101-.711l2.892-1.976c.441.333.987.533 1.58.533a2.633 2.633 0 0 0 2.629-2.629c0-1.45-1.18-2.629-2.629-2.629ZM16.112.732c-4.72 0-7.888 2.748-7.888 8.082v3.802a3.525 3.525 0 0 1 3.071.008v-3.81c0-3.459 1.907-5.237 4.817-5.237s4.817 1.778 4.817 5.237v8.309H24V8.814C24 3.448 20.832.732 16.112.732Z" },
+  ]
+  return (
+    <section className="border-t border-white/[0.08]">
+      <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-12 md:py-16">
+        <Eyebrow color={DIM}>Startup programs</Eyebrow>
+        <p className="text-[15px]" style={{ color: GREY }}>VOXAM is part of the startup programs of Deepgram and Neo4j.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+          {partners.map((p) => (
+            <div key={p.name} className="flex items-center gap-4 rounded-xl border border-white/[0.08] px-5 py-4">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill={p.fill} aria-hidden="true"><path d={p.d} /></svg>
+              <div>
+                <div className="text-[16px] font-medium text-white">{p.name}</div>
+                <div className="text-[12.5px]" style={{ color: DIM }}>{p.role}</div>
               </div>
             </div>
-          )
-          return s.href ? (
-            <Link key={i} href={s.href} className="block">
-              {inner}
-            </Link>
-          ) : (
-            <div key={i}>{inner}</div>
-          )
-        })}
+          ))}
+        </div>
       </div>
     </section>
   )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// CTA
-// ─────────────────────────────────────────────────────────────────────────────
 function CTA() {
   return (
-    <section
-      className="relative overflow-hidden border-b px-5 md:px-12 py-16 md:py-32"
-      style={{ borderColor: c.line }}
-    >
-      <div
-        className="absolute inset-0 pointer-events-none opacity-50"
-        style={{
-          backgroundImage: `radial-gradient(circle at 50% 50%, ${c.line} 1px, transparent 1px)`,
-          backgroundSize: "24px 24px",
-        }}
-      />
-      <div className="relative text-center max-w-[900px] mx-auto">
-        <div
-          className="uppercase mb-5 md:mb-7"
-          style={{
-            fontFamily: fMono,
-            fontSize: 11,
-            color: c.accent,
-            letterSpacing: "0.18em",
-          }}
-        >
-          {`// 08 - cta`}
-        </div>
-        <h2
-          className="text-[44px] md:text-[64px] lg:text-[88px] text-center"
-          style={{
-            fontFamily: fSans,
-            fontWeight: 600,
-            lineHeight: 0.98,
-            letterSpacing: "-0.04em",
-            color: c.fg,
-            margin: "0 0 24px",
-          }}
-        >
-          Stop guessing.
-          <br />
-          <span style={{ color: c.accent }}>Start knowing.</span>
+    <section className="border-t border-white/[0.08]" style={{ background: "linear-gradient(180deg, rgba(91,141,239,0.07) 0%, transparent 75%)" }}>
+      <div className="max-w-[900px] mx-auto px-5 md:px-9 py-16 md:py-24 text-center">
+        <h2 className="text-[34px] md:text-[52px] font-light tracking-tight leading-tight text-white">
+          Stop guessing. <span style={{ color: BLUE }}>Start knowing.</span>
         </h2>
-        <p
-          className="text-[13px] md:text-[17px] mx-auto text-center"
-          style={{
-            fontFamily: fSans,
-            color: c.fgDim,
-            lineHeight: 1.55,
-            margin: "0 0 32px",
-            maxWidth: 580,
-          }}
-        >
-          Upload your notes, sit the examination, and find out exactly where your
-          understanding breaks down.
+        <p className="text-[15px] md:text-[17px] leading-relaxed mt-4 max-w-[560px] mx-auto" style={{ color: GREY }}>
+          Upload your notes, sit the exam, and find out exactly where your understanding breaks down.
         </p>
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-center gap-2 md:gap-3 max-w-md md:max-w-none mx-auto">
-          <Link
-            href="/clat/pre-exam"
-            className="text-[14px] text-center"
-            style={{
-              padding: "16px 28px",
-              background: c.accent,
-              color: c.bg,
-              fontFamily: fMono,
-              fontWeight: 600,
-              letterSpacing: "0.02em",
-            }}
-          >
-            $ start_examination
-          </Link>
-          <Link
-            href="/blog"
-            className="text-[14px] text-center"
-            style={{
-              padding: "16px 24px",
-              border: `1px solid ${c.line}`,
-              color: c.fg,
-              fontFamily: fMono,
-            }}
-          >
-            $ docs
-          </Link>
-        </div>
-        <div
-          className="mt-6"
-          style={{
-            fontFamily: fMono,
-            fontSize: 11,
-            color: c.fgFaint,
-            letterSpacing: "0.1em",
-          }}
-        >
-          PORTFOLIO_PROJECT · NOT_FOR_SALE
-        </div>
+        <Link href={LOGIN_HREF} className="mt-8 px-7 py-3.5 rounded-full text-[14px] font-semibold text-white inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity" style={{ background: BLUE }}>
+          Get started <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
     </section>
   )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// FOOTER
-// ─────────────────────────────────────────────────────────────────────────────
 function Footer() {
   return (
-    <footer
-      className="flex flex-col md:flex-row md:justify-between md:items-baseline gap-4 md:gap-6 px-5 md:px-12 py-8 md:py-9"
-      style={{
-        fontFamily: fMono,
-        fontSize: 11,
-        color: c.fgFaint,
-        letterSpacing: "0.04em",
-      }}
-    >
-      <div className="flex flex-wrap gap-4 md:gap-6">
-        <span style={{ fontFamily: fSans, fontSize: 14, color: c.fg, fontWeight: 700 }}>
-          voxam
-        </span>
-        <span>© 2026</span>
-        <a href="mailto:vasanthan@voxam.in" className="hover:text-white transition-colors">
-          vasanthan@voxam.in
-        </a>
-      </div>
-      <div className="flex flex-wrap gap-4 md:gap-6">
-        <Link href="/about" className="hover:text-white transition-colors">/about</Link>
-        <a href="#method" className="hover:text-white transition-colors">/method</a>
-        <a href="#memory" className="hover:text-white transition-colors">/memory</a>
-        <Link href="/blog" className="hover:text-white transition-colors">/blog</Link>
-        <Link href={LOGIN_HREF} className="hover:text-white transition-colors">/login</Link>
+    <footer className="border-t border-white/[0.08] bg-[#070707]">
+      <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="flex items-center gap-5">
+          <Logo />
+          <span className="text-[12.5px]" style={{ color: DIM }}>© 2026</span>
+          <a href="mailto:vasanthan@voxam.in" className="text-[12.5px] hover:text-white transition-colors" style={{ color: DIM }}>vasanthan@voxam.in</a>
+        </div>
+        <nav className="flex flex-wrap gap-5 text-[12.5px]" style={{ color: GREY }}>
+          <Link href="/about" className="hover:text-white transition-colors">About</Link>
+          <Link href="/clat" className="hover:text-white transition-colors">CLAT</Link>
+          <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
+          <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
+          <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+          <Link href={LOGIN_HREF} className="hover:text-white transition-colors">Log in</Link>
+        </nav>
       </div>
     </footer>
   )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// SHARED HELPERS
-// ─────────────────────────────────────────────────────────────────────────────
-// Hero stat strip - separate mobile and desktop layouts for clean alignment.
-// Each value cell needs equal width on desktop; on mobile we use a 2x2 grid.
-function HeroStats() {
-  const stats = [
-    { k: "response", v: "~1s" },
-    { k: "follow-ups", v: "≤ 3 / Q" },
-    { k: "input", v: "voice + text" },
-    { k: "concepts", v: "∞" },
-  ]
-  const Cell = ({ s }: { s: { k: string; v: string } }) => (
-    <div className="min-w-0">
-      <div
-        className="uppercase mb-2"
-        style={{
-          fontFamily: fMono,
-          fontSize: 10,
-          color: c.fgFaint,
-          letterSpacing: "0.12em",
-        }}
-      >
-        {s.k}
-      </div>
-      <div
-        className="whitespace-nowrap"
-        style={{
-          fontFamily: fMono,
-          fontSize: 14,
-          color: c.fg,
-          fontWeight: 500,
-        }}
-      >
-        {s.v}
-      </div>
-    </div>
-  )
-  return (
-    <>
-      {/* Desktop: 4 equal columns with 3 vertical dividers */}
-      <div
-        className="hidden md:grid md:grid-cols-4 pt-5"
-        style={{ borderTop: `1px solid ${c.line}` }}
-      >
-        {stats.map((s, i) => (
-          <div
-            key={`d-${i}`}
-            className="px-4 first:pl-0"
-            style={{
-              borderRight: i < stats.length - 1 ? `1px solid ${c.line}` : "none",
-            }}
-          >
-            <Cell s={s} />
-          </div>
-        ))}
-      </div>
-      {/* Mobile: 2x2 with both axis dividers */}
-      <div
-        className="md:hidden grid grid-cols-2 pt-4"
-        style={{ borderTop: `1px solid ${c.line}` }}
-      >
-        {stats.map((s, i) => (
-          <div
-            key={`m-${i}`}
-            className={`py-3 ${i % 2 === 0 ? "pl-0 pr-3" : "pl-3 pr-0"}`}
-            style={{
-              borderRight: i % 2 === 0 ? `1px solid ${c.line}` : "none",
-              borderBottom: i < 2 ? `1px solid ${c.line}` : "none",
-            }}
-          >
-            <Cell s={s} />
-          </div>
-        ))}
-      </div>
-    </>
-  )
-}
-
-function SectionLabel({ left, right }: { num?: string; left: string; right: string }) {
-  return (
-    <div
-      className="flex justify-between mb-8 md:mb-12 uppercase"
-      style={{
-        fontFamily: fMono,
-        fontSize: 11,
-        color: c.accent,
-        letterSpacing: "0.14em",
-      }}
-    >
-      <span>{left}</span>
-      <span>{right}</span>
-    </div>
-  )
-}
-
-function SectionH2({ children }: { children: React.ReactNode }) {
-  return (
-    <h2
-      className="text-[28px] md:text-[44px] lg:text-[56px] mb-10 md:mb-16"
-      style={{
-        fontFamily: fSans,
-        fontWeight: 600,
-        lineHeight: 1.05,
-        letterSpacing: "-0.03em",
-        color: c.fg,
-        margin: "0 0 48px",
-        maxWidth: 880,
-      }}
-    >
-      {children}
-    </h2>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// PAGE
-// ─────────────────────────────────────────────────────────────────────────────
 export default function Home() {
   return (
-    <div
-      className={`${inter.variable} ${mono.variable} ${serif.variable} min-h-screen`}
-      style={{
-        background: c.bg,
-        color: c.fg,
-        fontFamily: fSans,
-      }}
-    >
-      <style>{`@keyframes qPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }`}</style>
-      <Nav />
-      <StatusBar />
-      <Hero />
-      <LiveDemo />
-      <Problem />
-      <Architecture />
-      <StartupPrograms />
-      <Mastery />
-      <Subjects />
-      <CTA />
+    <div className="theme-home min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden">
+      <Header />
+      <main>
+        <Hero />
+        <Problem />
+        <HowItWorks />
+        <Memory />
+        <Subjects />
+        <StartupPrograms />
+        <CTA />
+      </main>
       <Footer />
     </div>
   )

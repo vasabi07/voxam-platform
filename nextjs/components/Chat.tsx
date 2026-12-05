@@ -471,7 +471,7 @@ export function Chat({
 
   const welcomeBlock = docId
     ? `Ready to dig into "${documentTitle || 'this document'}". Ask anything — definitions, comparisons, a quick quiz on a section.`
-    : 'What are we studying? Paste a passage, ask a question, or open a document from /study.'
+    : 'What are we studying? Paste a passage, ask a question, or open a document from your Library.'
 
   return (
     <div className="flex flex-col h-full min-h-0" style={{ background: 'var(--ws-paper)' }}>
@@ -747,10 +747,10 @@ export function Chat({
             className="ws-mono mt-2 flex items-center justify-between"
             style={{ fontSize: 10, color: 'var(--ws-ink-faint)' }}
           >
-            <span>gpt-4.1-mini · answers cite your documents</span>
-            {variant === 'general' && <span>open a doc to study →</span>}
+            <span>Answers come from your documents, with page references</span>
+            {variant === 'general' && <span>Open a document to study it →</span>}
             {variant === 'study' && pageSuggestions && (
-              <span>scoped to p.{pageSuggestions.page}</span>
+              <span>Focused on page {pageSuggestions.page}</span>
             )}
           </div>
         </div>

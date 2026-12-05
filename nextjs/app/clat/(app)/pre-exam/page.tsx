@@ -3,9 +3,6 @@
 import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import Link from "next/link"
-import { monoPre as mono } from "@/app/fonts/sans-mono"
-import { serifPre as serif } from "@/app/fonts/source-serif"
 import {
   Mic,
   MicOff,
@@ -19,9 +16,9 @@ import { toast } from "sonner"
 
 
 
-const clash: React.CSSProperties = { fontFamily: "'Clash Display', sans-serif" }
-const serifFont: React.CSSProperties = { fontFamily: "var(--font-serif-pre), Georgia, serif" }
-const monoFont: React.CSSProperties = { fontFamily: "var(--font-mono-pre), monospace" }
+const clash: React.CSSProperties = { fontFamily: "'Inter', sans-serif" }
+const serifFont: React.CSSProperties = { fontFamily: "'Inter', sans-serif" }
+const monoFont: React.CSSProperties = { fontFamily: "'Inter', sans-serif", fontVariantNumeric: "tabular-nums" }
 
 interface SessionData {
   success: boolean
@@ -190,7 +187,7 @@ export default function CLATPreExamPage() {
   // Loading skeleton
   if (isAuthenticated === null) {
     return (
-      <div className="min-h-screen bg-[#0a0a0b] flex flex-col items-center justify-center px-5">
+      <div className="min-h-full bg-[#0A0A0A] flex flex-col items-center justify-center px-5 py-16">
         <div className="w-full max-w-md space-y-6 animate-pulse">
           <div className="h-8 w-32 bg-white/10 rounded mx-auto" />
           <div className="h-4 w-48 bg-white/5 rounded mx-auto" />
@@ -204,26 +201,19 @@ export default function CLATPreExamPage() {
   }
 
   return (
-    <div className={`${serif.variable} ${mono.variable} min-h-screen bg-[#0a0a0b] text-white overflow-x-hidden`}>
+    <div className="theme-clat min-h-full overflow-x-hidden">
+      {/* Inside the CLAT app shell (app/clat/(app)/layout.tsx): its header and nav sit above this page. */}
 
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#0a0a0b]/80 backdrop-blur-xl">
-        <div className="max-w-[1200px] mx-auto h-14 flex items-center justify-between px-5">
-          <Link href="/clat" className="text-[17px] font-semibold tracking-tight" style={clash}>VOXAM</Link>
-          <span className="text-[12px] text-amber-400 font-medium">CLAT Legal Reasoning · Beta</span>
-        </div>
-      </header>
-
-      <main className="max-w-[560px] mx-auto px-5 py-10 md:py-12">
+      <div className="max-w-[560px] mx-auto px-5 py-10 md:py-12">
 
         {/* Title */}
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 text-[11px] font-medium">
           <Scale className="h-[13px] w-[13px]" /> Beta Exam
         </span>
-        <h1 className="text-[32px] md:text-[42px] font-semibold tracking-tight leading-tight mt-4" style={clash}>
+        <h1 className="text-[32px] md:text-[42px] font-light tracking-tight leading-tight mt-4" style={clash}>
           CLAT Legal Reasoning
         </h1>
-        <p className="text-[14px] md:text-[16px] text-white/60 italic mt-2" style={serifFont}>
+        <p className="text-[14px] md:text-[16px] text-white/60 mt-2" style={serifFont}>
           10 questions &middot; voice examination &middot; AI proctor
         </p>
 
@@ -248,7 +238,7 @@ export default function CLATPreExamPage() {
           {[
             "A legal passage appears. Read it, then tell the AI you're ready.",
             "The AI asks questions one at a time. You answer by speaking.",
-            "Say the option letter (A/B/C/D) and explain your reasoning.",
+            "Tap your option (A/B/C/D), then explain your reasoning out loud.",
             "Follow-ups will twist the facts. Answer what the principle requires.",
             "After 10 questions, you get a detailed correction report.",
           ].map((t, i) => (
@@ -318,7 +308,7 @@ export default function CLATPreExamPage() {
           <button
             onClick={startExam}
             disabled={isStarting || micPermission !== "granted"}
-            className="bg-amber-500 text-[#0a0a0b] px-8 py-3.5 rounded-full text-[14px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-amber-500 text-[#0A0A0A] px-8 py-3.5 rounded-full text-[14px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isStarting ? (
               <><Loader2 className="h-[18px] w-[18px] animate-spin" /> Starting Exam...</>
@@ -331,11 +321,11 @@ export default function CLATPreExamPage() {
           {micPermission !== "granted" && (
             <p className="text-[11px] text-white/30 mt-2.5">Enable your microphone to start</p>
           )}
-          <p className="text-[11px] text-white/40 italic mt-2" style={serifFont}>
+          <p className="text-[11px] text-white/40 mt-2" style={serifFont}>
             Once you start, the timer begins and can&apos;t be paused.
           </p>
         </div>
-      </main>
+      </div>
     </div>
   )
 }

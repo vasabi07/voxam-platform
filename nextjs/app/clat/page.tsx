@@ -3,18 +3,16 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { motion } from "motion/react"
-import { monoClat as mono } from "@/app/fonts/sans-mono"
-import { serifClat as serif } from "@/app/fonts/source-serif"
 import {
-  ArrowRight, Mic, MessageSquare, Brain, Check,
+  ArrowRight, Mic, Check,
   Linkedin, Newspaper
 } from "lucide-react"
 
 
 
-const clash: React.CSSProperties = { fontFamily: "'Clash Display', sans-serif" }
-const serifFont: React.CSSProperties = { fontFamily: "var(--font-serif-clat), Georgia, serif" }
-const monoFont: React.CSSProperties = { fontFamily: "var(--font-mono-clat), monospace" }
+const clash: React.CSSProperties = { fontFamily: "'Inter', sans-serif" }
+const serifFont: React.CSSProperties = { fontFamily: "'Inter', sans-serif" }
+const monoFont: React.CSSProperties = { fontFamily: "'Inter', sans-serif", letterSpacing: "0.08em" }
 
 // After sign-in, land on the CLAT voice exam. A `next` under /clat also picks
 // the CLAT trial in app/auth/callback/route.ts.
@@ -44,7 +42,7 @@ function LiveExamDemo({ compact = false }: { compact?: boolean }) {
   const letters = compact ? ["A", "B", "C"] : ["A", "B", "C", "D"]
 
   return (
-    <div className="border border-white/[0.14] rounded-xl overflow-hidden bg-[#09090b] shadow-[0_30px_80px_-20px_rgba(245,158,11,0.15)]">
+    <div className="border border-white/[0.14] rounded-xl overflow-hidden bg-[#0F0F0F] shadow-[0_30px_80px_-20px_rgba(232,197,71,0.15)]">
       {/* Window chrome */}
       <div className={`${compact ? "h-[30px]" : "h-8"} border-b border-white/[0.08] flex items-center px-3 gap-1.5`}>
         <span className={`${compact ? "w-[7px] h-[7px]" : "w-[9px] h-[9px]"} rounded-full bg-red-400`} />
@@ -89,7 +87,7 @@ function LiveExamDemo({ compact = false }: { compact?: boolean }) {
         {step >= 2 && (
           <div className={`mt-2.5 ${compact ? "px-2.5 py-2" : "px-3 py-2.5"} bg-amber-500/[0.04] border-l-2 border-amber-500 rounded-sm`}>
             <div className={`${compact ? "text-[8.5px]" : "text-[9.5px]"} text-amber-500/80 tracking-[0.14em] uppercase mb-1`}>Examiner asked</div>
-            <p className={`${compact ? "text-[11.5px] leading-snug" : "text-[13px]"} italic text-white/85`} style={serifFont}>
+            <p className={`${compact ? "text-[11.5px] leading-snug" : "text-[13px]"} text-white/85`} style={serifFont}>
               &ldquo;And if the loan was for necessaries - food, not college - would that change anything?&rdquo;
             </p>
           </div>
@@ -105,7 +103,7 @@ function LiveExamDemo({ compact = false }: { compact?: boolean }) {
           {bars.slice(0, compact ? 14 : 20).map((b, i) => (
             <div key={i} className="transition-[height] duration-[120ms] rounded-sm" style={{
               width: compact ? 2 : 2.5, height: Math.max(3, b * (compact ? 16 : 18)),
-              background: step === 3 ? "#fbbf24" : "rgba(255,255,255,0.2)",
+              background: step === 3 ? "#E8C547" : "rgba(255,255,255,0.2)",
             }} />
           ))}
         </div>
@@ -122,20 +120,19 @@ function LiveExamDemo({ compact = false }: { compact?: boolean }) {
    ═══════════════════════════════════════════════════ */
 function KnowledgeGraphViz() {
   return (
-    <div className="border border-white/[0.14] rounded-[10px] bg-[#09090b] overflow-hidden shadow-[0_30px_80px_-30px_rgba(245,158,11,0.15)]">
+    <div className="border border-white/[0.14] rounded-[10px] bg-[#0F0F0F] overflow-hidden shadow-[0_30px_80px_-30px_rgba(232,197,71,0.15)]">
       {/* Title bar */}
       <div className="h-8 border-b border-white/[0.08] flex items-center px-3.5 gap-2.5 text-[10px] text-white/40" style={monoFont}>
-        <Brain className="h-3 w-3 text-amber-400" />
         <span>your progress map · legal reasoning</span>
         <span className="ml-auto text-amber-400">mock-up</span>
       </div>
 
       {/* Graph */}
-      <div className="relative h-[280px] md:h-[360px]" style={{ background: "radial-gradient(circle at 50% 50%, rgba(245,158,11,0.04), transparent 65%)" }}>
+      <div className="relative h-[280px] md:h-[360px]" style={{ background: "radial-gradient(circle at 50% 50%, rgba(232,197,71,0.04), transparent 65%)" }}>
         <svg viewBox="0 0 600 360" width="100%" height="100%" className="block">
           <defs>
-            <radialGradient id="gMastered" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#fbbf24" stopOpacity="0.9" /><stop offset="100%" stopColor="#f59e0b" stopOpacity="0.15" /></radialGradient>
-            <radialGradient id="gShaky" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#fbbf24" stopOpacity="0.55" /><stop offset="100%" stopColor="#f59e0b" stopOpacity="0.05" /></radialGradient>
+            <radialGradient id="gMastered" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#E8C547" stopOpacity="0.9" /><stop offset="100%" stopColor="#f59e0b" stopOpacity="0.15" /></radialGradient>
+            <radialGradient id="gShaky" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#E8C547" stopOpacity="0.55" /><stop offset="100%" stopColor="#f59e0b" stopOpacity="0.05" /></radialGradient>
             <radialGradient id="gWeak" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#ef4444" stopOpacity="0.7" /><stop offset="100%" stopColor="#ef4444" stopOpacity="0.05" /></radialGradient>
           </defs>
 
@@ -162,7 +159,7 @@ function KnowledgeGraphViz() {
             [80,190,14,"Capacity","shaky"],[300,320,12,"Restitution","weak"],
           ] as [number,number,number,string,string][]).map(([x,y,r,label,kind], i) => {
             const fill = kind === "center" ? "#f59e0b" : kind === "mastered" ? "url(#gMastered)" : kind === "shaky" ? "url(#gShaky)" : "url(#gWeak)"
-            const stroke = kind === "center" ? "#fbbf24" : kind === "mastered" ? "rgba(245,158,11,0.7)" : kind === "shaky" ? "rgba(245,158,11,0.4)" : "rgba(239,68,68,0.6)"
+            const stroke = kind === "center" ? "#E8C547" : kind === "mastered" ? "rgba(232,197,71,0.7)" : kind === "shaky" ? "rgba(232,197,71,0.4)" : "rgba(239,68,68,0.6)"
             return (
               <g key={i}>
                 <circle cx={x} cy={y} r={r} fill={fill} stroke={stroke} strokeWidth={kind === "center" ? 1.5 : 1} />
@@ -179,7 +176,7 @@ function KnowledgeGraphViz() {
           })}
 
           {/* Animated edge */}
-          <line x1="300" y1="180" x2="430" y2="270" stroke="#fbbf24" strokeWidth="1.5" strokeDasharray="4 3">
+          <line x1="300" y1="180" x2="430" y2="270" stroke="#E8C547" strokeWidth="1.5" strokeDasharray="4 3">
             <animate attributeName="stroke-dashoffset" from="14" to="0" dur="1.4s" repeatCount="indefinite" />
           </line>
         </svg>
@@ -198,7 +195,7 @@ function KnowledgeGraphViz() {
         <div className="flex-1 flex items-end gap-[3px] h-7">
           {Array.from({ length: 15 }).map((_, i) => {
             const h = 6 + i * 1.4 + (i % 3 === 0 ? 2 : 0)
-            return <div key={i} className="flex-1 rounded-sm" style={{ height: `${h * 0.9}px`, background: i < 14 ? "rgba(245,158,11,0.45)" : "#fbbf24" }} />
+            return <div key={i} className="flex-1 rounded-sm" style={{ height: `${h * 0.9}px`, background: i < 14 ? "rgba(232,197,71,0.45)" : "#E8C547" }} />
           })}
         </div>
         <div className="text-[10px] text-amber-400 whitespace-nowrap" style={monoFont}>+7 edges today</div>
@@ -212,17 +209,21 @@ function KnowledgeGraphViz() {
    ═══════════════════════════════════════════════════ */
 export default function CLATPage() {
   return (
-    <div className={`${serif.variable} ${mono.variable} min-h-screen bg-[#0a0a0b] text-white overflow-x-hidden`}>
+    <div className={`theme-clat min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden`}>
 
       {/* ─── HEADER ─── */}
-      <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#0a0a0b]/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-[#E8C547] bg-[#0A0A0A]/90 backdrop-blur-xl">
         <div className="max-w-[1200px] mx-auto h-14 flex items-center justify-between px-5 md:px-9">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="text-[17px] font-semibold tracking-tight" style={clash}>VOXAM</Link>
-            <div className="hidden md:flex gap-5 text-[13px] text-white/60">
-              <Link href="/clat" className="hover:text-white transition-colors">CLAT</Link>
-              <Link href="#gk" className="hover:text-white transition-colors">Daily GK</Link>
-              <Link href="/about" className="hover:text-white transition-colors">About</Link>
+          <div className="flex items-center gap-7">
+            {/* Same logo as the CLAT app header (app/clat/(app)/layout.tsx), so the landing and the app read as one product. */}
+            <Link href="/clat" className="flex items-baseline gap-3" aria-label="VOXAM CLAT">
+              <span className="text-lg font-black tracking-[0.15em] text-white">VO<span className="text-[#E8C547]">X</span>AM</span>
+              <span className="text-xs tracking-[0.2em] text-[#BFBFBF] font-medium">CLAT</span>
+            </Link>
+            <div className="hidden md:flex gap-6 text-xs tracking-[0.12em] font-semibold text-[#BFBFBF]">
+              <Link href="#gk" className="hover:text-white transition-colors">DAILY GK</Link>
+              <Link href="#how-it-works" className="hover:text-white transition-colors">HOW IT WORKS</Link>
+              <Link href="/about" className="hover:text-white transition-colors">ABOUT</Link>
             </div>
           </div>
           <div className="flex items-center gap-2 md:gap-3">
@@ -233,7 +234,7 @@ export default function CLATPage() {
               Log in
             </Link>
             <Link href="/clat/pre-exam">
-              <button className="bg-amber-500 text-[#0a0a0b] px-4 md:px-[18px] py-2.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors">
+              <button className="bg-amber-500 text-[#0A0A0A] px-4 md:px-[18px] py-2.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors">
                 <span className="hidden sm:inline">Start CLAT Exam</span><span className="sm:hidden">Start</span> <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </Link>
@@ -246,12 +247,12 @@ export default function CLATPage() {
         <section className="max-w-[1200px] mx-auto px-5 md:px-9">
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-10 py-8 md:py-8 lg:items-center lg:min-h-[520px]">
             {/* Left: Copy */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}>
+            <motion.div animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 text-[11px] font-medium tracking-[0.02em]">
                 <span className="w-[5px] h-[5px] rounded-full bg-amber-400 animate-pulse" />
                 Live · CLAT 2027 beta
               </span>
-              <h1 className="text-[46px] md:text-[56px] lg:text-[76px] font-semibold tracking-tight leading-[0.98] mt-4 md:mt-5" style={clash}>
+              <h1 className="text-[46px] md:text-[56px] lg:text-[76px] font-light tracking-tight leading-[0.98] mt-4 md:mt-5" style={clash}>
                 The first AI<br />that <span className="text-amber-400">examines</span><br />your reasoning.
               </h1>
               <p className="text-[14.5px] md:text-[17px] leading-relaxed text-white/65 max-w-[380px] mt-4 md:mt-5" style={serifFont}>
@@ -259,7 +260,7 @@ export default function CLATPage() {
               </p>
               <div className="flex items-center gap-2.5 mt-6 md:mt-7">
                 <Link href="/clat/pre-exam">
-                  <button className="bg-amber-500 text-[#0a0a0b] px-5 md:px-[22px] py-3.5 rounded-full text-[14px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors">
+                  <button className="bg-amber-500 text-[#0A0A0A] px-5 md:px-[22px] py-3.5 rounded-full text-[14px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors">
                     Take Your First Exam <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </Link>
@@ -268,7 +269,7 @@ export default function CLATPage() {
             </motion.div>
 
             {/* Right: Live Demo */}
-            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3 }}>
+            <motion.div animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3 }}>
               <div className="hidden lg:block"><LiveExamDemo /></div>
               <div className="lg:hidden"><LiveExamDemo compact /></div>
             </motion.div>
@@ -277,8 +278,7 @@ export default function CLATPage() {
 
         {/* ─── STARTUP PROGRAMS (not investors) ─── */}
         <section className="max-w-[1200px] mx-auto px-5 md:px-9 pb-5 md:pb-5">
-          <motion.div className="flex flex-col md:flex-row items-center justify-center gap-3.5 md:gap-0"
-            initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
+          <motion.div className="flex flex-col md:flex-row items-center justify-center gap-3.5 md:gap-0" whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
             <span className="text-[9px] md:text-[10px] font-semibold tracking-[0.18em] uppercase text-white/50 md:mr-6">Part of the startup programs of</span>
             <div className="flex items-center gap-4 md:gap-0">
               {[
@@ -300,22 +300,20 @@ export default function CLATPage() {
         {/* ─── THREE PILLARS ─── */}
         <section id="features" className="border-t border-white/[0.08]">
           <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-14 md:py-14">
-            <motion.div className="flex flex-col md:flex-row md:justify-between md:items-end mb-8"
-              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
-              <h2 className="text-[28px] md:text-[40px] font-semibold tracking-tight leading-tight max-w-[420px]" style={clash}>
+            <motion.div className="flex flex-col md:flex-row md:justify-between md:items-end mb-8" whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+              <h2 className="text-[28px] md:text-[40px] font-light tracking-tight leading-tight max-w-[420px]" style={clash}>
                 Two things VOXAM does today. One I&apos;m building.
               </h2>
               <span className="text-[11px] text-white/35 mt-2 md:mt-0" style={monoFont}>§ 01-03</span>
             </motion.div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
               {[
-                { n: "01", t: "Voice examination", d: "Speak your reasoning. The AI checks if you actually understood.", icon: Mic },
-                { n: "02", t: "Follow-up probes", d: "Facts get twisted. \"What if she lied about her age?\" Tests the principle, not the memory.", icon: MessageSquare },
-                { n: "03", t: "Cross-session memory", d: "Remembering where your reasoning broke last time, and re-examining it before it slips. I'm working on it.", icon: Brain, wip: true },
+                { n: "01", t: "Voice examination", d: "Speak your reasoning. The AI checks if you actually understood." },
+                { n: "02", t: "Follow-up probes", d: "Facts get twisted. \"What if she lied about her age?\" Tests the principle, not the memory." },
+                { n: "03", t: "Cross-session memory", d: "Remembering where your reasoning broke last time, and re-examining it before it slips. I'm working on it.", wip: true },
               ].map((item, i) => (
                 <motion.div key={item.n} className="border border-white/[0.08] rounded-md p-6 md:p-7 md:h-[280px] flex flex-col justify-between"
-                  style={{ background: "linear-gradient(180deg, rgba(245,158,11,0.02) 0%, transparent 60%)" }}
-                  initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.1 }}>
+                  style={{ background: "linear-gradient(180deg, rgba(232,197,71,0.02) 0%, transparent 60%)" }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.1 }}>
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="text-[44px] font-medium text-amber-500/70 leading-none" style={monoFont}>{item.n}</div>
@@ -325,10 +323,9 @@ export default function CLATPage() {
                         </span>
                       )}
                     </div>
-                    <h3 className="text-[22px] font-semibold tracking-tight mt-5 mb-2.5" style={clash}>{item.t}</h3>
+                    <h3 className="text-[22px] font-medium tracking-tight mt-5 mb-2.5" style={clash}>{item.t}</h3>
                     <p className="text-[14px] leading-relaxed text-white/60" style={serifFont}>{item.d}</p>
                   </div>
-                  <item.icon className="h-[22px] w-[22px] text-amber-400/80 mt-4 md:mt-0" />
                 </motion.div>
               ))}
             </div>
@@ -338,14 +335,13 @@ export default function CLATPage() {
         {/* ─── HOW THE EXAMINATION WORKS ─── */}
         <section id="how-it-works" className="border-t border-white/[0.08] bg-amber-500/[0.025]">
           <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-16 md:py-16">
-            <motion.div className="flex flex-col md:flex-row md:justify-between md:items-end mb-9"
-              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+            <motion.div className="flex flex-col md:flex-row md:justify-between md:items-end mb-9" whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
               <div>
                 <div className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-amber-400">see how it works</div>
-                <h2 className="text-[30px] md:text-[40px] font-semibold tracking-tight leading-tight mt-2.5 max-w-[540px]" style={clash}>
+                <h2 className="text-[30px] md:text-[40px] font-light tracking-tight leading-tight mt-2.5 max-w-[540px]" style={clash}>
                   Your AI Agent Examiner, <span className="text-amber-400">Live</span>.
                 </h2>
-                <p className="text-[15px] italic text-white/55 mt-3 max-w-[540px]" style={serifFont}>
+                <p className="text-[15px] text-white/55 mt-3 max-w-[540px]" style={serifFont}>
                   Not a chatbot. An examiner - that hears you, challenges you, remembers you.
                 </p>
               </div>
@@ -360,10 +356,9 @@ export default function CLATPage() {
                 { n: 3, t: "Get Challenged", d: "Follow-ups twist the facts - \"What if she lied about her age?\" Tests whether you actually understood the principle." },
                 { n: 4, t: "Know Where You Stand", d: "See exactly where you're strong and weak across Constitutional Law, Torts, Contracts, Criminal Law, and current legislation." },
               ].map((s, i) => (
-                <motion.div key={s.n} className="bg-[#0a0a0b] p-6 flex flex-col gap-3.5 min-h-[240px]"
-                  initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.1 }}>
-                  <div className="w-8 h-8 rounded-full bg-amber-500 text-[#0a0a0b] font-bold text-[14px] flex items-center justify-center" style={clash}>{s.n}</div>
-                  <h3 className="text-[18px] font-semibold tracking-tight leading-tight" style={clash}>{s.t}</h3>
+                <motion.div key={s.n} className="bg-[#0A0A0A] p-6 flex flex-col gap-3.5 min-h-[240px]" whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.1 }}>
+                  <div className="w-8 h-8 rounded-full bg-amber-500 text-[#0A0A0A] font-bold text-[14px] flex items-center justify-center" style={clash}>{s.n}</div>
+                  <h3 className="text-[18px] font-medium tracking-tight leading-tight" style={clash}>{s.t}</h3>
                   <p className="text-[13px] leading-relaxed text-white/60" style={serifFont}>{s.d}</p>
                 </motion.div>
               ))}
@@ -378,7 +373,7 @@ export default function CLATPage() {
                 { n: 4, t: "Know Where You Stand", d: "See exactly where you're strong and weak across Constitutional Law, Torts, Contracts, Criminal Law, and current legislation." },
               ].map((s, i) => (
                 <div key={s.n} className={`grid grid-cols-[28px_1fr] gap-3.5 py-3.5 ${i > 0 ? "border-t border-dashed border-white/[0.08]" : ""}`}>
-                  <div className="w-[26px] h-[26px] rounded-full bg-amber-500 text-[#0a0a0b] font-bold text-[12px] flex items-center justify-center shrink-0 mt-0.5">{s.n}</div>
+                  <div className="w-[26px] h-[26px] rounded-full bg-amber-500 text-[#0A0A0A] font-bold text-[12px] flex items-center justify-center shrink-0 mt-0.5">{s.n}</div>
                   <div>
                     <div className="text-[14px] font-semibold mb-1" style={clash}>{s.t}</div>
                     <p className="text-[12.5px] leading-relaxed text-white/60" style={serifFont}>{s.d}</p>
@@ -394,9 +389,9 @@ export default function CLATPage() {
           <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-16 md:py-[72px]">
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-14 items-center">
               {/* Left: Copy */}
-              <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+              <motion.div whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
                 <div className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-amber-400">the daily gk agent</div>
-                <h2 className="text-[32px] md:text-[44px] font-semibold tracking-tight leading-[1.02] mt-2.5" style={clash}>
+                <h2 className="text-[32px] md:text-[44px] font-light tracking-tight leading-[1.02] mt-2.5" style={clash}>
                   Current affairs, <span className="text-amber-400">rebuilt every morning</span>.
                 </h2>
                 <p className="text-[15px] leading-relaxed text-white/65 mt-5 max-w-[480px]" style={serifFont}>
@@ -424,8 +419,8 @@ export default function CLATPage() {
 
               {/* Right: what happens each morning, in students' words (the agent's internal steps are in the
                   technical docs, not on the landing page) */}
-              <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.15 }}>
-                <div className="border border-white/[0.14] rounded-[10px] bg-[#09090b] overflow-hidden shadow-[0_30px_80px_-30px_rgba(245,158,11,0.15)]">
+              <motion.div whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.15 }}>
+                <div className="border border-white/[0.14] rounded-[10px] bg-[#0F0F0F] overflow-hidden shadow-[0_30px_80px_-30px_rgba(232,197,71,0.15)]">
                   <div className="h-8 border-b border-white/[0.08] flex items-center px-3.5 gap-2.5 text-[10px] text-white/40" style={monoFont}>
                     <Newspaper className="h-3 w-3 text-amber-400" />
                     <span>every morning</span>
@@ -459,14 +454,14 @@ export default function CLATPage() {
           <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-16 md:py-[72px]">
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-14 items-center">
               {/* Left: Copy */}
-              <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+              <motion.div whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
                 <div className="flex items-center gap-3">
                   <div className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-amber-400">the memory</div>
                   <span className="text-[9.5px] tracking-[0.14em] uppercase text-amber-300 border border-amber-300/40 rounded px-2 py-0.5" style={monoFont}>
                     In progress
                   </span>
                 </div>
-                <h2 className="text-[32px] md:text-[44px] font-semibold tracking-tight leading-[1.02] mt-2.5" style={clash}>
+                <h2 className="text-[32px] md:text-[44px] font-light tracking-tight leading-[1.02] mt-2.5" style={clash}>
                   A <span className="text-amber-400">knowledge graph</span> of <em className="font-normal" style={serifFont}>your</em> reasoning.
                 </h2>
                 <p className="text-[15px] leading-relaxed text-white/65 mt-5 max-w-[460px]" style={serifFont}>
@@ -478,7 +473,7 @@ export default function CLATPage() {
               </motion.div>
 
               {/* Right: Graph */}
-              <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.15 }}>
+              <motion.div whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.15 }}>
                 <KnowledgeGraphViz />
               </motion.div>
             </div>
@@ -488,9 +483,9 @@ export default function CLATPage() {
         {/* ─── WHY VOXAM (comparison) ─── */}
         <section className="border-t border-white/[0.08]">
           <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-14 md:py-14">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
+            <motion.div whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}>
               <div className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-amber-400 mb-2.5">the problem</div>
-              <h2 className="text-[28px] md:text-[40px] font-semibold tracking-tight leading-tight mb-4" style={clash}>
+              <h2 className="text-[28px] md:text-[40px] font-light tracking-tight leading-tight mb-4" style={clash}>
                 Coaching tests what you <span className="text-red-400">remember</span>.<br className="hidden md:block" />{" "}
                 CLAT tests how you <span className="text-amber-400">reason</span>.
               </h2>
@@ -523,7 +518,7 @@ export default function CLATPage() {
           <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-14 md:py-14">
             <div className="max-w-[720px] mx-auto">
               <div className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-amber-400">questions aspirants ask</div>
-              <h2 className="text-[24px] md:text-[32px] font-semibold tracking-tight mt-2.5 mb-5" style={clash}>FAQ</h2>
+              <h2 className="text-[24px] md:text-[32px] font-light tracking-tight mt-2.5 mb-5" style={clash}>FAQ</h2>
               {[
                 ["Does it work in Indian English accents?", "Yes. The speech-to-text handles Indian English regional accents well. We don't grade your pronunciation - only your reasoning."],
                 ["What if I fumble mid-sentence?", "The AI waits. You can pause, restart, or say \"let me re-try.\" It's an examiner, not a stenographer."],
@@ -544,17 +539,17 @@ export default function CLATPage() {
         </section>
 
         {/* ─── FINAL CTA ─── */}
-        <section className="border-t border-white/[0.08]" style={{ background: "linear-gradient(180deg, rgba(245,158,11,0.06) 0%, transparent 70%)" }}>
+        <section className="border-t border-white/[0.08]" style={{ background: "linear-gradient(180deg, rgba(232,197,71,0.06) 0%, transparent 70%)" }}>
           <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-16 md:py-20 text-center">
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
-              <h2 className="text-[32px] md:text-[48px] font-semibold tracking-tight leading-tight" style={clash}>
+            <motion.div whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
+              <h2 className="text-[32px] md:text-[48px] font-light tracking-tight leading-tight" style={clash}>
                 Sit your first<br />examination.
               </h2>
-              <p className="text-[14px] text-white/60 italic mt-3" style={serifFont}>
+              <p className="text-[14px] text-white/60 mt-3" style={serifFont}>
                 One passage. Three questions. One probe.
               </p>
               <Link href="/clat/pre-exam">
-                <button className="bg-amber-500 text-[#0a0a0b] px-6 py-4 rounded-full text-[14px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors mt-6">
+                <button className="bg-amber-500 text-[#0A0A0A] px-6 py-4 rounded-full text-[14px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors mt-6">
                   Take your first exam <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </Link>
@@ -568,11 +563,11 @@ export default function CLATPage() {
       </main>
 
       {/* ─── FOOTER ─── */}
-      <footer className="border-t border-white/[0.08] bg-[#060607]">
+      <footer className="border-t border-white/[0.08] bg-[#070707]">
         <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-10 md:py-16">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
             <div className="col-span-2 md:col-span-1">
-              <Link href="/" className="text-[17px] font-semibold tracking-tight block mb-3.5" style={clash}>VOXAM</Link>
+              <Link href="/clat" className="block mb-3.5 text-lg font-black tracking-[0.15em] text-white" aria-label="VOXAM">VO<span className="text-[#E8C547]">X</span>AM</Link>
               <p className="text-[13px] text-white/40 leading-relaxed">
                 AI-powered voice examination. Know what you actually understand.
               </p>
@@ -583,7 +578,7 @@ export default function CLATPage() {
               { h: "Contact", items: [{ l: "vasanthan@voxam.in", href: "mailto:vasanthan@voxam.in" }] },
             ].map(col => (
               <div key={col.h}>
-                <h3 className="text-[9.5px] text-amber-400 tracking-[0.16em] uppercase font-semibold mb-3">{col.h}</h3>
+                <h3 className="text-[9.5px] text-amber-400 tracking-[0.16em] uppercase font-medium mb-3">{col.h}</h3>
                 <ul className="space-y-2.5">
                   {col.items.map(item => (
                     <li key={item.l}>

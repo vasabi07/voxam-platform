@@ -1,6 +1,6 @@
 # 0024 - Voice exam and correction models after the 2026 retirements
 
-- **Status:** Model choices (exam LLM, summary model) superseded by 0026: gpt-4.1-mini stays. Was: Accepted (sprint) for the summary and correction models; Proposed for the main exam LLM (the user picks after reading the report); code is in the worktree, not committed
+- **Status:** Correction model superseded by 0036 (gpt-6.2-sol). Model choices (exam LLM, summary model) superseded by 0026: gpt-4.1-mini stays. Was: Accepted (sprint) for the summary and correction models; Proposed for the main exam LLM (the user picks after reading the report); code is in the worktree, not committed
 - **Date:** 2026-11-27
 - **Area:** voice exam, correction
 

@@ -8,27 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
-import {
-    User,
-    Mail,
-    Lock,
-    Globe,
-    CreditCard,
-    Clock,
-    FileText,
-    MessageSquare,
-    Loader2,
-    Save,
-    Eye,
-    EyeOff,
-    AlertTriangle,
-    CheckCircle2,
-    Sun,
-    Moon,
-    Monitor,
-    Bell,
-    BellOff,
-} from "lucide-react"
+import { Mail, Lock, CreditCard, Clock, FileText, MessageSquare, Loader2, Save, Eye, EyeOff, CheckCircle2, Sun, Moon, Monitor } from "lucide-react"
 import { toast } from "sonner"
 import { createClient } from "@/lib/supabase/client"
 import { useCredits } from "@/hooks/useCredits"
@@ -182,8 +162,7 @@ export default function SettingsPage() {
                 {/* Profile Section */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <User className="h-5 w-5" />
+                        <CardTitle className="">
                             Profile
                         </CardTitle>
                         <CardDescription>Your account information</CardDescription>
@@ -233,8 +212,7 @@ export default function SettingsPage() {
                 {/* Usage & Credits */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <CreditCard className="h-5 w-5" />
+                        <CardTitle className="">
                             Usage & Credits
                         </CardTitle>
                         <CardDescription>Your current balance and usage</CardDescription>
@@ -301,12 +279,11 @@ export default function SettingsPage() {
                 {/* Region Settings */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Globe className="h-5 w-5" />
+                        <CardTitle className="">
                             Region
                         </CardTitle>
                         <CardDescription>
-                            This affects pricing and voice service latency
+                            Sets the currency you pay in
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -329,7 +306,7 @@ export default function SettingsPage() {
                             </Button>
                         </div>
                         <p className="text-xs text-muted-foreground mt-2">
-                            India region uses Google Cloud TTS for lower latency. Global uses Deepgram.
+                            India shows prices in rupees, Global in US dollars.
                         </p>
                     </CardContent>
                 </Card>
@@ -337,8 +314,7 @@ export default function SettingsPage() {
                 {/* Appearance */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Sun className="h-5 w-5" />
+                        <CardTitle className="">
                             Appearance
                         </CardTitle>
                         <CardDescription>
@@ -382,8 +358,7 @@ export default function SettingsPage() {
                 {/* Notifications */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Bell className="h-5 w-5" />
+                        <CardTitle className="">
                             Notifications
                         </CardTitle>
                         <CardDescription>
@@ -448,8 +423,7 @@ export default function SettingsPage() {
                 {isEmailUser && (
                     <Card>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Lock className="h-5 w-5" />
+                            <CardTitle className="">
                                 Change Password
                             </CardTitle>
                             <CardDescription>Update your account password</CardDescription>
@@ -517,8 +491,7 @@ export default function SettingsPage() {
                 {/* Danger Zone */}
                 <Card className="border-destructive/50">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-destructive">
-                            <AlertTriangle className="h-5 w-5" />
+                        <CardTitle className=" text-destructive">
                             Danger Zone
                         </CardTitle>
                         <CardDescription>Irreversible actions</CardDescription>

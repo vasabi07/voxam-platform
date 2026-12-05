@@ -192,7 +192,7 @@ export default function ExamListPage() {
             <div className="py-12 text-center">
               <p className="text-sm" style={{ color: "var(--ws-ink)" }}>{tab === "upcoming" ? "No upcoming exams" : "No past exams yet"}</p>
               <p className="text-xs mt-1" style={{ color: "var(--ws-ink-soft)" }}>
-                {tab === "upcoming" ? "Start one with New exam, or from a document in /study." : "Finished exams and their reports appear here."}
+                {tab === "upcoming" ? "Start one with New exam, or from a document in your Library." : "Finished exams and their reports appear here."}
               </p>
             </div>
           ) : (

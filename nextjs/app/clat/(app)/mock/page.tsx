@@ -93,7 +93,7 @@ export default function CLATMockSetupPage() {
             className="text-3xl font-light tracking-tight text-white"
             style={{ fontFamily: "'Inter', sans-serif" }}
           >
-            CLAT 2026 — Full Mock Paper
+            CLAT 2027 · Full Mock Paper
           </h1>
           <p
             className="mt-3 text-sm text-[#BFBFBF] leading-relaxed"
@@ -143,7 +143,7 @@ export default function CLATMockSetupPage() {
                 </span>
                 <span
                   className="text-xs text-[#BFBFBF]"
-                  style={{ fontFamily: "var(--font-mono-clat), monospace" }}
+                  style={{ fontFamily: "'Inter', sans-serif", fontVariantNumeric: "tabular-nums" }}
                 >
                   {b.passages} passages · {b.questions} Q
                 </span>

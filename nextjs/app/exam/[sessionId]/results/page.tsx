@@ -2,52 +2,25 @@
 
 import { useState, useEffect, useMemo, Suspense } from "react"
 import { WorkspaceNavbar } from "@/components/workspace-nav"
-import { PageHeader } from "@/components/workspace/PageHeader"
+import { WorkspaceReport, type WorkspaceReportData } from "@/components/exam/WorkspaceReport"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
-import { monoResults as monoFont } from "@/app/fonts/sans-mono"
-import { serifResults as serifFont } from "@/app/fonts/source-serif"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { ClatHeader } from "@/components/clat/ClatHeader"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
 import {
-    Trophy,
-    Target,
-    TrendingUp,
-    TrendingDown,
-    BookOpen,
-    ArrowLeft,
     Loader2,
-    CheckCircle2,
-    XCircle,
-    AlertCircle,
-    Brain,
-    Lightbulb,
-    ChevronDown,
-    ChevronUp,
-    ChevronRight,
-    Scale,
     Check,
     X,
     ArrowRight,
 } from "lucide-react"
 import { getExamReport } from "../../actions"
-import {
-    RadarChart,
-    PolarGrid,
-    PolarAngleAxis,
-    PolarRadiusAxis,
-    Radar,
-    ResponsiveContainer,
-    Tooltip
-} from "recharts"
 
 
 
-const clash: React.CSSProperties = { fontFamily: "'Clash Display', sans-serif" }
-const serifStyle: React.CSSProperties = { fontFamily: "var(--font-serif-results), Georgia, serif" }
-const monoStyle: React.CSSProperties = { fontFamily: "var(--font-mono-results), monospace" }
+// CLAT results use the CLAT theme font (Inter) for headings, body and numbers alike.
+const clash: React.CSSProperties = { fontFamily: "'Inter', sans-serif" }
+const serifStyle: React.CSSProperties = { fontFamily: "'Inter', sans-serif" }
+const monoStyle: React.CSSProperties = { fontFamily: "'Inter', sans-serif", fontVariantNumeric: "tabular-nums" }
 
 type BloomBreakdown = {
     remember?: number
@@ -179,18 +152,8 @@ function ClatResults({ report }: { report: Report }) {
     }
 
     return (
-        <div className={`${serifFont.variable} ${monoFont.variable} min-h-screen bg-[#0a0a0b] text-white`}>
-            {/* Header */}
-            <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#0a0a0b]/80 backdrop-blur-xl">
-                <div className="max-w-[1200px] mx-auto h-14 flex items-center justify-between px-5 md:px-10">
-                    <Link href="/clat" className="text-[17px] font-semibold tracking-tight" style={clash}>VOXAM</Link>
-                    <Link href="/clat/pre-exam">
-                        <button className="bg-amber-500 text-[#0a0a0b] px-4 py-2 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors">
-                            Start Next Exam <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                    </Link>
-                </div>
-            </header>
+        <div className="theme-clat min-h-screen bg-[#0A0A0A] text-white">
+            <ClatHeader />
 
             <div className="max-w-[1200px] mx-auto px-5 md:px-10 py-8 md:py-9">
                 {/* Title row */}
@@ -199,12 +162,12 @@ function ClatResults({ report }: { report: Report }) {
                         <span className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-amber-400">
                             {new Date().toLocaleDateString("en-IN", { month: "short", day: "numeric" })} · {durationStr}
                         </span>
-                        <h1 className="text-[28px] md:text-[40px] font-semibold tracking-tight leading-tight mt-1.5" style={clash}>
+                        <h1 className="text-[28px] md:text-[40px] font-light tracking-tight leading-tight mt-1.5" style={clash}>
                             {sections.length > 1 ? "CLAT Mock" : (sections[0]?.section ?? "Legal Reasoning")} <span className="text-amber-400">· debrief</span>
                         </h1>
                     </div>
                     <div className="text-right mt-4 md:mt-0">
-                        <div className="text-[44px] font-medium leading-none" style={{ ...monoStyle, color: pct >= 60 ? "#34d399" : pct >= 40 ? "#fbbf24" : "#f87171" }}>
+                        <div className="text-[44px] font-medium leading-none" style={{ ...monoStyle, color: "#FFFFFF", fontWeight: 300 }}>
                             {pct}<span className="text-[18px] text-white/30">/100</span>
                         </div>
                         <div className="text-[11px] text-white/45 tracking-[0.12em] uppercase mt-1" style={monoStyle}>
@@ -216,13 +179,13 @@ function ClatResults({ report }: { report: Report }) {
                 {/* Scorecard row */}
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-8">
                     {[
-                        ["Correct", `${correct} / ${total}`, pct >= 60 ? "#34d399" : "#fbbf24"],
+                        ["Correct", `${correct} / ${total}`, "#FFFFFF"],
                         marks != null && maxMarks != null
-                            ? ["Marks (-0.25)", `${marks} / ${maxMarks}`, marks > 0 ? "#fbbf24" : "#f87171"]
-                            : ["Duration", durationStr, "#fbbf24"],
-                        ["Strongest", strongest?.section || "-", "#34d399"],
-                        ["Weakest", weakest?.section || "-", "#f87171"],
-                        ["Grade", report.grade, "#fbbf24"],
+                            ? ["Marks (-0.25)", `${marks} / ${maxMarks}`, "#FFFFFF"]
+                            : ["Duration", durationStr, "#FFFFFF"],
+                        ["Strongest", strongest?.section || "-", "#FFFFFF"],
+                        ["Weakest", weakest?.section || "-", "#FFFFFF"],
+                        ["Grade", report.grade, "#E8C547"],
                     ].map(([k, v, c]) => (
                         <div key={k as string} className="px-4 py-3.5 border border-white/[0.08] rounded-md bg-white/[0.025]">
                             <div className="text-[10px] text-white/45 uppercase tracking-[0.14em]">{k}</div>
@@ -279,11 +242,11 @@ function ClatResults({ report }: { report: Report }) {
                         <div className="space-y-4">
                             {report.strengths.length > 0 && (
                                 <div className="border border-white/[0.08] rounded-md p-5">
-                                    <div className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-emerald-400 mb-3">Strengths</div>
+                                    <div className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-[#BFBFBF] mb-3">Strengths</div>
                                     <ul className="space-y-1.5">
                                         {report.strengths.map((s, i) => (
                                             <li key={i} className="text-[13px] text-white/70 leading-relaxed pl-3 relative">
-                                                <span className="absolute left-0 top-[9px] w-1 h-1 rounded-full bg-emerald-400" />{s}
+                                                <span className="absolute left-0 top-[9px] w-1 h-1 rounded-full bg-[#BFBFBF]" />{s}
                                             </li>
                                         ))}
                                     </ul>
@@ -310,11 +273,11 @@ function ClatResults({ report }: { report: Report }) {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
                         {report.strengths.length > 0 && (
                             <div className="border border-white/[0.08] rounded-md p-5">
-                                <div className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-emerald-400 mb-3">Strengths</div>
+                                <div className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-[#BFBFBF] mb-3">Strengths</div>
                                 <ul className="space-y-1.5">
                                     {report.strengths.map((s, i) => (
                                         <li key={i} className="text-[13px] text-white/70 leading-relaxed pl-3 relative">
-                                            <span className="absolute left-0 top-[9px] w-1 h-1 rounded-full bg-emerald-400" />{s}
+                                            <span className="absolute left-0 top-[9px] w-1 h-1 rounded-full bg-[#BFBFBF]" />{s}
                                         </li>
                                     ))}
                                 </ul>
@@ -381,7 +344,7 @@ function ClatResults({ report }: { report: Report }) {
                                 )}
                             </div>
                             <Link href="/clat/pre-exam">
-                                <button className="bg-amber-500 text-[#0a0a0b] px-5 py-2.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors whitespace-nowrap">
+                                <button className="bg-amber-500 text-[#0A0A0A] px-5 py-2.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors whitespace-nowrap">
                                     Start review session <ArrowRight className="h-3.5 w-3.5" />
                                 </button>
                             </Link>
@@ -407,100 +370,10 @@ function ClatResults({ report }: { report: Report }) {
 /* ═══════════════════════════════════════════════════════
    Generic Bloom Chart (for non-CLAT results)
    ═══════════════════════════════════════════════════════ */
-function BloomTaxonomyChart({ breakdown, isClat }: { breakdown: BloomBreakdown; isClat: boolean }) {
-    const data = BLOOM_LEVELS
-        .filter(level => breakdown[level.key as keyof BloomBreakdown] != null)
-        .map(level => ({
-            subject: level.label,
-            score: breakdown[level.key as keyof BloomBreakdown] || 0,
-            fullMark: 100,
-        }))
-
-    const accentColor = isClat ? "#f59e0b" : "#0066FF"
-
-    return (
-        <div className="w-full h-[300px]">
-            <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius="70%" data={data}>
-                    <PolarGrid stroke={isClat ? "#ffffff20" : "#e5e7eb"} />
-                    <PolarAngleAxis dataKey="subject" tick={{ fill: isClat ? '#ffffff99' : '#6b7280', fontSize: 12 }} />
-                    <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: isClat ? '#ffffff66' : '#9ca3af', fontSize: 10 }} />
-                    <Radar name="Score" dataKey="score" stroke={accentColor} fill={accentColor} fillOpacity={0.3} strokeWidth={2} />
-                    <Tooltip
-                        formatter={(value: number) => [`${Math.round(value)}%`, 'Score']}
-                        contentStyle={{ backgroundColor: isClat ? '#1a1a1a' : 'white', border: isClat ? '1px solid #ffffff20' : '1px solid #e5e7eb', borderRadius: '8px', color: isClat ? '#ffffff' : undefined }}
-                    />
-                </RadarChart>
-            </ResponsiveContainer>
-        </div>
-    )
-}
 
 /* ═══════════════════════════════════════════════════════
    Generic QuestionCard (for non-CLAT results)
    ═══════════════════════════════════════════════════════ */
-function QuestionCard({ question, index, isClat }: { question: QuestionResult; index: number; isClat: boolean }) {
-    const [expanded, setExpanded] = useState(false)
-    const hasDetails = (question.key_points_covered?.length || 0) > 0 ||
-                      (question.key_points_missed?.length || 0) > 0 ||
-                      question.improvement_tips
-
-    return (
-        <div className={`p-4 rounded-lg border ${isClat ? "border-white/10 bg-white/5" : "bg-card"}`}>
-            <div className="flex items-start justify-between gap-4 mb-3">
-                <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant={question.score >= 0.7 ? "default" : question.score >= 0.4 ? "secondary" : "destructive"}>Q{question.question_index + 1}</Badge>
-                    {question.bloom_level && <Badge variant="outline" className={`capitalize text-xs ${isClat ? "border-white/20 text-white/70" : ""}`}>{question.bloom_level}</Badge>}
-                    {question.difficulty && <Badge variant="outline" className={`capitalize text-xs ${isClat ? "border-white/20 text-white/70" : ""}`}>{question.difficulty}</Badge>}
-                    {question.is_correct === true && <CheckCircle2 className="h-4 w-4 text-green-500" />}
-                    {question.is_correct === false && <XCircle className="h-4 w-4 text-red-500" />}
-                </div>
-                <span className={`text-sm font-bold ${isClat ? "text-white" : ""}`}>{Math.round(question.score * 100)}%</span>
-            </div>
-            <p className={`text-sm font-medium mb-2 ${isClat ? "text-white" : ""}`}>{question.question_text}</p>
-            {question.user_answer_summary && (
-                <div className={`text-sm p-2 rounded mb-2 ${isClat ? "text-white/60 bg-white/5" : "text-muted-foreground bg-muted/50"}`}>
-                    <span className="font-medium">Your answer: </span>{question.user_answer_summary}
-                </div>
-            )}
-            <p className={`text-sm ${isClat ? "text-white/60" : "text-muted-foreground"}`}>{question.feedback}</p>
-            {hasDetails && (
-                <>
-                    <button onClick={() => setExpanded(!expanded)} className={`flex items-center gap-1 text-sm mt-3 hover:underline ${isClat ? "text-amber-400" : "text-primary"}`}>
-                        {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                        {expanded ? "Hide details" : "Show details"}
-                    </button>
-                    {expanded && (
-                        <div className={`mt-3 pt-3 border-t space-y-3 ${isClat ? "border-white/10" : ""}`}>
-                            {question.key_points_covered && question.key_points_covered.length > 0 && (
-                                <div>
-                                    <p className="text-xs font-medium text-green-500 mb-1 flex items-center gap-1"><CheckCircle2 className="h-3 w-3" /> Key Points Covered</p>
-                                    <ul className={`text-xs space-y-1 ml-4 ${isClat ? "text-white/50" : "text-muted-foreground"}`}>
-                                        {question.key_points_covered.map((point, i) => (<li key={i} className="list-disc">{point}</li>))}
-                                    </ul>
-                                </div>
-                            )}
-                            {question.key_points_missed && question.key_points_missed.length > 0 && (
-                                <div>
-                                    <p className="text-xs font-medium text-amber-500 mb-1 flex items-center gap-1"><XCircle className="h-3 w-3" /> Key Points Missed</p>
-                                    <ul className={`text-xs space-y-1 ml-4 ${isClat ? "text-white/50" : "text-muted-foreground"}`}>
-                                        {question.key_points_missed.map((point, i) => (<li key={i} className="list-disc">{point}</li>))}
-                                    </ul>
-                                </div>
-                            )}
-                            {question.improvement_tips && (
-                                <div className={`p-2 rounded ${isClat ? "bg-amber-500/10 border border-amber-500/20" : "bg-blue-50"}`}>
-                                    <p className={`text-xs font-medium mb-1 flex items-center gap-1 ${isClat ? "text-amber-400" : "text-blue-600"}`}><Lightbulb className="h-3 w-3" /> How to Improve</p>
-                                    <p className={`text-xs ${isClat ? "text-white/50" : "text-muted-foreground"}`}>{question.improvement_tips}</p>
-                                </div>
-                            )}
-                        </div>
-                    )}
-                </>
-            )}
-        </div>
-    )
-}
 
 /* ═══════════════════════════════════════════════════════
    Results Content (data fetching + routing)
@@ -575,10 +448,10 @@ function ResultsContent() {
 
     if (loading) {
         return (
-            <div className={`min-h-screen flex items-center justify-center ${isClat ? "bg-[#0a0a0b]" : "theme-workspace"}`}>
-                <div className="text-center space-y-4">
-                    <Loader2 className={`h-12 w-12 animate-spin mx-auto ${isClat ? "text-amber-500" : "text-primary"}`} />
-                    <p className={isClat ? "text-white/50" : "text-muted-foreground"}>{loadingMessage}</p>
+            <div className={`min-h-screen flex items-center justify-center ${isClat ? "theme-clat bg-[#0A0A0A]" : "theme-workspace"}`}>
+                <div className="text-center space-y-4 max-w-sm px-6">
+                    <Loader2 className={`h-5 w-5 animate-spin mx-auto ${isClat ? "text-[#E8C547]" : "text-[var(--ws-accent)]"}`} />
+                    <p className={`text-sm ${isClat ? "text-white/60" : "text-[var(--ws-ink-soft)]"}`}>{loadingMessage}</p>
                 </div>
             </div>
         )
@@ -586,10 +459,9 @@ function ResultsContent() {
 
     if (error || !report) {
         return (
-            <div className={`min-h-screen flex items-center justify-center ${isClat ? "bg-[#0a0a0b]" : ""}`}>
+            <div className={`min-h-screen flex items-center justify-center ${isClat ? "theme-clat bg-[#0A0A0A]" : "theme-workspace"}`}>
                 <div className={`max-w-md rounded-2xl border p-6 text-center space-y-4 ${isClat ? "border-white/10 bg-white/5" : "bg-card border"}`}>
-                    <AlertCircle className="h-12 w-12 mx-auto text-red-500" />
-                    <p className="text-red-500">{error || "Report not found"}</p>
+                    <p className={isClat ? "text-white/80" : "text-[var(--ws-ink)]"}>{error || "Report not found"}</p>
                     <div className="flex gap-3 justify-center">
                         <Button variant="outline" onClick={() => { setError(null); setLoading(true); setLoadingMessage("Retrying..."); setRetryCount(c => c + 1) }}
                             className={isClat ? "border-white/20 text-white hover:bg-white/10" : ""}>Retry</Button>
@@ -608,9 +480,8 @@ function ResultsContent() {
     // Render a clear incomplete state instead of an empty-looking results page.
     if (!report.reportJson) {
         return (
-            <div className={`min-h-screen flex items-center justify-center ${isClat ? "bg-[#0a0a0b]" : ""}`}>
+            <div className={`min-h-screen flex items-center justify-center ${isClat ? "theme-clat bg-[#0A0A0A]" : "theme-workspace"}`}>
                 <div className={`max-w-md rounded-2xl border p-6 text-center space-y-4 ${isClat ? "border-white/10 bg-white/5" : "bg-card border"}`}>
-                    <AlertCircle className="h-12 w-12 mx-auto text-amber-500" />
                     <h2 className={`text-lg font-semibold ${isClat ? "text-white" : ""}`}>Report incomplete</h2>
                     <p className={isClat ? "text-white/60" : "text-muted-foreground"}>
                         Your exam was recorded but the detailed analysis didn&apos;t finish generating. Reach out and we&apos;ll regenerate it.
@@ -625,117 +496,12 @@ function ResultsContent() {
 
     if (isClat) return <ClatResults report={report} />
 
-    // ─── Workspace branch: same nav, header and theme as the rest of the workspace (it used to be a generic
-    // light page with no nav) ───
-    const getGradeColor = (grade: string) => {
-        if (grade.startsWith("A")) return "text-green-500"
-        if (grade.startsWith("B")) return "text-blue-500"
-        if (grade.startsWith("C")) return "text-yellow-500"
-        if (grade.startsWith("D")) return "text-amber-500"
-        return "text-red-500"
-    }
-
-    const getScoreColor = (score: number) => {
-        if (score >= 80) return "bg-green-500"
-        if (score >= 60) return "bg-blue-500"
-        if (score >= 40) return "bg-yellow-500"
-        return "bg-red-500"
-    }
-
-    const bloomBreakdown = report.reportJson?.bloom_breakdown
-    const hasBloomData = bloomBreakdown && Object.values(bloomBreakdown).some(v => v > 0)
-
+    // Workspace branch: the workspace nav, then the report laid out as a document (components/exam/WorkspaceReport).
     return (
         <div className="theme-workspace flex w-full flex-col overflow-hidden" style={{ height: "100dvh" }}>
             <WorkspaceNavbar />
             <div className="flex-1 min-h-0 overflow-auto" style={{ background: "var(--ws-paper)" }}>
-            <PageHeader
-                eyebrow="exams · report"
-                title={report.examSession.document.title}
-                subtitle={<span className="ws-mono" style={{ fontSize: 12 }}>{report.score}% · grade {report.grade}</span>}
-                actions={<Button variant="outline" size="sm" onClick={() => router.push("/workspace/examlist")}><ArrowLeft className="h-4 w-4 mr-1.5" />/exams</Button>}
-            />
-            <div className="max-w-4xl mx-auto space-y-6 p-4 md:p-6">
-
-                <Card className="border-2">
-                    <CardContent className="pt-6">
-                        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                            <div className="flex items-center gap-6">
-                                <Trophy className={`h-16 w-16 ${getGradeColor(report.grade)}`} />
-                                <div>
-                                    <p className="text-sm text-muted-foreground">Your Grade</p>
-                                    <p className={`text-5xl font-bold ${getGradeColor(report.grade)}`}>{report.grade}</p>
-                                </div>
-                            </div>
-                            <div className="flex-1 max-w-md w-full space-y-2">
-                                <div className="flex justify-between"><span className="text-muted-foreground">Score</span><span className="font-bold">{report.score}%</span></div>
-                                <Progress value={report.score} className={`h-3 ${getScoreColor(report.score)}`} />
-                                {report.reportJson?.questions_attempted !== undefined && (
-                                    <p className="text-xs text-right text-muted-foreground">{report.reportJson.questions_correct || 0} / {report.reportJson.questions_attempted} questions correct</p>
-                                )}
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {hasBloomData && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><Brain className="h-5 w-5 text-primary" /> Bloom&apos;s Taxonomy Analysis</CardTitle>
-                            <CardDescription>Your performance across different cognitive levels</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            {/* A radar needs at least three axes; with one or two levels it draws a stray line, so the
-                                list below carries it alone. */}
-                            {Object.values(bloomBreakdown!).filter(v => v != null).length >= 3 && (
-                                <BloomTaxonomyChart breakdown={bloomBreakdown!} isClat={false} />
-                            )}
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
-                                {BLOOM_LEVELS.filter(level => bloomBreakdown?.[level.key as keyof BloomBreakdown] != null).map(level => {
-                                    const score = bloomBreakdown?.[level.key as keyof BloomBreakdown] || 0
-                                    return (
-                                        <div key={level.key} className="text-sm">
-                                            <div className="flex items-center justify-between">
-                                                <span className="font-medium">{level.label}</span>
-                                                <span className={`font-bold ${score >= 70 ? 'text-green-500' : score >= 40 ? 'text-yellow-500' : 'text-red-500'}`}>{Math.round(score)}%</span>
-                                            </div>
-                                            <p className="text-xs text-muted-foreground">{level.description}</p>
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        </CardContent>
-                    </Card>
-                )}
-
-                <Card><CardHeader><CardTitle className="flex items-center gap-2"><Target className="h-5 w-5" /> Overall Feedback</CardTitle></CardHeader>
-                    <CardContent><p className="leading-relaxed text-muted-foreground">{report.summary}</p></CardContent>
-                </Card>
-
-                <div className="grid md:grid-cols-2 gap-4">
-                    <Card><CardHeader><CardTitle className="flex items-center gap-2 text-green-500"><TrendingUp className="h-5 w-5" /> Strengths</CardTitle></CardHeader>
-                        <CardContent><ul className="space-y-2">{report.strengths.map((s, i) => (<li key={i} className="flex items-start gap-2"><CheckCircle2 className="h-4 w-4 text-green-500 mt-1 shrink-0" /><span className="text-sm">{s}</span></li>))}</ul></CardContent>
-                    </Card>
-                    <Card><CardHeader><CardTitle className="flex items-center gap-2 text-amber-500"><TrendingDown className="h-5 w-5" /> Areas for Improvement</CardTitle></CardHeader>
-                        <CardContent><ul className="space-y-2">{report.weaknesses.map((w, i) => (<li key={i} className="flex items-start gap-2"><XCircle className="h-4 w-4 text-amber-500 mt-1 shrink-0" /><span className="text-sm">{w}</span></li>))}</ul></CardContent>
-                    </Card>
-                </div>
-
-                <Card><CardHeader><CardTitle className="flex items-center gap-2"><BookOpen className="h-5 w-5" /> Study Recommendations</CardTitle></CardHeader>
-                    <CardContent><ul className="space-y-3">{report.recommendations.map((rec, i) => (<li key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/50"><Badge variant="outline" className="shrink-0">{i + 1}</Badge><span className="text-sm">{rec}</span></li>))}</ul></CardContent>
-                </Card>
-
-                {report.reportJson?.question_results && report.reportJson.question_results.length > 0 && (
-                    <Card><CardHeader><CardTitle>Question-by-Question Analysis</CardTitle><CardDescription>Click on each question to see detailed feedback</CardDescription></CardHeader>
-                        <CardContent className="space-y-4">{report.reportJson.question_results.map((q, idx) => (<QuestionCard key={idx} question={q} index={idx} isClat={false} />))}</CardContent>
-                    </Card>
-                )}
-
-                <div className="flex justify-center gap-4 py-6">
-                    <Button variant="outline" onClick={() => router.push("/workspace/examlist")}>Back to exams</Button>
-                    <Button onClick={() => router.push(`/workspace/chat?doc=${report.examSession.document.id}`)}>Practise this document in chat</Button>
-                </div>
-            </div>
+                <WorkspaceReport report={report as unknown as WorkspaceReportData} />
             </div>
         </div>
     )

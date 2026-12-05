@@ -211,12 +211,12 @@ export default function DocumentDetailsPage() {
     <div className="min-h-full" style={{ background: "var(--ws-paper)" }}>
       <div className="px-4 pt-3">
         <Link href="/workspace/documents" className="ws-mono inline-flex items-center gap-1.5" style={{ fontSize: 11, color: "var(--ws-ink-soft)" }}>
-          <ArrowLeft className="w-3.5 h-3.5" /> /study
+          <ArrowLeft className="w-3.5 h-3.5" /> Library
         </Link>
       </div>
 
       <PageHeader
-        eyebrow="study · document"
+        eyebrow="library"
         title={document.title}
         subtitle={summary}
         actions={

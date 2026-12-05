@@ -123,7 +123,7 @@ export function QuotaExhaustedModal({ open, onClose, planState, quota }: QuotaEx
                             color: "#9b9a93",
                             background: "transparent",
                             border: "1px solid #22242a",
-                            fontFamily: "var(--font-workspace-mono), IBM Plex Mono, monospace",
+                            fontFamily: "'Inter', system-ui, sans-serif",
                         }}
                     >
                         not now
@@ -136,10 +136,10 @@ export function QuotaExhaustedModal({ open, onClose, planState, quota }: QuotaEx
                             padding: "8px 14px",
                             fontSize: 12,
                             color: "#0b0c0e",
-                            background: "#7dd3fc",
-                            border: "1px solid #7dd3fc",
+                            background: "#5B8DEF",
+                            border: "1px solid #5B8DEF",
                             fontWeight: 600,
-                            fontFamily: "var(--font-workspace-mono), IBM Plex Mono, monospace",
+                            fontFamily: "'Inter', system-ui, sans-serif",
                         }}
                     >
                         {ctaLabel}

@@ -18,16 +18,16 @@ import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
-import { ChevronLeft, ChevronRight, Check, FileText, Settings2, Sparkles, GraduationCap, Clock, BookOpen } from "lucide-react"
+import { ChevronLeft, ChevronRight, Check, FileText } from "lucide-react"
 import { createQuestionPaper, updateQuestionPaperStatus } from "@/app/workspace/examlist/actions"
 import { API_URL, getAccessToken, startExam, type ExamMode } from "@/lib/exam/start-exam"
 
 type Doc = { id: string; title: string }
 
 const ALL_STEPS = [
-  { id: 1, title: "Document", icon: FileText },
-  { id: 2, title: "Mode & length", icon: Settings2 },
-  { id: 3, title: "Questions", icon: Sparkles },
+  { id: 1, title: "Document" },
+  { id: 2, title: "Mode & length" },
+  { id: 3, title: "Questions" },
 ] as const
 
 const DEFAULTS = {
@@ -162,7 +162,6 @@ export function CreateExamDialog({
 
           <div className="flex items-center justify-between mt-4">
             {steps.map((s, index) => {
-              const Icon = s.icon
               const active = step === s.id
               const done = step > s.id
               return (
@@ -176,7 +175,7 @@ export function CreateExamDialog({
                         !active && !done && "bg-muted text-muted-foreground",
                       )}
                     >
-                      {done ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
+                      {done ? <Check className="w-4 h-4" /> : <span className="text-[13px] tabular-nums">{index + 1}</span>}
                     </div>
                     <span className={cn("ws-mono text-[11px] mt-1.5 uppercase tracking-wider", active ? "text-foreground" : "text-muted-foreground")}>
                       {s.title}
@@ -211,7 +210,7 @@ export function CreateExamDialog({
                       </SelectItem>
                     ))
                   ) : (
-                    <div className="px-3 py-2 text-sm text-muted-foreground">No ready documents yet. Upload one in /study first.</div>
+                    <div className="px-3 py-2 text-sm text-muted-foreground">No ready documents yet. Upload one in your Library first.</div>
                   )}
                 </SelectContent>
               </Select>
@@ -222,28 +221,27 @@ export function CreateExamDialog({
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-3">
                 {([
-                  { v: "exam", label: "Exam", hint: "Timed, no hints, strict marking", Icon: GraduationCap },
-                  { v: "learn", label: "Learn", hint: "Hints allowed, Socratic", Icon: BookOpen },
-                ] as const).map(({ v, label, hint, Icon }) => (
+                  { v: "exam", label: "Exam", hint: "Timed, no hints, strict marking" },
+                  { v: "learn", label: "Learn", hint: "Hints allowed, the examiner guides you" },
+                ] as const).map(({ v, label, hint }) => (
                   <button
                     key={v}
                     type="button"
                     onClick={() => set("mode", v)}
                     className={cn(
-                      "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all",
+                      "relative flex flex-col items-start gap-1 p-4 rounded-xl border transition-colors text-left",
                       form.mode === v ? "border-primary bg-accent" : "border-border hover:border-muted-foreground/50",
                     )}
                   >
-                    <Icon className="w-6 h-6" />
-                    <span className="font-semibold">{label}</span>
-                    <span className="text-xs text-muted-foreground text-center">{hint}</span>
+                    <span className="font-medium">{label}</span>
+                    <span className="text-xs text-muted-foreground">{hint}</span>
                   </button>
                 ))}
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="duration" className="font-medium flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-muted-foreground" /> Minutes
+                    Minutes
                   </Label>
                   <Input id="duration" type="number" min="5" max="180" value={form.duration} onChange={(e) => set("duration", e.target.value)} />
                 </div>

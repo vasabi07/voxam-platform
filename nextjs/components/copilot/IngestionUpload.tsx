@@ -190,7 +190,7 @@ export function IngestionUpload({ isFromHistory }: IngestionUploadProps) {
     // Historical view - show disabled placeholder for messages from previous sessions
     if (isFromHistory) {
         return (
-            <div className="p-4 bg-muted/50 rounded-lg border border-dashed border-gray-300 w-full max-w-md">
+            <div className="p-4 bg-muted/50 rounded-lg border border-dashed border-[var(--ws-rule-strong)] w-full max-w-md">
                 <p className="text-sm text-muted-foreground">
                     Upload form was shown here
                 </p>
@@ -203,15 +203,15 @@ export function IngestionUpload({ isFromHistory }: IngestionUploadProps) {
 
     if (uploadStatus === "READY" && docId) {
         return (
-            <div className="p-4 bg-green-50 rounded-xl border border-green-100 flex items-center gap-3 shadow-sm animate-in fade-in zoom-in w-full max-w-md">
-                <CheckCircle2 className="text-green-600" size={20} />
+            <div className="p-4 bg-[var(--ws-paper-sunken)] rounded-xl border border-[var(--ws-rule-strong)] flex items-center gap-3 shadow-sm animate-in fade-in zoom-in w-full max-w-md">
+                <CheckCircle2 className="text-[var(--ws-accent-ink)]" size={20} />
                 <div className="flex-1 overflow-hidden">
-                    <p className="text-sm font-medium text-gray-800 truncate">{fileName}</p>
-                    <p className="text-xs text-green-600">Ready for questions.</p>
+                    <p className="text-sm font-medium text-[var(--ws-ink)] truncate">{fileName}</p>
+                    <p className="text-xs text-[var(--ws-accent-ink)]">Ready for questions.</p>
                 </div>
                 <a
                     href={`/workspace/documents/${docId}`}
-                    className="px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 transition-colors"
+                    className="px-3 py-1.5 bg-[var(--ws-accent)] text-white text-xs font-medium rounded-lg hover:opacity-90 transition-colors"
                 >
                     Open
                 </a>
@@ -221,11 +221,11 @@ export function IngestionUpload({ isFromHistory }: IngestionUploadProps) {
 
     if (uploadStatus === "FAILED" && docId) {
         return (
-            <div className="p-4 bg-red-50 rounded-xl border border-red-100 flex items-center gap-3 w-full max-w-md">
-                <AlertCircle className="text-red-600 shrink-0" size={20} />
+            <div className="p-4 bg-[var(--ws-paper-sunken)] rounded-xl border border-[var(--ws-rule-strong)] flex items-center gap-3 w-full max-w-md">
+                <AlertCircle className="text-[#F0A35E] shrink-0" size={20} />
                 <div className="flex-1 overflow-hidden">
-                    <p className="text-sm font-medium text-gray-800 truncate">{fileName}</p>
-                    <p className="text-xs text-red-600">Processing failed</p>
+                    <p className="text-sm font-medium text-[var(--ws-ink)] truncate">{fileName}</p>
+                    <p className="text-xs text-[#F0A35E]">Processing failed</p>
                 </div>
                 <button
                     onClick={handleRetry}
@@ -239,37 +239,37 @@ export function IngestionUpload({ isFromHistory }: IngestionUploadProps) {
     }
 
     return (
-        <div className="w-full max-w-md bg-[#FAF9F6] rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="w-full max-w-md bg-[var(--ws-paper-sunken)] rounded-xl border border-[var(--ws-rule-strong)] shadow-sm overflow-hidden">
             {uploadStatus === "IDLE" || uploadStatus === "FAILED" ? (
                 <div
                     {...getRootProps()}
                     className={`p-6 border-2 border-dashed transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-2
-                    ${isDragActive ? "border-[#0066FF] bg-blue-50/20" : "border-gray-300 hover:border-[#0066FF] hover:bg-white"}
+                    ${isDragActive ? "border-[#5B8DEF] bg-[var(--ws-paper-sunken)]" : "border-[var(--ws-rule-strong)] hover:border-[#5B8DEF] hover:bg-[var(--ws-paper-sunken)]"}
                 `}
                 >
                     <input {...getInputProps()} />
-                    <div className="p-3 bg-white rounded-full shadow-sm border border-gray-100">
-                        <UploadCloud className="text-[#0066FF]" size={24} />
+                    <div className="p-3 bg-[var(--ws-paper-raised)] rounded-full shadow-sm border border-[var(--ws-rule-strong)]">
+                        <UploadCloud className="text-[#5B8DEF]" size={24} />
                     </div>
                     <div>
-                        <p className="text-sm font-medium text-gray-700">Click or drag PDF/DOCX</p>
-                        <p className="text-xs text-gray-500">Up to 10MB</p>
+                        <p className="text-sm font-medium text-[var(--ws-ink)]">Click or drag PDF/DOCX</p>
+                        <p className="text-xs text-[var(--ws-ink-soft)]">Up to 10MB</p>
                     </div>
                 </div>
             ) : (
                 <div className="p-6 flex flex-col items-center gap-3">
-                    <div className="p-3 bg-blue-50 rounded-full animate-pulse">
-                        <Loader2 className="text-[#0066FF] animate-spin" size={24} />
+                    <div className="p-3 bg-[var(--ws-paper-sunken)] rounded-full animate-pulse">
+                        <Loader2 className="text-[#5B8DEF] animate-spin" size={24} />
                     </div>
                     <div className="text-center">
-                        <p className="text-sm font-medium text-gray-800">
+                        <p className="text-sm font-medium text-[var(--ws-ink)]">
                             {uploadStatus === "UPLOADING" ? "Uploading..." : "Analyzing Content..."}
                         </p>
-                        <p className="text-xs text-gray-500">{fileName}</p>
+                        <p className="text-xs text-[var(--ws-ink-soft)]">{fileName}</p>
                     </div>
                     {/* Simple Progress Bar Visual */}
-                    <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-[#0066FF] animate-progress-indeterminate rounded-full" />
+                    <div className="w-full h-1.5 bg-[var(--ws-paper-sunken)] rounded-full overflow-hidden">
+                        <div className="h-full bg-[#5B8DEF] animate-progress-indeterminate rounded-full" />
                     </div>
                 </div>
             )}

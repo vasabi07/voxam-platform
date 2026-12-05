@@ -31,6 +31,17 @@
   font-display: swap;
 }
 
+/* Inter (SIL OFL), self-hosted in public/fonts under its own name, so the CLAT pages' literal 'Inter' font-family
+   resolves to the real font. Before this, 'Inter' matched no loaded face and CLAT rendered in each machine's
+   system sans-serif. */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-100-900-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -383,72 +394,83 @@
   mix-blend-mode: multiply;
 }
 
-/* ===== Workspace theme — chat + library + study (Track Q dark chrome + paper canvas) ===== */
+/* ===== Workspace theme: chat, library, exams, results (5 Dec 2026) =====
+   Same design system as CLAT (.theme-clat): near-black base, Inter for everything, light headings, small spaced
+   uppercase labels. The only difference is the accent: workspace blue #5B8DEF, CLAT amber #E8C547.
+   The --ws-* names are kept (every workspace page reads them); "paper" and "ink" now mean the dark surface and the
+   light text on it. No monospace or serif faces: .ws-mono and .ws-serif now resolve to Inter, so labels that used
+   to look like code read as plain UI. */
 .theme-workspace {
-  /* Dark chrome */
-  --ws-navy: #0b0c0e;
-  --ws-navy-raised: #121317;
-  --ws-navy-panel: #16181d;
-  --ws-navy-line: #22242a;
-  --ws-navy-fg: #e8e6df;
-  --ws-navy-fg-dim: #9b9a93;
-  --ws-navy-fg-faint: #5a5a55;
-  --ws-cyan: #7dd3fc;
+  /* Chrome (nav bars) */
+  --ws-navy: #0A0A0A;
+  --ws-navy-raised: #111113;
+  --ws-navy-panel: #161619;
+  --ws-navy-line: #1F1F23;
+  --ws-navy-fg: #F2F2F2;
+  --ws-navy-fg-dim: #BFBFBF;
+  --ws-navy-fg-faint: #7A7A7A;
+  --ws-cyan: #5B8DEF;
   --ws-ok: #34d399;
   --ws-warn: #f97316;
 
-  /* Light work surface */
-  --ws-paper: #fafaf6;
-  --ws-paper-raised: #ffffff;
-  --ws-paper-sunken: #f0eee6;
-  --ws-ink: #16181d;
-  --ws-ink-soft: #4a4d54;
-  --ws-ink-faint: #86887f;
-  --ws-ink-ghost: #b8b9af;
-  --ws-rule: #e7e5db;
-  --ws-rule-strong: #d2cfc2;
+  /* Work surface */
+  --ws-paper: #0A0A0A;
+  --ws-paper-raised: #111113;
+  --ws-paper-sunken: #161619;
+  --ws-ink: #F2F2F2;
+  --ws-ink-soft: #BFBFBF;
+  --ws-ink-faint: #7A7A7A;
+  --ws-ink-ghost: #4A4A4F;
+  --ws-rule: #1F1F23;
+  --ws-rule-strong: #2C2C31;
 
-  /* Shared accent */
-  --ws-accent: #0ea5e9;
-  --ws-accent-soft: #e0f2fe;
-  --ws-accent-ink: #075985;
-  --ws-highlight: #fff3c4;
+  /* Accent: workspace blue */
+  --ws-accent: #5B8DEF;
+  --ws-accent-soft: rgba(91, 141, 239, 0.14);
+  --ws-accent-ink: #8FB3F5;
+  --ws-highlight: rgba(232, 197, 71, 0.22);
 
-  /* Override shadcn tokens so existing children blend with paper canvas */
+  /* shadcn tokens, so Button, Card, Dialog, Input, etc. follow the theme */
   --background: var(--ws-paper);
   --foreground: var(--ws-ink);
   --card: var(--ws-paper-raised);
   --card-foreground: var(--ws-ink);
   --popover: var(--ws-paper-raised);
   --popover-foreground: var(--ws-ink);
-  --primary: var(--ws-navy);
-  --primary-foreground: var(--ws-cyan);
+  --primary: var(--ws-accent);
+  --primary-foreground: #FFFFFF;
   --secondary: var(--ws-paper-sunken);
-  --secondary-foreground: var(--ws-ink-soft);
+  --secondary-foreground: var(--ws-ink);
   --muted: var(--ws-paper-sunken);
   --muted-foreground: var(--ws-ink-soft);
-  --accent: var(--ws-accent-soft);
-  --accent-foreground: var(--ws-accent-ink);
-  --border: var(--ws-rule);
-  --input: var(--ws-paper-sunken);
+  --accent: var(--ws-paper-sunken);
+  --accent-foreground: var(--ws-ink);
+  --border: var(--ws-rule-strong);
+  --input: var(--ws-rule-strong);
   --ring: var(--ws-accent);
+
+  /* Tailwind's blue and sky shades map to the one workspace blue (as amber does on CLAT) */
+  --color-sky-400: #5B8DEF;
+  --color-sky-500: #5B8DEF;
+  --color-blue-400: #8FB3F5;
+  --color-blue-500: #5B8DEF;
+  --color-blue-600: #4A7BE0;
 
   background: var(--ws-paper);
   color: var(--ws-ink);
-  font-family: var(--font-workspace-sans), 'Inter', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
 }
 
-/* Headings inside the workspace use the workspace sans, not the marketing display face (Clash Display) that the
-   base layer gives every h1-h6; that is what made the non-themed workspace pages look like a different app. */
 .theme-workspace h1, .theme-workspace h2, .theme-workspace h3,
 .theme-workspace h4, .theme-workspace h5, .theme-workspace h6 {
-  font-family: var(--font-workspace-sans), 'Inter', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   letter-spacing: -0.01em;
 }
 
-.theme-workspace .ws-mono { font-family: var(--font-workspace-mono), 'IBM Plex Mono', ui-monospace, monospace; }
-.theme-workspace .ws-serif { font-family: var(--font-workspace-serif), 'Source Serif 4', Georgia, serif; }
-.theme-workspace .ws-sans { font-family: var(--font-workspace-sans), 'Inter', system-ui, sans-serif; }
+.theme-workspace .ws-mono { font-family: 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.theme-workspace .ws-serif { font-family: 'Inter', system-ui, sans-serif; }
+.theme-workspace .ws-sans { font-family: 'Inter', system-ui, sans-serif; }
 
 @keyframes ws-blink { 50% { opacity: 0; } }
 @keyframes ws-pulse-soft { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
@@ -456,3 +478,32 @@
 .ws-pulse-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ws-accent); animation: ws-pulse-soft 1.4s infinite; display: inline-block; }
 .ws-glow-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ws-ok); box-shadow: 0 0 6px var(--ws-ok); display: inline-block; }
 
+
+/* CLAT theme: the look of the CLAT app pages (Get Pass, Daily GK, Mock). Near-black #0A0A0A, one amber #E8C547,
+   greys #BFBFBF / #7A7A7A, Inter throughout (no Clash Display, serif or mono), light headings, small spaced
+   uppercase labels. Every CLAT page sits inside .theme-clat. In the base layer, so Tailwind utilities on the same
+   element still win. Tailwind's amber shades are mapped to the one CLAT
+   amber here, so amber-300/400/500 utilities on older CLAT pages match without editing each class. */
+@layer base {
+  .theme-clat {
+    --clat-bg: #0A0A0A;
+    --clat-amber: #E8C547;
+    --clat-grey: #BFBFBF;
+    --clat-grey-dim: #7A7A7A;
+    --color-amber-200: #F1DC8C;
+    --color-amber-300: #E8C547;
+    --color-amber-400: #E8C547;
+    --color-amber-500: #E8C547;
+    --color-amber-600: #C9A93A;
+    background: var(--clat-bg);
+    color: #fff;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  .theme-clat h1, .theme-clat h2, .theme-clat h3,
+  .theme-clat h4, .theme-clat h5, .theme-clat h6,
+  /* voxam.in home page: same type as CLAT and the workspace, blue accent set in the page itself */
+  .theme-home, .theme-home h1, .theme-home h2, .theme-home h3,
+  .theme-home h4, .theme-home h5, .theme-home h6 {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { getDocuments } from "@/app/actions/document";
-import { Loader2, CheckCircle2, BookOpen } from "lucide-react";
+import { Loader2, CheckCircle2 } from "lucide-react";
 import { v4 as uuidv4 } from "uuid";
 
 type TopicInfo = {
@@ -47,7 +47,7 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
   // Historical view - show disabled placeholder for messages from previous sessions
   if (isFromHistory) {
     return (
-      <div className="p-4 bg-muted/50 rounded-lg border border-dashed border-gray-300 w-full max-w-md">
+      <div className="p-4 bg-muted/50 rounded-lg border border-dashed border-[var(--ws-rule-strong)] w-full max-w-md">
         <p className="text-sm text-muted-foreground">
           Learning session form was shown here
         </p>
@@ -226,17 +226,17 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
   // Ready state - show success + start button
   if (status === "READY" && sessionUrl) {
     return (
-      <div className="p-6 bg-emerald-50 rounded-xl border border-emerald-100 flex flex-col items-center text-center gap-3 shadow-sm animate-in fade-in zoom-in">
-        <div className="h-12 w-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center">
+      <div className="p-6 bg-[var(--ws-paper-sunken)] rounded-xl border border-[var(--ws-rule-strong)] flex flex-col items-center text-center gap-3 shadow-sm animate-in fade-in zoom-in">
+        <div className="h-12 w-12 bg-[var(--ws-accent-soft)] text-[var(--ws-accent-ink)] rounded-full flex items-center justify-center">
           <CheckCircle2 size={24} />
         </div>
-        <h3 className="text-lg font-bold text-gray-800">Ready to Learn!</h3>
-        <p className="text-sm text-gray-600">
+        <h3 className="text-lg font-bold text-[var(--ws-ink)]">Ready to Learn!</h3>
+        <p className="text-sm text-[var(--ws-ink-soft)]">
           {selectedTopics.length} topic{selectedTopics.length > 1 ? "s" : ""} selected
         </p>
         <button
           onClick={() => (window.location.href = sessionUrl)}
-          className="mt-2 w-full bg-emerald-600 text-white py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors"
+          className="mt-2 w-full bg-[var(--ws-accent)] text-white py-2 rounded-lg font-medium hover:opacity-90 transition-colors"
         >
           Start Learning Session
         </button>
@@ -246,26 +246,25 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
 
   // Form state
   return (
-    <div className="p-5 bg-[#FAF9F6] rounded-xl border border-gray-200 shadow-sm w-full max-w-md">
-      <h3 className="text-lg font-bold text-[#374151] mb-4 flex items-center gap-2">
-        <BookOpen className="h-5 w-5 text-emerald-600" />
+    <div className="p-5 bg-[var(--ws-paper-sunken)] rounded-xl border border-[var(--ws-rule-strong)] shadow-sm w-full max-w-md">
+      <h3 className="text-lg font-bold text-[var(--ws-ink)] mb-4">
         Select Topics to Study
       </h3>
 
       {error && (
-        <div className="mb-4 p-2 bg-red-50 text-red-600 text-sm rounded">{error}</div>
+        <div className="mb-4 p-2 bg-[var(--ws-paper-sunken)] text-[#F0A35E] text-sm rounded">{error}</div>
       )}
 
       {/* Document selector (if no docId provided) */}
       {!docId && status === "IDLE" && documents.length > 0 && (
         <div className="space-y-3 mb-4">
-          <label className="text-sm font-medium text-gray-600">Select a document</label>
+          <label className="text-sm font-medium text-[var(--ws-ink-soft)]">Select a document</label>
           <div className="space-y-2 max-h-[200px] overflow-y-auto">
             {documents.map((doc) => (
               <div
                 key={doc.id}
                 onClick={() => loadTopics(doc.id)}
-                className="flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors border-gray-200 hover:bg-gray-50"
+                className="flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors border-[var(--ws-rule-strong)] hover:bg-[var(--ws-paper-sunken)]"
               >
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sm truncate">{doc.filename}</p>
@@ -278,7 +277,7 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
 
       {status === "LOADING_TOPICS" && (
         <div className="flex items-center gap-2 py-8 justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+          <Loader2 className="h-5 w-5 animate-spin text-[var(--ws-accent-ink)]" />
           <span>Loading topics...</span>
         </div>
       )}
@@ -286,13 +285,13 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
       {status === "SELECTING" && (
         <>
           <div className="flex justify-between items-center mb-3">
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-[var(--ws-ink-soft)]">
               {availableTopics.length} topics available
             </span>
             <button
               type="button"
               onClick={selectAllTopics}
-              className="text-sm text-emerald-600 hover:text-emerald-700 font-medium"
+              className="text-sm text-[var(--ws-accent-ink)] hover:text-[var(--ws-ink)] font-medium"
             >
               {selectedTopics.length === availableTopics.length
                 ? "Deselect All"
@@ -307,8 +306,8 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
                 onClick={() => toggleTopic(topic.name)}
                 className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                   selectedTopics.includes(topic.name)
-                    ? "border-emerald-500 bg-emerald-500/10"
-                    : "border-gray-200 hover:bg-gray-50"
+                    ? "border-[var(--ws-accent)] bg-[var(--ws-accent-soft)]"
+                    : "border-[var(--ws-rule-strong)] hover:bg-[var(--ws-paper-sunken)]"
                 }`}
               >
                 <input
@@ -319,7 +318,7 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
                 />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sm truncate">{topic.name}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-[var(--ws-ink-soft)]">
                     {topic.chunk_count} section{topic.chunk_count > 1 ? "s" : ""}
                     {topic.pages.length > 0 && ` • Pages ${topic.pages.slice(0, 3).join(", ")}${topic.pages.length > 3 ? "..." : ""}`}
                   </p>
@@ -331,7 +330,7 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
           <button
             onClick={startLearning}
             disabled={selectedTopics.length === 0}
-            className="w-full bg-emerald-600 text-white py-2.5 rounded-lg font-medium hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-full bg-[var(--ws-accent)] text-white py-2.5 rounded-lg font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             Start Learning ({selectedTopics.length} selected)
           </button>
@@ -340,13 +339,13 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
 
       {status === "CREATING" && (
         <div className="flex items-center gap-2 py-8 justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+          <Loader2 className="h-5 w-5 animate-spin text-[var(--ws-accent-ink)]" />
           <span>Creating learn session...</span>
         </div>
       )}
 
       {status === "IDLE" && !docId && documents.length === 0 && (
-        <div className="py-8 text-center text-gray-500">
+        <div className="py-8 text-center text-[var(--ws-ink-soft)]">
           <p className="text-sm">No documents found.</p>
           <p className="text-xs mt-1">Upload a document first to start learning.</p>
         </div>

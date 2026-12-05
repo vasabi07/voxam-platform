@@ -20,7 +20,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { toast } from "sonner"
-import { Loader2, Check, Mic, MessageSquare, Calendar, ShieldCheck } from "lucide-react"
+import { Loader2, Check, Mic, Newspaper, Calendar, ShieldCheck } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { getCLATPlans } from "./actions"
 import type { Plan } from "@/app/generated/prisma"
@@ -257,15 +257,10 @@ function PlanCard({ plan, busy, onBuy }: { plan: Plan; busy: boolean; onBuy: () 
           icon={<Mic className="w-4 h-4" style={{ color: "#E8C547" }} />}
           text={plan.voiceMinutes > 0 ? `${plan.voiceMinutes} voice exam minutes` : "Voice exam practice"}
         />
+        {/* CLAT has no chat (chat is a workspace feature), so the CLAT pass lists what CLAT actually gives. */}
         <Feature
-          icon={<MessageSquare className="w-4 h-4" style={{ color: "#E8C547" }} />}
-          text={
-            plan.chatMessages === -1
-              ? "Unlimited chat with your AI tutor"
-              : plan.chatMessages > 0
-              ? `${plan.chatMessages} tutor chat messages`
-              : "Chat with AI tutor"
-          }
+          icon={<Newspaper className="w-4 h-4" style={{ color: "#E8C547" }} />}
+          text="Daily GK stories and quizzes"
         />
         <Feature
           icon={<ShieldCheck className="w-4 h-4" style={{ color: "#E8C547" }} />}

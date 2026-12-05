@@ -1,5 +1,5 @@
 /**
- * The workspace page header: a mono eyebrow, a title and a one-line summary on the raised paper band, with
+ * The workspace page header (same pattern as the CLAT pages: spaced uppercase eyebrow, light Inter title): an eyebrow, a title and a one-line summary on the raised paper band, with
  * actions on the right. Same pattern as the library (/study) page, so every workspace page starts the same way.
  * Must sit inside `.theme-workspace` (the workspace layout provides it).
  */
@@ -24,11 +24,11 @@ export function PageHeader({
       <div className="min-w-0">
         <div
           className="ws-mono"
-          style={{ fontSize: 11, color: "var(--ws-accent-ink)", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 6 }}
+          style={{ fontSize: 10.5, fontWeight: 600, color: "var(--ws-accent)", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 8 }}
         >
           {eyebrow}
         </div>
-        <h1 className="ws-sans" style={{ fontSize: 28, fontWeight: 700, color: "var(--ws-ink)", margin: 0, letterSpacing: "-0.02em" }}>
+        <h1 className="ws-sans" style={{ fontSize: 30, fontWeight: 300, color: "var(--ws-ink)", margin: 0, letterSpacing: "-0.02em" }}>
           {title}
         </h1>
         {subtitle && <div className="mt-1.5" style={{ fontSize: 13, color: "var(--ws-ink-soft)" }}>{subtitle}</div>}

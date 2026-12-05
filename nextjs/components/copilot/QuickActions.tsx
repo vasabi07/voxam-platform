@@ -17,14 +17,14 @@ export function QuickActions({ onSendMessage, disabled }: QuickActionsProps) {
       <button
         onClick={() => onSendMessage("I want to create an exam")}
         disabled={disabled}
-        className="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-md text-sm font-medium transition-colors disabled:opacity-50"
+        className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors disabled:opacity-50 border border-[var(--ws-rule-strong)] text-[var(--ws-ink)] hover:border-[var(--ws-accent)]"
       >
         Create Exam
       </button>
       <button
         onClick={() => onSendMessage("I want to upload a document")}
         disabled={disabled}
-        className="px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-md text-sm font-medium transition-colors disabled:opacity-50"
+        className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors disabled:opacity-50 bg-[var(--ws-accent)] text-white hover:opacity-90"
       >
         Upload Document
       </button>

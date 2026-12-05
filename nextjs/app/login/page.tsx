@@ -32,7 +32,11 @@ const THEMES = {
     btn: 'bg-amber-500 hover:bg-amber-600',
     link: 'text-amber-400',
     linkHover: 'hover:text-amber-400',
-    mesh: ['#000000', '#1a0f00', '#3d2200', '#f59e0b'],
+    mesh: ['#000000', '#1a1505', '#3d3210', '#E8C547'],
+    // CLAT theme (globals.css .theme-clat): Inter and the one CLAT amber.
+    root: 'theme-clat',
+    font: "'Inter', system-ui, sans-serif",
+    home: '/clat',
     signinText: 'Sign in to continue your exam preparation',
     signupText: 'Start your AI-powered exam preparation',
   },
@@ -44,6 +48,10 @@ const THEMES = {
     link: 'text-sky-400',
     linkHover: 'hover:text-sky-400',
     mesh: ['#000000', '#00131f', '#06324d', '#38bdf8'],
+    // Same sans as the workspace pages.
+    root: '',
+    font: "var(--font-workspace-sans), 'Inter', system-ui, sans-serif",
+    home: '/',
     signinText: 'Sign in to your VOXAM workspace',
     signupText: 'Create your VOXAM workspace account',
   },
@@ -177,7 +185,10 @@ function LoginPageContent() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-black text-white p-4 overflow-hidden">
+    <div
+      className={cn('flex min-h-screen flex-col items-center justify-center bg-black text-white p-4 overflow-hidden', theme.root)}
+      style={{ fontFamily: theme.font }}
+    >
       <MeshGradientBg
         colors={[...theme.mesh]}
         speed={0.3}
@@ -187,7 +198,7 @@ function LoginPageContent() {
       />
 
       <Link
-        href="/"
+        href={theme.home}
         className="absolute left-4 top-4 flex items-center text-sm font-medium text-white/50 hover:text-white md:left-8 md:top-8 z-10"
       >
         <ArrowLeft className="mr-2 h-4 w-4" />
@@ -199,7 +210,7 @@ function LoginPageContent() {
           <div className={cn('mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl', theme.iconBox)}>
             <theme.Icon className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl font-bold text-white">
+          <CardTitle className="text-2xl font-semibold tracking-tight text-white">
             {mode === 'signin' ? 'Welcome back' : 'Create an account'}
           </CardTitle>
           <CardDescription className="text-white/50">

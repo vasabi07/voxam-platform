@@ -8,19 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
-    Brain,
-    TrendingUp,
-    TrendingDown,
-    Minus,
-    AlertTriangle,
-    BookOpen,
-    Target,
-    Lightbulb,
-    Eye,
-    Clock,
-    Loader2,
-} from "lucide-react"
+import { TrendingUp, TrendingDown, Minus, Eye, Loader2 } from "lucide-react"
 import {
     getUserDocuments,
     getMasteryOverview,
@@ -86,9 +74,9 @@ type MentalMap = { nodes: GraphNode[]; edges: GraphEdge[] }
 // ─── Helpers ─────────────────────────────────────
 
 function masteryColor(score: number): string {
-    if (score >= 0.8) return "bg-emerald-500"
-    if (score >= 0.5) return "bg-amber-500"
-    if (score > 0) return "bg-red-500"
+    if (score >= 0.8) return "bg-[#5B8DEF]"
+    if (score >= 0.5) return "bg-[#8FB3F5]"
+    if (score > 0) return "bg-[#F0A35E]"
     return "bg-zinc-300 dark:bg-zinc-700"
 }
 
@@ -100,8 +88,8 @@ function masteryLabel(score: number): string {
 }
 
 function trendIcon(trend: string) {
-    if (trend === "improving") return <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
-    if (trend === "declining") return <TrendingDown className="h-3.5 w-3.5 text-red-500" />
+    if (trend === "improving") return <TrendingUp className="h-3.5 w-3.5 text-[#5B8DEF]" />
+    if (trend === "declining") return <TrendingDown className="h-3.5 w-3.5 text-[#F0A35E]" />
     if (trend === "new" || trend === "unseen") return <Eye className="h-3.5 w-3.5 text-zinc-400" />
     return <Minus className="h-3.5 w-3.5 text-zinc-400" />
 }
@@ -122,20 +110,20 @@ function MasteryOverview({ data }: { data: Overview }) {
                         <svg className="h-24 w-24 -rotate-90" viewBox="0 0 100 100">
                             <circle cx="50" cy="50" r="42" strokeWidth="8" stroke="currentColor" fill="none" className="text-muted/20" />
                             <circle cx="50" cy="50" r="42" strokeWidth="8" stroke="currentColor" fill="none"
-                                className={pct >= 70 ? "text-emerald-500" : pct >= 40 ? "text-amber-500" : "text-red-500"}
+                                className="text-[#5B8DEF]"
                                 strokeDasharray={`${pct * 2.64} 264`}
                                 strokeLinecap="round"
                             />
                         </svg>
-                        <span className="absolute inset-0 flex items-center justify-center text-xl font-bold">{pct}%</span>
+                        <span className="absolute inset-0 flex items-center justify-center text-xl font-light tabular-nums">{pct}%</span>
                     </div>
                     <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
                         <span className="text-muted-foreground">Mastered</span>
-                        <span className="font-medium text-emerald-500">{data.mastered}</span>
+                        <span className="font-medium text-[#5B8DEF]">{data.mastered}</span>
                         <span className="text-muted-foreground">Learning</span>
-                        <span className="font-medium text-amber-500">{data.learning}</span>
+                        <span className="font-medium text-[#8FB3F5]">{data.learning}</span>
                         <span className="text-muted-foreground">Weak</span>
-                        <span className="font-medium text-red-500">{data.weak}</span>
+                        <span className="font-medium text-[#F0A35E]">{data.weak}</span>
                         <span className="text-muted-foreground">Unseen</span>
                         <span className="font-medium text-zinc-400">{data.unseen}</span>
                         <span className="text-muted-foreground">Total</span>
@@ -154,8 +142,8 @@ function StudySuggestions({ data }: { data: Suggestion }) {
         return (
             <Card>
                 <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                        <Lightbulb className="h-4 w-4" /> Study Suggestions
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                        Study Suggestions
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -168,15 +156,15 @@ function StudySuggestions({ data }: { data: Suggestion }) {
     return (
         <Card>
             <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                    <Lightbulb className="h-4 w-4" /> Study Suggestions
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Study Suggestions
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
                 {data.prerequisite_gaps.length > 0 && (
                     <div>
-                        <p className="text-xs font-semibold uppercase text-red-500 mb-1.5 flex items-center gap-1">
-                            <AlertTriangle className="h-3 w-3" /> Prerequisite Gaps
+                        <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[var(--ws-ink-faint)] mb-2">
+                            Prerequisite Gaps
                         </p>
                         <div className="space-y-1">
                             {data.prerequisite_gaps.map((g, i) => (
@@ -193,8 +181,8 @@ function StudySuggestions({ data }: { data: Suggestion }) {
 
                 {data.decay_alerts.length > 0 && (
                     <div>
-                        <p className="text-xs font-semibold uppercase text-amber-500 mb-1.5 flex items-center gap-1">
-                            <Clock className="h-3 w-3" /> Forgetting Soon
+                        <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[var(--ws-ink-faint)] mb-2">
+                            Forgetting Soon
                         </p>
                         <div className="space-y-1">
                             {data.decay_alerts.map((a, i) => (
@@ -209,8 +197,8 @@ function StudySuggestions({ data }: { data: Suggestion }) {
 
                 {data.unexplored.length > 0 && (
                     <div>
-                        <p className="text-xs font-semibold uppercase text-blue-500 mb-1.5 flex items-center gap-1">
-                            <BookOpen className="h-3 w-3" /> Unexplored Topics
+                        <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[var(--ws-ink-faint)] mb-2">
+                            Unexplored Topics
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                             {data.unexplored.map((u, i) => (
@@ -238,8 +226,8 @@ function ConceptTable({ concepts }: { concepts: Concept[] }) {
     return (
         <Card>
             <CardHeader className="pb-2 flex flex-row items-center justify-between">
-                <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                    <Target className="h-4 w-4" /> All Concepts ({concepts.length})
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                    All Concepts ({concepts.length})
                 </CardTitle>
                 <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
                     <SelectTrigger className="w-32 h-7 text-xs">
@@ -278,11 +266,11 @@ function ConceptTable({ concepts }: { concepts: Concept[] }) {
                                     <TableCell>
                                         <div className="flex items-center gap-2 min-w-[120px]">
                                             <Progress value={c.mastery * 100} className="h-2 flex-1" />
-                                            <span className="text-xs font-mono w-10 text-right">{Math.round(c.mastery * 100)}%</span>
+                                            <span className="text-xs tabular-nums w-10 text-right">{Math.round(c.mastery * 100)}%</span>
                                         </div>
                                     </TableCell>
                                     <TableCell className="text-center">{trendIcon(c.trend)}</TableCell>
-                                    <TableCell className="text-right font-mono">{c.attempts}</TableCell>
+                                    <TableCell className="text-right tabular-nums">{c.attempts}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
@@ -298,8 +286,8 @@ function MentalMapTreemap({ data }: { data: MentalMap }) {
         return (
             <Card>
                 <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                        <Brain className="h-4 w-4" /> Knowledge Map
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                        Knowledge Map
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -319,8 +307,8 @@ function MentalMapTreemap({ data }: { data: MentalMap }) {
     return (
         <Card>
             <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                    <Brain className="h-4 w-4" /> Knowledge Map
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                    Knowledge Map
                 </CardTitle>
             </CardHeader>
             <CardContent>
@@ -362,9 +350,9 @@ function MentalMapTreemap({ data }: { data: MentalMap }) {
                     </ResponsiveContainer>
                 </div>
                 <div className="flex items-center gap-4 mt-3 text-xs text-muted-foreground justify-center">
-                    <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> Mastered</span>
-                    <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-amber-500" /> Learning</span>
-                    <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-red-500" /> Weak</span>
+                    <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#5B8DEF]" /> Mastered</span>
+                    <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#8FB3F5]" /> Learning</span>
+                    <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-[#F0A35E]" /> Weak</span>
                     <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-zinc-400" /> Unseen</span>
                 </div>
             </CardContent>
@@ -433,8 +421,7 @@ export default function AnalyticsPage() {
     if (documents.length === 0) {
         return (
             <div className="container mx-auto max-w-5xl px-4 py-12 text-center">
-                <Brain className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <h2 className="text-xl font-semibold mb-2">No Documents Yet</h2>
+                <h2 className="text-2xl font-light mb-2">No documents yet</h2>
                 <p className="text-muted-foreground">Upload a document and take some exams to see your mastery analytics.</p>
             </div>
         )
@@ -443,7 +430,7 @@ export default function AnalyticsPage() {
     return (
         <div className="min-h-full" style={{ background: "var(--ws-paper)" }}>
             <PageHeader
-                eyebrow="analytics"
+                eyebrow="progress"
                 title="Your progress"
                 subtitle="How well you know each concept, from your exams, and where to go next"
                 actions={<Select value={selectedDocId} onValueChange={setSelectedDocId}>

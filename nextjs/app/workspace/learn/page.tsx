@@ -297,8 +297,7 @@ function LearnRoomContent({
               >
                 <Card className="h-full border-border/50 bg-background/50 backdrop-blur-sm shadow-xl overflow-hidden flex flex-col">
                   <CardHeader className="border-b border-border/40 bg-emerald-50/50">
-                    <CardTitle className="flex items-center gap-2 text-base">
-                      <BookOpen className="h-4 w-4 text-emerald-600" />
+                    <CardTitle className=" text-base">
                       Current Topic
                     </CardTitle>
                   </CardHeader>

@@ -174,6 +174,8 @@ const ExamPage = () => {
   // Guard against double-firing endExam (onDisconnected callback + manual call)
   const isEndingRef = useRef(false)
   const isClatRef = useRef(false)
+  // Read at render for styling (the ref above is set in an effect and does not re-render).
+  const isClatPage = searchParams.get("product") === "CLAT"
 
   // For demo purposes - in production these come from your app state
   const qpId = "qp1"
@@ -424,13 +426,23 @@ const ExamPage = () => {
   }
 
   return (
-    <div className={cn(serifFont.variable, "relative flex w-full flex-col overflow-hidden bg-zinc-950 text-zinc-100 selection:bg-zinc-700/40")} style={{ height: "100dvh" }}>
+    <div
+      className={cn(
+        serifFont.variable,
+        "relative flex w-full flex-col overflow-hidden text-zinc-100 selection:bg-zinc-700/40",
+        // CLAT exams wear the CLAT theme (Inter, #0A0A0A, the one CLAT amber); workspace exams keep zinc.
+        isClatPage ? "theme-clat bg-[#0A0A0A]" : "bg-zinc-950",
+      )}
+      style={{ height: "100dvh" }}
+    >
 
       {!examStarted ? (
         <div className="flex-1 flex items-center justify-center p-4 md:p-8">
           <div className="flex flex-col items-center justify-center gap-8">
             <div className="text-center space-y-3">
-              <h1 className="text-3xl font-semibold tracking-tight text-zinc-100" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</h1>
+              <h1 className="text-3xl font-black tracking-[0.15em] text-zinc-100" style={{ fontFamily: "'Inter', sans-serif" }}>
+                VO<span className={isClatPage ? "text-[#E8C547]" : undefined}>X</span>AM
+              </h1>
               <p className="text-sm text-zinc-500">
                 {examMode === "exam" ? "Timed examination" : "Interactive learning"}
               </p>
@@ -775,7 +787,9 @@ function ExamRoomContent({
 
       {/* Header */}
       <header className="sticky top-0 z-50 flex items-center justify-between px-5 py-2.5 bg-zinc-950/95 backdrop-blur-sm border-b border-zinc-800/60">
-        <span className="text-sm font-semibold tracking-tight text-zinc-300" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
+        <span className="text-sm font-black tracking-[0.15em] text-zinc-300" style={{ fontFamily: "'Inter', sans-serif" }}>
+          VO<span className={isClat ? "text-[#E8C547]" : undefined}>X</span>AM
+        </span>
 
         <div className="flex items-center gap-3">
           {/* Progress */}
@@ -870,7 +884,7 @@ function ExamRoomContent({
                   <PassageText
                     text={activePassage.passageText}
                     highlight={activePassage.passageHighlight}
-                    className={cn(serifFont.className, "text-[14.5px] leading-[1.95] text-white/[0.82] px-7 py-5 pr-5 pb-16")}
+                    className={cn(!isClat && serifFont.className, "text-[14.5px] leading-[1.95] text-white/[0.82] px-7 py-5 pr-5 pb-16")}
                   />
                 ) : (
                   <div className="flex items-center justify-center h-full py-20">
@@ -1007,7 +1021,7 @@ function ExamRoomContent({
                     <PassageText
                       text={activePassage.passageText}
                       highlight={activePassage.passageHighlight}
-                      className={cn(serifFont.className, "text-[15px] leading-[1.8] text-white/[0.82] px-5 py-4")}
+                      className={cn(!isClat && serifFont.className, "text-[15px] leading-[1.8] text-white/[0.82] px-5 py-4")}
                     />
                   </div>
                 )}
@@ -1108,7 +1122,7 @@ function ExamRoomContent({
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2 shrink-0" />
               <div>
                 <div className="text-[9.5px] tracking-[0.14em] uppercase text-amber-400/75 mb-1">Examiner asked</div>
-                <p className={cn(serifFont.className, "text-[13.5px] sm:text-[14px] text-white/[0.82] italic leading-relaxed")}>
+                <p className={cn(!isClat && serifFont.className, "text-[13.5px] sm:text-[14px] text-white/[0.82] italic leading-relaxed")}>
                   {currentProbe}
                 </p>
               </div>

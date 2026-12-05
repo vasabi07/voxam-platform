@@ -47,7 +47,7 @@ function QuotaRow({ icon, label, balance }: QuotaRowProps) {
                 </span>
                 <span
                     style={{
-                        fontFamily: "var(--font-workspace-mono), IBM Plex Mono, monospace",
+                        fontFamily: "'Inter', system-ui, sans-serif",
                         fontSize: 11,
                         color: remaining === 0 ? "#ef4444" : "#e8e6df",
                     }}
@@ -99,7 +99,7 @@ export function CreditWidget() {
         return (
             <span
                 className="px-2 py-1 rounded text-[11px]"
-                style={{ color: "#5a5a55", fontFamily: "var(--font-workspace-mono), IBM Plex Mono, monospace" }}
+                style={{ color: "#5a5a55", fontFamily: "'Inter', system-ui, sans-serif" }}
             >
                 c:--
             </span>
@@ -121,9 +121,9 @@ export function CreditWidget() {
                 onClick={() => setOpen((v) => !v)}
                 className="px-2 py-1 rounded transition-colors text-[11px]"
                 style={{
-                    color: open ? "#7dd3fc" : chipColor,
-                    background: open ? "rgba(125,211,252,0.08)" : "transparent",
-                    fontFamily: "var(--font-workspace-mono), IBM Plex Mono, monospace",
+                    color: open ? "#5B8DEF" : chipColor,
+                    background: open ? "rgba(91,141,239,0.08)" : "transparent",
+                    fontFamily: "'Inter', system-ui, sans-serif",
                 }}
                 aria-label="Credits"
                 aria-expanded={open}
@@ -151,7 +151,7 @@ export function CreditWidget() {
                             style={{
                                 fontSize: 10,
                                 color: "#5a5a55",
-                                fontFamily: "var(--font-workspace-mono), IBM Plex Mono, monospace",
+                                fontFamily: "'Inter', system-ui, sans-serif",
                                 letterSpacing: "0.1em",
                                 textTransform: "uppercase",
                             }}
@@ -163,7 +163,7 @@ export function CreditWidget() {
                                 style={{
                                     fontSize: 9.5,
                                     color: planState === "trial" ? "#f59e0b" : "#34d399",
-                                    fontFamily: "var(--font-workspace-mono), IBM Plex Mono, monospace",
+                                    fontFamily: "'Inter', system-ui, sans-serif",
                                     letterSpacing: "0.08em",
                                     textTransform: "uppercase",
                                 }}
@@ -196,10 +196,10 @@ export function CreditWidget() {
                         style={{
                             padding: "6px 10px",
                             fontSize: 11,
-                            color: "#7dd3fc",
-                            background: "rgba(125,211,252,0.08)",
-                            border: "1px solid rgba(125,211,252,0.2)",
-                            fontFamily: "var(--font-workspace-mono), IBM Plex Mono, monospace",
+                            color: "#5B8DEF",
+                            background: "rgba(91,141,239,0.08)",
+                            border: "1px solid rgba(91,141,239,0.2)",
+                            fontFamily: "'Inter', system-ui, sans-serif",
                         }}
                     >
                         {planState === "paid" ? "buy more credits" : "upgrade plan"}

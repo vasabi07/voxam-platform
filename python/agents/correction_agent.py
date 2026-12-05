@@ -17,20 +17,33 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Kimi-K2.6 via DeepInfra. Was Kimi-K2.5, which DeepInfra deprecated in September 2026 with K2.6 as
-# its replacement (docs/decisions/0024). K2.6 is a reasoning model: it spends hundreds to thousands
-# of tokens thinking before the JSON, so the output cap is larger than K2.5's 8000.
-# CORRECTION_MODEL overrides the model (any DeepInfra OpenAI-compatible id).
-CORRECTION_MODEL = os.getenv("CORRECTION_MODEL", "moonshotai/Kimi-K2.6")
+# gpt-6.2-sol on OpenAI, reasoning effort "low" (docs/decisions/0036): 48-65 s per 10-question report and
+# about $0.07, against 94-477 s for Kimi-K2.6 on DeepInfra, and it applies the "after a cue counts half" rule
+# that Kimi ignored. CORRECTION_MODEL overrides the model: an id starting "gpt-" goes to OpenAI, anything else
+# to DeepInfra (e.g. "moonshotai/Kimi-K2.6", which reasons for thousands of tokens, hence the output caps).
+CORRECTION_MODEL = os.getenv("CORRECTION_MODEL", "gpt-6.2-sol")
 CORRECTION_MAX_TOKENS = 16000
 CORRECTION_MAX_TOKENS_CLAT = 24000
-llm = ChatOpenAI(
-    model=CORRECTION_MODEL,
-    base_url="https://api.deepinfra.com/v1/openai",
-    api_key=os.getenv("DEEPINFRA_API_KEY"),
-    temperature=0.3,
-    max_tokens=CORRECTION_MAX_TOKENS,
-)
+# OpenAI models (ids starting "gpt-") go to the OpenAI API; anything else is a DeepInfra id. gpt-6 models are
+# reasoning models: they take reasoning_effort (CORRECTION_REASONING_EFFORT, default "low") and no temperature.
+_IS_OPENAI = CORRECTION_MODEL.startswith("gpt-")
+CORRECTION_REASONING_EFFORT = os.getenv("CORRECTION_REASONING_EFFORT", "low")
+if _IS_OPENAI:
+    _reasoning = CORRECTION_MODEL.startswith("gpt-6")
+    llm = ChatOpenAI(
+        model=CORRECTION_MODEL,
+        api_key=os.getenv("OPENAI_API_KEY"),
+        max_tokens=CORRECTION_MAX_TOKENS,
+        **({"model_kwargs": {"reasoning_effort": CORRECTION_REASONING_EFFORT}} if _reasoning else {"temperature": 0.3}),
+    )
+else:
+    llm = ChatOpenAI(
+        model=CORRECTION_MODEL,
+        base_url="https://api.deepinfra.com/v1/openai",
+        api_key=os.getenv("DEEPINFRA_API_KEY"),
+        temperature=0.3,
+        max_tokens=CORRECTION_MAX_TOKENS,
+    )
 
 
 class CorrectionGenerationError(Exception):
@@ -125,7 +138,7 @@ class CorrectionReport(BaseModel):
 
     # Meta
     generated_at: datetime = Field(default_factory=datetime.utcnow)
-    model_used: str = "Kimi-K2-Thinking"
+    model_used: str = CORRECTION_MODEL.split("/")[-1]
 
 
 class TextAttempt(BaseModel):

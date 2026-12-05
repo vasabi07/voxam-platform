@@ -88,7 +88,8 @@ const C = {
 }
 
 const INTER: React.CSSProperties = { fontFamily: "'Inter', sans-serif" }
-const MONO: React.CSSProperties = { fontFamily: "var(--font-mono-clat), monospace" }
+// Numbers (timer, question numbers) in Inter with fixed-width digits; the CLAT theme uses no monospace face.
+const MONO: React.CSSProperties = { fontFamily: "'Inter', sans-serif", fontVariantNumeric: "tabular-nums" }
 
 export default function CLATMockRunnerPage() {
   const params = useParams<{ sessionId: string }>()

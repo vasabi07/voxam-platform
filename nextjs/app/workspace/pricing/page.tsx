@@ -5,21 +5,8 @@ import { PageHeader } from "@/components/workspace/PageHeader"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import {
-    Zap,
-    BookOpen,
-    MessageSquare,
-    Clock,
-    FileText,
-    Check,
-    Loader2,
-    Sparkles,
-    Crown,
-    Rocket,
-    type LucideIcon,
-} from "lucide-react"
+import { Check, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { useCredits } from "@/hooks/useCredits"
 import { createClient } from "@/lib/supabase/client"
@@ -29,14 +16,14 @@ import type { Plan } from "@/app/generated/prisma"
 type Region = "india" | "global"
 
 // UI metadata keyed by plan.code. The DB owns price/quota; this owns chrome.
-const PLAN_UI: Record<string, { description: string; icon: LucideIcon; popular: boolean }> = {
-    starter: { description: "Perfect for getting started", icon: Zap, popular: false },
-    standard: { description: "Great for regular studying", icon: Rocket, popular: true },
-    achiever: { description: "For serious exam preparation", icon: Crown, popular: false },
-    topup: { description: "Add more voice minutes", icon: Clock, popular: false },
+const PLAN_UI: Record<string, { description: string; popular: boolean }> = {
+    starter: { description: "To try it out", popular: false },
+    standard: { description: "For regular study", popular: true },
+    achiever: { description: "For exam season", popular: false },
+    topup: { description: "Add more voice minutes", popular: false },
 }
 
-const DEFAULT_UI = { description: "", icon: BookOpen, popular: false }
+const DEFAULT_UI = { description: "", popular: false }
 
 function currencySymbol(currency: string): string {
     return currency === "INR" ? "₹" : currency === "USD" ? "$" : currency
@@ -207,8 +194,7 @@ export default function PricingPage() {
                 {/* Current Balance */}
                 <Card className="border">
                     <CardHeader className="pb-2">
-                        <CardTitle className="flex items-center gap-2 text-lg">
-                            <Sparkles className="h-5 w-5 text-primary" />
+                        <CardTitle className=" text-lg">
                             Your Current Balance
                         </CardTitle>
                     </CardHeader>
@@ -221,29 +207,26 @@ export default function PricingPage() {
                         ) : credits ? (
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 {/* Voice Minutes */}
-                                <div className="flex items-center gap-3 p-3 rounded-lg bg-white/50">
-                                    <Clock className="h-5 w-5 text-primary" />
+                                <div className="p-3 rounded-lg bg-[var(--ws-paper-sunken)]">
                                     <div>
                                         <p className="text-xs text-muted-foreground">Voice Minutes</p>
-                                        <p className="text-lg font-bold">{credits.voiceMinutes.remaining} <span className="text-sm font-normal">mins</span></p>
+                                        <p className="text-lg font-light tabular-nums">{credits.voiceMinutes.remaining} <span className="text-sm font-normal">mins</span></p>
                                     </div>
                                 </div>
 
                                 {/* Pages */}
-                                <div className="flex items-center gap-3 p-3 rounded-lg bg-white/50">
-                                    <FileText className="h-5 w-5 text-blue-500" />
+                                <div className="p-3 rounded-lg bg-[var(--ws-paper-sunken)]">
                                     <div>
                                         <p className="text-xs text-muted-foreground">Document Pages</p>
-                                        <p className="text-lg font-bold">{credits.pages.remaining} <span className="text-sm font-normal">pages</span></p>
+                                        <p className="text-lg font-light tabular-nums">{credits.pages.remaining} <span className="text-sm font-normal">pages</span></p>
                                     </div>
                                 </div>
 
                                 {/* Chat Messages */}
-                                <div className="flex items-center gap-3 p-3 rounded-lg bg-white/50">
-                                    <MessageSquare className="h-5 w-5 text-green-500" />
+                                <div className="p-3 rounded-lg bg-[var(--ws-paper-sunken)]">
                                     <div>
                                         <p className="text-xs text-muted-foreground">Chat</p>
-                                        <p className="text-lg font-bold">{credits.chatMessages.remaining >= 999999 ? "Unlimited" : credits.chatMessages.remaining}</p>
+                                        <p className="text-lg font-light tabular-nums">{credits.chatMessages.remaining >= 999999 ? "Unlimited" : credits.chatMessages.remaining}</p>
                                     </div>
                                 </div>
                             </div>
@@ -284,7 +267,6 @@ export default function PricingPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {plans.map((plan) => {
                             const ui = PLAN_UI[plan.code] ?? DEFAULT_UI
-                            const Icon = ui.icon
                             const isProcessing = processingPlan === plan.code
                             const displayPrice = plan.currency === "INR"
                                 ? (plan.priceMinor / 100).toFixed(0)
@@ -293,25 +275,10 @@ export default function PricingPage() {
                             return (
                                 <Card
                                     key={plan.id}
-                                    className={`relative overflow-hidden transition-all hover:shadow-lg ${
-                                        ui.popular ? "border-2 border-primary shadow-md" : ""
-                                    }`}
+                                    className={`relative overflow-hidden transition-colors ${ui.popular ? "border-[var(--ws-accent)]" : ""}`}
                                 >
-                                    {ui.popular && (
-                                        <div className="absolute top-0 right-0">
-                                            <Badge className="rounded-none rounded-bl-lg bg-primary">
-                                                Most Popular
-                                            </Badge>
-                                        </div>
-                                    )}
-
                                     <CardHeader className="pb-2">
-                                        <div className="flex items-center gap-2">
-                                            <div className={`p-2 rounded-lg ${ui.popular ? "bg-primary/10 text-primary" : "bg-muted"}`}>
-                                                <Icon className="h-5 w-5" />
-                                            </div>
-                                            <CardTitle className="text-lg">{plan.displayName}</CardTitle>
-                                        </div>
+                                        <CardTitle className="text-lg font-medium">{plan.displayName}</CardTitle>
                                         {ui.description && <CardDescription>{ui.description}</CardDescription>}
                                     </CardHeader>
 
@@ -331,23 +298,23 @@ export default function PricingPage() {
                                         {/* Features */}
                                         <ul className="space-y-2">
                                             <li className="flex items-center gap-2 text-sm">
-                                                <Check className="h-4 w-4 text-green-500 shrink-0" />
+                                                <Check className="h-4 w-4 text-[var(--ws-accent-ink)] shrink-0" />
                                                 <span><strong>{plan.voiceMinutes}</strong> voice minutes</span>
                                             </li>
                                             {plan.pages > 0 && (
                                                 <li className="flex items-center gap-2 text-sm">
-                                                    <Check className="h-4 w-4 text-green-500 shrink-0" />
+                                                    <Check className="h-4 w-4 text-[var(--ws-accent-ink)] shrink-0" />
                                                     <span><strong>{plan.pages}</strong> document pages</span>
                                                 </li>
                                             )}
                                             {plan.chatMessages > 0 && (
                                                 <li className="flex items-center gap-2 text-sm">
-                                                    <Check className="h-4 w-4 text-green-500 shrink-0" />
+                                                    <Check className="h-4 w-4 text-[var(--ws-accent-ink)] shrink-0" />
                                                     <span><strong>{plan.chatMessages.toLocaleString()}</strong> chat messages</span>
                                                 </li>
                                             )}
                                             <li className="flex items-center gap-2 text-sm">
-                                                <Check className="h-4 w-4 text-green-500 shrink-0" />
+                                                <Check className="h-4 w-4 text-[var(--ws-accent-ink)] shrink-0" />
                                                 <span>AI feedback reports</span>
                                             </li>
                                         </ul>
@@ -365,7 +332,6 @@ export default function PricingPage() {
                                                 </>
                                             ) : (
                                                 <>
-                                                    <BookOpen className="h-4 w-4 mr-2" />
                                                     Get {plan.displayName}
                                                 </>
                                             )}

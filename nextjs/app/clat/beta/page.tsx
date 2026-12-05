@@ -40,9 +40,9 @@ export default function BetaWaitlistPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-hidden">
+    <div className="theme-clat min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden">
       <MeshGradientBg
-        colors={["#000000", "#1a0f00", "#3d2200", "#f59e0b"]}
+        colors={["#000000", "#1a0f00", "#3d2200", "#E8C547"]}
         speed={0.3}
         distortion={0.6}
         swirl={0.5}
@@ -54,7 +54,7 @@ export default function BetaWaitlistPage() {
         <div className="absolute inset-0 bg-black/60 backdrop-blur-xl border-b border-white/10" />
         <div className="relative container mx-auto flex h-20 items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2 group">
-            <span className="text-2xl font-bold tracking-tight text-white" style={{ fontFamily: "'Clash Display', sans-serif" }}>VOXAM</span>
+            <span className="text-lg font-black tracking-[0.15em] text-white">VO<span className="text-[#E8C547]">X</span>AM</span>
           </Link>
         </div>
       </header>
@@ -72,8 +72,7 @@ export default function BetaWaitlistPage() {
             </span>
 
             <h1
-              className="text-4xl md:text-5xl font-bold tracking-tight mb-6"
-              style={{ fontFamily: "'Clash Display', sans-serif" }}
+              className="text-4xl md:text-5xl font-light tracking-tight mb-6"
             >
               We&apos;re almost{" "}
               <span className="text-amber-400">ready.</span>
