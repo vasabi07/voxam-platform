@@ -489,3 +489,7 @@
 .driver-popover.voxam-tour-popover .driver-popover-arrow-side-top { border-top-color: #141414; }
 .driver-popover.voxam-tour-popover .driver-popover-arrow-side-left { border-left-color: #141414; }
 .driver-popover.voxam-tour-popover .driver-popover-arrow-side-right { border-right-color: #141414; }
+
+/* Section links (#how-it-works, #gk, ...) are animated by components/site/SmoothAnchors.tsx. This offset covers
+   the cases it does not handle (opening a URL that already has #gk), keeping the heading clear of the sticky header. */
+section[id] { scroll-margin-top: 72px; }

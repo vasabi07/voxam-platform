@@ -75,8 +75,9 @@ function LiveExamDemo({ compact = false }: { compact?: boolean }) {
                 {letters[i]}
               </span>
               <span className={`${compact ? "text-[11.5px]" : "text-[12.5px]"} ${isSel ? "text-white" : "text-white/70"}`}>{opt}</span>
-              {!compact && isSel && (
-                <span className="text-[9.5px] text-amber-400 tracking-[0.1em] flex items-center gap-1" style={monoFont}>
+              {/* Rendered on the chosen row from the start (invisible until picked) so the row never re-wraps. */}
+              {!compact && i === 1 && (
+                <span className={`text-[9.5px] text-amber-400 tracking-[0.1em] flex items-center gap-1 transition-opacity duration-300 ${isSel ? "opacity-100" : "opacity-0"}`} style={monoFont}>
                   <Check className="h-3 w-3" /> YOUR ANSWER
                 </span>
               )}
@@ -84,14 +85,13 @@ function LiveExamDemo({ compact = false }: { compact?: boolean }) {
           )
         })}
 
-        {step >= 2 && (
-          <div className={`mt-2.5 ${compact ? "px-2.5 py-2" : "px-3 py-2.5"} bg-amber-500/[0.04] border-l-2 border-amber-500 rounded-sm`}>
+        {/* Always in the layout (space reserved), faded in at step 2, so the hero never changes height. */}
+        <div aria-hidden={step < 2} className={`mt-2.5 ${compact ? "px-2.5 py-2" : "px-3 py-2.5"} bg-amber-500/[0.04] border-l-2 border-amber-500 rounded-sm transition-opacity duration-500 ${step >= 2 ? "opacity-100" : "opacity-0"}`}>
             <div className={`${compact ? "text-[8.5px]" : "text-[9.5px]"} text-amber-500/80 tracking-[0.14em] uppercase mb-1`}>Examiner asked</div>
             <p className={`${compact ? "text-[11.5px] leading-snug" : "text-[13px]"} text-white/85`} style={serifFont}>
               &ldquo;And if the loan was for necessaries - food, not college - would that change anything?&rdquo;
             </p>
           </div>
-        )}
       </div>
 
       {/* Controls */}
@@ -221,9 +221,8 @@ export default function CLATPage() {
               <span className="text-xs tracking-[0.2em] text-[#BFBFBF] font-medium">CLAT</span>
             </Link>
             <div className="hidden md:flex gap-6 text-xs tracking-[0.12em] font-semibold text-[#BFBFBF]">
-              <Link href="#gk" className="hover:text-white transition-colors">DAILY GK</Link>
-              <Link href="#how-it-works" className="hover:text-white transition-colors">HOW IT WORKS</Link>
-              <Link href="/about" className="hover:text-white transition-colors">ABOUT</Link>
+              <a href="#gk" className="hover:text-white transition-colors">DAILY GK</a>
+              <a href="#how-it-works" className="hover:text-white transition-colors">HOW IT WORKS</a>
             </div>
           </div>
           <div className="flex items-center gap-2 md:gap-3">
@@ -573,7 +572,7 @@ export default function CLATPage() {
             </div>
             {[
               { h: "Product", items: [{ l: "Features", href: "#features" }, { l: "How it Works", href: "#how-it-works" }, { l: "Daily GK", href: "#gk" }, { l: "Log in", href: LOGIN_HREF }] },
-              { h: "Exam Prep", items: [{ l: "CLAT Prep", href: "/clat", amber: true }, { l: "Blog", href: "/blog" }, { l: "About", href: "/about" }] },
+              { h: "Exam Prep", items: [{ l: "CLAT Prep", href: "/clat", amber: true }, { l: "Blog", href: "/blog" }] },
               { h: "Contact", items: [{ l: "vasanthan@voxam.in", href: "mailto:vasanthan@voxam.in" }] },
             ].map(col => (
               <div key={col.h}>
@@ -581,9 +580,14 @@ export default function CLATPage() {
                 <ul className="space-y-2.5">
                   {col.items.map(item => (
                     <li key={item.l}>
-                      <Link href={item.href} className={`text-[12px] ${(item as { amber?: boolean }).amber ? "text-amber-400 hover:text-amber-300" : "text-white/55 hover:text-white"} transition-colors`}>
-                        {item.l}
-                      </Link>
+                      {/* In-page anchors as <a> so they scroll smoothly; page links stay Next links. */}
+                      {item.href.startsWith("#") ? (
+                        <a href={item.href} className="text-[12px] text-white/55 hover:text-white transition-colors">{item.l}</a>
+                      ) : (
+                        <Link href={item.href} className={`text-[12px] ${(item as { amber?: boolean }).amber ? "text-amber-400 hover:text-amber-300" : "text-white/55 hover:text-white"} transition-colors`}>
+                          {item.l}
+                        </Link>
+                      )}
                     </li>
                   ))}
                   {col.h === "Contact" && (

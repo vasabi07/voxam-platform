@@ -3,6 +3,7 @@ import { geistSans, geistMono, workspaceSans, workspaceMono } from "@/app/fonts/
 import { serifWorkspace as workspaceSerif } from "@/app/fonts/source-serif"
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { SmoothAnchors } from "@/components/site/SmoothAnchors";
 import "./globals.css";
 
 
@@ -143,6 +144,7 @@ export default function RootLayout({
         >
           {children}
           <Toaster position="bottom-right" richColors />
+          <SmoothAnchors />
         </ThemeProvider>
       </body>
     </html>

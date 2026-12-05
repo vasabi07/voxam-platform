@@ -8,51 +8,12 @@
 
 import Link from "next/link"
 import { ArrowRight, Mic, FileText, LineChart, Scale, BookOpen } from "lucide-react"
+import { SiteHeader, SiteFooter, BLUE, GREY, DIM, LOGIN_HREF } from "@/components/site/SiteChrome"
 
-const BLUE = "#5B8DEF"
 const AMBER = "#E8C547"
-const GREY = "#BFBFBF"
-const DIM = "#7A7A7A"
-
-// After sign-in, land in the Workspace (the `next` value also picks the Workspace trial in app/auth/callback/route.ts).
-const LOGIN_HREF = "/login?next=/workspace"
 
 function Eyebrow({ children, color = BLUE }: { children: React.ReactNode; color?: string }) {
   return <div className="text-[10.5px] font-semibold tracking-[0.2em] uppercase mb-3" style={{ color }}>{children}</div>
-}
-
-function Logo() {
-  return (
-    <Link href="/" className="flex items-baseline gap-3" aria-label="VOXAM">
-      <span className="text-lg font-black tracking-[0.15em] text-white">VO<span style={{ color: BLUE }}>X</span>AM</span>
-    </Link>
-  )
-}
-
-function Header() {
-  return (
-    <header className="sticky top-0 z-50 bg-[#0A0A0A]/90 backdrop-blur-xl" style={{ borderBottom: `1px solid ${BLUE}` }}>
-      <div className="max-w-[1200px] mx-auto h-14 flex items-center justify-between px-5 md:px-9">
-        <div className="flex items-center gap-8">
-          <Logo />
-          <nav className="hidden md:flex gap-6 text-xs tracking-[0.12em] font-semibold" style={{ color: GREY }}>
-            <a href="#how-it-works" className="hover:text-white transition-colors">HOW IT WORKS</a>
-            <a href="#subjects" className="hover:text-white transition-colors">SUBJECTS</a>
-            <Link href="/clat" className="hover:text-white transition-colors">CLAT</Link>
-            <Link href="/blog" className="hover:text-white transition-colors">BLOG</Link>
-          </nav>
-        </div>
-        <div className="flex items-center gap-2 md:gap-3">
-          <Link href={LOGIN_HREF} className="border border-white/25 text-white/85 px-3.5 md:px-4 py-2 rounded-full text-[13px] font-medium hover:border-white/50 hover:text-white transition-colors">
-            Log in
-          </Link>
-          <Link href={LOGIN_HREF} className="px-4 py-2 rounded-full text-[13px] font-semibold text-white inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity" style={{ background: BLUE }}>
-            <span className="hidden sm:inline">Get started</span><span className="sm:hidden">Start</span> <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </div>
-    </header>
-  )
 }
 
 // A still of the exam screen: one question, the student's choice, and the examiner's follow-up.
@@ -105,7 +66,7 @@ function ExamPreview() {
 function Hero() {
   return (
     <section className="max-w-[1200px] mx-auto px-5 md:px-9">
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-10 lg:gap-14 py-12 md:py-20 lg:items-center">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-10 lg:gap-14 pt-12 md:pt-20 pb-10 md:pb-14 lg:items-center">
         <div>
           <p className="text-[13px] font-medium" style={{ color: BLUE }}>
             Voice examination for any subject
@@ -267,23 +228,23 @@ function Subjects() {
   )
 }
 
+// Right under the hero, same strip as the CLAT landing.
 function StartupPrograms() {
   const partners = [
-    { name: "Deepgram", role: "Speech recognition", fill: "#FFFFFF", d: "M11.203 24H1.517a.364.364 0 0 1-.258-.62l6.239-6.275a.366.366 0 0 1 .259-.108h3.52c2.723 0 5.025-2.127 5.107-4.845a5.004 5.004 0 0 0-4.999-5.148H7.613v4.646c0 .2-.164.364-.365.364H.968a.365.365 0 0 1-.363-.364V.364C.605.164.768 0 .969 0h10.416c6.684 0 12.111 5.485 12.01 12.187C23.293 18.77 17.794 24 11.202 24z" },
-    { name: "Neo4j", role: "Knowledge graph", fill: "#4581C3", d: "M9.629 13.227c-.593 0-1.139.2-1.58.533l-2.892-1.976a2.61 2.61 0 0 0 .101-.711 2.633 2.633 0 0 0-2.629-2.629A2.632 2.632 0 0 0 0 11.073a2.632 2.632 0 0 0 2.629 2.629c.593 0 1.139-.2 1.579-.533L7.1 15.145c-.063.226-.1.465-.1.711 0 .247.037.484.1.711l-2.892 1.976a2.608 2.608 0 0 0-1.579-.533A2.632 2.632 0 0 0 0 20.639a2.632 2.632 0 0 0 2.629 2.629 2.632 2.632 0 0 0 2.629-2.629c0-.247-.037-.485-.101-.711l2.892-1.976c.441.333.987.533 1.58.533a2.633 2.633 0 0 0 2.629-2.629c0-1.45-1.18-2.629-2.629-2.629ZM16.112.732c-4.72 0-7.888 2.748-7.888 8.082v3.802a3.525 3.525 0 0 1 3.071.008v-3.81c0-3.459 1.907-5.237 4.817-5.237s4.817 1.778 4.817 5.237v8.309H24V8.814C24 3.448 20.832.732 16.112.732Z" },
+    { name: "Deepgram", fill: "#FFFFFF", d: "M11.203 24H1.517a.364.364 0 0 1-.258-.62l6.239-6.275a.366.366 0 0 1 .259-.108h3.52c2.723 0 5.025-2.127 5.107-4.845a5.004 5.004 0 0 0-4.999-5.148H7.613v4.646c0 .2-.164.364-.365.364H.968a.365.365 0 0 1-.363-.364V.364C.605.164.768 0 .969 0h10.416c6.684 0 12.111 5.485 12.01 12.187C23.293 18.77 17.794 24 11.202 24z" },
+    { name: "Neo4j", fill: "#4581C3", d: "M9.629 13.227c-.593 0-1.139.2-1.58.533l-2.892-1.976a2.61 2.61 0 0 0 .101-.711 2.633 2.633 0 0 0-2.629-2.629A2.632 2.632 0 0 0 0 11.073a2.632 2.632 0 0 0 2.629 2.629c.593 0 1.139-.2 1.579-.533L7.1 15.145c-.063.226-.1.465-.1.711 0 .247.037.484.1.711l-2.892 1.976a2.608 2.608 0 0 0-1.579-.533A2.632 2.632 0 0 0 0 20.639a2.632 2.632 0 0 0 2.629 2.629 2.632 2.632 0 0 0 2.629-2.629c0-.247-.037-.485-.101-.711l2.892-1.976c.441.333.987.533 1.58.533a2.633 2.633 0 0 0 2.629-2.629c0-1.45-1.18-2.629-2.629-2.629ZM16.112.732c-4.72 0-7.888 2.748-7.888 8.082v3.802a3.525 3.525 0 0 1 3.071.008v-3.81c0-3.459 1.907-5.237 4.817-5.237s4.817 1.778 4.817 5.237v8.309H24V8.814C24 3.448 20.832.732 16.112.732Z" },
   ]
   return (
-    <section className="border-t border-white/[0.08]">
-      <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-12 md:py-16">
-        <Eyebrow color={DIM}>Startup programs</Eyebrow>
-        <p className="text-[15px]" style={{ color: GREY }}>VOXAM is part of the startup programs of Deepgram and Neo4j.</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-          {partners.map((p) => (
-            <div key={p.name} className="flex items-center gap-4 rounded-xl border border-white/[0.08] px-5 py-4">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill={p.fill} aria-hidden="true"><path d={p.d} /></svg>
-              <div>
-                <div className="text-[16px] font-medium text-white">{p.name}</div>
-                <div className="text-[12.5px]" style={{ color: DIM }}>{p.role}</div>
+    <section className="max-w-[1200px] mx-auto px-5 md:px-9 pb-10 md:pb-12">
+      <div className="flex flex-col md:flex-row items-center justify-center gap-3.5 md:gap-0">
+        <span className="text-[9px] md:text-[10px] font-semibold tracking-[0.18em] uppercase text-white/50 md:mr-6">Part of the startup programs of</span>
+        <div className="flex items-center gap-4 md:gap-0">
+          {partners.map((p, i) => (
+            <div key={p.name} className="flex items-center">
+              {i > 0 && <div className="hidden md:block w-px h-7 bg-white/15 mx-7" />}
+              <div className="inline-flex items-center gap-1.5 md:gap-2.5 opacity-75">
+                <svg className="w-[14px] h-[14px] md:w-[22px] md:h-[22px] shrink-0" viewBox="0 0 24 24" fill={p.fill} aria-hidden="true"><path d={p.d} /></svg>
+                <span className="text-[11px] md:text-[15px] font-semibold text-white/85 tracking-tight">{p.name}</span>
               </div>
             </div>
           ))}
@@ -311,42 +272,20 @@ function CTA() {
   )
 }
 
-function Footer() {
-  return (
-    <footer className="border-t border-white/[0.08] bg-[#070707]">
-      <div className="max-w-[1200px] mx-auto px-5 md:px-9 py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-        <div className="flex items-center gap-5">
-          <Logo />
-          <span className="text-[12.5px]" style={{ color: DIM }}>© 2026</span>
-          <a href="mailto:vasanthan@voxam.in" className="text-[12.5px] hover:text-white transition-colors" style={{ color: DIM }}>vasanthan@voxam.in</a>
-        </div>
-        <nav className="flex flex-wrap gap-5 text-[12.5px]" style={{ color: GREY }}>
-          <Link href="/about" className="hover:text-white transition-colors">About</Link>
-          <Link href="/clat" className="hover:text-white transition-colors">CLAT</Link>
-          <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
-          <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
-          <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
-          <Link href={LOGIN_HREF} className="hover:text-white transition-colors">Log in</Link>
-        </nav>
-      </div>
-    </footer>
-  )
-}
-
 export default function Home() {
   return (
     <div className="theme-home min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden">
-      <Header />
+      <SiteHeader onHome />
       <main>
         <Hero />
+        <StartupPrograms />
         <Problem />
         <HowItWorks />
         <Memory />
         <Subjects />
-        <StartupPrograms />
         <CTA />
       </main>
-      <Footer />
+      <SiteFooter />
     </div>
   )
 }

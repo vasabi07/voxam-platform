@@ -26,10 +26,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: "https://www.voxam.in/blog",
       lastModified: new Date("2026-02-28"),
     },
-    {
-      url: "https://www.voxam.in/about",
-      lastModified: new Date("2026-03-15"),
-    },
     ...blogUrls,
   ]
 }

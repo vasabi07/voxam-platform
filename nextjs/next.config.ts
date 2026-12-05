@@ -42,6 +42,12 @@ const nextConfig: NextConfig = {
         destination: "/workspace",
         permanent: false,
       },
+      // The about page was removed on 5 Dec 2026 (VOXAM is a portfolio project now, not a company pitch).
+      {
+        source: "/about",
+        destination: "/",
+        permanent: true,
+      },
     ];
   },
 };
