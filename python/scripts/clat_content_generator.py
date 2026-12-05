@@ -25,6 +25,8 @@ from dotenv import load_dotenv
 from neo4j import GraphDatabase
 from openai import OpenAI
 
+from clat_prerequisites import link_prerequisites
+
 load_dotenv()
 
 # ─── Config ───────────────────────────────────────────────────────────────────
@@ -367,21 +369,6 @@ def persist_to_neo4j(batch: dict, embeddings: dict):
                     created_at=datetime.utcnow().isoformat(),
                 )
 
-            # Create REQUIRES relationships for concepts
-            for concept_name, prereqs in passage.get("concepts_prerequisites", {}).items():
-                for prereq_name in prereqs:
-                    session.run(
-                        """
-                        MATCH (c1:Concept {name: $name, doc_id: $doc_id})
-                        MATCH (c2:Concept {name: $prereq_name, doc_id: $doc_id})
-                        WHERE c1 <> c2
-                        MERGE (c1)-[:REQUIRES]->(c2)
-                        """,
-                        name=concept_name,
-                        prereq_name=prereq_name,
-                        doc_id=doc_id,
-                    )
-
             # Create Question nodes + TESTS relationships
             for q_idx, question in enumerate(passage["questions"]):
                 question_id = f"{block_id}::q::{q_idx}"
@@ -430,6 +417,10 @@ def persist_to_neo4j(batch: dict, embeddings: dict):
                     )
 
             print(f"  Persisted {passage['id']}: {passage['chapter']} / {passage['section']} ({len(passage['questions'])}Q)")
+
+        # Link only now: a prerequisite may be taught by a later passage or batch.
+        created = link_prerequisites(session, doc_id, batch)
+        print(f"  Linked {created} new prerequisite edges")
 
     driver.close()
     print(f"\n  All content persisted to Neo4j under document '{doc_id}'")
