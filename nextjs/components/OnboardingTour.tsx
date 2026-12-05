@@ -5,11 +5,13 @@ import { driver, type DriveStep, type Config } from "driver.js"
 import "driver.js/dist/driver.css"
 import { useSession } from "@/lib/auth-client"
 
+// Plain copy, no exclamation marks or "AI-powered" phrasing (same rules as the rest of the workspace, ADR 0035).
+// Styled to the dark workspace theme by `.voxam-tour-popover` in app/globals.css.
 const TOUR_STEPS: DriveStep[] = [
   {
     popover: {
-      title: "Welcome to VOXAM!",
-      description: "Let me show you around your AI-powered study companion. This quick tour will help you get started.",
+      title: "Welcome to VOXAM",
+      description: "A short look at the four parts of your workspace. It takes under a minute, and you can skip it.",
       side: "over",
       align: "center",
     },
@@ -17,8 +19,8 @@ const TOUR_STEPS: DriveStep[] = [
   {
     element: '[data-tour="documents"]',
     popover: {
-      title: "Upload Documents",
-      description: "Start here by uploading your study materials. We support PDFs and images. Your documents will be processed and indexed for AI-powered learning.",
+      title: "Library",
+      description: "Upload your notes or a textbook chapter as a PDF or image. Everything else works from what you put here.",
       side: "bottom",
       align: "center",
     },
@@ -26,8 +28,8 @@ const TOUR_STEPS: DriveStep[] = [
   {
     element: '[data-tour="chat"]',
     popover: {
-      title: "Chat with Documents",
-      description: "Ask questions about your study materials and get instant answers with page citations. Perfect for understanding complex concepts.",
+      title: "Chat",
+      description: "Ask about anything in your documents. Answers come with the page they are taken from.",
       side: "bottom",
       align: "center",
     },
@@ -35,8 +37,17 @@ const TOUR_STEPS: DriveStep[] = [
   {
     element: '[data-tour="exam"]',
     popover: {
-      title: "Take Voice Exams",
-      description: "Test your knowledge with AI-generated voice-based exams. The AI tutor guides you through each question and provides instant feedback.",
+      title: "Exams",
+      description: "Pick a document and you are examined on it out loud, with follow-up questions. A written report follows each exam.",
+      side: "bottom",
+      align: "center",
+    },
+  },
+  {
+    element: '[data-tour="analytics"]',
+    popover: {
+      title: "Progress",
+      description: "What you have got right over time, and the topics that need another look.",
       side: "bottom",
       align: "center",
     },
@@ -44,25 +55,16 @@ const TOUR_STEPS: DriveStep[] = [
   {
     element: '[data-tour="credits"]',
     popover: {
-      title: "Manage Credits",
-      description: "Track your usage and manage your credits here. Purchase more credits when needed to continue learning.",
-      side: "bottom",
-      align: "center",
-    },
-  },
-  {
-    element: '[data-tour="settings"]',
-    popover: {
-      title: "Settings",
-      description: "Customize your experience here. You can also restart this tour anytime from settings.",
+      title: "Minutes and pages",
+      description: "How much exam time and upload space you have left.",
       side: "bottom",
       align: "center",
     },
   },
   {
     popover: {
-      title: "You're All Set!",
-      description: "Start by uploading a document to begin your learning journey. Happy studying!",
+      title: "Start with a document",
+      description: "Upload one in the Library, then take a short exam on it.",
       side: "over",
       align: "center",
     },
@@ -85,7 +87,7 @@ export function OnboardingTour() {
       steps: TOUR_STEPS,
       nextBtnText: "Next",
       prevBtnText: "Back",
-      doneBtnText: "Get Started",
+      doneBtnText: "Done",
       progressText: "{{current}} of {{total}}",
       onDestroyed: () => {
         if (session?.user?.id) {

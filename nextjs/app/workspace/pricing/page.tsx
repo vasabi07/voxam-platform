@@ -165,7 +165,7 @@ export default function PricingPage() {
                     email: userEmail,
                 },
                 theme: {
-                    color: "#0066FF",
+                    color: "#5B8DEF",
                 },
                 modal: {
                     ondismiss: function () {
@@ -350,12 +350,12 @@ export default function PricingPage() {
                     </CardHeader>
                     <CardContent className="space-y-3 text-sm text-muted-foreground">
                         <p>
-                            <strong className="text-foreground">Voice Minutes:</strong> Used for AI-powered voice exams and learning sessions.
-                            Each minute of conversation with the AI tutor deducts from your balance.
+                            <strong className="text-foreground">Voice Minutes:</strong> Used by voice exams and learning sessions.
+                            Each minute you spend talking comes off your balance.
                         </p>
                         <p>
-                            <strong className="text-foreground">Document Pages:</strong> Upload study materials for AI processing.
-                            Each page of your PDFs or documents counts toward this limit.
+                            <strong className="text-foreground">Document Pages:</strong> Every page you upload to your Library.
+                            Each page of a PDF or image counts once.
                         </p>
                         <p>
                             <strong className="text-foreground">Chat Messages:</strong> Paid plans include unlimited text-based chat with your documents.

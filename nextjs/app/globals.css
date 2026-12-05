@@ -263,76 +263,6 @@
   color: #000000;
 }
 
-/* Driver.js Tour Customization */
-.driver-popover {
-  background: #ffffff !important;
-  color: #000000 !important;
-  border: 1px solid #E5E7EB !important;
-  border-radius: 12px !important;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 60px rgba(0, 102, 255, 0.1) !important;
-}
-
-.driver-popover-title {
-  font-family: var(--font-clash) !important;
-  color: #000000 !important;
-  font-size: 1.125rem !important;
-  font-weight: 600 !important;
-}
-
-.driver-popover-description {
-  font-family: var(--font-outfit) !important;
-  color: #374151 !important;
-  font-size: 0.9rem !important;
-  line-height: 1.6 !important;
-}
-
-.driver-popover-progress-text {
-  color: #71717a !important;
-  font-size: 0.75rem !important;
-}
-
-.driver-popover-navigation-btns button {
-  font-family: var(--font-outfit) !important;
-  border-radius: 8px !important;
-  padding: 8px 16px !important;
-  font-weight: 500 !important;
-  transition: all 0.2s ease !important;
-}
-
-.driver-popover-prev-btn {
-  background: transparent !important;
-  color: #374151 !important;
-  border: 1px solid #E5E7EB !important;
-}
-
-.driver-popover-prev-btn:hover {
-  background: #F4F4F5 !important;
-  color: #000000 !important;
-}
-
-.driver-popover-next-btn,
-.driver-popover-close-btn {
-  background: #0066FF !important;
-  color: #ffffff !important;
-  border: none !important;
-}
-
-.driver-popover-next-btn:hover,
-.driver-popover-close-btn:hover {
-  background: #0052CC !important;
-}
-
-.driver-popover-arrow-side-left.driver-popover-arrow,
-.driver-popover-arrow-side-right.driver-popover-arrow,
-.driver-popover-arrow-side-top.driver-popover-arrow,
-.driver-popover-arrow-side-bottom.driver-popover-arrow {
-  border-color: #ffffff !important;
-}
-
-.driver-overlay {
-  background: rgba(0, 0, 0, 0.5) !important;
-}
-
 /* Hero H1 fade-in animation (CSS-based for instant LCP visibility) */
 @keyframes fade-in-up {
   from {
@@ -507,3 +437,55 @@
     font-family: 'Inter', system-ui, sans-serif;
   }
 }
+
+/* Workspace onboarding tour (components/OnboardingTour.tsx, driver.js). driver.css is unlayered and white, so these
+   rules are unlayered too and use the popover class twice for specificity. Dark surface, Inter, blue accent. */
+.driver-popover.voxam-tour-popover {
+  background: #141414;
+  color: #F2F2F2;
+  border: 1px solid #2A2A2A;
+  border-radius: 12px;
+  padding: 20px 20px 16px;
+  max-width: 340px;
+  font-family: 'Inter', system-ui, sans-serif;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+.driver-popover.voxam-tour-popover .driver-popover-title {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: #FFFFFF;
+}
+.driver-popover.voxam-tour-popover .driver-popover-description {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #BFBFBF;
+  margin-top: 6px;
+}
+.driver-popover.voxam-tour-popover .driver-popover-progress-text {
+  font-size: 12px;
+  color: #7A7A7A;
+}
+.driver-popover.voxam-tour-popover .driver-popover-footer button {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  text-shadow: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: transparent;
+  color: #BFBFBF;
+  border: 1px solid #2A2A2A;
+}
+.driver-popover.voxam-tour-popover .driver-popover-footer .driver-popover-next-btn {
+  background: #5B8DEF;
+  border-color: #5B8DEF;
+  color: #FFFFFF;
+}
+.driver-popover.voxam-tour-popover .driver-popover-footer button:hover { opacity: 0.9; }
+.driver-popover.voxam-tour-popover .driver-popover-close-btn { color: #7A7A7A; }
+.driver-popover.voxam-tour-popover .driver-popover-close-btn:hover { color: #FFFFFF; }
+.driver-popover.voxam-tour-popover .driver-popover-arrow-side-bottom { border-bottom-color: #141414; }
+.driver-popover.voxam-tour-popover .driver-popover-arrow-side-top { border-top-color: #141414; }
+.driver-popover.voxam-tour-popover .driver-popover-arrow-side-left { border-left-color: #141414; }
+.driver-popover.voxam-tour-popover .driver-popover-arrow-side-right { border-right-color: #141414; }

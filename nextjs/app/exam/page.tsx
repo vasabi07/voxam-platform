@@ -800,14 +800,14 @@ function ExamRoomContent({
           {/* Timer - CLAT: count-up elapsed, others: countdown */}
           {examMode === "exam" && (isClat ? (
             timerActive && (
-              <span className="text-xs font-mono font-medium tabular-nums px-2 py-0.5 rounded-md text-zinc-500">
+              <span className="text-xs font-medium tabular-nums px-2 py-0.5 rounded-md text-zinc-500">
                 {formatTime(elapsedSeconds)}
               </span>
             )
           ) : (
             timeRemaining !== null && (
               <span className={cn(
-                "text-[11.5px] font-mono font-medium tabular-nums px-2 py-0.5 rounded-md inline-flex items-center gap-1.5",
+                "text-[11.5px] font-medium tabular-nums px-2 py-0.5 rounded-md inline-flex items-center gap-1.5",
                 timeRemaining < 60 ? "text-red-400 bg-red-500/8" :
                 timeRemaining < 300 ? "text-amber-400 bg-amber-500/8" :
                 "text-zinc-400"
