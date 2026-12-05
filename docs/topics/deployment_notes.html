@@ -22,7 +22,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 24px 48px;color:var(--mute);font
 .svgwrap .ln{stroke:var(--mute);stroke-width:1.4;fill:none;marker-end:url(#ar)}.svgwrap .bus{stroke:var(--mute);stroke-width:1.4;fill:none}.svgwrap .dash{stroke-dasharray:5 4}
 </style></head><body>
 <header><h1>Production deployment: study notes</h1><p>How VOXAM is deployed on one server with Docker Compose, step by step: what was done, why it was done that way, what else could have been done, and how to say it in an interview. Written as the work happens (from 4 December 2026), so every step has the real commands and numbers.</p></header>
-<nav><a href="#picture">The picture</a><a href="#status">Status</a><a href="#host">0 Host</a><a href="#neo4j-choice">1 Neo4j: where</a><a href="#base">2 Base server</a><a href="#docker">3 Docker</a><a href="#neo4j-run">4 Neo4j container</a><a href="#neo4j-copy">5 Data copy</a><a href="#app">6 Redis + API</a><a href="#chat-latency">7 Chat latency</a><a href="#workers">8 Workers</a><a href="#https">9&ndash;10 DNS, HTTPS</a><a href="#words">Words</a><a href="#qa">Interview Q&amp;A</a><a href="#todo">Still to do</a></nav>
+<nav><a href="#picture">The picture</a><a href="#status">Status</a><a href="#host">0 Host</a><a href="#neo4j-choice">1 Neo4j: where</a><a href="#base">2 Base server</a><a href="#docker">3 Docker</a><a href="#neo4j-run">4 Neo4j container</a><a href="#neo4j-copy">5 Data copy</a><a href="#app">6 Redis + API</a><a href="#chat-latency">7 Chat latency</a><a href="#workers">8 Workers</a><a href="#https">9&ndash;10 DNS, HTTPS</a><a href="#pause">11 Pausing the backend</a><a href="#words">Words</a><a href="#qa">Interview Q&amp;A</a><a href="#todo">Still to do</a></nav>
 <main>
 
 <section id="picture"><h2><span class="n">&#9679;</span>The picture (target)</h2>
@@ -140,7 +140,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 24px 48px;color:var(--mute);font
 <tr class="hl"><td>Neo4j Community in Docker on the droplet (chosen)</td><td>Under 1 ms away; free; we own and can show backups and restore</td><td>One box is one point of failure; we patch it; Community has no online backup (the nightly dump stops it for seconds)</td></tr></table>
 <p class="why"><b>Why this is defensible:</b> the data in Neo4j is mostly rebuildable. CLAT content comes from JSON files in git, uploaded documents can be re-ingested from the originals in R2, GK stories can be scraped again. The data that cannot be rebuilt (accounts, payments, exam sessions, reports) is in managed Postgres. The one exception inside Neo4j is the per-student mastery graph, which is why Neo4j gets a nightly backup and not just "we can rebuild it".</p>
 <p class="why"><b>When we would change it:</b> more than one app server, an uptime promise to customers, or mastery data that cannot lose a day. Then: Aura Professional in AWS N. Virginia (the closest region to the droplet and to OpenAI).</p>
-<div class="card"><b>Interview line:</b> "Critical data is in managed Postgres. Neo4j holds data I can mostly rebuild, so I self-hosted it next to the API: search went from 1.3 s to milliseconds and it costs nothing extra. It's backed up nightly to R2 with a tested restore, my recovery point is 24 hours, and I'd move it to managed Aura once there's more than one app server."</div>
+<div class="card"><b>Interview line:</b> "Critical data is in managed Postgres. Neo4j holds data I can mostly rebuild, so I self-hosted it next to the API: search went from 1.3 s to milliseconds and it costs nothing extra. Before I paused the server I dumped it to R2; a nightly dump job is the next step, and I'd move it to managed Aura once there's more than one app server." (The nightly job planned here was not built; see section 11.)</div>
 </div>
 </section>
 
@@ -325,6 +325,52 @@ API /health: 200 on every poll; correction worker, Neo4j, Redis untouched</pre>
 <p><b>CORS checked from outside</b> with a browser-style pre-flight (OPTIONS) on six routes the browser calls: <code>https://voxam.in</code> gets 200 and <code>Access-Control-Allow-Origin: https://voxam.in</code>; an unknown origin gets 400. Chat routes (<code>/chat/*</code>) answer a pre-flight with 401, because the auth middleware runs before CORS there; that is harmless today because the browser never calls them directly (chat goes through the Next.js server route, which adds the token), but it would bite if that changed.</p>
 <div class="card ok"><b>Interview line:</b> "nginx is the only thing published; TLS from Let's Encrypt with the webroot method so renewals never take it down, renewal tested with a dry run. Two things I caught on the way: nginx caches the upstream IP, so I made it re-resolve through Docker's DNS and proved it by forcing the API onto a new IP; and a copied env file had put the API in development mode, exposing an unauthenticated test endpoint. I fixed it in minutes, checked the access logs to confirm nothing hit it, and the root cause, inferring 'production' from the CORS list, is on the fix list."</div>
 </div>
+</section>
+
+<section id="pause"><h2><span class="n">11</span>Pausing the backend (5 December)</h2>
+<p><b>Why pause it:</b> VOXAM is now a portfolio project. The people visiting are recruiters and hiring managers, and the voice exam and chat replays on the landing pages show the product without a live server. An idle 8 GB droplet still bills every hour. So the server is switched off and turned back on when someone asks to try it.</p>
+
+<h3>What was backed up first</h3>
+<p>The nightly backup job planned in section 0 was never built: the server only had the certificate-renewal cron job. Before pausing, one backup was taken by hand on 5 December 2026 and checked in R2:</p>
+<table><tr><th>What</th><th>How</th><th class="n">Size</th><th>Where</th></tr>
+<tr><td>Neo4j (all graphs: CLAT content, uploaded documents, GK stories, mastery)</td><td>Neo4j stopped for about a minute (Community edition can only be dumped stopped), <code>neo4j-admin database dump neo4j</code> in a throwaway container on the data volume, Neo4j started again and healthy in 20 s</td><td class="n">61,091,349 bytes (359.5 MiB store, 161 files)</td><td><code>backups/2026-12-05/neo4j.dump</code></td></tr>
+<tr><td>Redis (exam checkpoints, Celery queue)</td><td><code>redis-cli BGSAVE</code> (writes a snapshot without stopping Redis), then the RDB file copied out</td><td class="n">1,961,758 bytes</td><td><code>backups/2026-12-05/redis-dump.rdb</code></td></tr>
+</table>
+<p>Both are in the R2 bucket (sizes checked after upload) and also on the server in <code>/opt/voxam/backups/2026-12-05/</code>, so a droplet snapshot carries them too. Not in these backups, on purpose: Postgres (Supabase, managed, stays up), uploaded files (already in R2), the server <code>.env</code> (rebuilt from the laptop's, section 6) and the TLS certificate (re-issued by certbot if needed).</p>
+<p class="why"><b>Restore not yet tested.</b> A backup that has never been restored is a hope, not a backup. The first restore below is also the test.</p>
+
+<h3>Pausing (done in the DigitalOcean and Vercel dashboards)</h3>
+<ol>
+<li><b>Power off</b> the droplet (so the snapshot is taken with nothing writing to disk).</li>
+<li><b>Take a snapshot</b> (name it <code>voxam-2026-12-05</code>). It holds the whole disk: code, <code>.env</code>, Docker volumes, the certificate and the backup folder. Snapshots are billed on the space used (about 13 GB here), well under a dollar or two a month.</li>
+<li><b>Destroy the droplet.</b> A powered-off droplet is still billed at the full rate; only destroying it stops the charge. Check the exact monthly figure in DigitalOcean billing (this size is listed at about $48).</li>
+<li><b>Vercel:</b> add the environment variable <code>BACKEND_PAUSED=true</code> to the voxam.in project and redeploy. <code>nextjs/middleware.ts</code> then sends log in, the workspace, exams and the CLAT app pages to <code>/paused</code>, which explains the pause and gives the email address for access. The landing pages, blog and replays stay up.</li>
+</ol>
+
+<h3>Turning it back on when someone asks</h3>
+<p><b>A. From the snapshot (about 10 minutes, the normal way):</b></p>
+<ol>
+<li>DigitalOcean: create a droplet from the snapshot, same region (New York), same size.</li>
+<li>GoDaddy: point the <code>api</code> A record of voxam.in at the new IP. (A DigitalOcean reserved IP would keep the address the same across rebuilds, but it is billed while it is not attached to a droplet, so it is not worth it for occasional use.)</li>
+<li>Wait until <code>dig +short api.voxam.in</code> shows the new IP. The containers start by themselves on boot (restart policy <code>unless-stopped</code>, section 3); check with <code>docker compose -p voxam -f docker-compose.prod.yml ps</code> (all healthy) and <code>curl https://api.voxam.in/health</code>. The certificate on disk is valid until 4 March 2027.</li>
+<li>Vercel: remove <code>BACKEND_PAUSED</code> and redeploy. Try one chat question and open one report before telling the person it is ready.</li>
+</ol>
+<p><b>B. If the snapshot is gone, from the R2 backups:</b> new Ubuntu droplet, base setup and Docker as in sections 2 and 3, code by <code>git archive</code> and <code>.env</code> from the laptop as in section 6. Before the first <code>up</code>: <code>neo4j-admin database load neo4j --from-path=/backups --overwrite-destination=true</code> in a throwaway container on the empty Neo4j volume, and the RDB file copied into the Redis volume as <code>dump.rdb</code>. Then <code>up -d</code>, DNS, certbot for a new certificate (section 9&ndash;10), and the checks in A.</p>
+
+<h3>What it costs</h3>
+<table><tr><th>State</th><th>Monthly</th></tr>
+<tr><td>Running: 8 GB / 4 vCPU droplet</td><td class="n">about $48 (check billing)</td></tr>
+<tr><td>Paused: snapshot of ~13 GB used + R2 backups (63 MB)</td><td class="n">about $1</td></tr>
+</table>
+
+<h3>Words to know</h3>
+<ul>
+<li><b>Snapshot:</b> a copy of the server's whole disk, taken by the cloud provider. Fast to restore, but tied to that provider.</li>
+<li><b>Dump:</b> a database's own export of its data in its own format (here <code>neo4j.dump</code>). Portable: it can be loaded into any Neo4j 5.26, anywhere.</li>
+<li><b>RDB file:</b> Redis's point-in-time snapshot file. <code>BGSAVE</code> writes it in the background while Redis keeps serving.</li>
+<li><b>Recovery point:</b> how much data you can lose. Here: everything after 5 December 2026 17:17 UTC, which is fine while the server is off and nothing new is written.</li>
+</ul>
+<div class="card"><b>Interview line:</b> "The backend is paused on purpose: the only visitors now are people reviewing my work, so I keep a disk snapshot and portable database dumps in R2 and bring it back in about ten minutes on request. The thing I would add before real users is the nightly dump job and a restore drill, because until you have restored a backup you do not know you have one."</div>
 </section>
 
 <section id="words"><h2><span class="n">&#9679;</span>Words to know</h2>
