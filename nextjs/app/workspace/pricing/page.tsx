@@ -150,7 +150,7 @@ export default function PricingPage() {
                 order_id: data.orderId,
                 handler: async function (response: RazorpayResponse) {
                     // Payment successful - webhook will credit the account
-                    toast.success("Payment successful! Credits will be added shortly.", {
+                    toast.success("Payment received. Your credits will appear in a moment.", {
                         description: `Order ID: ${response.razorpay_order_id}`,
                     })
 
@@ -285,7 +285,7 @@ export default function PricingPage() {
                                     <CardContent className="space-y-4">
                                         {/* Price */}
                                         <div className="flex items-baseline gap-1">
-                                            <span className="text-3xl font-bold">
+                                            <span className="text-3xl font-medium">
                                                 {currencySymbol(plan.currency)}{displayPrice}
                                             </span>
                                             <span className="text-muted-foreground text-sm">

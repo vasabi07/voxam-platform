@@ -58,7 +58,7 @@ export default function ResetPasswordPage() {
       if (error) throw error
 
       setSuccess(true)
-      toast.success('Password updated successfully!')
+      toast.success('Password updated')
 
       // Redirect to login after 2 seconds
       setTimeout(() => {
@@ -82,7 +82,7 @@ export default function ResetPasswordPage() {
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
               <AlertCircle className="h-6 w-6" />
             </div>
-            <CardTitle className="text-2xl font-bold">Link expired</CardTitle>
+            <CardTitle className="text-2xl font-medium">Link expired</CardTitle>
             <CardDescription>{error}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -103,7 +103,7 @@ export default function ResetPasswordPage() {
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-green-500/10 text-green-500">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <CardTitle className="text-2xl font-bold">Password updated!</CardTitle>
+            <CardTitle className="text-2xl font-medium">Password updated</CardTitle>
             <CardDescription>
               Your password has been reset successfully. Redirecting to login...
             </CardDescription>
@@ -125,7 +125,7 @@ export default function ResetPasswordPage() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Mic className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl font-bold">Set new password</CardTitle>
+          <CardTitle className="text-2xl font-medium">Set new password</CardTitle>
           <CardDescription>
             Enter your new password below
           </CardDescription>

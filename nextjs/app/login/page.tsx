@@ -38,7 +38,7 @@ const THEMES = {
     font: "'Inter', system-ui, sans-serif",
     home: '/clat',
     signinText: 'Sign in to continue your exam preparation',
-    signupText: 'Start your AI-powered exam preparation',
+    signupText: 'Create an account to take your first CLAT exam',
   },
   workspace: {
     Icon: Mic,
@@ -149,7 +149,7 @@ function LoginPageContent() {
 
         if (error) throw error
 
-        toast.success('Check your email!', {
+        toast.success('Check your email', {
           description: 'We sent you a confirmation link to verify your account.',
         })
       } else {
@@ -164,7 +164,7 @@ function LoginPageContent() {
         // Server side: create the User row and this product's trial if
         // missing, and get back a validated destination.
         const { next } = await finishPasswordSignIn(nextUrl)
-        toast.success('Welcome back!')
+        toast.success('Signed in')
         router.push(next)
         router.refresh()
       }

@@ -88,8 +88,6 @@ const LearnPage = () => {
 
   return (
     <div className="relative flex h-screen w-full flex-col overflow-hidden bg-background text-foreground font-sans selection:bg-emerald-500/20">
-      {/* Background Gradient - Green theme */}
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-emerald-500/20 via-background to-background opacity-40"></div>
 
       {isLoading ? (
         <div className="flex-1 flex items-center justify-center">
@@ -211,7 +209,7 @@ function LearnRoomContent({
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
             <GraduationCap className="h-5 w-5" />
           </div>
-          <span className="text-lg font-bold tracking-tight">Learn Mode</span>
+          <span className="text-lg font-medium tracking-tight">Learn Mode</span>
         </div>
 
         <div className="flex items-center gap-2">

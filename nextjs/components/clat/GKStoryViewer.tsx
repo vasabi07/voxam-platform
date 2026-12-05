@@ -352,7 +352,7 @@ function CardSlide({
           }}
         >
           <span
-            className="text-xs font-bold tracking-[0.12em] uppercase"
+            className="text-xs font-semibold tracking-[0.12em] uppercase"
             style={{ color: categoryColor }}
           >
             {nugget.category}
@@ -360,7 +360,7 @@ function CardSlide({
         </div>
         <div className="p-6">
           <h2
-            className="text-2xl font-bold leading-tight mb-4"
+            className="text-2xl font-medium leading-tight mb-4"
             style={{
               fontFamily: "'Inter', sans-serif",
               color: "#0A0A0A",
@@ -389,7 +389,7 @@ function CardSlide({
               }}
             >
               <p
-                className="text-xs font-bold tracking-[0.1em] uppercase mb-1"
+                className="text-xs font-semibold tracking-[0.1em] uppercase mb-1"
                 style={{ color: categoryColor }}
               >
                 WHY THIS MATTERS FOR CLAT
@@ -455,7 +455,7 @@ function QuizSlide({
           style={{ backgroundColor: categoryColor }}
         />
         <span
-          className="text-xs font-bold tracking-[0.15em] uppercase"
+          className="text-xs font-semibold tracking-[0.15em] uppercase"
           style={{ color: categoryColor, fontFamily: "'Inter', sans-serif" }}
         >
           QUICK QUIZ
@@ -509,7 +509,7 @@ function QuizSlide({
               key={i}
               onClick={() => onSelect(option)}
               disabled={answered}
-              className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all duration-200"
+              className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-colors duration-200"
               style={{
                 border: `1.5px solid ${borderColor}`,
                 backgroundColor: bgColor,
@@ -517,7 +517,7 @@ function QuizSlide({
               }}
             >
               <span
-                className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-sm font-bold"
+                className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-sm font-semibold"
                 style={{
                   backgroundColor: letterBg,
                   color: letterColor,
@@ -536,12 +536,12 @@ function QuizSlide({
                 {stripLetterPrefix(option)}
               </span>
               {answered && isCorrect && (
-                <span className="ml-auto text-xs font-bold text-[#34d399]">
+                <span className="ml-auto text-xs font-semibold text-[#34d399]">
                   ✓
                 </span>
               )}
               {answered && isSelected && !isCorrect && (
-                <span className="ml-auto text-xs font-bold text-[#f87171]">
+                <span className="ml-auto text-xs font-semibold text-[#f87171]">
                   ✗
                 </span>
               )}
@@ -560,7 +560,7 @@ function QuizSlide({
           }}
         >
           <p
-            className="text-xs font-bold tracking-[0.1em] uppercase mb-2"
+            className="text-xs font-semibold tracking-[0.1em] uppercase mb-2"
             style={{ color: categoryColor, fontFamily: "'Inter', sans-serif" }}
           >
             {pickedCorrect ? "CORRECT!" : `ANSWER: ${correctLabel}`}

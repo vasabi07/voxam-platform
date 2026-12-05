@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   title: "VOXAM - AI Voice Examination Platform for Students",
   description:
-    "VOXAM is an AI-powered voice examination platform. Upload study materials, take voice-based exams with an AI tutor, and get instant feedback. Built for medical, engineering, law, and high school students.",
+    "Upload your notes or a textbook chapter and VOXAM examines you on it out loud, with follow-up questions, then shows where your understanding breaks. For school, college and entrance exam students.",
   keywords: [
     "AI exam",
     "voice learning",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "VOXAM - Learn by Speaking",
     description:
-      "Stop re-reading notes. Start explaining them. AI-powered voice examinations.",
+      "Upload your notes and get examined on them out loud, with follow-up questions and a written report.",
     url: "https://www.voxam.in",
     siteName: "VOXAM",
     type: "website",

@@ -796,7 +796,7 @@ function DocumentCard({
 
   return (
     <div
-      className="group relative flex flex-col transition-all"
+      className="group relative flex flex-col transition-colors"
       style={{
         background: "var(--ws-paper-raised)",
         border: isSelected ? "1px solid var(--ws-accent)" : "1px solid var(--ws-rule)",

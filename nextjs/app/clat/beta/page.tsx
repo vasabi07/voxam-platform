@@ -79,7 +79,7 @@ export default function BetaWaitlistPage() {
             </h1>
 
             <p className="text-lg text-white/50 leading-relaxed mb-10">
-              We&apos;re looking for beta testers to try VOXAM&apos;s AI-powered CLAT examination before public launch. Sign up and we&apos;ll reach out with early access.
+              We&apos;re looking for beta testers to try VOXAM&apos;s CLAT voice examination before public launch. Sign up and we&apos;ll reach out with early access.
             </p>
 
             {status === "success" ? (

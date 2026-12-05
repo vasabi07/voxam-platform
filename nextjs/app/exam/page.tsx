@@ -257,7 +257,7 @@ const ExamPage = () => {
     // 1 minute warning
     if (timeRemaining === 60 && !warningsShown.has("1min")) {
       setWarningsShown(prev => new Set(prev).add("1min"))
-      toast.warning("1 minute remaining!", {
+      toast.warning("1 minute left", {
         description: "Exam will auto-submit soon.",
         icon: <AlertTriangle className="h-4 w-4" />,
         duration: 5000,
@@ -267,7 +267,7 @@ const ExamPage = () => {
     // 30 second warning
     if (timeRemaining === 30 && !warningsShown.has("30sec")) {
       setWarningsShown(prev => new Set(prev).add("30sec"))
-      toast.error("30 seconds remaining!", {
+      toast.error("30 seconds left", {
         description: "Your exam will be submitted automatically.",
         duration: 5000,
       })
@@ -276,7 +276,7 @@ const ExamPage = () => {
     // Time's up - auto submit
     if (timeRemaining === 0 && !warningsShown.has("timeup")) {
       setWarningsShown(prev => new Set(prev).add("timeup"))
-      toast.error("Time's up!", {
+      toast.error("Time is up", {
         description: "Your exam has been automatically submitted.",
         duration: 8000,
       })
@@ -402,7 +402,7 @@ const ExamPage = () => {
     }
 
     // Success - show toast, disconnect, navigate
-    toast.success(examMode === "exam" ? "Exam submitted!" : "Session ended!", {
+    toast.success(examMode === "exam" ? "Exam submitted" : "Session ended", {
       description: examMode === "exam" ? "Your answers have been recorded." : "Your learning session has ended."
     })
 
@@ -707,7 +707,7 @@ function ExamRoomContent({
 
         case "exam_complete":
           setSelectedOption(null)
-          toast.success("All questions answered!", {
+          toast.success("All questions answered", {
             description: examMode === "exam"
               ? "Your exam is being submitted."
               : "You can end the session or continue discussing.",

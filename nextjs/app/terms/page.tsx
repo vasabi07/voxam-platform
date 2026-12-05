@@ -16,7 +16,7 @@ export default function TermsPage() {
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to home
         </Link>
-        <h1 className="text-3xl font-bold tracking-tight mb-2">Terms of use</h1>
+        <h1 className="text-3xl font-medium tracking-tight mb-2">Terms of use</h1>
         <p className="text-sm text-muted-foreground mb-8">
           Plain-language notes, not legal advice. Last updated 28 November 2026.
         </p>

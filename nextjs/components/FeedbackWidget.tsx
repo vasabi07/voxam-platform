@@ -34,7 +34,7 @@ export function FeedbackWidget() {
         throw new Error("Failed to send feedback")
       }
 
-      toast.success("Thanks for your feedback!", {
+      toast.success("Thanks, feedback sent", {
         description: "We'll review it shortly.",
       })
 
@@ -61,7 +61,7 @@ export function FeedbackWidget() {
       {/* Floating Button */}
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-50 p-3.5 rounded-full bg-primary text-primary-foreground shadow-lg hover:scale-105 hover:shadow-xl transition-all duration-200 group"
+        className="fixed bottom-6 right-6 z-50 p-3.5 rounded-full bg-primary text-primary-foreground shadow-lg hover:opacity-90 active:scale-95 transition-[opacity,transform] duration-150 group"
         aria-label="Send feedback"
       >
         <MessageSquarePlus className="w-5 h-5 group-hover:rotate-12 transition-transform" />
@@ -96,7 +96,7 @@ export function FeedbackWidget() {
                   key={id}
                   onClick={() => setType(id)}
                   className={cn(
-                    "flex-1 flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg border-2 transition-all",
+                    "flex-1 flex flex-col items-center justify-center gap-1.5 py-3 rounded-lg border-2 transition-colors",
                     type === id
                       ? "border-primary bg-primary/5"
                       : "border-muted hover:border-muted-foreground/30 hover:bg-muted/50"

@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
       if (error) throw error
 
       setSent(true)
-      toast.success('Reset link sent!')
+      toast.success('Reset link sent')
     } catch (error) {
       console.error('Reset error:', error)
       toast.error('Failed to send reset link', {
@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
             {sent ? <CheckCircle2 className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
           </div>
-          <CardTitle className="text-2xl font-bold">
+          <CardTitle className="text-2xl font-medium">
             {sent ? 'Check your email' : 'Reset password'}
           </CardTitle>
           <CardDescription>

@@ -169,7 +169,7 @@ export function CreateExamDialog({
                   <div className="flex flex-col items-center flex-1">
                     <div
                       className={cn(
-                        "w-9 h-9 rounded-full flex items-center justify-center transition-all",
+                        "w-9 h-9 rounded-full flex items-center justify-center transition-colors",
                         active && "bg-primary text-primary-foreground",
                         done && "bg-accent text-accent-foreground",
                         !active && !done && "bg-muted text-muted-foreground",

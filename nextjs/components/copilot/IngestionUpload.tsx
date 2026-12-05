@@ -37,7 +37,7 @@ export function IngestionUpload({ isFromHistory }: IngestionUploadProps) {
                     setUploadStatus(newStatus);
 
                     if (newStatus === "READY") {
-                        toast.success("Document Ingested Successfully!");
+                        toast.success("Document ready");
                     } else if (newStatus === "FAILED") {
                         toast.error("Ingestion Failed.");
                     }
@@ -117,7 +117,7 @@ export function IngestionUpload({ isFromHistory }: IngestionUploadProps) {
                 throw new Error(`Upload failed: ${uploadRes.status}`);
             }
 
-            toast.success("File uploaded!");
+            toast.success("File uploaded");
 
             // 4. Create DB Record (PENDING)
             const res = await createDocumentRecord({

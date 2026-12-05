@@ -230,7 +230,7 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
         <div className="h-12 w-12 bg-[var(--ws-accent-soft)] text-[var(--ws-accent-ink)] rounded-full flex items-center justify-center">
           <CheckCircle2 size={24} />
         </div>
-        <h3 className="text-lg font-bold text-[var(--ws-ink)]">Ready to Learn!</h3>
+        <h3 className="text-lg font-medium text-[var(--ws-ink)]">Learning session ready</h3>
         <p className="text-sm text-[var(--ws-ink-soft)]">
           {selectedTopics.length} topic{selectedTopics.length > 1 ? "s" : ""} selected
         </p>
@@ -247,7 +247,7 @@ export function LearnPackForm({ docId, isFromHistory }: LearnPackFormProps) {
   // Form state
   return (
     <div className="p-5 bg-[var(--ws-paper-sunken)] rounded-xl border border-[var(--ws-rule-strong)] shadow-sm w-full max-w-md">
-      <h3 className="text-lg font-bold text-[var(--ws-ink)] mb-4">
+      <h3 className="text-lg font-medium text-[var(--ws-ink)] mb-4">
         Select Topics to Study
       </h3>
 

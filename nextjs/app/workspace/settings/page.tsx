@@ -89,7 +89,7 @@ export default function SettingsPage() {
 
             if (error) throw error
 
-            toast.success("Profile updated!")
+            toast.success("Profile saved")
         } catch (error) {
             console.error("Update error:", error)
             toast.error("Failed to update profile", {
@@ -120,7 +120,7 @@ export default function SettingsPage() {
 
             if (error) throw error
 
-            toast.success("Password changed successfully!")
+            toast.success("Password changed")
             setCurrentPassword("")
             setNewPassword("")
             setConfirmPassword("")
@@ -233,7 +233,7 @@ export default function SettingsPage() {
                                             <Clock className="h-4 w-4 text-primary" />
                                             <span className="text-sm text-muted-foreground">Voice Minutes</span>
                                         </div>
-                                        <p className="text-2xl font-bold">
+                                        <p className="text-2xl font-medium tabular-nums">
                                             {credits.voiceMinutes.remaining}
                                             <span className="text-sm font-normal text-muted-foreground ml-1">mins</span>
                                         </p>
@@ -245,7 +245,7 @@ export default function SettingsPage() {
                                             <FileText className="h-4 w-4 text-blue-500" />
                                             <span className="text-sm text-muted-foreground">Document Pages</span>
                                         </div>
-                                        <p className="text-2xl font-bold">
+                                        <p className="text-2xl font-medium tabular-nums">
                                             {credits.pages.remaining}
                                             <span className="text-sm font-normal text-muted-foreground ml-1">pages</span>
                                         </p>
@@ -257,7 +257,7 @@ export default function SettingsPage() {
                                             <MessageSquare className="h-4 w-4 text-green-500" />
                                             <span className="text-sm text-muted-foreground">Chat</span>
                                         </div>
-                                        <p className="text-2xl font-bold">
+                                        <p className="text-2xl font-medium tabular-nums">
                                             {credits.chatMessages.remaining >= 999999 ? "Unlimited" : credits.chatMessages.remaining}
                                         </p>
                                     </div>

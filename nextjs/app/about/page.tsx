@@ -4,18 +4,18 @@ import { ArrowLeft, Linkedin } from "lucide-react"
 
 export const metadata: Metadata = {
   title: "About - VOXAM",
-  description: "Meet the team behind VOXAM. We're building AI-powered voice examinations that test understanding, not memory.",
+  description: "Meet the team behind VOXAM. We're building voice examinations that test understanding, not memory.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
     title: "About - VOXAM",
-    description: "Meet the team behind VOXAM. We're building AI-powered voice examinations that test understanding, not memory.",
+    description: "Meet the team behind VOXAM. We're building voice examinations that test understanding, not memory.",
   },
   twitter: {
     card: "summary",
     title: "About - VOXAM",
-    description: "Meet the team behind VOXAM. We're building AI-powered voice examinations that test understanding, not memory.",
+    description: "Meet the team behind VOXAM. We're building voice examinations that test understanding, not memory.",
   },
 }
 
@@ -47,7 +47,7 @@ export default function AboutPage() {
         </Link>
 
         <h1
-          className="text-4xl md:text-5xl font-bold tracking-tight mb-6"
+          className="text-4xl md:text-5xl font-medium tracking-tight mb-6"
           style={{ fontFamily: "'Clash Display', sans-serif" }}
         >
           About VOXAM
@@ -87,7 +87,7 @@ export default function AboutPage() {
           <h2 className="text-sm uppercase tracking-widest text-muted-foreground mb-8">Company</h2>
           <div className="space-y-4 text-muted-foreground leading-relaxed">
             <p>
-              VOXAM is a product company based in Chennai, India. We build AI-powered examination systems that help students prepare for competitive exams through voice-based assessment.
+              VOXAM is a product company based in Chennai, India. We build examination software that helps students prepare for competitive exams through voice-based assessment.
             </p>
             <p>
               Our first product focuses on CLAT (Common Law Admission Test) preparation, where understanding legal reasoning matters more than rote memorization.

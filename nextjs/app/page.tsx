@@ -107,10 +107,9 @@ function Hero() {
     <section className="max-w-[1200px] mx-auto px-5 md:px-9">
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-10 lg:gap-14 py-12 md:py-20 lg:items-center">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium"
-            style={{ background: "rgba(91,141,239,0.10)", border: "1px solid rgba(91,141,239,0.3)", color: BLUE }}>
+          <p className="text-[13px] font-medium" style={{ color: BLUE }}>
             Voice examination for any subject
-          </span>
+          </p>
           <h1 className="text-[42px] md:text-[56px] lg:text-[68px] font-light tracking-tight leading-[1.02] mt-5 text-white">
             Find out what you <span style={{ color: BLUE }}>understand</span>, not just what you recognise.
           </h1>
@@ -296,10 +295,10 @@ function StartupPrograms() {
 
 function CTA() {
   return (
-    <section className="border-t border-white/[0.08]" style={{ background: "linear-gradient(180deg, rgba(91,141,239,0.07) 0%, transparent 75%)" }}>
+    <section className="border-t border-white/[0.08]">
       <div className="max-w-[900px] mx-auto px-5 md:px-9 py-16 md:py-24 text-center">
         <h2 className="text-[34px] md:text-[52px] font-light tracking-tight leading-tight text-white">
-          Stop guessing. <span style={{ color: BLUE }}>Start knowing.</span>
+          Try it on one chapter of <span style={{ color: BLUE }}>your own notes</span>
         </h2>
         <p className="text-[15px] md:text-[17px] leading-relaxed mt-4 max-w-[560px] mx-auto" style={{ color: GREY }}>
           Upload your notes, sit the exam, and find out exactly where your understanding breaks down.

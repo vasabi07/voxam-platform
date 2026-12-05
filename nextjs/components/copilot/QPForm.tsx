@@ -70,7 +70,7 @@ export function QPForm({ docId, isFromHistory }: QPFormProps) { // docId is pass
                     setQpStatus(newStatus);
 
                     if (newStatus === "READY") {
-                        toast.success("Question Paper Generated!", {
+                        toast.success("Exam created", {
                             action: {
                                 label: "Start Exam",
                                 onClick: () => { void launchExam() }
@@ -171,7 +171,7 @@ export function QPForm({ docId, isFromHistory }: QPFormProps) { // docId is pass
                 <div className="h-12 w-12 bg-[var(--ws-accent-soft)] text-[var(--ws-accent-ink)] rounded-full flex items-center justify-center">
                     <CheckCircle2 size={24} />
                 </div>
-                <h3 className="text-lg font-bold text-[var(--ws-ink)]">Exam Ready!</h3>
+                <h3 className="text-lg font-medium text-[var(--ws-ink)]">Exam ready</h3>
                 <p className="text-sm text-[var(--ws-ink-soft)]">Your question paper has been generated successfully.</p>
                 <button
                     onClick={() => { void launchExam() }}
@@ -186,7 +186,7 @@ export function QPForm({ docId, isFromHistory }: QPFormProps) { // docId is pass
 
     return (
         <div className="p-5 bg-[var(--ws-paper-sunken)] rounded-xl border border-[var(--ws-rule-strong)] shadow-sm w-full max-w-md">
-            <h3 className="text-lg font-bold text-[var(--ws-ink)] mb-4">Configure Question Paper</h3>
+            <h3 className="text-lg font-medium text-[var(--ws-ink)] mb-4">Configure Question Paper</h3>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
 
