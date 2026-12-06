@@ -48,6 +48,12 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: true,
       },
+      // /ncert was an old school-boards landing page, linked from nowhere; removed 6 Dec 2026.
+      {
+        source: "/ncert",
+        destination: "/",
+        permanent: true,
+      },
     ];
   },
 };

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { motion } from "motion/react"
 import { HeroMedia } from "@/components/site/HeroMedia"
+import { GateLink, LiveOnly, PausedOnly, usePaused } from "@/components/site/Paused"
 import {
   ArrowRight, Mic, Check,
   Linkedin, Newspaper
@@ -209,6 +210,7 @@ function KnowledgeGraphViz() {
    Main Page
    ═══════════════════════════════════════════════════ */
 export default function CLATPage() {
+  const paused = usePaused()
   return (
     <div className={`theme-clat min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden`}>
 
@@ -227,17 +229,19 @@ export default function CLATPage() {
             </div>
           </div>
           <div className="flex items-center gap-2 md:gap-3">
-            <Link
+            <GateLink
               href={LOGIN_HREF}
+              hideWhenPaused
               className="border border-white/25 text-white/85 px-3.5 md:px-4 py-2 rounded-full text-[13px] font-medium hover:border-white/50 hover:text-white transition-colors"
             >
               Log in
-            </Link>
-            <Link href="/clat/pre-exam">
+            </GateLink>
+            <GateLink href="/clat/pre-exam">
               <button className="bg-amber-500 text-[#0A0A0A] px-4 md:px-[18px] py-2.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors">
-                <span className="hidden sm:inline">Start CLAT Exam</span><span className="sm:hidden">Start</span> <ArrowRight className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline"><LiveOnly>Start CLAT Exam</LiveOnly><PausedOnly>Ask for access</PausedOnly></span>
+                <span className="sm:hidden"><LiveOnly>Start</LiveOnly><PausedOnly>Access</PausedOnly></span> <ArrowRight className="h-3.5 w-3.5" />
               </button>
-            </Link>
+            </GateLink>
           </div>
         </div>
       </header>
@@ -258,12 +262,15 @@ export default function CLATPage() {
                 Not quizzes you. Not grades you. <em>Examines</em> you - the way a professor would, live, by voice.
               </p>
               <div className="flex items-center gap-2.5 mt-6 md:mt-7">
-                <Link href="/clat/pre-exam">
+                <GateLink href="/clat/pre-exam">
                   <button className="bg-amber-500 text-[#0A0A0A] px-5 md:px-[22px] py-3.5 rounded-full text-[14px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors">
-                    Take Your First Exam <ArrowRight className="h-3.5 w-3.5" />
+                    <LiveOnly>Take Your First Exam</LiveOnly><PausedOnly>Ask for access</PausedOnly> <ArrowRight className="h-3.5 w-3.5" />
                   </button>
-                </Link>
-                <span className="text-[12px] text-white/40">Sign in with Google or email</span>
+                </GateLink>
+                <span className="text-[12px] text-white/40">
+                  <LiveOnly>Sign in with Google or email</LiveOnly>
+                  <PausedOnly>The app is switched off for now</PausedOnly>
+                </span>
               </div>
             </motion.div>
 
@@ -416,9 +423,14 @@ export default function CLATPage() {
                     </div>
                   ))}
                 </div>
-                <Link href="/clat/daily" className="inline-flex items-center gap-1.5 mt-8 text-[13px] font-medium text-amber-400 hover:text-amber-300 transition-colors">
-                  Open the Daily GK feed <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <LiveOnly>
+                  <Link href="/clat/daily" className="inline-flex items-center gap-1.5 mt-8 text-[13px] font-medium text-amber-400 hover:text-amber-300 transition-colors">
+                    Open the Daily GK feed <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </LiveOnly>
+                <PausedOnly>
+                  <p className="text-[13px] text-white/50 mt-8 max-w-[480px]">The scraper is switched off while the app is paused, so the feed is not updating.</p>
+                </PausedOnly>
               </motion.div>
 
               {/* Right: what happens each morning, in students' words (the agent's internal steps are in the
@@ -552,14 +564,17 @@ export default function CLATPage() {
               <p className="text-[14px] text-white/60 mt-3" style={serifFont}>
                 One passage. Three questions. One probe.
               </p>
-              <Link href="/clat/pre-exam">
+              <GateLink href="/clat/pre-exam">
                 <button className="bg-amber-500 text-[#0A0A0A] px-6 py-4 rounded-full text-[14px] font-semibold inline-flex items-center gap-1.5 hover:bg-amber-400 transition-colors mt-6">
-                  Take your first exam <ArrowRight className="h-3.5 w-3.5" />
+                  <LiveOnly>Take your first exam</LiveOnly><PausedOnly>Ask for access</PausedOnly> <ArrowRight className="h-3.5 w-3.5" />
                 </button>
-              </Link>
+              </GateLink>
               <p className="text-[10.5px] text-white/40 mt-3">
-                Sign in with Google or email to start ·{" "}
-                <Link href={LOGIN_HREF} className="underline hover:text-white transition-colors">Log in</Link>
+                <LiveOnly>
+                  Sign in with Google or email to start ·{" "}
+                  <Link href={LOGIN_HREF} className="underline hover:text-white transition-colors">Log in</Link>
+                </LiveOnly>
+                <PausedOnly>The app is switched off for now. Email to have it switched on.</PausedOnly>
               </p>
             </motion.div>
           </div>
@@ -577,7 +592,7 @@ export default function CLATPage() {
               </p>
             </div>
             {[
-              { h: "Product", items: [{ l: "Features", href: "#features" }, { l: "How it Works", href: "#how-it-works" }, { l: "Daily GK", href: "#gk" }, { l: "Log in", href: LOGIN_HREF }] },
+              { h: "Product", items: [{ l: "Features", href: "#features" }, { l: "How it Works", href: "#how-it-works" }, { l: "Daily GK", href: "#gk" }, ...(paused ? [] : [{ l: "Log in", href: LOGIN_HREF }])] },
               { h: "Exam Prep", items: [{ l: "CLAT Prep", href: "/clat", amber: true }, { l: "Blog", href: "/blog" }] },
               { h: "Contact", items: [{ l: "vasanthan@voxam.in", href: "mailto:vasanthan@voxam.in" }] },
             ].map(col => (

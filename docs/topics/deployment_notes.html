@@ -344,7 +344,7 @@ API /health: 200 on every poll; correction worker, Neo4j, Redis untouched</pre>
 <li><b>Power off</b> the droplet (so the snapshot is taken with nothing writing to disk).</li>
 <li><b>Take a snapshot</b> (name it <code>voxam-2026-12-05</code>). It holds the whole disk: code, <code>.env</code>, Docker volumes, the certificate and the backup folder. Snapshots are billed on the space used (about 13 GB here), well under a dollar or two a month.</li>
 <li><b>Destroy the droplet.</b> A powered-off droplet is still billed at the full rate; only destroying it stops the charge. Check the exact monthly figure in DigitalOcean billing (this size is listed at about $48).</li>
-<li><b>Vercel:</b> add the environment variable <code>BACKEND_PAUSED=true</code> to the voxam.in project and redeploy. <code>nextjs/middleware.ts</code> then sends log in, the workspace, exams and the CLAT app pages to <code>/paused</code>, which explains the pause and gives the email address for access. The landing pages, blog and replays stay up.</li>
+<li><b>Vercel:</b> add the environment variable <code>BACKEND_PAUSED=true</code> to the voxam.in project and redeploy. <code>nextjs/middleware.ts</code> then sends log in, the workspace, exams and the CLAT app pages to <code>/paused</code>, which explains the pause and gives the email address for access. The landing pages, blog and replays stay up, with a notice bar on top and "Ask for access" in place of every log in and exam button. Redeploying is required: the variable is read when the site is built. After redeploying, open voxam.in in a private window, click the main buttons and check that none reaches a log in form.</li>
 </ol>
 
 <h3>Turning it back on when someone asks</h3>

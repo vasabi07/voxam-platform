@@ -18,7 +18,7 @@ const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent("Access to VOXAM")}
 export default function PausedPage() {
   return (
     <div className="theme-home min-h-screen bg-[#0A0A0A] text-white flex flex-col">
-      <SiteHeader />
+      <SiteHeader hideActions />
       <main className="flex-1 max-w-[760px] w-full mx-auto px-5 md:px-9 pt-16 md:pt-24 pb-20">
         <div className="text-[10.5px] font-semibold tracking-[0.2em] uppercase" style={{ color: BLUE }}>Paused</div>
         <h1 className="text-[34px] md:text-[48px] font-light tracking-tight leading-tight mt-3">

@@ -4,6 +4,7 @@
 
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
+import { GateLink, LiveOnly, PausedOnly } from "./Paused"
 
 export const BLUE = "#5B8DEF"
 export const GREY = "#BFBFBF"
@@ -21,7 +22,8 @@ export function Logo() {
 }
 
 // `onHome` makes the section links plain in-page anchors (smooth scroll); elsewhere they point back to the home page.
-export function SiteHeader({ onHome = false }: { onHome?: boolean }) {
+// `hideActions` drops the log in / get started buttons (the /paused page, where they would only point back at itself).
+export function SiteHeader({ onHome = false, hideActions = false }: { onHome?: boolean; hideActions?: boolean }) {
   const base = onHome ? "" : "/"
   return (
     <header className="sticky top-0 z-50 bg-[#0A0A0A]/90 backdrop-blur-xl" style={{ borderBottom: `1px solid ${BLUE}` }}>
@@ -36,14 +38,17 @@ export function SiteHeader({ onHome = false }: { onHome?: boolean }) {
             <Link href="/blog" className="hover:text-white transition-colors">BLOG</Link>
           </nav>
         </div>
-        <div className="flex items-center gap-2 md:gap-3">
-          <Link href={LOGIN_HREF} className="border border-white/25 text-white/85 px-3.5 md:px-4 py-2 rounded-full text-[13px] font-medium hover:border-white/50 hover:text-white transition-colors">
-            Log in
-          </Link>
-          <Link href={LOGIN_HREF} className="px-4 py-2 rounded-full text-[13px] font-semibold text-white inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity" style={{ background: BLUE }}>
-            <span className="hidden sm:inline">Get started</span><span className="sm:hidden">Start</span> <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
+        {!hideActions && (
+          <div className="flex items-center gap-2 md:gap-3">
+            <GateLink href={LOGIN_HREF} hideWhenPaused className="border border-white/25 text-white/85 px-3.5 md:px-4 py-2 rounded-full text-[13px] font-medium hover:border-white/50 hover:text-white transition-colors">
+              Log in
+            </GateLink>
+            <GateLink href={LOGIN_HREF} className="px-4 py-2 rounded-full text-[13px] font-semibold text-white inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity" style={{ background: BLUE }}>
+              <span className="hidden sm:inline"><LiveOnly>Get started</LiveOnly><PausedOnly>Ask for access</PausedOnly></span>
+              <span className="sm:hidden"><LiveOnly>Start</LiveOnly><PausedOnly>Access</PausedOnly></span> <ArrowRight className="h-3.5 w-3.5" />
+            </GateLink>
+          </div>
+        )}
       </div>
     </header>
   )
@@ -63,7 +68,7 @@ export function SiteFooter() {
           <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
           <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
           <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
-          <Link href={LOGIN_HREF} className="hover:text-white transition-colors">Log in</Link>
+          <GateLink href={LOGIN_HREF} hideWhenPaused className="hover:text-white transition-colors">Log in</GateLink>
         </nav>
       </div>
     </footer>

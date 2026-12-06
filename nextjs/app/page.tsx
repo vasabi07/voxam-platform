@@ -10,6 +10,7 @@ import Link from "next/link"
 import { ArrowRight, Mic, FileText, LineChart, Scale, BookOpen } from "lucide-react"
 import { SiteHeader, SiteFooter, BLUE, GREY, DIM, LOGIN_HREF } from "@/components/site/SiteChrome"
 import { HeroMedia } from "@/components/site/HeroMedia"
+import { GateLink, LiveOnly, PausedOnly } from "@/components/site/Paused"
 import { AutoplayVideo } from "@/components/site/AutoplayVideo"
 
 const AMBER = "#E8C547"
@@ -81,14 +82,17 @@ function Hero() {
             way a good teacher would, and shows you exactly where your understanding breaks.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 mt-8">
-            <Link href={LOGIN_HREF} className="px-6 py-3 rounded-full text-[14px] font-semibold text-white inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity" style={{ background: BLUE }}>
-              Start with your notes <ArrowRight className="h-4 w-4" />
-            </Link>
+            <GateLink href={LOGIN_HREF} className="px-6 py-3 rounded-full text-[14px] font-semibold text-white inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity" style={{ background: BLUE }}>
+              <LiveOnly>Start with your notes</LiveOnly><PausedOnly>Ask for access</PausedOnly> <ArrowRight className="h-4 w-4" />
+            </GateLink>
             <a href="#how-it-works" className="px-6 py-3 rounded-full text-[14px] font-medium text-white/85 border border-white/20 hover:border-white/45 transition-colors text-center">
               How it works
             </a>
           </div>
-          <p className="text-[12px] mt-4" style={{ color: DIM }}>Free trial, no card needed. Sign in with Google or email.</p>
+          <p className="text-[12px] mt-4" style={{ color: DIM }}>
+            <LiveOnly>Free trial, no card needed. Sign in with Google or email.</LiveOnly>
+            <PausedOnly>The app is switched off for now. The video shows a real session.</PausedOnly>
+          </p>
         </div>
         <div>
           <HeroMedia product="workspace" fallback={<ExamPreview />} />
@@ -249,7 +253,7 @@ function Subjects() {
               Go to CLAT <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </span>
           </Link>
-          <Link href={LOGIN_HREF} className="group rounded-xl border border-white/[0.08] bg-[#111113] p-6 hover:border-[#5B8DEF]/60 transition-colors">
+          <GateLink href={LOGIN_HREF} className="group rounded-xl border border-white/[0.08] bg-[#111113] p-6 hover:border-[#5B8DEF]/60 transition-colors">
             <div className="flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.2em] uppercase" style={{ color: BLUE }}>
               <BookOpen className="h-3.5 w-3.5" /> Any subject
             </div>
@@ -258,9 +262,9 @@ function Subjects() {
               Upload a chapter and get a voice exam, a study chat that cites your pages, and a report after every session.
             </p>
             <span className="inline-flex items-center gap-1 text-[13px] font-medium mt-4" style={{ color: BLUE }}>
-              Open the workspace <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              <LiveOnly>Open the workspace</LiveOnly><PausedOnly>Ask for access</PausedOnly> <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </span>
-          </Link>
+          </GateLink>
         </div>
       </div>
     </section>
@@ -303,9 +307,9 @@ function CTA() {
         <p className="text-[15px] md:text-[17px] leading-relaxed mt-4 max-w-[560px] mx-auto" style={{ color: GREY }}>
           Upload your notes, sit the exam, and find out exactly where your understanding breaks down.
         </p>
-        <Link href={LOGIN_HREF} className="mt-8 px-7 py-3.5 rounded-full text-[14px] font-semibold text-white inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity" style={{ background: BLUE }}>
-          Get started <ArrowRight className="h-4 w-4" />
-        </Link>
+        <GateLink href={LOGIN_HREF} className="mt-8 px-7 py-3.5 rounded-full text-[14px] font-semibold text-white inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity" style={{ background: BLUE }}>
+          <LiveOnly>Get started</LiveOnly><PausedOnly>Ask for access</PausedOnly> <ArrowRight className="h-4 w-4" />
+        </GateLink>
       </div>
     </section>
   )

@@ -4,6 +4,7 @@ import { serifWorkspace as workspaceSerif } from "@/app/fonts/source-serif"
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SmoothAnchors } from "@/components/site/SmoothAnchors";
+import { PausedProvider, PausedBar } from "@/components/site/Paused";
 import "./globals.css";
 
 
@@ -142,7 +143,10 @@ export default function RootLayout({
           forcedTheme="light"
           disableTransitionOnChange
         >
-          {children}
+          <PausedProvider paused={process.env.BACKEND_PAUSED === "true"}>
+            <PausedBar />
+            {children}
+          </PausedProvider>
           <Toaster position="bottom-right" richColors />
           <SmoothAnchors />
         </ThemeProvider>
