@@ -1,0 +1,497 @@
+[
+ {
+  "id": "D01",
+  "doc": "history_nationalism_europe",
+  "q": "What were the aims of the Vienna Congress, and who was Mazzini and what organisations did he found?",
+  "gold_pages": [
+   11,
+   12
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     11
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     12
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D02",
+  "doc": "history_nationalism_europe",
+  "q": "What caused the Silesian weavers' uprising, and why did the Frankfurt Parliament fail?",
+  "gold_pages": [
+   16,
+   17
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     16
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     17
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D03",
+  "doc": "chemistry_kinetics",
+  "q": "Explain the Arrhenius equation, and how a catalyst changes the rate and the equilibrium.",
+  "gold_pages": [
+   19,
+   22
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     19
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     22
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D04",
+  "doc": "chemistry_kinetics",
+  "q": "What is the rate determining step, and what is a pseudo first order reaction?",
+  "gold_pages": [
+   10,
+   18
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     10
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     18
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D05",
+  "doc": "chemistry_kinetics",
+  "q": "What is a rate law, what are the units of the rate constant for zero and first order reactions, and what makes a collision effective?",
+  "gold_pages": [
+   7,
+   9,
+   23
+  ],
+  "expected": "",
+  "kind": "three",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     9
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     23
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D06",
+  "doc": "bio_control_coordination",
+  "q": "How are the brain and the spinal cord protected, and why is iodised salt advisable?",
+  "gold_pages": [
+   6,
+   11
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     11
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D07",
+  "doc": "bio_control_coordination",
+  "q": "How does phototropism occur, how does the body respond to adrenaline, and what causes dwarfism?",
+  "gold_pages": [
+   8,
+   9,
+   10,
+   11
+  ],
+  "expected": "",
+  "kind": "three",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     8,
+     9
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     10
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     11
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D08",
+  "doc": "cs_searching",
+  "q": "Why must a list be sorted before binary search, and what does a perfect hash function guarantee?",
+  "gold_pages": [
+   5,
+   6,
+   13,
+   14
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     5,
+     6
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     13,
+     14
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D09",
+  "doc": "cs_searching",
+  "q": "What is a collision in hashing, and what are three applications of binary search?",
+  "gold_pages": [
+   12,
+   13,
+   14,
+   10
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     12,
+     13,
+     14
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     10
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D10",
+  "doc": "macroeconomics_intro",
+  "q": "What led to macroeconomics emerging as a field, and what are the four main sectors of an economy?",
+  "gold_pages": [
+   5,
+   8
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     8
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D11",
+  "doc": "macroeconomics_intro",
+  "q": "Why do economists use a representative good, what defines a capitalist economy, and how does the state's role differ in developing countries?",
+  "gold_pages": [
+   2,
+   6,
+   7
+  ],
+  "expected": "",
+  "kind": "three",
+  "source": "hand",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     2
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     6
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     7
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D12",
+  "doc": "maths_real_numbers",
+  "q": "State the Fundamental Theorem of Arithmetic and prove that the square root of 2 is irrational.",
+  "gold_pages": [
+   3,
+   6,
+   7
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D13",
+  "doc": "tech_services_report",
+  "q": "What is the 2035 revenue target for India's technology services, and what are two risks of agentic AI?",
+  "gold_pages": [
+   13,
+   30
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     13
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     30
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D14",
+  "doc": "tech_services_report",
+  "q": "Why is the US market so important for India's exports, and what are two recommendations for the government?",
+  "gold_pages": [
+   12,
+   24,
+   25
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     12
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     24,
+     25
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S01",
+  "doc": "bio_control_coordination",
+  "q": "In Activity 6.2 with the bean seeds, what happens to the shoots and the roots?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "",
+  "kind": "single",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     8
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S02",
+  "doc": "chemistry_kinetics",
+  "q": "A first order reaction has a rate constant of 5.5e-14 per second. What is its half-life?",
+  "gold_pages": [
+   17
+  ],
+  "expected": "",
+  "kind": "single",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     17
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S03",
+  "doc": "history_nationalism_europe",
+  "q": "In what ways did the unification of Italy differ from that of Germany?",
+  "gold_pages": [
+   20,
+   21
+  ],
+  "expected": "",
+  "kind": "single",
+  "source": "hand",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     20,
+     21
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S04",
+  "doc": "maths_real_numbers",
+  "q": "Given that HCF(306, 657) = 9, what is their LCM?",
+  "gold_pages": [
+   5
+  ],
+  "expected": "",
+  "kind": "single",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     5
+    ]
+   }
+  ]
+ }
+]

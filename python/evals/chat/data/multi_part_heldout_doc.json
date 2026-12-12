@@ -1,0 +1,349 @@
+[
+ {
+  "id": "HD1",
+  "doc": "bio_control_coordination",
+  "q": "Which part of the hind-brain controls the precision of voluntary actions, and why can electrical signals alone not coordinate every cell in the body?",
+  "gold_pages": [
+   5,
+   9
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     5
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     9
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HD2",
+  "doc": "bio_control_coordination",
+  "q": "How do the leaves of the sensitive plant move when touched, and what does the hypothalamus do?",
+  "gold_pages": [
+   7,
+   11
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     11
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HD3",
+  "doc": "chemistry_kinetics",
+  "q": "Why is a minus sign used when the rate is written in terms of a reactant, why are zero order reactions uncommon, and roughly how much does the rate constant change for a 10 degree rise in temperature?",
+  "gold_pages": [
+   3,
+   12,
+   18
+  ],
+  "expected": "",
+  "kind": "three",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     12
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     18
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HD4",
+  "doc": "chemistry_kinetics",
+  "q": "Can the rate law be written just from the balanced equation, and what is the difference between order and molecularity?",
+  "gold_pages": [
+   8,
+   10,
+   11
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     8
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     10,
+     11
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HD5",
+  "doc": "history_nationalism_europe",
+  "q": "According to Renan what forms a nation, and what reforms did Napoleon bring to the territories he controlled?",
+  "gold_pages": [
+   4,
+   6
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     6
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HD6",
+  "doc": "history_nationalism_europe",
+  "q": "Describe the diversity of the Habsburg Empire, and why was the Balkans a centre of nationalist tension?",
+  "gold_pages": [
+   8,
+   26
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     8
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     26
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HD7",
+  "doc": "cs_searching",
+  "q": "Explain how the remainder method works as a hash function, and how does the time taken by hashing compare with linear and binary search?",
+  "gold_pages": [
+   10,
+   11,
+   11,
+   13,
+   14
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     10,
+     11
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     11,
+     13,
+     14
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HD8",
+  "doc": "macroeconomics_intro",
+  "q": "What is the main motivation of producers in microeconomics, and in what way besides exports and imports can the rest of the world affect a country's economy?",
+  "gold_pages": [
+   3,
+   8
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     3
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     8
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HD9",
+  "doc": "maths_real_numbers",
+  "q": "Why can 4 to the power n never end with the digit zero, and who gave the first correct proof of the Fundamental Theorem of Arithmetic?",
+  "gold_pages": [
+   4,
+   3
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     4
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HD10",
+  "doc": "tech_services_report",
+  "q": "List three transitions the Indian technology services sector is going through, and how should the industry approach workforce reskilling?",
+  "gold_pages": [
+   7,
+   23,
+   26
+  ],
+  "expected": "",
+  "kind": "two",
+  "source": "hand",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     7
+    ]
+   },
+   {
+    "docs": [],
+    "pages": [
+     23,
+     26
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HS1",
+  "doc": "bio_control_coordination",
+  "q": "What is a reflex arc?",
+  "gold_pages": [
+   3
+  ],
+  "expected": "",
+  "kind": "single",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HS2",
+  "doc": "chemistry_kinetics",
+  "q": "What is the overall order of a reaction with the rate expression k[A]^(3/2)[B]^(-1)?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "",
+  "kind": "single",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     8
+    ]
+   }
+  ]
+ },
+ {
+  "id": "HS3",
+  "doc": "macroeconomics_intro",
+  "q": "List the three main types of commodities that can be used as representatives for all goods produced.",
+  "gold_pages": [
+   2
+  ],
+  "expected": "",
+  "kind": "single",
+  "source": "hand",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d",
+  "parts": [
+   {
+    "docs": [],
+    "pages": [
+     2
+    ]
+   }
+  ]
+ }
+]

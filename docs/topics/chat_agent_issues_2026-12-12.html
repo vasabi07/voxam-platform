@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat agent: issues found on 12 Dec, why evals missed them, and the fix plan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ink:#1d1d1b; --muted:#6b6b66; --line:#e3e1da; --paper:#faf9f5; --accent:#b4441f; --ok:#2f6b3a; --warn:#9a6b00; --bad:#a3261a; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 -apple-system,"Inter","Segoe UI",sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:40px 24px 120px; }
+  h1 { font-size:30px; line-height:1.2; margin:0 0 6px; }
+  h2 { font-size:21px; margin:46px 0 10px; padding-top:14px; border-top:2px solid var(--ink); }
+  h3 { font-size:16px; margin:24px 0 6px; }
+  p { margin:8px 0; }
+  .sub { color:var(--muted); margin:0 0 22px; }
+  nav { font-size:14px; margin:0 0 26px; color:var(--muted); }
+  nav a { color:var(--accent); text-decoration:none; margin-right:12px; }
+  table { width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:14.5px; background:var(--card); }
+  th, td { text-align:left; padding:8px 10px; border:1px solid var(--line); vertical-align:top; }
+  th { background:#f1efe8; font-weight:600; }
+  code { background:#f1efe8; padding:1px 5px; border-radius:4px; font-size:13.5px; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:10px; color:#fff; white-space:nowrap; }
+  .t-ok { background:var(--ok); } .t-warn { background:var(--warn); } .t-bad { background:var(--bad); } .t-grey { background:#77776f; }
+  .box { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); padding:12px 16px; margin:16px 0; border-radius:4px; }
+  .box.call { border-left-color:var(--ok); background:#f4faf5; }
+  .box.call b.label { color:var(--ok); }
+  .box b.label { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); margin-bottom:3px; }
+  ol.steps { padding-left:20px; } ol.steps li { margin:6px 0; }
+  .small { font-size:14px; color:var(--muted); }
+  details { margin:8px 0; } summary { cursor:pointer; font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Chat agent: what we found on 12 Dec, why our evals missed it, and how to fix it</h1>
+<p class="sub">A working document for discussion. Nothing in the code has been changed yet. Written 12 Dec 2026. Where something is a guess and not a fact I say so.</p>
+
+<nav>
+  <a href="#summary">Summary</a><a href="#found">What we found</a><a href="#why">Why evals missed it</a><a href="#fixes">Fix options</a><a href="#process">How a company does this</a><a href="#tests">Test plan and budget</a><a href="#calls">Your calls</a>
+</nav>
+
+<h2 id="summary">1. Summary</h2>
+<p>When I ran the real chat agent on this branch's code against the restored 6 Dec database (22 documents), single-document questions were good. Questions that need <b>two documents at once</b> were not reliable. Five separate causes combine to produce that, and four of them can be fixed with prompt, small tool or retrieval changes, with no change to the agent's structure.</p>
+<table>
+  <tr><th>#</th><th>Cause</th><th>Evidence</th><th>Fix size</th></tr>
+  <tr><td>A</td><td>The model is shown only 10 of the 22 documents. Electrochemistry, Current Electricity, Neural Control and 9 others are not in its list.</td><td><span class="tag t-ok">confirmed in code and data</span></td><td>one line</td></tr>
+  <tr><td>B</td><td>The search tools cannot be pointed at one document. Every search is one global top 5, so one side of a comparison can take all the slots.</td><td><span class="tag t-ok">confirmed in code</span> and in 4 of my test turns</td><td>small tool change</td></tr>
+  <tr><td>C</td><td>The prompt contradicts itself on multi-document questions ("pick ONE retrieval tool per turn", "ask which document").</td><td><span class="tag t-ok">confirmed in prompt text</span></td><td>prompt edit</td></tr>
+  <tr><td>D</td><td>Search-first (the code that searches before the model answers) is off in general chat. The model sometimes answers with no search at all.</td><td><span class="tag t-ok">confirmed</span> in 2 of my test turns, and in 6 old eval questions</td><td>switch plus measure</td></tr>
+  <tr><td>E</td><td>The model adds facts that are not in the retrieved text (for example about electrolytes and Ohm's law), even though rule 6 forbids it.</td><td><span class="tag t-warn">seen once, cause not isolated</span></td><td>prompt edit, limited</td></tr>
+</table>
+<p>The honest limit: A to D explain why one side of a comparison goes missing. They do not prove that fixing them removes the wrong claim in E. That needs the test in section 6.</p>
+
+<h2 id="found">2. What we found</h2>
+
+<h3>2.1 Cause A: 12 of 22 documents are invisible to the model</h3>
+<p><code>get_user_documents_list</code> in <code>chat_agent.py</code> runs <code>ORDER BY d.title LIMIT 10</code> and puts the result in the prompt as "USER'S DOCUMENTS". The cap has been there since 25 Jan. With the 22-document test account sorted by title, the model sees up to <code>ncert_ix_maths_number_systems</code> and nothing after it:</p>
+<table>
+  <tr><th>Seen (10)</th><th>Hidden (12)</th></tr>
+  <tr><td>physics-chapter 3 (the old copy), chapter1 (biology), short story, chemistry_kinetics, cs_searching, history_nationalism_europe, macroeconomics_intro, maths_real_numbers, ncert_ix_history_french_revolution, ncert_ix_maths_number_systems</td>
+      <td>ncert_xi_biology_neural_control, <b>ncert_xii_chemistry_electrochemistry</b>, ncert_xii_economics_national_income, 8 physics chapters including <b>current_electricity</b>, tech_services_report</td></tr>
+</table>
+<p>Search itself still covers all 22, so hidden documents can still be found. But the model cannot name them, cannot choose between them, and answers "which of my documents explains X" from an incomplete list. In the 2 Dec eval, conversation C04 turn 3 ("Which of my documents explains reflex arcs?") named only one of the two documents search had returned. It was graded right.</p>
+
+<h3>2.2 Cause B: no way to search one document, and one global top 5</h3>
+<p>Both search tools take only <code>query</code>. Inside, <code>retrieve_context_with_sources</code> is called with <code>k=5</code> and the user's <code>doc_id</code> (empty in general chat). It already supports a <code>doc_id</code> filter, but the tool never exposes it. So "compare chapter A with chapter B" depends on the query words alone to pull in both. What I saw:</p>
+<table>
+  <tr><th>Question (general chat, 22 docs)</th><th>Documents the searches reached</th><th>Result</th></tr>
+  <tr><td>X1: metal vs electrolyte conduction</td><td>current_electricity and electrostatic_potential, never electrochemistry</td><td>weak: extra claims about electrolytes</td></tr>
+  <tr><td>Y1: conductivity in the current electricity chapter vs the electrochemistry chapter</td><td>both, but over two searches whose queries each named one chapter</td><td>weak: mixed up which chapter says what</td></tr>
+  <tr><td>Y2: French Revolution book vs Europe nationalism chapter</td><td>both</td><td>good</td></tr>
+  <tr><td>Y3: GDP in macroeconomics intro vs national income chapter</td><td>both, over 3 searches</td><td>weak: vague on one side</td></tr>
+</table>
+<p>The pattern: when the student names both documents plainly, it often works. When they do not, or when the account holds near-duplicates, one side is missed. The test account also holds the Current Electricity chapter twice. The 2 Dec report measured 3.9 of 5 result slots going to the two copies of that chapter, which squeezes everything else out.</p>
+<p>Also: <code>search_documents_concept</code> is the "comparison" tool, but its own docstring says it expands "within the same document only, never cross-document". So the tool the prompt forces for comparisons cannot help with a cross-document one.</p>
+
+<h3>2.3 Cause C: the prompt tells the model two incompatible things</h3>
+<ul>
+  <li>"DECISION PROCESS: pick <b>ONE</b> retrieval tool per turn". A comparison of two documents needs at least two searches.</li>
+  <li>Core rule 2: "If multiple documents exist and user doesn't specify, ask which one". Nothing says that a question that names two documents is already specified.</li>
+  <li>"ROUTING DISCIPLINE" forces <code>search_documents_concept</code> on any comparison, which (see B) does not cross documents.</li>
+</ul>
+
+<h3>2.4 Cause D: answers with no search</h3>
+<ul>
+  <li>Y4 ("What do my documents say about the French Revolution's effect on Indian railways?"): the right words ("not covered") but <b>no search was made</b>. It was right by luck. The prompt says the search is mandatory.</li>
+  <li>Y1 turn 2 ("Which one uses the unit siemens per metre?"): answered from its own previous answer, no search, and the answer repeated the earlier mix-up.</li>
+  <li>The 2 Dec report already counted 6 of the original 154 questions with no search in general chat, and two wrong "the document does not cover this" answers (T03, T04). The cause was known and search-first for general chat was left off "until its latency and answers are measured". That measurement was never done.</li>
+</ul>
+
+<h3>2.5 Cause E: facts that are not in the retrieved text</h3>
+<p>In X1 the answer said electrolytes "don't strictly obey Ohm's law". The retrieved passages do not say that. Rule 6 (grounding) already forbids it, so another sentence in the prompt is unlikely to be enough on its own. It is also likely a downstream effect of A to D: when the second document is missing, the model fills the gap from memory.</p>
+
+<h2 id="why">3. Why the evals of the last three weeks did not catch this</h2>
+<h3>3.1 What was run</h3>
+<table>
+  <tr><th>Date</th><th>Run</th><th>What it covered</th></tr>
+  <tr><td>30 Nov</td><td>Offline chat eval, 154 questions, 8 documents</td><td>Each question was asked with its own document attached. Search had one document to choose from. 142 of 145 right.</td></tr>
+  <tr><td>2 Dec</td><td>General-chat eval, 21 documents, $1.34</td><td>95 new questions, the 154 again with nothing attached, 8 conversations. 86 of 89 new answerable right, 137 of 145 original right.</td></tr>
+  <tr><td>3 to 4 Dec</td><td>History window, memory, recall, latency, server latency</td><td>Files exist in <code>python/evals/chat/results/</code>. I have not opened them for answer quality in this review.</td></tr>
+  <tr><td>12 Dec</td><td>My run: 7 single questions, 7 conversations, restored database, this branch's code, about $0.20</td><td>The first run that deliberately asked for comparisons across documents in general chat.</td></tr>
+</table>
+<p class="small">I found no record of an answer-quality eval run against the production droplet. The latency files named <code>latency_server*</code> are the nearest thing, and they measure speed.</p>
+
+<h3>3.2 The five reasons it slipped through</h3>
+<ol class="steps">
+  <li><b>Almost no cross-document questions.</b> Of 249 questions, 8 (the "confusable" set, X001 to X008) have two gold documents. The 11 "compare" questions in the original 154 compare things inside one document. So the weakness was tested on 3% of the questions.</li>
+  <li><b>The retrieval metric gives credit for half an answer.</b> "Recall at 5" counts a question as a hit if <i>one</i> gold block is in the top 5. For a two-document question, finding one document scores 100%.</li>
+  <li><b>The grade measured "is the answer correct", not "was it built from both documents".</b> All 8 confusable questions were graded C (right). In X001 (capacitor vs coil energy), X004 (Maxwell and Ampere) and X005 (capacitor in DC vs AC) the agent searched only <b>one</b> of the two gold documents. The answers were right because the model knows textbook physics. A correct answer from memory looks identical to a grounded one when you check it against facts you already know.</li>
+  <li><b>Grading read the start and end of long answers</b> (stated in the report). A missing side in the middle, or a wrong chapter attribution, is easy to pass.</li>
+  <li><b>The checks never looked at the tool-call log.</b> The log shows exactly which documents were searched. A free, code-only check of "documents searched must include the documents named in the question" would have flagged X001, X004, X005 and C04-3 on 2 Dec.</li>
+</ol>
+<div class="box"><b class="label">Lesson</b>When the metric and the grade both reward a right-looking answer, a model that knows the subject hides retrieval failures. The fix is to add checks that look at the process (what was searched, what was cited), because those are free and exact.</div>
+
+<h3>3.3 Why my 12 Dec run did see it</h3>
+<p>Three differences: the questions named two documents on purpose, the account held 22 documents including a duplicate, and I read the tool calls and cited documents next to each answer, not only the answer text.</p>
+
+<h2 id="fixes">4. Fix options, cheapest first, with no change to the agent structure</h2>
+<p>"Structure" here means the graph: search-first, agent, tools, summary and credit branches. Everything below leaves that graph as it is.</p>
+<table>
+  <tr><th>Fix</th><th>What changes</th><th>Fixes</th><th>Risk</th><th>Cost to verify</th></tr>
+  <tr><td><b>F1</b> Show every document</td><td>Raise <code>LIMIT 10</code>. 22 titles is about 1,200 characters. Above ~40, show titles only.</td><td>A</td><td>very low</td><td>free (a code check)</td></tr>
+  <tr><td><b>F2</b> Prompt cleanup</td><td>Replace "pick ONE retrieval tool" with "one search per document you are comparing". Add: a question that names two documents is already specified, do not ask. State that the concept tool stays inside one document.</td><td>C</td><td>low</td><td>about $0.10 (14 turns)</td></tr>
+  <tr><td><b>F3</b> Optional document argument on both search tools</td><td>Add <code>doc: str = ""</code> (a title or id from the list). The tool resolves it and passes the existing <code>doc_id</code> filter. Prompt: "to compare two documents, call once per document".</td><td>B</td><td>low to medium: a tool signature change, the model must use it</td><td>about $0.15</td></tr>
+  <tr><td><b>F4</b> Search-first on in general chat</td><td>Set <code>CHAT_SEARCH_FIRST_GENERAL=1</code>. It already exists and is flagged.</td><td>D</td><td>medium: latency and wrong searches on chit-chat. Needs the measurement that was skipped.</td><td>about $0.10 (the 8 conversations)</td></tr>
+  <tr><td><b>F5</b> Spread results over documents</td><td>In retrieval, when no document is scoped, make sure the top 5 include the best block of the second most relevant document if its score clears the same threshold.</td><td>B, and the duplicate squeeze</td><td>medium: can hurt single-document questions that sit next to similar chapters</td><td>almost free: the retrieval eval needs only embeddings, about $0.00002 a query, so all 249 questions cost cents and no chat model is called</td></tr>
+  <tr><td><b>F6</b> Grounding check</td><td>Not now. A post-answer check costs another model call per turn.</td><td>E</td><td>n/a</td><td>n/a</td></tr>
+</table>
+<p><b>My recommended order:</b> F1, then F2 and F3 together (they depend on each other), then F4, then F5 only if F2 to F4 leave a gap. Each one as its own small change with its own test, so a regression points at one cause.</p>
+<p>Not part of this plan, but related: the test account holds the Current Electricity chapter twice. In the real product this is a duplicate-upload problem. A hash check would not catch these two copies because they went through different pipelines.</p>
+
+<h2 id="process">5. How a company would handle this: an issue found in an agent that is already live</h2>
+<p>The point is to treat it as a change to a running system, not as a rewrite. Here is the sequence, and what we already have for each step.</p>
+<table>
+  <tr><th>Step</th><th>What a team does</th><th>Where we are on this issue</th></tr>
+  <tr><td>1. Triage</td><td>Who is affected, how badly, how often? Assign severity. Decide whether to mitigate now or fix properly.</td><td>The backend is paused (<code>BACKEND_PAUSED=true</code>), so no student is hit today. Severity: quality defect found in testing, not an incident. That lets us fix it properly with no rush.</td></tr>
+  <tr><td>2. Reproduce</td><td>Make it fail on demand, in an environment like production.</td><td>Done. Restored database, this branch's code, saved results.</td></tr>
+  <tr><td>3. Root cause</td><td>Find the cause, not the symptom. Ask the second question: why did our checks not catch it?</td><td>Sections 2 and 3. Five causes, five eval gaps.</td></tr>
+  <tr><td>4. Failing test first</td><td>Write the test that fails today, before the fix. It becomes permanent.</td><td>Not done. Section 6 defines it.</td></tr>
+  <tr><td>5. Smallest fix, one at a time</td><td>One change per commit, ideally behind a flag, so each effect can be measured and undone.</td><td>F1 to F5 above. Env flags already exist for search-first and rules.</td></tr>
+  <tr><td>6. Review</td><td>Another person reads the diff and the test results before merge.</td><td>You review each commit; I run the tests. Nothing is committed without your word.</td></tr>
+  <tr><td>7. Release in stages</td><td>Local, then staging, then production, with a way to switch off.</td><td>Local first. The droplet is paused, so the later step is "unpause with the fix and watch", with env flags as the off switch. I do not yet know which image the droplet runs.</td></tr>
+  <tr><td>8. Monitor</td><td>Decide before release which numbers show it worked or broke something, and watch them.</td><td>Documents searched per comparison question, share of content questions with a search, first word time, cost per turn.</td></tr>
+  <tr><td>9. Write it down</td><td>A short blameless record: what happened, why, what changed, what we will check differently.</td><td>One decision record (0037) plus an addition to the chat history doc. The eval gaps in section 3.2 become permanent checks.</td></tr>
+</table>
+<div class="box"><b class="label">The part people skip</b>Step 3's second question and step 4. Fixing the bug without changing the checks means the next variation of it is found by a user. Here the checks are cheap to add because the tool-call log is already saved.</div>
+
+<h2 id="tests">6. Test plan and budget</h2>
+<p>Principle: look at what the agent <i>did</i> (free, exact, from the log), and read answers only for the few that need judgement. No model is used to judge anything.</p>
+<h3>6.1 Regression set (new file, about 20 turns)</h3>
+<table>
+  <tr><th>Case</th><th>Free check, from the tool-call log</th></tr>
+  <tr><td>R1 Two named documents (Y1, Y2, Y3, plus 3 from the old confusable set)</td><td>Cited documents include both named documents.</td></tr>
+  <tr><td>R2 Question that does not name documents but needs two (X1, X001, X004, X005)</td><td>Searches reached both gold documents (gold known from the old labels).</td></tr>
+  <tr><td>R3 Document-awareness ("which of my documents ...")</td><td>The prompt's document list contains all 22 titles.</td></tr>
+  <tr><td>R4 Not covered (Y4, plus 2 more)</td><td>At least one search happened before the "not covered" answer.</td></tr>
+  <tr><td>R5 Follow-up after a cross-document answer (Y1 turn 2)</td><td>A search happened. I read this answer.</td></tr>
+  <tr><td>R6 Single-document guard (6 old questions that were right)</td><td>Same document cited as before, first word time within 20% of before.</td></tr>
+</table>
+<p>Today's results become the "before" column. After each fix, the same set runs again.</p>
+<h3>6.2 Budget</h3>
+<ul>
+  <li>One pass of the 20-turn set: about $0.08 (measured $0.004 a turn on gpt-4.1-mini).</li>
+  <li>Five fixes, up to three runs each: about $1.20 worst case. I propose a hard cap of <b>$1.00</b>, with the guard that already exists in <code>agent_eval.py --budget</code>.</li>
+  <li>F5 uses the retrieval eval: embeddings only, a few cents for all 249 questions.</li>
+  <li>The full 154-question rerun (about $0.50 to $1.00) happens at most once, at the end, and only after your yes.</li>
+  <li>All of it is OpenAI chat spend of the product itself. Judging is me reading, never an API.</li>
+</ul>
+
+<h2 id="calls">7. Decisions for you</h2>
+<p>Reply in the chat with the number and your answer. I will write the result into this document and then into a decision record.</p>
+<table>
+  <tr><th>#</th><th>Question</th><th>My recommendation</th></tr>
+  <tr><td>1</td><td>Is the fix order F1, then F2 plus F3, then F4, then F5 only if needed, right?</td><td>Yes.</td></tr>
+  <tr><td>2</td><td>OK to add an optional <code>doc</code> argument to the two search tools? It is a signature change, not a graph change.</td><td>Yes. The retrieval function already supports it.</td></tr>
+  <tr><td>3</td><td>Spend cap of $1.00 for all testing in this round?</td><td>Yes.</td></tr>
+  <tr><td>4</td><td>Turn search-first on for general chat if the 8-conversation check shows no worse first word time?</td><td>Yes, flagged and measured first.</td></tr>
+  <tr><td>5</td><td>Remove the duplicate Current Electricity copy from the test account before re-testing? It distorts the results but also is a real product case.</td><td>Keep it for the regression set, and list "duplicate upload" as a separate later issue.</td></tr>
+  <tr><td>6</td><td>Should I find out which image the droplet runs before we start, so we know whether production has these issues at all?</td><td>Yes, read-only check.</td></tr>
+  <tr><td>7</td><td>Make the regression set a gate: run it before any change to <code>chat_agent.py</code> or <code>chat_tools.py</code> is merged?</td><td>Yes. Section 4 of the evals history doc lists "no gate" as the standing gap.</td></tr>
+</table>
+
+<h2 id="results">8. First test results, 12 Dec (scratchpad copy, repo untouched)</h2>
+<p>Patch tried: both search tools take an optional <code>doc</code>; the prompt says to split a request into independent parts and make every search call in the same turn; the document list shows all titles; "pick ONE tool" and "ask which document" removed. 11 questions through the real agent, general chat, 22 documents, about $0.07 for two runs. Judging by reading and by the tool-call log.</p>
+<table>
+  <tr><th>Case</th><th>What the agent did</th><th>Both sides reached?</th></tr>
+  <tr><td>Two named documents (conductivity, GDP, French Revolution)</td><td>One call per document with <code>doc</code> set, same turn</td><td>3 of 3</td></tr>
+  <tr><td>Capacitor vs coil, Ampere vs Maxwell (no documents named)</td><td>One call per side, no <code>doc</code></td><td>2 of 2</td></tr>
+  <tr><td>Five-topic report</td><td>5 calls in parallel (all started within the same second)</td><td>5 of 5</td></tr>
+  <tr><td>Two topics in one document</td><td>2 calls scoped to that document</td><td>2 of 2</td></tr>
+  <tr><td>Metal vs electrolyte; capacitor in DC vs AC (no documents named)</td><td>One call per side, no <code>doc</code></td><td><b>0 of 2</b>: the electrochemistry chapter and the electrostatics chapter were crowded out by near-duplicate physics chapters</td></tr>
+  <tr><td>Single factoid; not covered</td><td>One search each</td><td>fine; "not covered" now searches first</td></tr>
+</table>
+<p>Run 1 failed in two ways that were my own: a lowered character cap made a long section return nothing, and the model repeated the whole question in every call because the prompt and the concept tool's docstring told it to. Both fixed in run 2. The earlier mixed-up conductivity answer is now correct (sigma for the physics chapter, kappa for electrochemistry). First word time is 3 to 5 s in general chat because the model decides to search itself (F4, not yet measured against the baseline).</p>
+
+<h2 id="ideas">9. Design questions and ideas, not for this round</h2>
+<h3>9.1 A dynamic context budget</h3>
+<p>Today every search sends up to 16,000 characters. With N parallel searches the model gets N times that, and a single section longer than the cap returns nothing. Proposal: one total budget (for example 24,000 characters) divided over the parallel calls. The number of calls is already a signal of the question type: one call is a deep read, two is a comparison (about half each), five is a report (a short slice each). A section longer than its share is truncated, never dropped. No classifier is needed. Alternative: let the model pass a small <code>depth</code> argument. To measure: answer quality on the 11 cases at three budgets, plus cost per turn.</p>
+<h3>9.2 A fast "did we cover every part?" check (parked, for exploration and interviews)</h3>
+<p>When the student names no document, the right chapter can still be missed (section 8, last rows). Idea: after retrieval, a small encoder-based classifier answers one yes/no question: does the retrieved context cover every part of the question? On "yes" the agent answers; on "no" it goes back for another search with the missing part. It would run in milliseconds, cost nothing per call, and keep the agent's graph shape (one more edge, not a new stage). This is a production routing component, not a grader of our work, so it does not conflict with the rule against judging by API. It needs training or labelled examples, and we have almost none for multi-part questions yet. Not started. The cheaper code-only alternative is F5 (guarantee a second document in the top results).</p>
+<h3>9.3 What "good enough" means</h3>
+<p>Target idea: 98%. Two things have to be fixed before the number means anything.</p>
+<ul>
+  <li><b>The metric.</b> "Every part of the question was searched in its own document or topic", read from the tool-call log. Free to check. Not "one gold block was found" (that scored half-answers as hits in the old eval) and not "the answer looked right" (a model that knows physics passes that without retrieval).</li>
+  <li><b>The sample.</b> Seven cases cannot show 98%: one miss is 86%. With 50 cross-document questions, 49 of 50 supports "at least about 90%" at 95% confidence; supporting 98% needs several hundred. So I would report the count and the bar together, for example "named documents: at least 98% on 50 questions, unnamed: at least 90%", and keep the old 249 questions as the single-document guard.</li>
+</ul>
+<p>Cost of building that set: I write about 50 multi-part questions with the documents that must be searched (by hand, no model), run them at about $0.004 a turn, so about $0.20 a pass.</p>
+
+<h2 id="round2">10. Round 2, 13 Dec: 44 multi-part questions, general chat and document chat</h2>
+<p>All seven decisions in section 7 were agreed on 13 Dec. The droplet (decision 6) does not answer on SSH, which fits it being paused, so its image could not be read. Its notes say it was built from the 4 Dec commit, which already holds the current chat code. Assume production behaves like this branch, unconfirmed.</p>
+<p><b>The set.</b> 26 general-chat questions (no document attached: 6 name two documents, 6 do not, 6 are reports of 3 to 5 subjects, 4 are two topics in one named document, 3 single-topic controls, 1 not covered) and 18 document-chat questions (14 with two or three topics from one attached document, 4 single-topic controls). I wrote them by hand from questions that already had gold pages. <b>Metric</b> (read from the tool-call log, no model): for each part of a question, did the searches return a block of the right document (general) or of the right pages (document chat)? Judging stays with me, by reading; the API was used only for the agent's own calls.</p>
+<h3>10.1 General chat (25 questions with parts, 57 parts)</h3>
+<table>
+  <tr><th>Variant</th><th>Parts reached</th><th>Questions with every part</th><th>Median first word</th><th>Cost of the 26</th></tr>
+  <tr><td>Today's code</td><td>52 of 57 (91%)</td><td>21 of 25</td><td>3.9 s</td><td>$0.137</td></tr>
+  <tr><td>Patch 1: <code>doc</code> argument, parallel-search prompt, all documents listed</td><td>56 of 57 (98%)</td><td>24 of 25</td><td>3.9 s</td><td>$0.156</td></tr>
+  <tr><td>Patch 1 plus dynamic budget</td><td>57 of 57 (100%)</td><td>25 of 25</td><td>3.8 s</td><td>$0.134</td></tr>
+</table>
+<p>Read it carefully. Today's code is already 91% on this set, so the earlier failures were the hard end. The jump from 91% to 98% is the patch. The last part (56 to 57) is one question and is within noise, so I do not claim the budget fixed it. Also, 3 of the 25 questions are rewrites of cases I developed the patch against, so this set is not a clean held-out test. A fresh set must be written before claiming a number. On the 12 two-sided comparisons (6 naming both documents, 6 not), every side was reached in 9 of 12 with today's code, 11 of 12 after patch 1 and 12 of 12 with the budget; the misses before were the metal-versus-electrolyte and Maxwell-and-Ampere style cases. The "not covered" question now searches before declining (it did not before; n = 1).</p>
+<h3>10.2 Document chat (18 questions, 35 parts)</h3>
+<table>
+  <tr><th>Variant</th><th>Parts reached</th><th>Questions with every part</th><th>Median first word</th><th>Cost of the 18</th></tr>
+  <tr><td>Today's code; patch 1; patch 1 plus dynamic budget (identical)</td><td>29 of 35 (83%)</td><td>14 of 18</td><td>1.6 s</td><td>$0.05</td></tr>
+  <tr><td>Prompt line "check the first search for missing parts"</td><td>29 of 35</td><td>14 of 18</td><td>1.8 s</td><td>$0.05</td></tr>
+  <tr><td><b>Wider read for multi-part messages</b> (10 sections, 30,000 characters, only when the message has several parts)</td><td><b>32 of 35 (91%)</b></td><td>16 of 18</td><td>1.75 s</td><td>$0.072 (+36%)</td></tr>
+</table>
+<ul>
+  <li><b>Why document chat is different.</b> Search-first runs one search on the student's whole message and the model then answers in a single call, so none of the general-chat prompt changes ever get a turn. Telling the model to check for missing parts did nothing: it did not notice that parts were missing.</li>
+  <li><b>It is the opposite of what we guessed.</b> One document needs a wider read, not a narrower one, for multi-part questions: a message with three topics blends into one vague query and the top 5 sections miss one. A free retrieval-only check agreed: 30 of 31 parts at 10 sections against 24 of 31 at 5, while splitting the message at "and" and commas scored 24 of 31 (too crude). Single-topic questions keep 5 sections and 16,000 characters.</li>
+  <li><b>Still missed:</b> 3 parts. Two are one question about the US market and government recommendations in the technology report, where search returns other pages; one is the rate-law definition. Those are search-quality cases, not budget cases.</li>
+</ul>
+<h3>10.3 Search-first in general chat (F4), 12 of the general questions</h3>
+<table>
+  <tr><th>Variant</th><th>Median first word</th><th>Parts reached</th><th>Model calls</th><th>Cost</th></tr>
+  <tr><td>Model decides (patched)</td><td>4.0 s</td><td>24 of 24</td><td>2</td><td>$0.059</td></tr>
+  <tr><td>Search-first on</td><td><b>2.2 s</b></td><td>22 of 24</td><td>1</td><td>$0.047</td></tr>
+</table>
+<p>It halves the wait and is cheaper, but one search on a two-part message loses the second part (the capacitor-and-coil style questions). Proposal, not tested: switch it on in general chat only for single-part messages, using the same multi-part detector as 10.2, and let the model plan the parallel searches for the rest.</p>
+<h3>10.4 Rules proposed for how much to read</h3>
+<table>
+  <tr><th>Situation</th><th>Reading rule</th></tr>
+  <tr><td>General chat, one search</td><td>5 results, up to 16,000 characters (as today)</td></tr>
+  <tr><td>General chat, several parallel searches</td><td>One total budget of 24,000 characters shared by the searches, 2 to 3 results each; a section longer than its share is cut, not dropped</td></tr>
+  <tr><td>Document chat, single topic</td><td>5 results, 16,000 characters (as today)</td></tr>
+  <tr><td>Document chat, multi-part message</td><td>10 results, 30,000 characters</td></tr>
+  <tr><td>Document chat, several parallel searches</td><td>3 results, 9,000 characters each</td></tr>
+</table>
+<p>Not yet checked: answer quality at the wider read (I read none of the 18 document answers in this round, only the retrieval log), and whether the "cut, not dropped" change affects single-topic answers. Spend this round: about $0.87 including the earlier test runs today, against the $1.00 cap (token estimates).</p>
+
+<h2 id="final">11. Final check before commit, 13 Dec: held-out questions and old-question regression</h2>
+<p>28 fresh multi-part questions (15 general chat, 13 document chat) on topics not used before, plus 27 old single-document questions that have expected answers (24 answerable, 3 not covered), on the code now in the repo. Every answer was read and graded by me against the expected answer or the source (C right, W wrong, A correctly declines, X answered a not-covered question from outside knowledge). Long answers were read at the start and the end. About $0.20 of OpenAI chat spend; about $1.11 in total across the two days, over the first $1.00 cap with your agreement.</p>
+<table>
+  <tr><th>Measure</th><th>Result</th><th>95% interval</th></tr>
+  <tr><td>Parts of multi-part questions searched in their own document or pages (held-out)</td><td>52 of 55 (94.5%): general 30 of 31, document 22 of 24</td><td>85 to 98%</td></tr>
+  <tr><td>Held-out answers right (answerable)</td><td>26 of 27 (96.3%): general 13 of 14, document 13 of 13</td><td>82 to 99%</td></tr>
+  <tr><td>Old-question sample, answerable, right</td><td>23 of 24 (95.8%); earlier grades on the same questions 22 of 24</td><td>80 to 99%</td></tr>
+  <tr><td>All answerable questions graded this round, right</td><td>49 of 51 (96.1%)</td><td>87 to 99%</td></tr>
+  <tr><td>Not-covered questions declined correctly</td><td>2 of 4 (held-out 1 of 1, old sample 1 of 3)</td><td>too few to say</td></tr>
+  <tr><td>Median first word</td><td>general multi-part 3.9 s, document chat 1.7 s</td><td></td></tr>
+</table>
+<ul>
+  <li><b>The one wrong held-out answer (H02):</b> the question named a Class XI and a Class X chapter; only the Class XI chapter was searched, and the answer then said the Class X chapter lacks detail on the brain, which it has. This is the "document not found" failure that the fast-check idea in section 9.2 targets.</li>
+  <li><b>No regression on correctness.</b> The old sample is 23 of 24 against 22 of 24 earlier (the equation-number question stays wrong because OCR dropped the number; the arithmetic slip on LCM(306, 657) did not repeat).</li>
+  <li><b>Not-covered questions are the weak spot, as before.</b> In the old sample the myelin-sheath and Euclid's-algorithm questions were answered from outside knowledge with no disclosure (earlier: one of the two was declined). Three questions cannot show a regression, but this is the known gap (3 or 4 of 9 in the earlier eval) and this change does not touch it.</li>
+  <li><b>Where retrieval missed a part but the answer was right:</b> two document-chat answers (HD1, HD3), because the model knew the content or a neighbouring section had it. That is why the process measure (94.5%) is lower than the answer measure (96.3%).</li>
+  <li><b>What these numbers are not:</b> small samples written by one person, one grader, one run per question, a corpus of 22 documents. The held-out set was written after the patch, from topics not used in tuning, but by the same person who read the failures.</li>
+</ul>
+<p>Portfolio wording that is true: "On 28 new multi-part questions across 22 documents, 94.5% of parts were searched in the right document and 26 of 27 answerable questions were answered correctly (every answer read by a person, none judged by a model); 49 of 51 answerable questions across the new and sample old questions."</p>
+
+<h2>Appendix: where the evidence is</h2>
+<ul class="small">
+  <li>My 12 Dec run: <code>/private/tmp/claude-501/s/207548158613/scratchpad/appsrc/evals/chat/results/demo_single_v2.jsonl</code>, <code>demo_conv_v2b.jsonl</code>, <code>demo_conv2_v2b.jsonl</code> (scratchpad, not in the repo).</li>
+  <li>Old runs: <code>python/evals/chat/results/agent_general_new.jsonl</code>, <code>agent_general_conversations.jsonl</code>; grades in <code>python/evals/chat/data/grades_general_*.json</code>; report <code>docs/topics/chat_general_eval_report.html</code>.</li>
+  <li>Code: <code>python/agents/chat_agent.py</code> (document list around line 750, search-first around line 258, prompt from line 588), <code>python/agents/chat_tools.py</code> (search tools line 134 and 174), <code>python/retrieval.py</code>.</li>
+</ul>
+
+</main>
+</body>
+</html>

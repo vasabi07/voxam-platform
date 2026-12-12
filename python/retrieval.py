@@ -220,6 +220,11 @@ LIMIT $limit
 #             and then scoped to the user's blocks, with the question sanitised first.
 # A leg that finds nothing no longer empties the whole result (the old single Cypher
 # query returned zero rows when either leg was empty). See docs/decisions/0020.
+def dynamic_budget_on() -> bool:
+    """How much to read per search follows the question (CHAT_DYNAMIC_BUDGET, default on; read per call so a test can switch it)."""
+    return os.getenv("CHAT_DYNAMIC_BUDGET", "1") == "1"
+
+
 RRF_K = 60                # RRF constant: score = 1 / (RRF_K + rank + 1)
 CANDIDATE_DEPTH_FACTOR = 3  # each leg keeps limit * 3 candidates before fusion
 # Minimum fused RRF score. A block found by only one leg scores at most 1/61 = 0.0164,
@@ -586,7 +591,12 @@ def retrieve_context_with_sources(
         block_text = prefix + content
 
         if total_chars + len(block_text) > max_chars:
-            break
+            remaining = max_chars - total_chars
+            if dynamic_budget_on() and remaining > 1500:
+                block_text = block_text[:remaining] + "\n[...cut to fit the context budget]"
+                content = content[:max(remaining - len(prefix), 0)]
+            else:
+                break
 
         context_parts.append(block_text)
         total_chars += len(block_text)

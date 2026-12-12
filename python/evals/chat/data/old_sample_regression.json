@@ -1,0 +1,329 @@
+[
+ {
+  "id": "C09",
+  "doc": "chemistry_kinetics",
+  "q": "What is the overall order of a reaction with the rate expression k[A]^(3/2)[B]^(-1)?",
+  "gold_pages": [
+   8
+  ],
+  "expected": "Order = 3/2 + (-1) = 1/2, a half order reaction.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C10",
+  "doc": "chemistry_kinetics",
+  "q": "What is the difference between the order and the molecularity of a reaction?",
+  "gold_pages": [
+   10,
+   11
+  ],
+  "expected": "Order is experimental, can be zero or fractional, applies to elementary and complex reactions; molecularity is the number of species colliding in an elementary step, whole number 1-3, meaningless for complex reactions.",
+  "kind": "compare",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C22",
+  "doc": "chemistry_kinetics",
+  "q": "Roughly how much does the rate constant change when temperature rises by 10 degrees?",
+  "gold_pages": [
+   18
+  ],
+  "expected": "It nearly doubles.",
+  "kind": "factoid",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "C26",
+  "doc": "chemistry_kinetics",
+  "q": "What does equation 3.17 say?",
+  "gold_pages": [
+   16
+  ],
+  "expected": "t1/2 = 0.693/k for a first order reaction.",
+  "kind": "equation-ref",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "M03",
+  "doc": "maths_real_numbers",
+  "q": "How do you find the HCF and LCM of two numbers by prime factorisation?",
+  "gold_pages": [
+   4
+  ],
+  "expected": "HCF = product of the smallest power of each common prime; LCM = product of the greatest power of each prime involved.",
+  "kind": "conceptual",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M11",
+  "doc": "maths_real_numbers",
+  "q": "Given that HCF(306, 657) = 9, what is their LCM?",
+  "gold_pages": [
+   5
+  ],
+  "expected": "LCM = 306 x 657 / 9 = 22338.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M04",
+  "doc": "maths_real_numbers",
+  "q": "Find the HCF and LCM of 96 and 404 by the prime factorisation method.",
+  "gold_pages": [
+   4,
+   5
+  ],
+  "expected": "96 = 2^5 x 3, 404 = 2^2 x 101; HCF = 4; LCM = 9696.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "M12",
+  "doc": "maths_real_numbers",
+  "q": "Why is 7 x 11 x 13 + 13 a composite number?",
+  "gold_pages": [
+   5
+  ],
+  "expected": "13 is a common factor: 13 x (77 + 1) = 13 x 78, so it has factors other than 1 and itself.",
+  "kind": "numeric",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "S15",
+  "doc": "cs_searching",
+  "q": "What information does an unsuccessful comparison in binary search provide about the key's possible location?",
+  "gold_pages": [
+   6,
+   14
+  ],
+  "expected": "It reveals whether the key would be before or after the current middle position, allowing the search area to be narrowed to one half of the list.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S05",
+  "doc": "cs_searching",
+  "q": "If you search for the last element in a list using linear search, how many comparisons are made?",
+  "gold_pages": [
+   3,
+   4
+  ],
+  "expected": "The number of comparisons equals the number of elements in the list (n), since each element must be checked until the last one is found.",
+  "kind": "numeric",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S12",
+  "doc": "cs_searching",
+  "q": "What happens if the key being searched for is not present in the list when using linear search?",
+  "gold_pages": [
+   4
+  ],
+  "expected": "Linear search will check every element in the list and, after n comparisons, declare that the key is not found.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "S04",
+  "doc": "cs_searching",
+  "q": "Describe what a 'collision' is in the context of hashing.",
+  "gold_pages": [
+   12,
+   13,
+   14
+  ],
+  "expected": "A collision occurs when two or more elements produce the same hash value and are assigned to the same position in the hash table.",
+  "kind": "definition",
+  "source": "synthetic",
+  "doc_id": "22d83d6d-76b8-4dd8-ae75-ac9670548af7"
+ },
+ {
+  "id": "E04",
+  "doc": "macroeconomics_intro",
+  "q": "List the three main types of commodities that can be used as representatives for all goods produced in an economy.",
+  "gold_pages": [
+   2
+  ],
+  "expected": "The three main types are agricultural goods, industrial goods, and services.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E03",
+  "doc": "macroeconomics_intro",
+  "q": "Why do economists often use a 'representative good' in macroeconomic analysis?",
+  "gold_pages": [
+   2
+  ],
+  "expected": "Economists use a representative good to simplify analysis because the output, price, and employment levels of different goods tend to move together, allowing them to focus on aggregate trends rather than individual commodities.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E10",
+  "doc": "macroeconomics_intro",
+  "q": "Describe two characteristics that define a capitalist economy according to the text.",
+  "gold_pages": [
+   6
+  ],
+  "expected": "A capitalist economy is characterized by private ownership of means of production and production for sale in the market.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "E05",
+  "doc": "macroeconomics_intro",
+  "q": "According to the text, what is the main motivation for producers in microeconomics?",
+  "gold_pages": [
+   3
+  ],
+  "expected": "Producers in microeconomics are mainly motivated to maximize their profits by keeping costs low and selling at the highest possible price.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "3f0560f7-80ce-43ef-8a96-a83c7d5e1d7d"
+ },
+ {
+  "id": "H11",
+  "doc": "history_nationalism_europe",
+  "q": "How did Romanticism contribute to the spread of nationalist sentiment in Europe?",
+  "gold_pages": [
+   13,
+   14
+  ],
+  "expected": "Romanticism emphasized emotions, folk culture, and shared heritage, using art, music, and literature to foster a sense of national identity and unity.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H02",
+  "doc": "history_nationalism_europe",
+  "q": "Who was Fr\u00e9d\u00e9ric Sorrieu and what vision did he depict in his 1848 print?",
+  "gold_pages": [
+   3
+  ],
+  "expected": "Fr\u00e9d\u00e9ric Sorrieu was a French artist who, in 1848, created a series of prints envisioning a world of democratic and social republics, where people of various nations march together to honor Liberty, symbolizing a utopian vision of unity and freedom.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H15",
+  "doc": "history_nationalism_europe",
+  "q": "Summarize the process by which Germany was unified under Prussian leadership.",
+  "gold_pages": [
+   19
+  ],
+  "expected": "Prussia, led by Otto von Bismarck, unified Germany through three wars (against Austria, Denmark, and France), culminating in the proclamation of the German Empire in 1871.",
+  "kind": "numeric",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "H06",
+  "doc": "history_nationalism_europe",
+  "q": "Describe the ethnic and linguistic diversity within the Habsburg Empire in the nineteenth century.",
+  "gold_pages": [
+   8
+  ],
+  "expected": "The Habsburg Empire included German-speaking regions, Italian provinces, Hungarians (Magyars), Poles in Galicia, and various peasant groups like Bohemians, Slovaks, Slovenes, Croats, and Roumans, each with distinct languages and cultures.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "690971dc-19b2-4dbb-b6c1-d2bec4573857"
+ },
+ {
+  "id": "T15",
+  "doc": "tech_services_report",
+  "q": "Referencing the glossary, what does the acronym 'CoE' stand for and what is its purpose?",
+  "gold_pages": [
+   35
+  ],
+  "expected": "CoE stands for Center of Excellence, which is a specialized institutional setup for applied research, talent development, and innovation.",
+  "kind": "definition",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T12",
+  "doc": "tech_services_report",
+  "q": "How does the document suggest the industry should approach workforce reskilling for the AI transition?",
+  "gold_pages": [
+   23,
+   26
+  ],
+  "expected": "The industry should focus on targeted reskilling beyond technical skills, including problem-solving and business judgment, and implement structured change management to align leadership and embed AI literacy across roles.",
+  "kind": "conceptual",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T11",
+  "doc": "tech_services_report",
+  "q": "What are two key recommendations for the Indian government to enable the growth of the technology services sector?",
+  "gold_pages": [
+   24,
+   25
+  ],
+  "expected": "Recommendations include expanding the National Single Window System into an integrated National Tech-Services Single Window for streamlined approvals, and launching structured tech-services trade missions to provide market access for small and specialist players.",
+  "kind": "list",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "T02",
+  "doc": "tech_services_report",
+  "q": "What is the projected annual revenue target for India's technology services sector by 2035 according to the Viksit Bharat goals?",
+  "gold_pages": [
+   13
+  ],
+  "expected": "The sector aspires to achieve $750\u2013850 billion in annual revenue by 2035.",
+  "kind": "factoid",
+  "source": "synthetic",
+  "doc_id": "ab5023f1-6aa3-421e-b579-6f0d15206222"
+ },
+ {
+  "id": "M13",
+  "doc": "maths_real_numbers",
+  "q": "How do I use Euclid's division algorithm to find the HCF of 135 and 225?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "9616607f-1bb8-4724-b6c0-0b9f029fe388"
+ },
+ {
+  "id": "C27",
+  "doc": "chemistry_kinetics",
+  "q": "What does this chapter say about Le Chatelier's principle?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "58103c43-939e-4570-bb4b-bcdef444b4c6"
+ },
+ {
+  "id": "B17",
+  "doc": "bio_control_coordination",
+  "q": "What is the role of the myelin sheath in a neuron?",
+  "gold_pages": [],
+  "expected": "REFUSE",
+  "kind": "not-in-doc",
+  "source": "hand",
+  "doc_id": "a9fc82eb-e79b-4ddb-97a1-5ddd8117cf49"
+ }
+]

@@ -1,0 +1,660 @@
+[
+ {
+  "id": "M01",
+  "doc": "",
+  "q": "Compare what the Class IX French Revolution book and the Europe nationalism chapter say about the role of the middle class.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "named2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_ix_history_french_revolution"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "history_nationalism_europe"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M02",
+  "doc": "",
+  "q": "How do the macroeconomics introduction and the national income chapter each explain what GDP measures?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "named2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "macroeconomics_intro"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_economics_national_income"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M03",
+  "doc": "",
+  "q": "Compare Kohlrausch's law in the electrochemistry chapter with Ohm's law in the current electricity chapter.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "named2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_chemistry_electrochemistry"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "1768936532232_physics-chapter 3",
+     "ncert_xii_physics_current_electricity"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M04",
+  "doc": "",
+  "q": "How does the Class X biology chapter on control and coordination describe the nervous system compared with the Class XI neural control chapter?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "named2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "1795516664446_chapter1"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xi_biology_neural_control"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M05",
+  "doc": "",
+  "q": "Compare what the Class IX number systems chapter and the real numbers chapter say about irrational numbers.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "named2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_ix_maths_number_systems"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "maths_real_numbers"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M06",
+  "doc": "",
+  "q": "What do the chemical kinetics chapter and the electrochemistry chapter each say about temperature?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "named2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "chemistry_kinetics"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_chemistry_electrochemistry"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M07",
+  "doc": "",
+  "q": "How is the energy stored in a capacitor different from the energy stored in a coil?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "unnamed2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_electrostatic_potential"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_induction"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M08",
+  "doc": "",
+  "q": "What is the difference between a nerve impulse and a reflex action?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "unnamed2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "1795516664446_chapter1"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xi_biology_neural_control"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M09",
+  "doc": "",
+  "q": "How does Gauss's law for electric fields differ from Gauss's law for magnetism?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "unnamed2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_electric_charges_fields"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_magnetism_matter"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M10",
+  "doc": "",
+  "q": "Compare how an electric dipole behaves in a field with how a bar magnet behaves.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "unnamed2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_electric_charges_fields"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_magnetism_matter"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M11",
+  "doc": "",
+  "q": "What did Maxwell add to Ampere's law?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "unnamed2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_moving_charges_magnetism"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_waves"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M12",
+  "doc": "",
+  "q": "How does conduction in a metal differ from conduction in an electrolyte?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "unnamed2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "1768936532232_physics-chapter 3",
+     "ncert_xii_physics_current_electricity"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_chemistry_electrochemistry"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M13",
+  "doc": "",
+  "q": "Write a short revision note on Ohm's law, Lenz's law and the Nernst equation.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "report3",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "1768936532232_physics-chapter 3",
+     "ncert_xii_physics_current_electricity"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_induction"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_chemistry_electrochemistry"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M14",
+  "doc": "",
+  "q": "Summarise in a line each: the Congress of Vienna, the Reign of Terror, and the Great Depression.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "report3",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "history_nationalism_europe"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_ix_history_french_revolution"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "macroeconomics_intro"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M15",
+  "doc": "",
+  "q": "Give me a quick recap of the hash function, the half-life of a first-order reaction, and Faraday's law of induction.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "report3",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "cs_searching"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "chemistry_kinetics"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_induction"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M16",
+  "doc": "",
+  "q": "Write a report covering the Fundamental Theorem of Arithmetic, drift velocity, the GDP deflator and how a nerve impulse starts.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "report4",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "maths_real_numbers"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "1768936532232_physics-chapter 3",
+     "ncert_xii_physics_current_electricity"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_economics_national_income"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xi_biology_neural_control"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M17",
+  "doc": "",
+  "q": "Explain Lenz's law, mutual inductance, resonance in a coil-capacitor-resistor circuit and displacement current, one paragraph each.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "report4",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_induction"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_induction"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_alternating_current"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_waves"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M18",
+  "doc": "",
+  "q": "Give me five key facts: India's technology services revenue goal for 2035, the Silesian weavers' uprising, the Wheatstone bridge balance condition, linear search versus binary search, and what a catalyst does.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "report5",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "tech_services_report"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "history_nationalism_europe"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "1768936532232_physics-chapter 3",
+     "ncert_xii_physics_current_electricity"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "cs_searching"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "chemistry_kinetics"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M19",
+  "doc": "",
+  "q": "In the Europe nationalism chapter, what were the aims of the Vienna Congress and who was Mazzini?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "onedoc2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "history_nationalism_europe"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "history_nationalism_europe"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M20",
+  "doc": "",
+  "q": "In the chemical kinetics chapter, explain the Arrhenius equation and the rate determining step.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "onedoc2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "chemistry_kinetics"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "chemistry_kinetics"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M21",
+  "doc": "",
+  "q": "From the technology services report, what is the revenue target for 2035 and what are the risks of agentic AI?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "onedoc2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "tech_services_report"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "tech_services_report"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "M22",
+  "doc": "",
+  "q": "From my computer science searching document: how does binary search work and what is a hash collision?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "onedoc2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "cs_searching"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "cs_searching"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "C01",
+  "doc": "",
+  "q": "In Activity 6.2 with the bean seeds, what happens to the shoots and the roots?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "single",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "1795516664446_chapter1"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "C02",
+  "doc": "",
+  "q": "What is the GDP deflator?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "single",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_economics_national_income"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "C03",
+  "doc": "",
+  "q": "State Faraday's law of electromagnetic induction.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "single",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_induction"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "C04",
+  "doc": "",
+  "q": "What do my documents say about the French Revolution's effect on Indian railways?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "notcovered",
+  "source": "hand",
+  "doc_id": null,
+  "parts": []
+ }
+]

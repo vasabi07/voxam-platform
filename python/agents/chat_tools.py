@@ -23,7 +23,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Import from existing modules
-from retrieval import retrieve_context_with_sources
+from retrieval import retrieve_context_with_sources, dynamic_budget_on
 from ingestion_workflow import get_neo4j_driver
 
 
@@ -89,22 +89,66 @@ CRITICAL RULES:
 # ============================================================
 # RETRIEVAL CORE — shared between the two search tools below
 # ============================================================
-def _do_retrieve(query: str, config: RunnableConfig, *, expand_via_concepts: bool) -> str:
+_ASK_WORDS = {"what", "how", "why", "who", "whom", "when", "which", "where", "explain", "state", "describe", "define",
+              "list", "give", "compare", "prove", "show", "find", "name", "write", "summarise", "summarize", "outline"}
+
+
+def is_multi_part(text: str) -> bool:
+    """True when a message holds two or more questions or tasks ("What is A, and how does B work?"): one search on
+    it blends them. A clause counts when it starts with a question or instruction word."""
+    clauses = re.split(r"\?|,\s*and\s+|\s+and\s+|,\s*", text or "")
+    starts = [c.strip().split()[0].lower() for c in clauses if len(c.split()) >= 3]
+    return sum(1 for w in starts if w in _ASK_WORDS) >= 2
+
+
+def _resolve_doc(user_id: str, doc: str):
+    """Match a title or id the model passed to one of the user's documents. Returns (doc_id, error)."""
+    norm = lambda t: re.sub(r"[^a-z0-9]+", " ", (t or "").lower()).strip()
+    with get_neo4j_driver().session() as session:
+        docs = [(r["i"], r["t"]) for r in session.run(
+            "MATCH (:User {id:$u})-[:UPLOADED]->(d:Document) RETURN d.documentId AS i, d.title AS t", u=user_id)]
+    want = norm(doc)
+    hits = [i for i, t in docs if i == doc or norm(t) == want] or [i for i, t in docs if want and want in norm(t)]
+    if len(hits) == 1:
+        return hits[0], None
+    names = ", ".join(t for _, t in docs)
+    why = "matches more than one document" if hits else "matches no document"
+    return None, f"The document '{doc}' {why}. Use one of these titles exactly: {names}"
+
+
+def _do_retrieve(query: str, config: RunnableConfig, *, expand_via_concepts: bool, doc: str = "", parts: int = 1) -> str:
     """Shared retrieval body. Caller picks expand_via_concepts via tool choice."""
     user_id, doc_id = get_user_context_from_config(config)
     if not user_id:
         return "Error: Unable to identify user. Please ensure you're logged in."
+    if doc and not doc_id:
+        doc_id, err = _resolve_doc(user_id, doc)
+        if err:
+            return err
 
     mode = "concept-aware" if expand_via_concepts else "vanilla"
     print(f"🔍 search ({mode}): query='{query[:60]}...', user={user_id}, doc={doc_id}")
 
+    k, max_chars = 5, 16000
+    if dynamic_budget_on():
+        n = max(int(parts or 1), 1)
+        if get_user_context_from_config(config)[1]:      # a document is attached: one document to read
+            if n == 1:
+                # a message with several parts blends into one vague query: read wider so every part is in the context
+                k, max_chars = (10, 30000) if is_multi_part(query) else (5, 16000)
+            else:                                        # one search per part: each reads a little
+                k, max_chars = 3, 9000
+        else:                                            # general chat: many documents to cover
+            total, floor = 24000, 6000
+            k = 5 if n == 1 else 3 if n == 2 else 2
+            max_chars = 16000 if n == 1 else max(floor, total // n)
     context, sources = retrieve_context_with_sources(
         query_text=query,
         user_id=user_id,
         doc_id=doc_id,
-        k=5,
+        k=k,
         # 16000 fits ~2 full section-expanded blocks plus provenance headers.
-        max_chars=16000,
+        max_chars=max_chars,
         expand_via_concepts=expand_via_concepts,
     )
 
@@ -131,7 +175,7 @@ def _do_retrieve(query: str, config: RunnableConfig, *, expand_via_concepts: boo
 # TOOL: SEARCH DOCUMENTS (factoid / single-concept hybrid RAG)
 # ============================================================
 @tool
-def search_documents(query: str, config: RunnableConfig) -> str:
+def search_documents(query: str, config: RunnableConfig, doc: str = "", parts: int = 1) -> str:
     """
     Hybrid semantic + keyword search for FACTOID queries — single-concept lookups,
     definitions, "what is X" questions, specific facts.
@@ -160,18 +204,21 @@ def search_documents(query: str, config: RunnableConfig) -> str:
     Args:
         query: A self-contained noun-phrase or focused question (5-20 words ideal).
                Must NOT contain unresolved pronouns ("it", "that", "they", "this").
+        doc: Optional. The exact title of ONE of the user's documents (from USER'S DOCUMENTS) to
+             search only inside it. Leave empty to search all documents.
+        parts: Set by the system. Leave at 1.
 
     Returns:
         Relevant text passages with page numbers and sources.
     """
-    return _do_retrieve(query, config, expand_via_concepts=False)
+    return _do_retrieve(query, config, expand_via_concepts=False, doc=doc, parts=parts)
 
 
 # ============================================================
 # TOOL: SEARCH DOCUMENTS (concept-aware multi-hop RAG)
 # ============================================================
 @tool
-def search_documents_concept(query: str, config: RunnableConfig) -> str:
+def search_documents_concept(query: str, config: RunnableConfig, doc: str = "", parts: int = 1) -> str:
     """
     Concept-aware multi-hop search. **MUST be used whenever the user query
     contains comparison or relationship language**, including but not limited to:
@@ -202,15 +249,19 @@ def search_documents_concept(query: str, config: RunnableConfig) -> str:
     resolve pronouns first.
 
     Args:
-        query: A multi-concept query naming the entities/concepts to relate
+        query: A query about ONE concept or one side of a comparison (make one call per side);
+               a combined multi-concept query is only for a single document
                (e.g., "voluntary actions vs involuntary actions in the nervous
                system", "compare medulla and reflex arc").
+        doc: Optional. The exact title of ONE of the user's documents (from USER'S DOCUMENTS) to
+             search only inside it. Leave empty to search all documents.
+        parts: Set by the system. Leave at 1.
 
     Returns:
         Direct vector-match passages PLUS sibling passages teaching the same
         concepts (within the same document only — never cross-document).
     """
-    return _do_retrieve(query, config, expand_via_concepts=True)
+    return _do_retrieve(query, config, expand_via_concepts=True, doc=doc, parts=parts)
 
 
 # ============================================================

@@ -1,0 +1,369 @@
+[
+ {
+  "id": "H01",
+  "doc": "",
+  "q": "Compare how the Class XII electromagnetic induction chapter and the alternating current chapter each treat inductance.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "named2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_induction"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_alternating_current"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H02",
+  "doc": "",
+  "q": "How do the Class XI neural control chapter and the Class X control and coordination chapter each describe the brain?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "named2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xi_biology_neural_control"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "1795516664446_chapter1"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H03",
+  "doc": "",
+  "q": "Compare what the electromagnetic waves chapter and the magnetism and matter chapter each say about magnetic fields.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "named2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_waves"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_magnetism_matter"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H04",
+  "doc": "",
+  "q": "What do the real numbers chapter and the Class IX number systems chapter each say about the decimal expansion of rational numbers?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "named2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "maths_real_numbers"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_ix_maths_number_systems"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H05",
+  "doc": "",
+  "q": "How is the magnetic field produced by a current different from the field of a bar magnet?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "unnamed2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_moving_charges_magnetism"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_magnetism_matter"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H06",
+  "doc": "",
+  "q": "How does the reactance of a capacitor relate to the capacitance defined for static charges?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "unnamed2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_alternating_current"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_electrostatic_potential"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H07",
+  "doc": "",
+  "q": "How does temperature affect the resistance of a wire and the rate of a chemical reaction?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "unnamed2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "1768936532232_physics-chapter 3",
+     "ncert_xii_physics_current_electricity"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "chemistry_kinetics"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H08",
+  "doc": "",
+  "q": "What is the difference between the Reign of Terror and the settlement of the Congress of Vienna?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "unnamed2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_ix_history_french_revolution"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "history_nationalism_europe"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H09",
+  "doc": "",
+  "q": "Give me a short note on each: electric flux, Faraday's law, and the Nernst equation.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "report3",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_electric_charges_fields"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_induction"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_chemistry_electrochemistry"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H10",
+  "doc": "",
+  "q": "Write a quick summary of Mazzini, the Arrhenius equation, Kirchhoff's rules and the three ways of measuring national income.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "report4",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "history_nationalism_europe"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "chemistry_kinetics"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "1768936532232_physics-chapter 3",
+     "ncert_xii_physics_current_electricity"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_economics_national_income"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H11",
+  "doc": "",
+  "q": "Summarise what a perfect hash function guarantees, what the Biot-Savart law gives, and why the square root of 2 is irrational.",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "report3",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "cs_searching"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_moving_charges_magnetism"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "maths_real_numbers"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H12",
+  "doc": "",
+  "q": "From the electromagnetic induction chapter, what is Lenz's law and what is the mutual inductance of two coaxial solenoids?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "onedoc2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_induction"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_physics_electromagnetic_induction"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H13",
+  "doc": "",
+  "q": "In the national income chapter, what is value added, and what is the difference between GDP and GNP?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "onedoc2",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_economics_national_income"
+    ],
+    "pages": []
+   },
+   {
+    "docs": [
+     "ncert_xii_economics_national_income"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H14",
+  "doc": "",
+  "q": "What is the standard hydrogen electrode and why is it assigned zero?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "single",
+  "source": "hand",
+  "doc_id": null,
+  "parts": [
+   {
+    "docs": [
+     "ncert_xii_chemistry_electrochemistry"
+    ],
+    "pages": []
+   }
+  ]
+ },
+ {
+  "id": "H15",
+  "doc": "",
+  "q": "What do my documents say about the Mughal empire's land revenue system?",
+  "gold_pages": [],
+  "expected": "",
+  "kind": "notcovered",
+  "source": "hand",
+  "doc_id": null,
+  "parts": []
+ }
+]

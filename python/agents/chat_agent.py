@@ -56,7 +56,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Import retrieval function and knowledge tools
-from retrieval import retrieve_context, retrieve_context_with_sources
+from retrieval import retrieve_context, retrieve_context_with_sources, dynamic_budget_on
 from agents.chat_tools import (
     knowledge_tools,
     search_documents,
@@ -612,7 +612,7 @@ WORKFLOW:
 3. Use the appropriate tool for the task
 4. Follow the retrieved rules exactly
 
-DECISION PROCESS — pick ONE retrieval tool per turn based on query intent:
+DECISION PROCESS — pick the retrieval tool by query intent (a request with several independent parts makes several calls: see PARALLEL SEARCHES):
 - "What is X?", "Define X", single-fact lookup           → search_documents
 - ANY query with "compare", "vs", "versus", "difference",
   "different", "relate", "relationship", "connection", OR
@@ -629,10 +629,21 @@ DECISION PROCESS — pick ONE retrieval tool per turn based on query intent:
 - Something from earlier that is not in the recent
   messages or THREAD MEMORY                              → recall_history
 
-ROUTING DISCIPLINE: do NOT default to search_documents for comparison queries.
-If the query has comparison/relationship language or names 2+ concepts, you
-MUST use search_documents_concept. Vanilla search_documents on a comparison
-query will retrieve blocks for one side only and miss the other side.
+ROUTING DISCIPLINE: a comparison or relationship query must not be searched with ONE combined
+query: it retrieves blocks for one side only and misses the other. Search each side separately
+(see PARALLEL SEARCHES). search_documents_concept may be used for a side that needs the related
+concepts of its document.
+
+PARALLEL SEARCHES: when a request has several independent parts, make ALL the search calls in
+the SAME turn, one call per part, and answer only after they return. A part is a document,
+a chapter, a topic or a concept the student asks about: comparing documents (one call per
+document, with doc set to that document's exact title from USER'S DOCUMENTS), two different
+topics inside one document, or a report or summary over many subjects (one call per subject).
+Write each call's query about its own part only: NEVER put two parts in one query and never repeat
+the whole question in every call (for "capacitor versus coil", the queries are "energy stored in a
+capacitor" and "energy stored in an inductor coil"). Do not search the parts one after another over
+several rounds. Set doc whenever the student names or clearly means a document; leave it empty
+to search all documents.
 
 ALWAYS-SEARCH RULE (do not skip): for ANY content-related question (factoid,
 conceptual, comparison, definition, "why", "how", "what is"), you MUST call
@@ -661,7 +672,7 @@ WORKING CONTEXT:
 
 CORE RULES:
 1. When search_documents returns SOURCES_FOR_CITATION, embed it at the END of your response as: <!-- SOURCES: [...] -->
-2. If multiple documents exist and user doesn't specify, ask which one
+2. If multiple documents exist and the question names or implies none, search all of them (doc empty); ask only if the answer truly depends on picking one
 3. When user answers a clarifying question, USE that answer to complete the task
 4. GENERAL CHAT: When no document selected, respond neutrally. Don't assume study intent.
 5. SOURCE TRANSPARENCY:
@@ -767,7 +778,7 @@ async def get_user_documents_list(user_id: str) -> str:
                 MATCH (u:User {id: $user_id})-[:UPLOADED]->(d:Document)
                 RETURN d.title AS title, d.documentId AS doc_id
                 ORDER BY d.title
-                LIMIT 10
+                LIMIT 100
             """, user_id=user_id)
             return [{"title": r["title"], "doc_id": r["doc_id"]} for r in result]
 
@@ -923,6 +934,11 @@ THREAD MEMORY (established earlier in this chat; background, do NOT repeat unpro
 
     # Check for tool calls
     if full_response.tool_calls:
+        if dynamic_budget_on():
+            n_search = sum(1 for tc in full_response.tool_calls if tc["name"] in ("search_documents", "search_documents_concept"))
+            for tc in full_response.tool_calls:
+                if tc["name"] in ("search_documents", "search_documents_concept"):
+                    tc["args"]["parts"] = n_search
         tool_names = [tc['name'] for tc in full_response.tool_calls]
         print(f"🔧 Agent tool calls: {tool_names}")
         return {"messages": [full_response], "user_id": user_id, "doc_id": doc_id}

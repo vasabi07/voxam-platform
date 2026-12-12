@@ -197,6 +197,14 @@ be replaced by templated structure queries (A8 #2); the summary model needs
 a Cerebras/Groq key (A8 #4); retrieval quality evals need a live graph
 (A8 #8); chat doesn't feed the student model (D1).
 
+## 4b. Multi-part questions (Dec 2026)
+A review on 12-13 Dec found that single-document questions were good and multi-part ones were not (a part missed in
+4 of 25 general-chat questions and 4 of 18 document-chat ones on a 44-question set). Causes: the prompt listed 10 of 22 documents,
+the search tools could not be pointed at one document, the prompt contradicted itself on multi-document questions, and
+document chat answered from one blended search. The old evals missed it because 8 of 249 questions had two gold
+documents and the grade was "is the answer right", which a model that knows physics passes without retrieval. Fix and
+numbers: decision 0037; working document `docs/topics/chat_agent_issues_2026-12-12.html`.
+
 ## 5. Interview talking points
 - "I benchmarked six LLMs for routing and latency, then got a bigger win
   by caching a database driver: factoid TTFB 4.1 s → 2.1 s, same model."
