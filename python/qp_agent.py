@@ -12,7 +12,6 @@ from langgraph.graph.state import CompiledStateGraph
 from langchain.chat_models import init_chat_model
 from dotenv import load_dotenv
 import os
-import json
 
 from agents.exam_agent import REDIS_URI
 load_dotenv()
@@ -756,7 +755,7 @@ if __name__ == "__main__":
     # Run the workflow
     try:
         result = app.invoke(input_state)
-        print(f"\n🎉 Workflow completed!")
+        print("\n🎉 Workflow completed!")
         print(f"📊 Total questions metadata fetched: {len(result.get('all_questions_metadata', []))}")
         print(f"🎯 Selected question IDs: {len(result.get('selected_question_ids', []))}")
         print(f"📄 Questions with content: {len(result.get('selected_questions_with_content', []))}")
@@ -764,7 +763,7 @@ if __name__ == "__main__":
         
         # Print the final grouped structure - this is what the exam agent will receive
         if result.get('grouped_questions'):
-            print(f"\n📋 FINAL OUTPUT FOR EXAM AGENT (Simplified Format):")
+            print("\n📋 FINAL OUTPUT FOR EXAM AGENT (Simplified Format):")
             for i, question in enumerate(result['grouped_questions'][:3]):  # Show first 3 questions
                 print(f"\n   📖 Question {i+1}:")
                 print(f"      ID: {question['question_id']}")

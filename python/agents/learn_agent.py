@@ -19,7 +19,7 @@ Flow:
 
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from langchain_openai import ChatOpenAI
-from langgraph.graph import StateGraph, END, MessagesState
+from langgraph.graph import StateGraph, MessagesState
 from langgraph.checkpoint.redis import RedisSaver
 from dotenv import load_dotenv
 from typing import List, Literal, Optional
@@ -33,7 +33,6 @@ import json
 # Import summary models and prompt
 from agents.learn_session_summary import (
     LearnSessionSummary,
-    TopicCoverage,
     SUMMARY_PROMPT
 )
 

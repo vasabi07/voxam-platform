@@ -18,7 +18,6 @@ reopen duplicates history (validated by archive/scripts/test_chat_rehydration.py
 from __future__ import annotations
 
 import asyncio
-import os
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional

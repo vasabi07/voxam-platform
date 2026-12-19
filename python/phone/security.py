@@ -16,7 +16,6 @@ import os
 import time
 import hmac
 import hashlib
-from urllib.parse import urlencode
 
 import jwt
 from dotenv import load_dotenv

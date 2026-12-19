@@ -1,7 +1,6 @@
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage, RemoveMessage
 from langchain_openai import ChatOpenAI
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langgraph.graph import StateGraph, END, MessagesState
+from langgraph.graph import StateGraph, MessagesState
 from langgraph.checkpoint.redis import AsyncRedisSaver
 from langgraph.types import Command
 from dotenv import load_dotenv
@@ -1416,7 +1415,7 @@ If you notice improvement on previously weak concepts, briefly acknowledge it.
             if has_option_recital and not is_covered:
                 # Student just read back the option text — not genuine reasoning
                 advance_signal = "\n\n[SYSTEM: The student just recited the option text verbatim instead of explaining their reasoning. This does NOT count as understanding. Do NOT advance. Ask them to explain WHY they chose that option in their own words. Do NOT call advance_to_next_question.]\n"
-                print(f"🔁 Option recital detected — forcing probe")
+                print("🔁 Option recital detected — forcing probe")
             elif is_covered and remaining_probes == 0:
                 advance_signal = f"\n\n[SYSTEM: Student's answer covers {covered}/{total} key points after {follow_ups} probes. ADVANCE NOW. Call advance_to_next_question(reason=\"answered\"). Do NOT ask another follow-up.]\n"
                 print(f"✅ Key points covered ({covered}/{total}) after {follow_ups} probes, signaling advance")
@@ -1633,7 +1632,7 @@ If you notice improvement on previously weak concepts, briefly acknowledge it.
         if (not getattr(response, "tool_calls", None) and isinstance(response.content, str)
                 and state.get("exam_started") and _MOVE_ON_RE.search(response.content)
                 and "?" not in response.content and len(response.content.split()) <= 12):
-            print(f"➡️ Reply says it is moving on without the tool: adding the advance call")
+            print("➡️ Reply says it is moving on without the tool: adding the advance call")
             # On the last question there is nothing to move on to: close the exam instead.
             closing = ("Thanks. That was the last question, so that's the end of the exam. Well done."
                        if is_last_question else response.content)
@@ -1675,7 +1674,7 @@ If you notice improvement on previously weak concepts, briefly acknowledge it.
             )
         elif not response.content:
             # Case 2: LLM called advance but without a graceful message — inject one
-            print(f"⚡ Cap reached: injecting graceful exit message")
+            print("⚡ Cap reached: injecting graceful exit message")
             response = AIMessage(
                 content=graceful_msg,
                 tool_calls=response.tool_calls,
@@ -1881,7 +1880,7 @@ def advance_question(state: State) -> Command:
     is_passage_transition = False
     if not questions or not isinstance(questions, list) or next_index >= len(questions):
         updates["current_question"] = None
-        print(f"🎯 Exam complete signal received")
+        print("🎯 Exam complete signal received")
     else:
         q = questions[next_index]
         updates["current_index"] = next_index
@@ -2199,13 +2198,12 @@ graph = workflow.compile(checkpointer=MemorySaver())
 # === Example run ===
 if __name__ == "__main__":
     import uuid
-    import sys
 
     # Use a fixed thread ID to continue previous conversation
     fixed_thread_id = "exam_session_1"
 
     print(f"\n{'='*60}")
-    print(f"🎯 Running EXAM MODE")
+    print("🎯 Running EXAM MODE")
     print(f"{'='*60}\n")
 
     # Pre-load first question (optimization - no tool call needed)

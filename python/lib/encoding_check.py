@@ -572,7 +572,7 @@ def log_encoding_issues(check_result: Dict, doc_id: str = None) -> None:
         # V2 issue breakdown
         summary = check_result.get('issue_summary', {})
         if any(summary.values()):
-            print(f"      Issue breakdown:")
+            print("      Issue breakdown:")
             if summary.get('scattered_equations'):
                 print(f"        - Scattered equations: {summary['scattered_equations']} pages")
             if summary.get('multicolumn_artifacts'):
@@ -750,7 +750,6 @@ def detect_document_type(pdf_path: str) -> Dict:
             "needs_full_ocr": bool
         }
     """
-    import os
     import base64
     from pdf2image import convert_from_path
     from io import BytesIO
@@ -887,8 +886,6 @@ def extract_images_with_ocr(
     """
     import os
     import base64
-    import asyncio
-    import httpx
     from PIL import Image
     from io import BytesIO
 
@@ -1157,7 +1154,7 @@ async def ocr_problem_pages_async(
     from io import BytesIO
 
     if ocr_provider != "deepinfra":
-        print(f"   ⚠️ Async OCR only supports deepinfra, falling back to sequential")
+        print("   ⚠️ Async OCR only supports deepinfra, falling back to sequential")
         return ocr_problem_pages(pdf_path, page_numbers, ocr_provider, deepinfra_model)
 
     api_key = os.getenv("DEEPINFRA_API_KEY")
@@ -1171,7 +1168,7 @@ async def ocr_problem_pages_async(
     print(f"   🚀 Parallel OCR for {len(page_numbers)} pages using {provider_name} (max {max_concurrent} concurrent)")
 
     # Step 1: Convert all pages to images first (CPU-bound, done sequentially)
-    print(f"      📄 Converting pages to images...")
+    print("      📄 Converting pages to images...")
     page_images = {}
     for page_num in page_numbers:
         try:
@@ -1191,7 +1188,7 @@ async def ocr_problem_pages_async(
     print(f"      ✅ Converted {len(page_images)} pages to images")
 
     # Step 2: OCR all pages in parallel (I/O-bound, async)
-    print(f"      🔄 Starting parallel OCR requests...")
+    print("      🔄 Starting parallel OCR requests...")
 
     semaphore = asyncio.Semaphore(max_concurrent)
 

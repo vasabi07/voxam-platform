@@ -8,7 +8,7 @@ Splits text into chunks based on:
 """
 
 import re
-from typing import List, Dict, Optional
+from typing import List, Dict
 
 
 def chunk_text(

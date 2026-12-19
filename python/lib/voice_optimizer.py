@@ -10,7 +10,7 @@ This module preprocesses text to make it sound natural when spoken:
 """
 
 import re
-from typing import List, Optional
+from typing import List
 
 from lib.math_to_speech import equation_to_speech
 

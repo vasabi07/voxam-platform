@@ -14,7 +14,7 @@ This module classifies text blocks into educational content types:
 
 import re
 from enum import Enum
-from typing import List, Optional
+from typing import List
 
 
 class ContentType(str, Enum):

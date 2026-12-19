@@ -4,17 +4,14 @@
 
 from langchain.chat_models import init_chat_model
 from dotenv import load_dotenv
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
 from pydantic import BaseModel, Field
-from typing import List, Literal, Optional, Tuple, Dict, Any
+from typing import List, Optional, Tuple, Dict, Any
 from enum import Enum
 from openai import OpenAI
 from neo4j import GraphDatabase
 import os
 import json
 import time
-import asyncio
 from concurrent.futures import ThreadPoolExecutor
 load_dotenv()
 
@@ -270,7 +267,6 @@ def ocr_with_gemini(file_path: str) -> str:
     Falls back to olmOCR if Gemini fails.
     """
     from pdf2image import convert_from_path
-    from io import BytesIO
 
     print(f"🖊️  Using Gemini ({GEMINI_VISION_MODEL}) for OCR...")
 
@@ -305,10 +301,7 @@ def ocr_with_olmocr(file_path: str) -> str:
     """
     Use olmOCR via DeepInfra for OCR - good for printed scans.
     """
-    import httpx
     from pdf2image import convert_from_path
-    from io import BytesIO
-    import base64
     
     print("📄 Using olmOCR for OCR (printed scan mode)...")
     
@@ -573,7 +566,7 @@ def extract_images_from_pdf(
     from PIL import Image
     from io import BytesIO
 
-    print(f"🖼️  Extracting images from PDF with PyMuPDF...")
+    print("🖼️  Extracting images from PDF with PyMuPDF...")
 
     doc = fitz.open(file_path)
     images_by_page: Dict[int, List[dict]] = {}
@@ -863,7 +856,7 @@ def upload_images_to_r2(
     """
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
-    print(f"📤 Uploading images to R2...")
+    print("📤 Uploading images to R2...")
 
     # Collect all upload tasks
     upload_tasks = []
@@ -2008,7 +2001,6 @@ class IngestionPipeline:
             extract_procedure_steps,
         )
         from lib.math_to_speech import extract_equations
-        from lib.voice_optimizer import table_to_speech, code_to_speech
 
         parse_time = time.time() - start_time
         print(f"   ✅ {format_name} parsed in {parse_time:.2f}s")
@@ -2131,9 +2123,6 @@ class IngestionPipeline:
         Returns (blocks, image_index) where image_index maps Mistral image_id
         → R2 URL (kept for parity with the legacy pipeline's summary metrics).
         """
-        import re
-        from io import BytesIO
-        from PIL import Image as PILImage
 
         blocks: List[ContentBlock] = []
         image_index: Dict[str, str] = {}  # image_id → R2 URL
@@ -3805,7 +3794,7 @@ DESCRIPTION: [your description]"""
         image_formats = ['.png', '.jpg', '.jpeg', '.tiff', '.tif', '.bmp', '.webp']
 
         print(f"\n{'='*60}")
-        print(f"🚀 FAST Ingestion Pipeline")
+        print("🚀 FAST Ingestion Pipeline")
         print(f"📄 Document: {Path(file_path).name} ({ext})")
         print(f"🆔 Doc ID: {doc_id}")
         print(f"{'='*60}\n")
@@ -3895,7 +3884,7 @@ DESCRIPTION: [your description]"""
                     "source": Path(file_path).name,
                 }
                 self.persist_to_neo4j(doc_id, doc_meta, temp_blocks)
-                print(f"✅ Phase 6 complete\n")
+                print("✅ Phase 6 complete\n")
                 # Build summary
                 total_elapsed = time.time() - total_start
                 total_questions = sum(len(b.questions) for b in temp_blocks)
@@ -3924,7 +3913,7 @@ DESCRIPTION: [your description]"""
                 if ocr_provider == "vlm":
                     summary["ocr_timing"] = ocr_data.get("timing", {})
                 print(f"{'='*60}")
-                print(f"✅ Mistral-OCR Ingestion Complete!")
+                print("✅ Mistral-OCR Ingestion Complete!")
                 print(f"   📦 Blocks: {summary['content_blocks']}")
                 print(f"   📖 Chapters: {summary['chapters']}, Sections: {summary['sections']}")
                 print(f"   ❓ Questions: {summary['questions']}")
@@ -3934,7 +3923,7 @@ DESCRIPTION: [your description]"""
                 return summary
             except Exception as e:
                 print(f"⚠️  Mistral OCR path failed: {type(e).__name__}: {e}")
-                print(f"   Falling back to legacy PyMuPDF + LLM-hierarchy path...\n")
+                print("   Falling back to legacy PyMuPDF + LLM-hierarchy path...\n")
 
         # ===== Phase 1: Text extraction (multi-format) — legacy path =====
         print(f"⏳ Phase 1: Text Extraction ({ext})...")
@@ -4088,7 +4077,7 @@ DESCRIPTION: [your description]"""
                 image_index,
                 vision_llm=None  # Descriptions already in images_by_page from filter_and_describe_images
             )
-            print(f"✅ Phase 4 complete\n")
+            print("✅ Phase 4 complete\n")
         else:
             print("⏳ Phase 4: Skipped (no images)\n")
 
@@ -4129,7 +4118,7 @@ DESCRIPTION: [your description]"""
             "source": Path(file_path).name
         }
         self.persist_to_neo4j(doc_id, doc_meta, temp_blocks)
-        print(f"✅ Phase 6 complete\n")
+        print("✅ Phase 6 complete\n")
 
         # ===== Summary =====
         total_elapsed = time.time() - total_start
@@ -4158,7 +4147,7 @@ DESCRIPTION: [your description]"""
         }
 
         print(f"{'='*60}")
-        print(f"✅ FAST Ingestion Complete!")
+        print("✅ FAST Ingestion Complete!")
         print(f"   📦 Blocks: {summary['content_blocks']}")
         print(f"   📖 Chapters: {summary['chapters']}, Sections: {summary['sections']}")
         print(f"   ❓ Questions: {summary['questions']}")

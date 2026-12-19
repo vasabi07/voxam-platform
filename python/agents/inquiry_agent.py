@@ -5,9 +5,9 @@ Handles: product questions, consultation bookings for institutions, and
 directing existing users to the right support channel.
 """
 
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
+from langchain_core.messages import SystemMessage
 from langchain_openai import ChatOpenAI
-from langgraph.graph import StateGraph, END, MessagesState
+from langgraph.graph import StateGraph, MessagesState
 from langgraph.checkpoint.redis import AsyncRedisSaver
 from langgraph.prebuilt import ToolNode
 from langchain_core.tools import tool, InjectedToolArg

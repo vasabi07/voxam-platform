@@ -5,8 +5,8 @@ Fetches topic-based content from Neo4j and stores in Redis for learn sessions.
 Similar to qp_agent.py but for Learn Packs instead of Question Papers.
 """
 
-from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from typing import List, Dict, Any
+from pydantic import BaseModel
 from neo4j import GraphDatabase
 from langchain.chat_models import init_chat_model
 from langchain_core.prompts import ChatPromptTemplate
@@ -253,7 +253,7 @@ def create_learn_pack(input_state: LPInputState) -> LearnPack:
     4. Return the LearnPack object
     """
     print(f"\n{'='*60}")
-    print(f"📚 Creating Learn Pack")
+    print("📚 Creating Learn Pack")
     print(f"LP ID: {input_state.lp_id}")
     print(f"Document: {input_state.document_id}")
     print(f"Topics: {input_state.selected_topics}")
@@ -321,7 +321,7 @@ if __name__ == "__main__":
             print("❌ No topics found. Make sure document is ingested.")
             exit(1)
 
-        print(f"\nAvailable topics:")
+        print("\nAvailable topics:")
         for i, t in enumerate(topics, 1):
             print(f"  {i}. {t['name']} ({t['chunk_count']} chunks, pages {t['pages']})")
 
@@ -339,16 +339,16 @@ if __name__ == "__main__":
 
         learn_pack = create_learn_pack(lp_input)
 
-        print(f"\n✅ Learn Pack created successfully!")
+        print("\n✅ Learn Pack created successfully!")
         print(f"   ID: {learn_pack.id}")
         print(f"   Topics: {[t['name'] for t in learn_pack.topics]}")
 
         # Verify in Redis
         stored = r.json().get(f"lp:{learn_pack.id}:topics")
         if stored:
-            print(f"   Verified in Redis: ✅")
+            print("   Verified in Redis: ✅")
         else:
-            print(f"   Verified in Redis: ❌")
+            print("   Verified in Redis: ❌")
 
     except Exception as e:
         print(f"❌ Error: {e}")

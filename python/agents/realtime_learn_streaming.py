@@ -18,9 +18,7 @@ Usage:
 """
 
 import asyncio
-import re
 import json
-from concurrent.futures import ThreadPoolExecutor
 from langchain_core.messages import HumanMessage, AIMessage
 
 from agents.realtime_base import (
@@ -188,7 +186,7 @@ async def start_learn_agent_streaming(
     """
     # Connect to LiveKit room
     room = await connect_to_room(room_name, token)
-    print(f"Learn Session Started")
+    print("Learn Session Started")
     print(f"  Thread ID: {thread_id}")
     print(f"  LP ID: {lp_id or 'None (conversational flow)'}")
     print(f"  User ID: {user_id}")
@@ -352,7 +350,7 @@ async def start_learn_agent_streaming(
                                     queued_message_count += 1
 
                 # Wait for all queued messages to be spoken
-                print(f"\nGraph complete, waiting for TTS queue to finish...")
+                print("\nGraph complete, waiting for TTS queue to finish...")
                 await tts_queue.wait_until_empty()
                 print(f"Streaming complete! Messages spoken: {queued_message_count - 1}")
 
@@ -436,7 +434,7 @@ async def main(
     """Entry point for streaming learn agent."""
     try:
         print(f"\n{'='*60}")
-        print(f"Starting STREAMING Learn Agent")
+        print("Starting STREAMING Learn Agent")
         print(f"Room: {room_name}")
         print(f"LP ID: {lp_id or 'None (conversational)'}")
         print(f"User ID: {user_id}")

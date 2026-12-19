@@ -23,12 +23,10 @@ from pathlib import Path
 # Add parent directory to path for imports (needed for Celery worker)
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from celery import current_task
 from celery_app import celery_app
 from redis import Redis
 from dotenv import load_dotenv
 import os
-import json
 import time
 
 load_dotenv()

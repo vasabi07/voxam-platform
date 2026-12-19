@@ -6,11 +6,9 @@ Triggered by:
   - Manual trigger via /admin/trigger-gk-scrape endpoint
 """
 
-import json
 import os
 import traceback
 from datetime import datetime
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import httpx

@@ -9,9 +9,8 @@ import asyncio
 import os
 import time
 import re
-import json
 # import base64   # [SARVAM DISABLED 2026-11-30] only the Sarvam code used it
-from typing import Optional, Callable, Awaitable, Any
+from typing import Optional, Callable, Awaitable
 from livekit import rtc
 from dotenv import load_dotenv
 from deepgram import AsyncDeepgramClient
@@ -24,7 +23,6 @@ from deepgram.speak.v1.types import (
     SpeakV1Cleared,
 )
 from deepgram.speak.v1.socket_client import AsyncV1SocketClient
-from deepgram.listen.v2.types import ListenV2Configure
 import websockets
 # import httpx   # [SARVAM DISABLED 2026-11-30] only the Sarvam code used it
 
@@ -629,7 +627,7 @@ async def create_stt_handler(
                 msg_type = message.get("type")
 
                 if msg_type == "Connected":
-                    print(f"✅ Connected to Deepgram Flux v2")
+                    print("✅ Connected to Deepgram Flux v2")
                     return
 
                 if msg_type == "TurnInfo":
@@ -641,24 +639,24 @@ async def create_stt_handler(
                             on_partial(transcript)
 
                     elif event == "StartOfTurn":
-                        print(f"🎤 StartOfTurn - user started speaking")
+                        print("🎤 StartOfTurn - user started speaking")
                         if on_start_of_turn:
                             on_start_of_turn()
 
                     elif event == "EagerEndOfTurn":
-                        print(f"⚡ EagerEndOfTurn detected")
+                        print("⚡ EagerEndOfTurn detected")
                         if transcript:
                             transcript_buffer.append(transcript)
 
                     elif event == "TurnResumed":
-                        print(f"🔄 TurnResumed - user continued speaking")
+                        print("🔄 TurnResumed - user continued speaking")
 
                     elif event == "EndOfTurn":
                         if transcript:
                             transcript_buffer.append(transcript)
 
                         if transcript_buffer:
-                            print(f"🎤 EndOfTurn! Processing complete utterance...")
+                            print("🎤 EndOfTurn! Processing complete utterance...")
                             full_transcript = " ".join(transcript_buffer)
                             transcript_buffer = []
 
@@ -708,7 +706,7 @@ async def create_stt_handler(
                             bytes_sent += len(pcm_bytes)
 
                             if frame_count == 1:
-                                print(f"✅ First frame sent to Deepgram Flux!")
+                                print("✅ First frame sent to Deepgram Flux!")
 
                             if frame_count % 500 == 0:
                                 print(f"📡 Frame {frame_count}: {bytes_sent / 1024:.1f} KB sent")
@@ -824,7 +822,7 @@ async def create_stt_handler_with_prosody(
                     msg_type = message.get("type")
 
                     if msg_type == "Connected":
-                        print(f"✅ Connected to Deepgram Flux v2 (with prosody tracking)")
+                        print("✅ Connected to Deepgram Flux v2 (with prosody tracking)")
                         return
 
                     if msg_type == "TurnInfo":
@@ -836,7 +834,7 @@ async def create_stt_handler_with_prosody(
                                 on_partial(transcript)
 
                         elif event == "StartOfTurn":
-                            print(f"🎤 StartOfTurn - user started speaking")
+                            print("🎤 StartOfTurn - user started speaking")
                             turn_start_time = time.time()
                             had_eager_eot = False
                             had_turn_resumed = False
@@ -844,13 +842,13 @@ async def create_stt_handler_with_prosody(
                                 on_start_of_turn()
 
                         elif event == "EagerEndOfTurn":
-                            print(f"⚡ EagerEndOfTurn detected")
+                            print("⚡ EagerEndOfTurn detected")
                             had_eager_eot = True
                             if transcript:
                                 transcript_buffer.append(transcript)
 
                         elif event == "TurnResumed":
-                            print(f"🔄 TurnResumed - user continued speaking")
+                            print("🔄 TurnResumed - user continued speaking")
                             had_turn_resumed = True
 
                         elif event == "EndOfTurn":
@@ -858,7 +856,7 @@ async def create_stt_handler_with_prosody(
                                 transcript_buffer.append(transcript)
 
                             if transcript_buffer:
-                                print(f"🎤 EndOfTurn! Processing with prosody data...")
+                                print("🎤 EndOfTurn! Processing with prosody data...")
                                 full_transcript = " ".join(transcript_buffer)
                                 transcript_buffer = []
 
@@ -964,7 +962,7 @@ async def create_stt_handler_with_prosody(
                         bytes_sent += len(pcm_bytes)
 
                         if frame_count == 1:
-                            print(f"✅ First frame sent to Deepgram Flux!")
+                            print("✅ First frame sent to Deepgram Flux!")
 
                         if frame_count % 500 == 0:
                             print(f"📡 Frame {frame_count}: {bytes_sent / 1024:.1f} KB sent")

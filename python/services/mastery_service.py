@@ -292,7 +292,7 @@ def build_history_context(user_id: str, doc_id: str) -> str:
             if not records:
                 return "This is the student's first exam on this document. No prior history."
 
-            lines = [f"This student has prior performance data on this document:"]
+            lines = ["This student has prior performance data on this document:"]
             for r in records:
                 line = f"- {r['concept']}: {r['attempts']} attempt(s), avg {r['avg_pct']}%, trend: {r['trend']}"
                 weak = [p for p in r["weak_prereqs"] if p]

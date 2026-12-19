@@ -39,13 +39,11 @@ from pathlib import Path
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Optional, List, Literal
+from typing import Optional, Literal
 from langchain_core.callbacks.manager import adispatch_custom_event
 from langchain_core.runnables import RunnableConfig
-from pydantic import BaseModel, Field
 from langgraph.graph import StateGraph, END, START, MessagesState
 from langgraph.prebuilt import ToolNode
-from langgraph.types import interrupt
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage, RemoveMessage
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
@@ -56,15 +54,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Import retrieval function and knowledge tools
-from retrieval import retrieve_context, retrieve_context_with_sources, dynamic_budget_on
+from retrieval import dynamic_budget_on
 from agents.chat_tools import (
     knowledge_tools,
     search_documents,
     search_documents_concept,
-    list_chapter_contents,
-    query_structure,
-    get_questions,
-    get_rules,
 )
 from agents.chat_history import build_llm_history, build_llm_history_parts, split_turns
 from agents import thread_memory as tm

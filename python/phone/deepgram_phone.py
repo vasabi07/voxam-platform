@@ -22,7 +22,6 @@ from deepgram.speak.v1.types import (
     SpeakV1Cleared,
 )
 from deepgram.speak.v1.socket_client import AsyncV1SocketClient
-from deepgram.listen.v2.types import ListenV2Configure
 from dotenv import load_dotenv
 import websockets
 
