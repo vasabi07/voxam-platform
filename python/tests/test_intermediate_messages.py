@@ -12,11 +12,10 @@ Run with: python -m tests.test_intermediate_messages
 
 import asyncio
 import os
-import time
-from typing import Literal, Optional, TypedDict
+from typing import Optional, TypedDict
 from dotenv import load_dotenv
 
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
+from langchain_core.messages import HumanMessage, AIMessage
 from langchain_openai import ChatOpenAI
 from langgraph.graph import StateGraph, END
 from pydantic import BaseModel, Field
@@ -124,7 +123,7 @@ def emit_searching_message_node(state: TestState) -> dict:
     Emit intermediate message telling user we're searching.
     This message should be spoken IMMEDIATELY by TTS.
     """
-    print(f"\n📢 [emit_searching] Emitting intermediate message...")
+    print("\n📢 [emit_searching] Emitting intermediate message...")
 
     searching_message = AIMessage(
         content="Hmm, I don't see that in your notes. Let me quickly search for some information on that..."
@@ -155,7 +154,7 @@ async def web_search_node(state: TestState) -> dict:
     superposition helps chlorophyll molecules explore multiple energy pathways simultaneously.
     """
 
-    print(f"   Search complete!")
+    print("   Search complete!")
 
     return {
         "search_results": mock_results.strip(),
@@ -169,7 +168,7 @@ def respond_with_search_results_node(state: TestState) -> dict:
     """
     results = state.get("search_results", "No results found.")
 
-    print(f"\n💬 [respond_with_search] Generating final response...")
+    print("\n💬 [respond_with_search] Generating final response...")
 
     response = AIMessage(
         content=f"Here's what I found: {results[:200]}... Does that help answer your question?"
@@ -186,7 +185,7 @@ def respond_from_content_node(state: TestState) -> dict:
     """
     query = state["user_query"]
 
-    print(f"\n💬 [respond_from_content] Answering from content...")
+    print("\n💬 [respond_from_content] Answering from content...")
 
     response = AIMessage(
         content=f"Great question about {query}! Based on your notes: {MOCK_TOPIC_CONTENT[:200]}..."
@@ -259,7 +258,7 @@ async def mock_tts_speak(text: str):
     # Simulate TTS duration (roughly 100ms per word)
     word_count = len(text.split())
     await asyncio.sleep(word_count * 0.1)
-    print(f"   ✅ [TTS DONE]")
+    print("   ✅ [TTS DONE]")
 
 
 # ============================================================
@@ -295,7 +294,7 @@ async def process_with_intermediate_messages(graph, user_query: str):
     spoken_message_count = 1  # Start at 1 (the human message)
 
     # Stream the graph execution
-    print(f"\n📊 Starting graph stream...")
+    print("\n📊 Starting graph stream...")
 
     async for event in graph.astream(initial_state):
         # event is a dict with node_name: state_update
@@ -311,7 +310,7 @@ async def process_with_intermediate_messages(graph, user_query: str):
 
                 for msg in new_messages:
                     if isinstance(msg, AIMessage) and msg.content:
-                        print(f"\n🆕 New AI message detected!")
+                        print("\n🆕 New AI message detected!")
 
                         # SPEAK IMMEDIATELY - don't wait for graph to finish!
                         await mock_tts_speak(msg.content)
@@ -319,7 +318,7 @@ async def process_with_intermediate_messages(graph, user_query: str):
                         spoken_message_count += 1
 
     print(f"\n{'='*60}")
-    print(f"✅ Graph execution complete!")
+    print("✅ Graph execution complete!")
     print(f"   Total messages spoken: {spoken_message_count - 1}")
     print(f"{'='*60}")
 
@@ -367,7 +366,7 @@ async def process_with_updates_mode(graph, user_query: str):
                             await mock_tts_speak(msg.content)
                             spoken_messages.add(msg_id)
 
-    print(f"\n✅ [UPDATES MODE] Complete!")
+    print("\n✅ [UPDATES MODE] Complete!")
 
 
 # ============================================================

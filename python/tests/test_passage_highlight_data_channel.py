@@ -11,7 +11,6 @@ Run:
     uv run pytest tests/test_passage_highlight_data_channel.py -v
 """
 
-import asyncio
 import json
 import sys
 from pathlib import Path

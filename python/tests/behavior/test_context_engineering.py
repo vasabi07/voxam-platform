@@ -10,7 +10,6 @@ These tests verify that the agent correctly handles:
 Run with: pytest tests/behavior/test_context_engineering.py -v
 """
 import pytest
-import os
 import sys
 from pathlib import Path
 

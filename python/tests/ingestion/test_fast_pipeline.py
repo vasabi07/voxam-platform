@@ -8,7 +8,6 @@ empty block filtering, page count, and combined_context preservation.
 
 import sys
 from pathlib import Path
-from unittest.mock import patch, MagicMock
 
 import pytest
 

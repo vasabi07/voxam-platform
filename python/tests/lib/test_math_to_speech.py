@@ -1,7 +1,6 @@
 """Tests for lib/math_to_speech.py - Mathematical notation to speech conversion."""
 
-import pytest
-from lib.math_to_speech import equation_to_speech, extract_equations, SYMBOL_MAP, PATTERNS
+from lib.math_to_speech import equation_to_speech, extract_equations
 
 
 class TestSuperscripts:

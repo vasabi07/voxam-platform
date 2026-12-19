@@ -20,14 +20,13 @@ import sys
 import time
 import uuid
 from pathlib import Path
-from statistics import median
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from dotenv import load_dotenv
 load_dotenv()
 
-from langchain_core.messages import HumanMessage, AIMessage
+from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -254,7 +253,7 @@ async def main():
             print(f"  *** Production first-audible: {first_audible:.0f} ms  (tool bridge wins on tool turns)")
 
         # Re-chunk under each strategy
-        print(f"\n  Chunk-emit timing per strategy:")
+        print("\n  Chunk-emit timing per strategy:")
         print(f"    {'Strategy':<28} {'#chunks':>8} {'TTFC':>8} {'avg-size':>10} {'first chunk preview':}")
         print("    " + "─" * 86)
         scenario_row = {"scenario": scenario["name"], "ttft_ms": ttft_ms, "total_ms": total_ms, "strategies": {}}

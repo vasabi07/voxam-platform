@@ -193,11 +193,11 @@ def verify_batch(batch: dict) -> tuple[bool, list[str]]:
         if count > 2:
             issues.append(f"[batch] Chapter '{chapter}' appears in {count} passages (max 2 per batch)")
 
-    print(f"\n  Batch summary:")
+    print("\n  Batch summary:")
     print(f"    Passages: {len(passages)}")
     print(f"    Chapter mix: {seen_chapters}")
     print(f"    Difficulty mix: {diff_counts}")
-    print(f"    Top tested skills:")
+    print("    Top tested skills:")
     for skill, count in sorted(skill_counts.items(), key=lambda x: -x[1])[:10]:
         print(f"      {skill}: {count}")
 

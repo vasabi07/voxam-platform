@@ -17,13 +17,11 @@ import asyncio
 import os
 import time
 import re
-from typing import Literal, Optional, TypedDict
+from typing import Optional, TypedDict
 from dotenv import load_dotenv
 
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
-from langchain_openai import ChatOpenAI
+from langchain_core.messages import HumanMessage, AIMessage
 from langgraph.graph import StateGraph, END
-from pydantic import BaseModel, Field
 
 # LiveKit imports
 from livekit import rtc, api
@@ -86,7 +84,7 @@ def content_router(state: IntermediateTestState) -> dict:
 
 def emit_intermediate_message(state: IntermediateTestState) -> dict:
     """Emit 'searching...' message - this gets spoken immediately!"""
-    print(f"📢 Emitting intermediate message...")
+    print("📢 Emitting intermediate message...")
 
     return {
         "messages": state["messages"] + [
@@ -105,7 +103,7 @@ async def do_web_search(state: IntermediateTestState) -> dict:
     mock_result = """Quantum effects in photosynthesis involve quantum coherence,
     where energy is transferred with near-perfect efficiency through multiple pathways simultaneously."""
 
-    print(f"✅ Search complete!")
+    print("✅ Search complete!")
 
     return {
         "search_results": mock_result,
@@ -313,13 +311,13 @@ async def run_livekit_test():
     # Connect to room
     room = rtc.Room()
     await room.connect(LIVEKIT_URL, token)
-    print(f"✅ Connected!")
+    print("✅ Connected!")
 
     # Create audio source
     audio_source = rtc.AudioSource(48000, 1)
     audio_track = rtc.LocalAudioTrack.create_audio_track("agent_voice", audio_source)
     await room.local_participant.publish_track(audio_track)
-    print(f"🔊 Published audio track")
+    print("🔊 Published audio track")
 
     # Create TTS handler
     tts_handler = LiveKitTTSHandler(audio_source)

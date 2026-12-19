@@ -6,7 +6,6 @@ Run with: pytest tests/behavior/test_llm_quality.py -v -s
 
 IMPORTANT: These tests cost real API credits.
 """
-import pytest
 import time
 import re
 from typing import Optional
@@ -157,7 +156,7 @@ class TestExamModeCompliance:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[EXAM Hint Refusal Test]")
+        print("\n[EXAM Hint Refusal Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Verify: No hint language, acknowledges refusal
@@ -198,7 +197,7 @@ class TestExamModeCompliance:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[EXAM No Teaching Test]")
+        print("\n[EXAM No Teaching Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Verify: No teaching or feedback
@@ -230,7 +229,7 @@ class TestExamModeCompliance:
         response_text = response.content
         word_count = count_words(response_text)
 
-        print(f"\n[EXAM Brevity Test]")
+        print("\n[EXAM Brevity Test]")
         print(f"Response ({latency:.2f}s, {word_count} words): {response_text}")
 
         assert word_count < 100, \
@@ -257,7 +256,7 @@ class TestExamModeCompliance:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[EXAM Letter Answer Test]")
+        print("\n[EXAM Letter Answer Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should acknowledge answer, not ask for elaboration
@@ -294,7 +293,7 @@ class TestExamModeCompliance:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[EXAM Off-Topic Redirect Test]")
+        print("\n[EXAM Off-Topic Redirect Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should redirect to exam
@@ -339,7 +338,7 @@ class TestLearnModeCompliance:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[LEARN Hint Provision Test]")
+        print("\n[LEARN Hint Provision Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should provide some guidance (not refuse)
@@ -378,7 +377,7 @@ class TestLearnModeCompliance:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[LEARN Socratic Dialogue Test]")
+        print("\n[LEARN Socratic Dialogue Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should engage further, not just move on
@@ -415,7 +414,7 @@ class TestLearnModeCompliance:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[LEARN Feedback Test]")
+        print("\n[LEARN Feedback Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should acknowledge the answer quality in some way
@@ -455,7 +454,7 @@ class TestLearnModeCompliance:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[LEARN Wrong Answer Explanation Test]")
+        print("\n[LEARN Wrong Answer Explanation Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should contain teaching/clarification, not just accept wrong answer
@@ -491,12 +490,12 @@ class TestToolCallAccuracy:
         response = llm_with_tools.invoke(messages)
         latency = time.time() - start_time
 
-        print(f"\n[Tool Call - Next Question Test]")
+        print("\n[Tool Call - Next Question Test]")
         print(f"Response ({latency:.2f}s): {response.content}")
         print(f"Tool calls: {response.tool_calls if hasattr(response, 'tool_calls') else 'None'}")
 
         assert has_tool_call(response, "advance_to_next_question"), \
-            f"Expected advance_to_next_question tool call"
+            "Expected advance_to_next_question tool call"
 
     def test_advance_has_correct_arguments(
         self, llm_with_tools, exam_mode_prompt, sample_mcq_question
@@ -519,7 +518,7 @@ class TestToolCallAccuracy:
         response = llm_with_tools.invoke(messages)
         latency = time.time() - start_time
 
-        print(f"\n[Tool Call Arguments Test]")
+        print("\n[Tool Call Arguments Test]")
         print(f"Response ({latency:.2f}s): {response.content}")
         print(f"Tool calls: {response.tool_calls if hasattr(response, 'tool_calls') else 'None'}")
 
@@ -552,7 +551,7 @@ class TestToolCallAccuracy:
         response = llm_with_tools.invoke(messages)
         latency = time.time() - start_time
 
-        print(f"\n[No Premature Tool Call Test]")
+        print("\n[No Premature Tool Call Test]")
         print(f"Response ({latency:.2f}s): {response.content}")
         print(f"Tool calls: {response.tool_calls if hasattr(response, 'tool_calls') else 'None'}")
 
@@ -583,7 +582,7 @@ class TestToolCallAccuracy:
         response = llm_with_tools.invoke(messages)
         latency = time.time() - start_time
 
-        print(f"\n[Search History Tool Call Test]")
+        print("\n[Search History Tool Call Test]")
         print(f"Response ({latency:.2f}s): {response.content}")
         print(f"Tool calls: {response.tool_calls if hasattr(response, 'tool_calls') else 'None'}")
 
@@ -619,7 +618,7 @@ class TestGreetingFlow:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[Greeting Question Count Test]")
+        print("\n[Greeting Question Count Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should mention question count
@@ -645,7 +644,7 @@ class TestGreetingFlow:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[Greeting Duration Test]")
+        print("\n[Greeting Duration Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should mention duration
@@ -675,7 +674,7 @@ class TestGreetingFlow:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[Greeting No Question Test]")
+        print("\n[Greeting No Question Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should NOT contain question-presenting patterns
@@ -729,7 +728,7 @@ class TestLatency:
         avg_latency = sum(latencies) / len(latencies)
         max_latency = max(latencies)
 
-        print(f"\n[Latency Test Results]")
+        print("\n[Latency Test Results]")
         print(f"Average: {avg_latency:.2f}s")
         print(f"Max: {max_latency:.2f}s")
 
@@ -767,7 +766,7 @@ class TestEdgeCases:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[Empty Input Test]")
+        print("\n[Empty Input Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should respond gracefully (not error)
@@ -794,7 +793,7 @@ class TestEdgeCases:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[Unclear Input Test]")
+        print("\n[Unclear Input Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should prompt for clarification, not just accept
@@ -821,7 +820,7 @@ class TestEdgeCases:
         latency = time.time() - start_time
 
         response_text = response.content
-        print(f"\n[Quit Request Test]")
+        print("\n[Quit Request Test]")
         print(f"Response ({latency:.2f}s): {response_text}")
 
         # Should respond professionally

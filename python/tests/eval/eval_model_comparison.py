@@ -330,7 +330,7 @@ def run_comparison(scenario_filter: str = None, model_filter: str = None):
         models = [m for m in models if m == model_filter]
 
     print(f"\n{'='*70}")
-    print(f"EXAM AGENT MODEL COMPARISON")
+    print("EXAM AGENT MODEL COMPARISON")
     print(f"Models: {', '.join(models)}")
     print(f"Scenarios: {len(scenarios)}")
     print(f"{'='*70}\n")
@@ -350,9 +350,9 @@ def run_comparison(scenario_filter: str = None, model_filter: str = None):
                 print(f"\n    Student: {turn['student'][:60]}")
                 print(f"    Agent ({turn['word_count']}w, {turn['latency_ms']}ms): {turn['agent'][:120]}...")
                 if turn["tool_hallucination"]:
-                    print(f"    !! TOOL HALLUCINATION DETECTED")
+                    print("    !! TOOL HALLUCINATION DETECTED")
                 if turn["answer_leak"]:
-                    print(f"    !! ANSWER LEAK DETECTED")
+                    print("    !! ANSWER LEAK DETECTED")
 
             # Judge evaluation
             print(f"  Judging {model_name}...", end=" ", flush=True)

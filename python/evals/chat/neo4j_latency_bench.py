@@ -20,7 +20,6 @@ import argparse
 import hashlib
 import json
 import os
-import statistics as st
 import sys
 import time
 from pathlib import Path

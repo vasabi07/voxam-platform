@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from redis import Redis
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from agents.exam_agent import graph, State
 
 r = Redis(host="localhost", port=6379, decode_responses=True)
@@ -445,7 +445,7 @@ def run_full_session(duration_minutes: int = 30) -> tuple[list[TurnLog], Session
     turn_num = 1
 
     print(f"\n{'='*70}")
-    print(f"  FULL SESSION TEST")
+    print("  FULL SESSION TEST")
     print(f"  Thread: {thread_id}")
     print(f"  QP: {MOCK_QP_ID} ({len(MOCK_QUESTIONS)} questions, {duration_minutes}min)")
     print(f"{'='*70}\n")
@@ -642,7 +642,7 @@ def generate_report(turns: list[TurnLog], metrics: SessionMetrics, thread_id: st
     lines = [
         "# Full Session Exam Report",
         f"**Date**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        f"**LLM**: openai/gpt-oss-120b (via Groq)",
+        "**LLM**: openai/gpt-oss-120b (via Groq)",
         f"**QP**: {MOCK_QP_ID} ({len(MOCK_QUESTIONS)} questions)",
         f"**Thread ID**: {thread_id}",
         f"**Total Duration**: {metrics.total_duration_s:.1f}s",

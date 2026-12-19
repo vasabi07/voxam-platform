@@ -14,7 +14,6 @@ Usage:
 import sys
 import re
 import time
-import json
 import uuid
 import argparse
 from datetime import datetime
@@ -26,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from redis import Redis
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage
-from agents.exam_agent import graph, State, preload_first_question
+from agents.exam_agent import graph, State
 
 r = Redis(host="localhost", port=6379, decode_responses=True)
 
@@ -590,7 +589,7 @@ def generate_report(scenarios: list[ScenarioResult], interactive_turns: list[Tur
     lines = [
         "# Exam Agent Test Report",
         f"**Date**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        f"**LLM**: openai/gpt-oss-120b (via Groq)",
+        "**LLM**: openai/gpt-oss-120b (via Groq)",
         f"**QP**: {MOCK_QP_ID} ({len(MOCK_QUESTIONS)} questions, mock)",
         "",
         "---",

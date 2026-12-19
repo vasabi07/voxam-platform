@@ -6,14 +6,13 @@ Run with: pytest tests/test_chat_agent.py -v
 """
 
 import pytest
-from unittest.mock import patch, MagicMock, AsyncMock
 import sys
 import os
 
 # Add parent directory to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
 from agents.chat_agent import (
     ChatState,
     get_user_context_from_config,

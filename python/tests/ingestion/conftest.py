@@ -56,7 +56,6 @@ def tmp_docx_file(tmp_path):
 def tmp_pptx_file(tmp_path):
     """Create a real PPTX with 3 slides (title + 2 bullet points each)."""
     from pptx import Presentation
-    from pptx.util import Inches
 
     prs = Presentation()
     for i in range(1, 4):

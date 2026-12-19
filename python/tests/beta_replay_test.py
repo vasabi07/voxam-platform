@@ -22,8 +22,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from redis import Redis
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage
-from agents.exam_agent import graph, State, preload_first_question
+from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
+from agents.exam_agent import graph, State
 
 REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379")
 r = Redis.from_url(REDIS_URI, decode_responses=True)

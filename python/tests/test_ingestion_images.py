@@ -7,7 +7,7 @@ Run with: pytest tests/test_ingestion_images.py -v
 
 import pytest
 import json
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 import sys
 import os
 
@@ -16,15 +16,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from ingestion_workflow import (
     ContentBlock,
-    Question,
     BloomLevel,
     Difficulty,
-    QuestionType,
-    classify_and_describe_image,
     filter_and_describe_images,
     match_images_to_chunks,
     build_combined_context_with_figures,
-    extract_images_from_pdf,
 )
 
 
@@ -131,7 +127,6 @@ class TestFigureRefValidation:
         }
 
         # Simulate LLM returning figure_ref: 5 when only 1 figure exists
-        from ingestion_workflow import IngestionPipeline
 
         # This tests the resolve_figure_ref logic indirectly
         # figure_ref=5 should resolve to (None, None, None)

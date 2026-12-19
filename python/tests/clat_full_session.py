@@ -56,7 +56,7 @@ from langgraph.checkpoint.memory import MemorySaver as _Mem
 _ea.graph = _ea.workflow.compile(checkpointer=_Mem())
 
 from redis import Redis
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from agents.exam_agent import graph, State
 
 REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379")
@@ -317,7 +317,7 @@ def run_full_session(duration_minutes: int = 30) -> tuple[list[TurnLog], Session
     current_passage_id = None
 
     print(f"\n{'='*70}")
-    print(f"  CLAT FULL SESSION TEST")
+    print("  CLAT FULL SESSION TEST")
     print(f"  Thread: {thread_id}")
     print(f"  QP: {MOCK_QP_ID} ({len(MOCK_QUESTIONS)} questions, 2 passages, {duration_minutes}min)")
     print(f"{'='*70}\n")
@@ -551,7 +551,7 @@ def generate_report(turns: list[TurnLog], metrics: SessionMetrics, thread_id: st
         f"**QP**: {MOCK_QP_ID} ({len(MOCK_QUESTIONS)} questions, 2 passages)",
         f"**Thread ID**: {thread_id}",
         f"**Total Duration**: {metrics.total_duration_s:.1f}s",
-        f"**Exam type**: clat_legal_reasoning",
+        "**Exam type**: clat_legal_reasoning",
         "",
         "---",
         "",

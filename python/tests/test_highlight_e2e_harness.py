@@ -347,7 +347,7 @@ def main():
         sys.exit(1)
 
     print(f"\n{'='*70}")
-    print(f"Stage 1 passage-highlight E2E harness — real LLM + LangGraph + Redis")
+    print("Stage 1 passage-highlight E2E harness — real LLM + LangGraph + Redis")
     print(f"QP ID: {MOCK_QP_ID}")
     print(f"{'='*70}")
 
@@ -358,7 +358,7 @@ def main():
         if preloaded is None:
             print("❌ preload_first_question returned None — Redis empty?")
             sys.exit(1)
-        print(f"\n[preload_first_question]")
+        print("\n[preload_first_question]")
         print(f"  total questions: {total}")
         print(f"  Q1 passage_highlight: {preloaded.get('passage_highlight')!r}")
         assert preloaded.get("passage_highlight") == MOCK_QUESTIONS[0]["passage_highlight"], (

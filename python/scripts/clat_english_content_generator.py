@@ -196,10 +196,10 @@ def verify_batch(batch: dict) -> tuple[bool, list[str]]:
             issues.append(f"[batch] Topic '{topic}' appears in {count} passages (max 2 per batch)")
 
     # Print informational summary (not an error gate)
-    print(f"\n  Batch summary:")
+    print("\n  Batch summary:")
     print(f"    Passages: {len(passages)}")
     print(f"    Difficulty mix: {diff_counts}")
-    print(f"    Top tested skills:")
+    print("    Top tested skills:")
     for skill, count in sorted(skill_counts.items(), key=lambda x: -x[1])[:10]:
         print(f"      {skill}: {count}")
 

@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from dotenv import load_dotenv
 load_dotenv()
 
-from langchain_core.messages import HumanMessage, AIMessage, ToolMessage
+from langchain_core.messages import HumanMessage, AIMessage
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -191,7 +191,7 @@ async def main():
             if r["tools"]:
                 print(f"  TOOLS:  {r['tools']}")
             print(f"  MAIN:   {r['main']}")
-            print(f"\n  >>> STITCHED (what caller hears):")
+            print("\n  >>> STITCHED (what caller hears):")
             print(f"      {stitched}")
             print(f"\n  >>> [{verdict}] {note}")
 

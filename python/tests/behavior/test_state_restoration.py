@@ -4,7 +4,6 @@ Tests for state restoration fix.
 Verifies that current_index/current_topic_index is properly restored
 from checkpoint between invocations (fixes question/topic skipping bug).
 """
-import pytest
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -18,8 +17,7 @@ class TestExamStateRestoration:
 
     def test_state_restoration_preserves_current_index(self):
         """Verify that current_index is restored from checkpoint, not reset to 0."""
-        from agents.exam_agent import graph as exam_agent_graph, State as ExamState
-        from langchain_core.messages import HumanMessage
+        from agents.exam_agent import graph as exam_agent_graph
 
         # Mock the graph's get_state to return a saved state with current_index=3
         mock_state = MagicMock()
@@ -70,7 +68,7 @@ class TestExamStateRestoration:
                 current_index = 0  # Default
 
             assert current_index == 0, "Should default to 0 when no checkpoint"
-            print(f"✅ Defaults used correctly when no checkpoint")
+            print("✅ Defaults used correctly when no checkpoint")
 
     def test_state_handles_get_state_exception(self):
         """Verify graceful fallback when get_state throws exception."""
@@ -91,7 +89,7 @@ class TestExamStateRestoration:
                 current_index = 0
 
             assert current_index == 0, "Should fallback to default on exception"
-            print(f"✅ Graceful fallback on exception")
+            print("✅ Graceful fallback on exception")
 
 
 class TestLearnStateRestoration:

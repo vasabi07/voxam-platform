@@ -1,6 +1,5 @@
 """Tests for lib/voice_optimizer.py - TTS optimization."""
 
-import pytest
 from lib.voice_optimizer import (
     optimize_for_tts,
     table_to_speech,

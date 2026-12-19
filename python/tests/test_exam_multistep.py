@@ -11,9 +11,8 @@ This adds realism to the exam agent by showing "thinking" before adapting.
 """
 
 import asyncio
-from typing import Literal, Optional, TypedDict
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
-from langchain_openai import ChatOpenAI
+from typing import Optional, TypedDict
+from langchain_core.messages import HumanMessage, AIMessage
 from langgraph.graph import StateGraph, END
 from dotenv import load_dotenv
 import os
@@ -92,7 +91,7 @@ def emit_thinking_message(state: ExamMultistepState) -> dict:
     Emit the "thinking" message - spoken BEFORE simplification.
     This makes the agent feel more natural/human.
     """
-    print(f"💭 [thinking] Emitting thinking message...")
+    print("💭 [thinking] Emitting thinking message...")
 
     thinking_responses = [
         "Hmm, that's okay. Let me think of a simpler way to ask this...",
@@ -114,7 +113,7 @@ def simplify_question(state: ExamMultistepState) -> dict:
     Actually simplify the question (could use LLM in production).
     This runs AFTER the thinking message is spoken.
     """
-    print(f"🔄 [simplify] Rewriting question...")
+    print("🔄 [simplify] Rewriting question...")
 
     # Simulate LLM thinking time
     import time
@@ -136,7 +135,7 @@ def respond_with_simplified(state: ExamMultistepState) -> dict:
     """Final response with the simplified question."""
     simplified = state.get("simplified_question", "")
 
-    print(f"💬 [respond] Delivering simplified question...")
+    print("💬 [respond] Delivering simplified question...")
 
     return {
         "messages": state["messages"] + [
@@ -147,7 +146,7 @@ def respond_with_simplified(state: ExamMultistepState) -> dict:
 
 def respond_normally(state: ExamMultistepState) -> dict:
     """Normal response (answer was fine, no simplification needed)."""
-    print(f"💬 [respond] Normal acknowledgment...")
+    print("💬 [respond] Normal acknowledgment...")
 
     return {
         "messages": state["messages"] + [
@@ -205,7 +204,7 @@ async def mock_tts(text: str):
     """Simulate TTS."""
     print(f"\n🔊 [TTS]: {text}")
     await asyncio.sleep(len(text.split()) * 0.08)
-    print(f"   ✅ [TTS DONE]\n")
+    print("   ✅ [TTS DONE]\n")
 
 
 async def process_student_answer(graph, answer: str, mode: str = "learn"):

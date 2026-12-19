@@ -2,7 +2,6 @@
 Integration tests for service connectivity.
 Verifies all external services are reachable and properly configured.
 """
-import pytest
 
 
 class TestRedisConnection:

@@ -9,7 +9,6 @@ These tests use LIVE services (Neo4j, OpenAI embeddings).
 import pytest
 import sys
 from pathlib import Path
-from typing import List, Dict
 
 # Add python directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
@@ -338,7 +337,7 @@ class TestEdgeCases:
         # Should return minimal or no context for unrelated queries
         # This tests the min_vector_score filter
         if context:
-            print(f"WARNING: Retrieved context for irrelevant query:")
+            print("WARNING: Retrieved context for irrelevant query:")
             print(context[:200])
         else:
             print("✅ Correctly returned no context for irrelevant query")
@@ -423,7 +422,7 @@ CONTEXT:
         print(f"\n{'='*60}")
         print(f"Query: {query}")
         print(f"\nContext preview: {context[:500]}...")
-        print(f"\nRAG Answer:")
+        print("\nRAG Answer:")
         print(answer)
         print(f"{'='*60}")
 

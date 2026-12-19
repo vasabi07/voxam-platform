@@ -12,7 +12,6 @@ Requires:
     - GROQ_API_KEY (for the exam agent's LLM)
     - Redis running locally (for exam agent graph checkpointer)
 """
-import os
 import sys
 import uuid
 import asyncio
@@ -127,7 +126,6 @@ async def setup_exam_session(thread_id: str):
     from agents.exam_agent import (
         graph as exam_agent_graph,
         State as ExamState,
-        preload_first_question,
     )
 
     config = {"configurable": {"thread_id": thread_id}}

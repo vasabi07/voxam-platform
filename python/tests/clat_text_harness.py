@@ -32,7 +32,7 @@ load_dotenv()
 
 from redis import Redis
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage
-from agents.exam_agent import graph, State, preload_first_question
+from agents.exam_agent import graph, State
 
 REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379")
 r = Redis.from_url(REDIS_URI, decode_responses=True)
@@ -690,9 +690,9 @@ def generate_report(scenarios: list[ScenarioResult], interactive_turns: list[Tur
     lines = [
         "# CLAT Legal Reasoning — Exam Agent Test Report",
         f"**Date**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        f"**LLM**: openai/gpt-oss-120b (via Groq)",
+        "**LLM**: openai/gpt-oss-120b (via Groq)",
         f"**QP**: {MOCK_QP_ID} ({len(MOCK_QUESTIONS)} questions, P01+P02)",
-        f"**Exam type**: clat_legal_reasoning",
+        "**Exam type**: clat_legal_reasoning",
         "",
         "---",
         "",

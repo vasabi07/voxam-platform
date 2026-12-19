@@ -11,7 +11,6 @@ to catch bugs like:
 Run with: pytest tests/integration/test_chat_tools.py -v -s
 """
 import pytest
-import os
 import sys
 from pathlib import Path
 
@@ -57,7 +56,6 @@ def config_with_doc(user_context, neo4j_driver):
 
     Uses a mock to bypass thread_id parsing and inject the real user context.
     """
-    from unittest.mock import patch
 
     user_id = user_context["user_id"]
     doc_id = user_context["doc_id"]

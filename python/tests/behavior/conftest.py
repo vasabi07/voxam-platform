@@ -190,7 +190,7 @@ Type: {q_type}
 """
 
     if q_type == "multiple_choice" and options:
-        context += f"Options:\n" + "\n".join(f"  {opt}" for opt in options) + "\n"
+        context += "Options:\n" + "\n".join(f"  {opt}" for opt in options) + "\n"
 
     if mode == "learn":
         context += f"""

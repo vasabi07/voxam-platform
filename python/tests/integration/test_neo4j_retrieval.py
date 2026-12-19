@@ -3,7 +3,6 @@ Integration tests for Neo4j retrieval operations.
 Tests vector search, keyword search, hybrid search with RRF, and user scoping.
 """
 import pytest
-import os
 import sys
 from pathlib import Path
 
@@ -381,7 +380,7 @@ class TestUserScoping:
             record = result.single()
             # Nonexistent user should have no documents
             assert record["count"] == 0
-            print(f"Nonexistent user correctly has 0 accessible documents")
+            print("Nonexistent user correctly has 0 accessible documents")
 
 
 class TestDocumentStructure:

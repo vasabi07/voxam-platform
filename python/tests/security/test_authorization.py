@@ -4,9 +4,7 @@ Tests for authorization and IDOR prevention in the Python backend.
 NOTE: These tests document the current authorization behavior of the API.
 Some endpoints lack proper IDOR protection (marked with SECURITY_GAP comments).
 """
-import pytest
-from unittest.mock import MagicMock, patch, AsyncMock
-from fastapi.testclient import TestClient
+from unittest.mock import MagicMock, patch
 import sys
 import os
 

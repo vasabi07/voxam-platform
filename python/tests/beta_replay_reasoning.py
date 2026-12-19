@@ -20,7 +20,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from redis import Redis
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from agents.exam_agent import graph, State
 
 REDIS_URI = os.getenv("REDIS_URI", "redis://localhost:6379")

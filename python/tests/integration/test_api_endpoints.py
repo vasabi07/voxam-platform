@@ -8,7 +8,6 @@ Some tests use TestClient which creates an in-process server.
 import pytest
 import sys
 from pathlib import Path
-from unittest.mock import patch, MagicMock
 
 # Add python directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))

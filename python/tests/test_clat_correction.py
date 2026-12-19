@@ -13,7 +13,6 @@ Usage:
 
 import sys
 import time
-import json
 import uuid
 import argparse
 from datetime import datetime
@@ -67,7 +66,7 @@ def run_exam_session(questions: list[dict], checkpointer: RedisSaver) -> tuple[s
     graph = workflow.compile(checkpointer=checkpointer)
 
     print(f"\n{'='*60}")
-    print(f"  EXAM SESSION (RedisSaver)")
+    print("  EXAM SESSION (RedisSaver)")
     print(f"  Thread: {thread_id}")
     print(f"  Questions: {len(questions)}")
     print(f"{'='*60}\n")
@@ -169,7 +168,7 @@ def _extract_state_to_checkpoint_data(sv: dict) -> dict:
     student_persona = sv.get("student_persona")
     exam_type = sv.get("exam_type", "general")
 
-    print(f"  Extracted from state:")
+    print("  Extracted from state:")
     print(f"    Messages: {len(messages)}")
     print(f"    Time data: {'yes' if time_per_question else 'no'}")
     print(f"    Exam type: {exam_type}")
@@ -212,7 +211,7 @@ def run_correction(questions: list[dict], thread_id: str, checkpoint_data: dict)
     )
 
     print(f"\n{'='*60}")
-    print(f"  CORRECTION REPORT GENERATION")
+    print("  CORRECTION REPORT GENERATION")
     print(f"  Exam type: {input_data.exam_type}")
     print(f"  Questions: {len(questions)}, Messages: {len(input_data.messages)}")
     print(f"{'='*60}\n")
@@ -228,7 +227,7 @@ def run_correction(questions: list[dict], thread_id: str, checkpoint_data: dict)
 def print_report_summary(report: CorrectionReport) -> None:
     """Print a human-readable summary of the correction report."""
     print(f"\n{'='*60}")
-    print(f"  CORRECTION REPORT SUMMARY")
+    print("  CORRECTION REPORT SUMMARY")
     print(f"{'='*60}")
     print(f"  Score: {report.total_score:.1f}/100")
     print(f"  Attempted: {report.questions_attempted}/{len(report.question_results)}")
@@ -245,20 +244,20 @@ def print_report_summary(report: CorrectionReport) -> None:
             print(f"    {level:12s} {bar} {score:.0f}%")
 
     # Difficulty
-    print(f"\n  Difficulty:")
+    print("\n  Difficulty:")
     print(f"    Basic:        {report.basic_score:.0f}%")
     print(f"    Intermediate: {report.intermediate_score:.0f}%")
     print(f"    Advanced:     {report.advanced_score:.0f}%")
 
     # Per-question
-    print(f"\n  Per-Question:")
+    print("\n  Per-Question:")
     for qr in report.question_results:
         status = "✓" if qr.is_correct else ("~" if qr.is_correct is None else "✗")
         print(f"    Q{qr.question_index}: [{status}] {qr.score:.1f}  {qr.bloom_level:10s}  {qr.feedback[:60]}...")
 
     # Passage breakdowns (CLAT)
     if report.passage_breakdowns:
-        print(f"\n  Passage Breakdowns:")
+        print("\n  Passage Breakdowns:")
         for pb in report.passage_breakdowns:
             print(f"    {pb.passage_id} — {pb.passage_topic}")
             print(f"      Comprehension: {pb.comprehension_score:.0f}%  ({pb.questions_correct}/{pb.questions_in_passage} correct)")
@@ -270,21 +269,21 @@ def print_report_summary(report: CorrectionReport) -> None:
 
     # Concept results (CLAT)
     if report.concept_results:
-        print(f"\n  Concept Mastery:")
+        print("\n  Concept Mastery:")
         for cr in report.concept_results:
             status = "✓" if cr.demonstrated else "✗"
             print(f"    [{status}] {cr.concept}: {cr.avg_score:.0%} ({cr.questions_tested}q) — {cr.feedback[:60]}...")
 
     # Strengths / Weaknesses
-    print(f"\n  Strengths:")
+    print("\n  Strengths:")
     for s in report.strengths:
         print(f"    + {s}")
-    print(f"\n  Weaknesses:")
+    print("\n  Weaknesses:")
     for w in report.weaknesses:
         print(f"    - {w}")
 
     # Recommendations
-    print(f"\n  Study Recommendations:")
+    print("\n  Study Recommendations:")
     for r in report.study_recommendations:
         print(f"    → {r}")
 

@@ -1,13 +1,11 @@
 """Which earlier turns the model sees: the original last-N rule, the token budget, anchoring, and the
 optional prompt order (docs/decisions/0029-chat-history-window.md). Pure functions, no services."""
 
-import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 import agents.chat_agent as ca
 from agents.chat_history import (
     build_llm_history,
-    collapse_turn,
     estimate_tokens,
     select_earlier_turns,
     split_turns,

@@ -1,6 +1,6 @@
 """Score multi-part runs from the tool-call log. Run from python/evals/chat: files results/<variant>_<mode>.jsonl
 (mode = general or doc), made by agent_eval.py --questions data/multi_part_*.json --out <variant>_<mode>.jsonl."""
-import json,sys,statistics
+import json,statistics
 def load(f):
     try: return [json.loads(l) for l in open('results/'+f)]
     except FileNotFoundError: return []

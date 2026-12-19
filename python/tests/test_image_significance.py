@@ -13,7 +13,6 @@ Run: uv run python -m pytest tests/test_image_significance.py -v
 
 import os
 import sys
-from unittest.mock import MagicMock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -123,7 +122,7 @@ class TestBatchCaptionContract:
     """Make sure _batch_caption_images returns 3-tuples, not 2-tuples."""
 
     def test_returns_triple(self):
-        from unittest.mock import MagicMock, patch
+        from unittest.mock import MagicMock
         from ingestion_workflow import IngestionPipeline
 
         # Build a minimal pipeline with a mocked vision_llm

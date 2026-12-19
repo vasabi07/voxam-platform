@@ -4,7 +4,7 @@ Stress-tests the post-Mistral pipeline on math/equation-heavy content:
 LaTeX preservation, comparison routing, math-aware answers, out-of-scope.
 """
 from __future__ import annotations
-import asyncio, os, sys, time, json, uuid as uuid_mod, warnings, logging
+import asyncio, sys, time, json, uuid as uuid_mod, warnings, logging
 from pathlib import Path
 from datetime import datetime
 
@@ -166,7 +166,7 @@ async def main():
     json_path = out_dir / f"chat_chem_{ts}.json"
     json_path.write_text(json.dumps({"doc": DOC, "ts": ts, "results": results}, indent=2))
     print(f"\nReport: {json_path}")
-    print(f"\n=== Scoreboard ===")
+    print("\n=== Scoreboard ===")
     print(f"{'id':28s} {'kind':14s} {'tools':50s} {'n_src':>5s} {'latency':>9s}")
     for r in results:
         if "error" in r:

@@ -2,8 +2,7 @@
 Shared pytest fixtures for VOXAM Python backend tests.
 """
 import pytest
-from unittest.mock import MagicMock, AsyncMock, patch
-import sys
+from unittest.mock import MagicMock, patch
 import os
 
 # Set test environment variables before importing app

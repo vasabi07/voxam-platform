@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
+from langchain_core.messages import AIMessage, SystemMessage
 from langgraph.checkpoint.memory import MemorySaver
 from agents.exam_agent import workflow
 from agents.guardrails import strip_internal_notes, truncate_for_voice
@@ -51,7 +51,6 @@ async def test_aupdate_state_replaces_message():
     # Seed minimal state so we can invoke the graph
     from agents.exam_agent import State
     from redis import Redis
-    import json
 
     r = Redis(host="localhost", port=6379, decode_responses=True)
     mock_q = {
@@ -137,7 +136,7 @@ async def test_no_patch_when_unchanged():
     after_strip = strip_internal_notes(clean)
     after_truncate = truncate_for_voice(after_strip)
     assert after_truncate == clean, "Clean response should be unchanged"
-    print(f"  PASS no-op: clean response unchanged through guardrails")
+    print("  PASS no-op: clean response unchanged through guardrails")
 
 
 async def main():

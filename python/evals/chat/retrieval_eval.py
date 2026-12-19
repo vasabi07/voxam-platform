@@ -27,7 +27,7 @@ import time
 import warnings
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 warnings.filterwarnings("ignore")
 import logging  # noqa: E402

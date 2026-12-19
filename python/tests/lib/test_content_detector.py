@@ -1,6 +1,5 @@
 """Tests for lib/content_detector.py - Content type classification."""
 
-import pytest
 from lib.content_detector import (
     ContentType,
     detect_content_type,
