@@ -16,7 +16,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 CORE = sorted(
-    [*ROOT.glob("agents/*.py"), *ROOT.glob("services/*.py"), *ROOT.glob("tasks/*.py"), *ROOT.glob("lib/*.py")]
+    [*ROOT.glob("agents/*.py"), *ROOT.glob("services/*.py"), *ROOT.glob("tasks/*.py"), *ROOT.glob("lib/*.py"),
+     *ROOT.glob("routers/*.py"), *ROOT.glob("ingest/*.py")]
     + [ROOT / f for f in ("api.py", "qp_agent.py", "mock_qp_agent.py", "retrieval.py",
                          "credits.py", "security.py", "celery_app.py", "ingestion_workflow.py")]
 )

@@ -37,7 +37,7 @@ class TestVisionAPIFailures:
             1: [{"image_bytes": b"fake_image", "index": 0, "page": 1}]
         }
 
-        with patch('ingestion_workflow.classify_and_describe_image') as mock_classify:
+        with patch('ingest.images.classify_and_describe_image') as mock_classify:
             mock_classify.side_effect = Exception("Connection timeout")
 
             result = filter_and_describe_images(
@@ -56,7 +56,7 @@ class TestVisionAPIFailures:
             1: [{"image_bytes": b"fake_image", "index": 0, "page": 1}]
         }
 
-        with patch('ingestion_workflow.classify_and_describe_image') as mock_classify:
+        with patch('ingest.images.classify_and_describe_image') as mock_classify:
             mock_classify.return_value = None  # API failure
 
             result = filter_and_describe_images(
@@ -85,7 +85,7 @@ class TestVisionAPIFailures:
             else:
                 raise Exception("API Error")  # Actual failure triggers fallback
 
-        with patch('ingestion_workflow.classify_and_describe_image', side_effect=mock_classify):
+        with patch('ingest.images.classify_and_describe_image', side_effect=mock_classify):
             result = filter_and_describe_images(
                 images_by_page,
                 fallback_on_failure=True,

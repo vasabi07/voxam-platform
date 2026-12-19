@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-import ingestion_workflow as iw
+import ingest.clients as iw
 
 AUTH = ("neo4j", "pw")
 ROUTING = "neo4j+s://abc123.databases.neo4j.io"

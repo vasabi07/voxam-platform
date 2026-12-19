@@ -169,7 +169,7 @@ class TestMistralPathFiltersFigureMap:
 
     def test_filter_skips_non_educational(self):
         # Simulate the inner loop of _build_blocks_from_mistral_pages.
-        # See ingestion_workflow.py lines 2455-2472 (figure_map insertion).
+        # See the figure_map insertion in ingestion_workflow.py.
         image_index = {"img-1.jpeg": "https://r2.voxam.dev/d/p1.jpeg",
                        "img-2.jpeg": "https://r2.voxam.dev/d/p2.jpeg"}
         caption_results = {

@@ -2,7 +2,7 @@
 Bundle 1 scope-test: image_key persistence + per-session signed URL flow.
 
 Covers the four edits that route durable R2 file_keys end-to-end:
-  - ingestion_workflow._r2_key_from_url derives keys from public URLs
+  - ingest.images._r2_key_from_url derives keys from public URLs
   - ingestion_workflow.Question carries image_key (durable) and image_url
     (transient, populated at session start)
   - routers.common.sign_image_keys mints presigned R2 URLs from a list of keys
@@ -29,33 +29,33 @@ class TestR2KeyFromUrl:
     """Strip R2_PUBLIC_URL prefix to recover the durable file_key."""
 
     def test_strips_default_prefix(self):
-        import ingestion_workflow as iw
+        import ingest.images as iw
         iw.R2_PUBLIC_URL = "https://r2.voxam.dev"
         assert iw._r2_key_from_url(
             "https://r2.voxam.dev/documents/abc/images/p1_img0.jpeg"
         ) == "documents/abc/images/p1_img0.jpeg"
 
     def test_strips_alternate_prefix(self):
-        import ingestion_workflow as iw
+        import ingest.images as iw
         iw.R2_PUBLIC_URL = "https://pub-xxx.r2.dev"
         assert iw._r2_key_from_url(
             "https://pub-xxx.r2.dev/foo/bar.png"
         ) == "foo/bar.png"
 
     def test_handles_trailing_slash(self):
-        import ingestion_workflow as iw
+        import ingest.images as iw
         iw.R2_PUBLIC_URL = "https://r2.voxam.dev/"  # with trailing slash
         assert iw._r2_key_from_url(
             "https://r2.voxam.dev/documents/x.jpg"
         ) == "documents/x.jpg"
 
     def test_returns_none_for_other_domains(self):
-        import ingestion_workflow as iw
+        import ingest.images as iw
         iw.R2_PUBLIC_URL = "https://r2.voxam.dev"
         assert iw._r2_key_from_url("https://other.com/img.png") is None
 
     def test_returns_none_for_empty(self):
-        import ingestion_workflow as iw
+        import ingest.images as iw
         assert iw._r2_key_from_url(None) is None
         assert iw._r2_key_from_url("") is None
 
@@ -130,7 +130,7 @@ class TestResolveFigureRef:
         return None, None, None
 
     def test_derives_key_from_public_url(self):
-        import ingestion_workflow as iw
+        import ingest.images as iw
         iw.R2_PUBLIC_URL = "https://r2.voxam.dev"
         block = self._make_block({
             1: {

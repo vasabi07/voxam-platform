@@ -143,7 +143,7 @@ def test_describe_image_uses_gemini_sdk():
     """describe_image() returns the model text via _get_gemini_model()."""
     from io import BytesIO
     from PIL import Image
-    import ingestion_workflow
+    from ingest import images
 
     buf = BytesIO()
     Image.new("RGB", (4, 4), "white").save(buf, format="PNG")
@@ -151,8 +151,8 @@ def test_describe_image_uses_gemini_sdk():
     fake_model = MagicMock()
     fake_model.generate_content.return_value = MagicMock(text="A diagram of a cell")
 
-    with patch.object(ingestion_workflow, "_get_gemini_model", return_value=fake_model):
-        result = ingestion_workflow.describe_image(buf.getvalue())
+    with patch.object(images, "_get_gemini_model", return_value=fake_model):
+        result = images.describe_image(buf.getvalue())
 
     assert result == "A diagram of a cell"
     fake_model.generate_content.assert_called_once()
@@ -160,7 +160,7 @@ def test_describe_image_uses_gemini_sdk():
 
 def test_gemini_wrapper_calls_genai_client():
     """_GeminiModel forwards to client.models.generate_content with the model name."""
-    from ingestion_workflow import _GeminiModel
+    from ingest.clients import _GeminiModel
 
     client = MagicMock()
     _GeminiModel(client, "gemini-test").generate_content(["prompt"])

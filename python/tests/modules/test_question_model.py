@@ -1,4 +1,4 @@
-"""Tests for Question model in ingestion_workflow.py."""
+"""Tests for Question model in ingest/models.py."""
 
 import pytest
 import sys

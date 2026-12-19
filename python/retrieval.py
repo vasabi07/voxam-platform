@@ -13,7 +13,7 @@ import time
 import logging
 from typing import List, Dict, Any, Optional
 from dotenv import load_dotenv
-from ingestion_workflow import embed_text, get_neo4j_driver, reset_neo4j_driver
+from ingest.clients import embed_text, get_neo4j_driver, reset_neo4j_driver
 
 load_dotenv()
 

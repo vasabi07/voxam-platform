@@ -1,4 +1,4 @@
-"""Tests for ContentBlock model in ingestion_workflow.py."""
+"""Tests for ContentBlock model in ingest/models.py."""
 
 import sys
 import os

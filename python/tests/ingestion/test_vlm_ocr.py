@@ -1,7 +1,7 @@
 """Unit tests for the VLM OCR path (pure parts only; no network)."""
 import fitz
 
-from ingestion_workflow import _classify_heading
+from ingest.ocr import _classify_heading
 from lib.vlm_ocr import _apply_figures, _strip_running_headers, _valid_bbox
 
 
