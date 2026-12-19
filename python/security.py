@@ -59,3 +59,40 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Security(security))
     except Exception as e:
         print(f"Token validation error: {e}")
         raise HTTPException(status_code=401, detail="Could not validate credentials")
+
+
+async def require_jwt_for_chat(request, call_next):
+    """HTTP middleware: JWT auth for /chat/* routes.
+
+    The chat endpoints read the user from `request.state.user` instead of a
+    `Depends(verify_token)` parameter, so the check runs here.
+    """
+    from fastapi.responses import JSONResponse
+
+    if request.url.path.startswith("/chat/"):
+        try:
+            auth = request.headers.get("Authorization")
+            if not auth:
+                return JSONResponse(status_code=401, content={"detail": "Missing Authorization header"})
+
+            scheme, _, token = auth.partition(" ")
+            if scheme.lower() != "bearer":
+                return JSONResponse(status_code=401, content={"detail": "Invalid authentication scheme"})
+
+            if not SUPABASE_JWKS_URL:
+                print("⚠️  WARNING: SUPABASE_JWKS_URL not set")
+                return JSONResponse(status_code=500, content={"detail": "Server configuration error"})
+
+            signing_key = get_jwks_client().get_signing_key_from_jwt(token)
+            request.state.user = jwt.decode(
+                token,
+                signing_key.key,
+                algorithms=["ES256"],
+                audience="authenticated",
+                options={"verify_exp": True},
+            )
+        except Exception as e:
+            print(f"Auth failed: {e}")
+            return JSONResponse(status_code=401, content={"detail": "Invalid authentication credentials"})
+
+    return await call_next(request)

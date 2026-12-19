@@ -129,7 +129,7 @@ def test_credits_not_deducted_when_page_count_zero():
 # -----------------------------------------------------------------------
 def test_neo4j_delete_correct_relationships():
     """Delete endpoint's Cypher must reference all relationship types + DETACH DELETE."""
-    from api import delete_document
+    from routers.documents import delete_document
 
     source = inspect.getsource(delete_document)
     for token in ["HAS_CONTENT_BLOCK", "HAS_QUESTIONS", "HAS_CHAPTER", "HAS_SECTION", "DETACH DELETE"]:

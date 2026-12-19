@@ -243,21 +243,21 @@ class TestDocumentReadScope:
     """/topics and /create-lp only for owned or system documents."""
 
     def test_topics_404_for_foreign_document(self, authenticated_client):
-        with patch("api._user_can_read_document", return_value=False), \
+        with patch("routers.learn._user_can_read_document", return_value=False), \
              patch("lp_agent.get_available_topics") as topics:
             response = authenticated_client.get("/topics", params={"doc_id": "someone-elses"})
         assert response.status_code == 404
         topics.assert_not_called()
 
     def test_topics_ok_for_owned_document(self, authenticated_client):
-        with patch("api._user_can_read_document", return_value=True), \
+        with patch("routers.learn._user_can_read_document", return_value=True), \
              patch("lp_agent.get_available_topics", return_value=[{"name": "T1"}]):
             response = authenticated_client.get("/topics", params={"doc_id": "mine"})
         assert response.status_code == 200
         assert response.json()["total"] == 1
 
     def test_create_lp_404_for_foreign_document(self, authenticated_client):
-        with patch("api._user_can_read_document", return_value=False), \
+        with patch("routers.learn._user_can_read_document", return_value=False), \
              patch("lp_agent.create_learn_pack") as create:
             response = authenticated_client.post(
                 "/create-lp", json={"lp_id": "lp1", "doc_id": "someone-elses", "topics": ["T1"]})

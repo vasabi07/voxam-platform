@@ -5,7 +5,7 @@ Covers the four edits that route durable R2 file_keys end-to-end:
   - ingestion_workflow._r2_key_from_url derives keys from public URLs
   - ingestion_workflow.Question carries image_key (durable) and image_url
     (transient, populated at session start)
-  - api._sign_image_keys mints presigned R2 URLs from a list of keys
+  - routers.common.sign_image_keys mints presigned R2 URLs from a list of keys
   - api.start_exam_session aggregator iterates the flat questions list
     (previous version assumed nested groups and silently returned [])
 
@@ -165,7 +165,7 @@ class TestResolveFigureRef:
 
 
 # ============================================================
-# Test: api._sign_image_keys
+# Test: routers.common.sign_image_keys
 # ============================================================
 
 
@@ -181,7 +181,7 @@ class TestSignImageKeys:
 
     def test_returns_signed_urls_for_each_key(self):
         self._set_r2_env()
-        import api as api_module
+        from routers import common as api_module
 
         mock_client = MagicMock()
         mock_client.generate_presigned_url.side_effect = lambda op, Params, ExpiresIn: (
@@ -189,7 +189,7 @@ class TestSignImageKeys:
         )
 
         with patch("boto3.client", return_value=mock_client):
-            result = api_module._sign_image_keys(
+            result = api_module.sign_image_keys(
                 ["documents/d1/images/a.jpg", "documents/d1/images/b.jpg"],
                 expires_in=14400,
             )
@@ -201,13 +201,13 @@ class TestSignImageKeys:
         assert mock_client.generate_presigned_url.call_count == 2
 
     def test_empty_input_returns_empty_dict(self):
-        import api as api_module
-        assert api_module._sign_image_keys([]) == {}
-        assert api_module._sign_image_keys([None, None]) == {}
+        from routers import common as api_module
+        assert api_module.sign_image_keys([]) == {}
+        assert api_module.sign_image_keys([None, None]) == {}
 
     def test_skips_failures_silently(self):
         self._set_r2_env()
-        import api as api_module
+        from routers import common as api_module
         mock_client = MagicMock()
 
         def signer(op, Params, ExpiresIn):
@@ -217,7 +217,7 @@ class TestSignImageKeys:
         mock_client.generate_presigned_url.side_effect = signer
 
         with patch("boto3.client", return_value=mock_client):
-            result = api_module._sign_image_keys(
+            result = api_module.sign_image_keys(
                 ["good/key", "bad/key", "another/good"]
             )
 
@@ -229,8 +229,8 @@ class TestSignImageKeys:
         # Wipe the R2 env vars so the helper short-circuits
         for k in ("R2_ENDPOINT", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET"):
             os.environ.pop(k, None)
-        import api as api_module
-        assert api_module._sign_image_keys(["any/key"]) == {}
+        from routers import common as api_module
+        assert api_module.sign_image_keys(["any/key"]) == {}
 
 
 # ============================================================
