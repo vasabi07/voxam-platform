@@ -192,7 +192,7 @@ bootstrap scripts. Everything else is in §6.
 | Correction | `agents/correction_agent.py`, `tasks/correction.py` | Report generation (Celery) |
 | Student graph | `services/mastery_service.py` | Mastery writes after correction; persona reads for the examiner and QP |
 | Chat | `agents/chat_agent.py`, `agents/chat_tools.py`, `retrieval.py`, `services/chat_thread_service.py` | Agentic RAG; hybrid vector + keyword search; thread persistence |
-| Ingestion | `ingestion_workflow.py` (4,130), `tasks/ingestion.py`, `r2.py`, `lib/content_detector.py`, `lib/encoding_check.py`, `lib/text_chunker.py` | Upload → Neo4j pipeline via `IngestionPipeline.ingest_document_fast` (the legacy Unstructured path was archived) |
+| Ingestion | `ingestion_workflow.py` (the pipeline class), `ingest/` (clients, OCR, images, hierarchy, models), `tasks/ingestion.py`, `r2.py`, `lib/content_detector.py`, `lib/encoding_check.py`, `lib/text_chunker.py` | Upload → Neo4j pipeline via `IngestionPipeline.ingest_document_fast` (the legacy Unstructured path was archived) |
 | CLAT GK | `agents/gk_scraper_agent.py`, `tasks/gk_scraper.py`, `scripts/seed_gk_curriculum.py` | Daily current-affairs scrape (Celery beat) |
 | CLAT content | `scripts/clat_*_content_generator.py` + `scripts/clat_*_batch*.json`, `scripts/verify_clat_content.py` | Hand-curated passages → Neo4j (legal, english, logical, quant, GK) |
 | Setup | `scripts/setup_neo4j_indexes.py`, `setup_vector_index.py`, `scripts/seed_clat_beta.py` | Indexes; the CLAT beta voice paper |
@@ -389,7 +389,7 @@ notes in `docs/topics/`. Ranges are 95% (Wilson) and show how little a small sam
 ### Ingestion (`ingestion_workflow.py`)
 | Known limits | Planned |
 |---|---|
-| One 4,139-line module; the OCR path depends on Mistral and falls back to an older, weaker path; no eval of extraction quality | Split into modules; an extraction check on the 8 eval documents |
+| `IngestionPipeline` is still one large class (about 2,600 lines); the OCR path depends on Mistral and falls back to an older, weaker path; no eval of extraction quality | Split the class by stage (extract, enrich, persist); an extraction check on the 8 eval documents |
 
 ### Across the system
 - **Observability:** LangSmith tracing through environment variables only. About 1,200 `print` calls and about 240 broad `except Exception` blocks, no structured logging, metrics or alerts. Plan: structured logs with session and thread ids, then metrics for first-word and turn time.
