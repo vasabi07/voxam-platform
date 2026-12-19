@@ -235,6 +235,13 @@ median 1.12 s. It found four small bugs, fixed the same day: luna calling the ad
 move on" as the closing line, non-answers (time, go back, hint) using up probes, and the summary running inside the
 turn (+1.7-2.7 s on 4 of 105 turns) for nothing.
 
+**14 Dec: barge-in gap (decision 0038).** "Sounds good" over the examiner stopped
+the speech and was then ignored, leaving silence. Acknowledgements now leave it
+talking, and a short "stop" also clears the buffered audio. "I don't know" and "skip
+this question" are no longer dropped as cancels. Offline tests only;
+not yet tried in a live call.
+
+
 ---
 
 ## 2. v0 vs now

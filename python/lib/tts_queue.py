@@ -38,18 +38,29 @@ class InterruptionIntent(Enum):
 # Keyword patterns for fast classification (no LLM needed)
 ACKNOWLEDGMENT_PATTERNS = {
     "okay", "ok", "alright", "sure", "go ahead", "yes", "yeah", "yep",
-    "uh huh", "mm hmm", "mhm", "got it", "sounds good", "please",
+    "uh huh", "mm hmm", "mm hm", "mhm", "mhmm", "got it", "sounds good", "please",
     "go on", "continue", "that's fine", "fine", "cool", "great"
 }
 
 CANCEL_PATTERNS = {
     "stop", "wait", "hold on", "never mind", "nevermind", "cancel",
-    "forget it", "nope", "dont", "actually no", "skip",
-    "pause", "hang on"
+    "forget it", "nope", "actually no", "pause", "hang on", "no"
 }
 
-# These require exact match (not substring match) to avoid false positives
-CANCEL_EXACT_PATTERNS = {"no"}
+# Words that may accompany a cancel phrase without adding anything to it
+CANCEL_FILLER = {"please", "okay", "ok", "oh"}
+
+
+def _is_cancel(text_clean: str) -> bool:
+    """True only when the whole utterance asks for silence: "wait", "no, stop please".
+
+    "I don't know", "skip this question" or "wait, is it B" carry an answer and
+    must be processed, not dropped."""
+    rest = f" {text_clean} "
+    for phrase in sorted(CANCEL_PATTERNS, key=len, reverse=True):
+        while f" {phrase} " in rest:
+            rest = rest.replace(f" {phrase} ", " ")
+    return rest != f" {text_clean} " and all(w in CANCEL_FILLER for w in rest.split())
 
 
 def classify_interruption(transcript: str) -> InterruptionIntent:
@@ -66,16 +77,14 @@ def classify_interruption(transcript: str) -> InterruptionIntent:
     text = transcript.lower().strip()
 
     # Remove punctuation for matching
-    text_clean = ''.join(c for c in text if c.isalnum() or c.isspace())
+    # Speech-to-text writes "mm-hmm" and "uh-huh"; the hyphen is a word break.
+    text_clean = ''.join(c for c in text.replace("-", " ") if c.isalnum() or c.isspace())
 
     # Check for exact matches first (short responses)
     if text_clean in ACKNOWLEDGMENT_PATTERNS:
         return InterruptionIntent.ACKNOWLEDGMENT
 
-    if text_clean in CANCEL_PATTERNS:
-        return InterruptionIntent.CANCEL
-
-    if text_clean in CANCEL_EXACT_PATTERNS:
+    if _is_cancel(text_clean):
         return InterruptionIntent.CANCEL
 
     # Short utterances (≤2 words): check if any word is an acknowledgment
@@ -83,13 +92,6 @@ def classify_interruption(transcript: str) -> InterruptionIntent:
     if len(words) <= 2:
         if any(w in ACKNOWLEDGMENT_PATTERNS for w in words):
             return InterruptionIntent.ACKNOWLEDGMENT
-
-    # Only check cancel patterns that are safe for substring matching
-    for pattern in CANCEL_PATTERNS:
-        # Use word boundary check to avoid matching "no" in "another"
-        words = text_clean.split()
-        if pattern in words or (len(pattern.split()) > 1 and pattern in text_clean):
-            return InterruptionIntent.CANCEL
 
     # Longer responses (>5 words) are likely new questions
     word_count = len(text_clean.split())
@@ -133,7 +135,7 @@ def classify_with_prosody(
         InterruptionIntent indicating whether to keep or clear queue
     """
     text_lower = transcript.lower().strip()
-    text_clean = ''.join(c for c in text_lower if c.isalnum() or c.isspace())
+    text_clean = ''.join(c for c in text_lower.replace("-", " ") if c.isalnum() or c.isspace())
 
     # ============================================================
     # PROSODY-BASED FAST PATH
@@ -144,9 +146,7 @@ def classify_with_prosody(
     if metadata.duration_ms < 800:
         if text_clean in ACKNOWLEDGMENT_PATTERNS:
             return InterruptionIntent.ACKNOWLEDGMENT
-        # Very short + cancel word = real cancel (said with urgency)
-        words = text_clean.split()
-        if any(w in CANCEL_PATTERNS or w in CANCEL_EXACT_PATTERNS for w in words):
+        if _is_cancel(text_clean):
             return InterruptionIntent.CANCEL
 
     # Short utterance (800ms-1500ms) - could be either
@@ -155,9 +155,7 @@ def classify_with_prosody(
         # Check acknowledgment first (more common during TTS)
         if text_clean in ACKNOWLEDGMENT_PATTERNS:
             return InterruptionIntent.ACKNOWLEDGMENT
-        # Cancel patterns
-        words = text_clean.split()
-        if any(w in CANCEL_PATTERNS or w in CANCEL_EXACT_PATTERNS for w in words):
+        if _is_cancel(text_clean):
             return InterruptionIntent.CANCEL
 
     # Medium utterance (1500ms-3000ms) - likely a short question or comment
@@ -243,7 +241,7 @@ class TTSQueue:
     def speech_interrupted(self, value: bool):
         self._speech_interrupted = value
 
-    def interrupt_on_speech(self):
+    def interrupt_on_speech(self, transcript: str = "") -> bool:
         """Immediately stop TTS when user starts speaking.
 
         Called synchronously from Deepgram's on_message handler when a partial
@@ -254,7 +252,12 @@ class TTSQueue:
         asyncio.Event.set() and queue.get_nowait() are both sync-safe.
         """
         if not self.is_speaking:
-            return  # Nothing to interrupt
+            return False  # Nothing to interrupt
+        # "sounds good" is longer than the partial threshold but is not a request to stop.
+        # The finished turn would be ignored as an acknowledgement, so stopping here
+        # would leave the agent silent.
+        if transcript and classify_interruption(transcript) == InterruptionIntent.ACKNOWLEDGMENT:
+            return False
         self._cancel_event.set()
         self._speech_interrupted = True
         # Clear queue synchronously (get_nowait is sync-safe)
@@ -263,6 +266,7 @@ class TTSQueue:
                 self.queue.get_nowait()
             except asyncio.QueueEmpty:
                 break
+        return True
 
     async def start(self):
         """Start the TTS worker task."""

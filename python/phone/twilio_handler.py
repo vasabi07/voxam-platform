@@ -333,9 +333,8 @@ async def phone_agent_websocket(websocket: WebSocket):
         """Called by STT for partial transcripts - handles barge-in."""
         if not greeting_sent:
             return
-        if tts_queue and tts_queue.is_speaking:
+        if tts_queue and tts_queue.interrupt_on_speech(transcript):
             print(f"Phone: barge-in detected: '{transcript[:40]}...'")
-            tts_queue.interrupt_on_speech()
 
     try:
         while True:

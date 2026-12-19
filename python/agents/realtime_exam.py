@@ -527,10 +527,17 @@ async def start_exam_agent(
         speech_active = True  # Mark that student is currently speaking
         if not greeting_sent:
             return  # Ignore STT during greeting — let it finish uninterrupted
-        if tts_queue.is_speaking:
+        if tts_queue.interrupt_on_speech(transcript):
             print(f"🎤 VAD: Speech confirmed — stopping TTS: '{transcript[:40]}...'")
-            tts_queue.interrupt_on_speech()
             audio_source.clear_queue()  # Flush LiveKit audio buffer immediately
+
+    async def stop_speaking():
+        """Drop queued sentences and the audio already buffered in LiveKit (up to 5 s).
+
+        A short "wait" or "stop" is under the partial-transcript threshold, so
+        on_partial_speech never flushed the buffer for it."""
+        await tts_queue.clear_and_interrupt()
+        audio_source.clear_queue()
 
     async def apply_guardrails(response: str, current_question: dict | None) -> str:
         """Check response for violations and return hardcoded fallback on violation.
@@ -1004,7 +1011,7 @@ async def start_exam_agent(
                     quick_state = await exam_agent_graph.aget_state(config)
                     if quick_state and quick_state.values and quick_state.values.get("waiting_for_passage_ack"):
                         print("📖 Passage ack detected — processing as input")
-                        await tts_queue.clear_and_interrupt()
+                        await stop_speaking()
                         # Fall through to graph invocation
                     else:
                         # "okay", "sure" → ignore (filler during TTS)
@@ -1013,11 +1020,11 @@ async def start_exam_agent(
                 elif intent == InterruptionIntent.CANCEL:
                     # "stop", "wait" → clear queue (TTS may already be stopped)
                     print("🛑 Cancel — clearing TTS queue")
-                    await tts_queue.clear_and_interrupt()
+                    await stop_speaking()
                     return
                 # NEW_INPUT → clear queue and process
                 print("🆕 New input — clearing queue and processing")
-                await tts_queue.clear_and_interrupt()
+                await stop_speaking()
 
             # ── Latency tracking ──
             t_stt_done = time_module.time()  # STT EndOfTurn timestamp
