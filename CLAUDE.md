@@ -117,7 +117,7 @@ voxam/
 - `correction_agent.py` - Post-exam evaluation and report generation
 
 ### Key Python Modules
-- `api.py` - FastAPI main application with all endpoints
+- `api.py` - FastAPI app assembly; endpoints live in `routers/` (one module per area, shared helpers in `routers/common.py`)
 - `ingestion_workflow.py` - Document processing pipeline (OCR, embeddings, Neo4j persistence)
 - `qp_agent.py` - **Learn-mode / voice-exam QP generation.** Topic/section
   focused, smaller (5-15 Q), LLM-planned, mastery-biased. CLAT mocks use
@@ -147,7 +147,7 @@ voxam/
 VOXAM has THREE distinct content subgraphs in Neo4j. Don't conflate them.
 
 ### CLAT GK (current affairs / news)
-- Source: GK scraper agent + `api.py:2117-2331` (GK feed endpoints)
+- Source: GK scraper agent + `routers/gk.py` (GK feed endpoints)
 - Schema: `GKCurriculum → GKDomain → GKSubtopic → GKStory`. Each scraped article also gets
   a `system_document=true` `Document` + `ContentBlock` for vector retrieval.
 - Never goes through `ingest_document_fast`. Never has `Concept`/`TEACHES`/`REQUIRES`.
@@ -215,7 +215,7 @@ law, English checks word counts + genre, etc.).
   from any user, so they're invisible to user-doc chat queries.
 - All three subgraphs share the `ContentBlock` label and the vector index
   (`contentBlockEmbeddingIdx`) but are otherwise disjoint.
-- When touching CLAT-GK: only `GK*` labels + scraper + `api.py` GK endpoints.
+- When touching CLAT-GK: only `GK*` labels + scraper + `routers/gk.py`.
 - When touching CLAT-LR: only `clat_content_generator.py` + the JSON blueprints + the
   hierarchy markdown.
 - When touching user-doc ingestion: only `ingestion_workflow.py` / `tasks/ingestion.py`.
@@ -285,7 +285,7 @@ redis-server          # Redis for caching and Celery
 ### Authentication
 - Supabase Auth with JWT (ES256 algorithm)
 - Token verification in `python/security.py` using JWKS
-- Middleware in `api.py` protects authenticated endpoints
+- `require_jwt_for_chat` middleware (in `security.py`) protects `/chat/*`; other routes use `Depends(verify_token)`
 
 ### LangGraph State Persistence
 - Uses `AsyncRedisSaver` for conversation checkpointing

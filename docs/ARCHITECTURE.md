@@ -33,7 +33,7 @@ flowchart LR
         SA["server actions + route handlers<br/>Prisma → Postgres"]
     end
 
-    subgraph API["FastAPI process (python/api.py)"]
+    subgraph API["FastAPI process (python/api.py + routers/)"]
         EP["REST endpoints"]
         VA["voice agents<br/>(asyncio tasks in-process)<br/>realtime_exam / realtime_learn_streaming"]
         LG["LangGraph agents<br/>exam_agent · learn_agent · chat_agent"]
@@ -67,7 +67,7 @@ flowchart LR
 
 Things that surprise people:
 - **Voice agents run inside the API process** as asyncio tasks
-  (`api.py` → `agents/realtime_exam.main`). Restarting the API, including
+  (`routers/exam.py` → `agents/realtime_exam.main`). Restarting the API, including
   `--reload` on save, kills live voice sessions. Blocking code in an
   endpoint stalls everyone's audio, which is why most endpoints are plain
   `def` (FastAPI runs those in a threadpool).
@@ -108,7 +108,7 @@ sequenceDiagram
     B->>A: POST /end-exam → deduct minutes, trigger correction
 ```
 Files: `nextjs/app/clat/pre-exam/page.tsx`, `nextjs/app/exam/page.tsx`
-(the exam room), `python/api.py` (`/start-clat-beta-exam`, `/end-exam`),
+(the exam room), `python/routers/exam.py` (`/start-clat-beta-exam`, `/end-exam`),
 `python/agents/realtime_exam.py`, `python/agents/realtime_base.py`
 (STT/TTS), `python/lib/tts_queue.py`, `python/agents/exam_agent.py`.
 
@@ -133,7 +133,7 @@ sequenceDiagram
 ```
 Files: `nextjs/app/clat/(app)/mock/page.tsx`,
 `nextjs/app/clat/mock/[sessionId]/page.tsx` (the runner),
-`python/mock_qp_agent.py`, `python/api.py` (`/text-exam/*`).
+`python/mock_qp_agent.py`, `python/routers/text_exam.py` (`/text-exam/*`).
 
 ### 2c. Correction → report → mastery (shared by every exam)
 ```mermaid
@@ -171,7 +171,7 @@ Derived from imports reachable from `api.py`, `celery_app.py` and the
 bootstrap scripts. Everything else is in §6.
 
 ### Start reading here (in this order)
-1. `python/api.py`: every endpoint. Skim the list of routes.
+1. `python/api.py` then `python/routers/`: app assembly, then one router per area (exam, text exam, learn, chat, documents, mastery, GK, phone).
 2. `python/agents/exam_agent.py`: the examiner graph (prompts, guards, advance).
 3. `python/agents/realtime_exam.py`: the live voice session around it.
 4. `python/agents/correction_agent.py` + `python/tasks/correction.py`: reports.
@@ -183,7 +183,7 @@ bootstrap scripts. Everything else is in §6.
 ### Python backend (`python/`)
 | Area | Files | What they do |
 |---|---|---|
-| API | `api.py` (3,060) | All REST endpoints, auth dependency, agent spawning |
+| API | `api.py`, `routers/*.py` | App assembly; REST endpoints split by area, agent spawning; shared helpers in `routers/common.py` |
 | Auth / money | `security.py`, `credits.py` | ES256 JWT via JWKS; per-product entitlements and deductions |
 | Voice exam | `agents/realtime_exam.py`, `agents/exam_agent.py`, `agents/guardrails.py`, `services/exam_keyterms.py` | Live session; LangGraph examiner; output guardrails; STT keyterm boosting per question |
 | Voice plumbing | `agents/realtime_base.py`, `lib/tts_queue.py`, `lib/math_to_speech.py`, `lib/voice_optimizer.py` | Deepgram Flux / Sarvam STT, Deepgram Aura / Sarvam TTS, LiveKit helpers, interruption handling |
@@ -393,6 +393,5 @@ notes in `docs/topics/`. Ranges are 95% (Wilson) and show how little a small sam
 
 ### Across the system
 - **Observability:** LangSmith tracing through environment variables only. About 1,200 `print` calls and about 240 broad `except Exception` blocks, no structured logging, metrics or alerts. Plan: structured logs with session and thread ids, then metrics for first-word and turn time.
-- **Code size:** `api.py` is 3,022 lines with 40 routes. Plan: split into routers.
 - **Deployment:** the API image has the code baked in (no bind mount), so edits need a rebuild; the first CI run on GitHub has not been checked; the history scan for secrets covered key patterns only.
 
