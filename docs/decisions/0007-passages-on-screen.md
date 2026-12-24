@@ -25,7 +25,7 @@ follows on the student's acknowledgement. Each question carries a curated
 - Voice is for reasoning, not dictation, which keeps the product's claim
   ("voice tests understanding") honest.
 - An acknowledgement spoken while the agent was still talking used to
-  crash the turn (`config` used before assignment); fixed in `f94d90b`.
+  crash the turn (`config` used before assignment); fixed in `6276888`.
 
 ## Evidence
 `docs/voice_pipeline_issues_log.md` #4, `python/agents/realtime_exam.py`

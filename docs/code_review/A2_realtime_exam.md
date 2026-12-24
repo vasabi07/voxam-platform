@@ -16,11 +16,11 @@ through about 14 closures and `nonlocal` (D3 covers the refactor).
 ## Fixed today
 | Commit | Bug |
 |---|---|
-| `7dd40b5` | **Voice exams could not start at all** since 2026-05-14: `api.py` passed `product=` to `main()`, which didn't accept it, so `TypeError` fired before the agent joined. A regression test now checks every agent call site's kwargs against the entry point (`tests/test_agent_entrypoints.py`). |
-| `f94d90b` | `config` was assigned after its first use in the turn handler, so an acknowledgment spoken during TTS raised `UnboundLocalError` and the turn was silently dropped. |
-| `f94d90b` | The reconnect-timeout path called an unimported `with_updated_at` after deducting credits, so `creditsDeducted` was never set (a possible double charge) and the room was never disconnected. |
+| `8a18f16` | **Voice exams could not start at all** since 2026-05-14: `api.py` passed `product=` to `main()`, which didn't accept it, so `TypeError` fired before the agent joined. A regression test now checks every agent call site's kwargs against the entry point (`tests/test_agent_entrypoints.py`). |
+| `6276888` | `config` was assigned after its first use in the turn handler, so an acknowledgment spoken during TTS raised `UnboundLocalError` and the turn was silently dropped. |
+| `6276888` | The reconnect-timeout path called an unimported `with_updated_at` after deducting credits, so `creditsDeducted` was never set (a possible double charge) and the room was never disconnected. |
 | (this branch) | Initial state hardcoded `duration_minutes=40`, ignoring the paper's duration read three lines earlier. |
-| `a6c67d2` | `[DETECTED: X]` was read aloud on passage-transition turns (was open issue #3). |
+| `2062073` | `[DETECTED: X]` was read aloud on passage-transition turns (was open issue #3). |
 
 ## Open issues
 
@@ -28,7 +28,7 @@ through about 14 closures and `nonlocal` (D3 covers the refactor).
 |---|---|---|---|---|
 | 1 | risk | `:203-245`, `:248-313`, `:557-598`, `:677-693` | **Blocking Supabase calls inside `async` code**: connect/disconnect bookkeeping, the per-minute credit check, abandon handling. Every voice session shares the API's event loop, so one slow Supabase call stalls audio for everyone. | `await asyncio.to_thread(...)`, or an async client in the session class. |
 | 2 | risk | `:405-407` | `select_exam_llm()` does a **blocking** network ping on the event loop at every session start, then writes the module-global `_provider_order` that all sessions share (A1 #9). | Remove, or move off the loop and store per session. |
-| 3 | fixed | `:1136-1160` | Fixed in `a6c67d2`: the prefix is stripped before the transition branch. The time-limit check is still skipped on transition turns (see #8). | - |
+| 3 | fixed | `:1136-1160` | Fixed in `2062073`: the prefix is stripped before the transition branch. The time-limit check is still skipped on transition turns (see #8). | - |
 | 4 | risk | `:24`, `:999`, `:1159`, `:1200` | `_pipeline_metrics` is a module-level list appended on every turn of every session, never cleared. It's a slow memory leak in a long-running API, and the `turn` numbers mix sessions. | Per-session list on the session object; flush to logs at the end. |
 | 5 | bug | `:288-309` | The credit monitor warns at ≤2 minutes and ends at ≤0 in an `if/elif`. If the first check already finds ≤0 (low balance at start), it warns and waits another minute before ending. | Check ≤0 first. |
 | 6 | risk | `:549-554` | The credit monitor captures `dg_ws=None` at creation (the WS opens later in the greeting), so its warnings always use REST TTS and bypass the TTS queue. They can talk over the examiner. | Route warnings through `tts_queue.enqueue`. |

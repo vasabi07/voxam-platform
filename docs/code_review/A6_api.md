@@ -6,12 +6,12 @@ endpoints, plus an auth sweep of every route.
 ## Fixed today
 | Commit | Fix |
 |---|---|
-| `e16878a` | 29 endpoints were `async def` with only blocking calls; they now run in the threadpool, so they no longer freeze live voice audio. |
-| `aed653b` | Removed the dead `/copilotkit/resume` (always 401). |
-| `f94d90b` | `/gk/daily` (no date) and `/ingest-local` crashed on unimported names. |
+| `1416431` | 29 endpoints were `async def` with only blocking calls; they now run in the threadpool, so they no longer freeze live voice audio. |
+| `07c9b46` | Removed the dead `/copilotkit/resume` (always 401). |
+| `6276888` | `/gk/daily` (no date) and `/ingest-local` crashed on unimported names. |
 | (branch) | `/admin/trigger-gk-scrape` failed open when `ADMIN_USER_ID` was unset. |
 | (branch) | `/topics` and `/create-lp` now check document access (issue 1 below). |
-| `d38f48f` | Mocks are labelled `clat_mock`, not `clat_legal_reasoning`. |
+| `9f23335` | Mocks are labelled `clat_mock`, not `clat_legal_reasoning`. |
 
 ## Auth sweep
 Every route except `/health`, `/`, `/twilio/voice` (validates the Twilio

@@ -84,7 +84,7 @@ sequenceDiagram
 LiveKit uses **short-lived JWTs** to authorize room access. Your backend generates these:
 
 ```python
-# file:///Users/vasanth/voxam/python/api.py
+# ../python/api.py
 
 def create_livekit_token(identity: str, room_name: str) -> str:
     """
@@ -119,7 +119,7 @@ def create_livekit_token(identity: str, room_name: str) -> str:
 #### Student Side (Next.js + livekit-client)
 
 ```tsx
-// file:///Users/vasanth/voxam/nextjs/app/authenticated/exam/page.tsx
+// ../nextjs/app/authenticated/exam/page.tsx
 
 // Create room instance
 const [room] = useState(() => new Room({
@@ -144,7 +144,7 @@ const [room] = useState(() => new Room({
 #### Agent Side (Python + livekit-sdk)
 
 ```python
-# file:///Users/vasanth/voxam/python/agents/realtime.py
+# ../python/agents/realtime.py
 
 # Create and connect to room
 room = rtc.Room()
@@ -249,7 +249,7 @@ sequenceDiagram
 When a student joins and publishes their microphone, the agent receives the track:
 
 ```python
-# file:///Users/vasanth/voxam/python/agents/realtime.py
+# ../python/agents/realtime.py
 
 @room.on("track_subscribed")
 def on_track_subscribed(
@@ -463,7 +463,7 @@ All components use **48kHz mono PCM-16**:
 
 | File | Purpose |
 |------|---------|
-| [page.tsx](file:///Users/vasanth/voxam/nextjs/app/authenticated/exam/page.tsx) | Next.js exam UI with LiveKitRoom |
-| [api.py](file:///Users/vasanth/voxam/python/api.py) | Session creation and token generation |
-| [realtime.py](file:///Users/vasanth/voxam/python/agents/realtime.py) | Agent implementation with STT/TTS |
-| [exam_agent.py](file:///Users/vasanth/voxam/python/agents/exam_agent.py) | LangGraph exam logic |
+| [page.tsx](../nextjs/app/authenticated/exam/page.tsx) | Next.js exam UI with LiveKitRoom |
+| [api.py](../python/api.py) | Session creation and token generation |
+| [realtime.py](../python/agents/realtime.py) | Agent implementation with STT/TTS |
+| [exam_agent.py](../python/agents/exam_agent.py) | LangGraph exam logic |

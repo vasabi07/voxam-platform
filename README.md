@@ -4,12 +4,16 @@ An AI exam platform. Students upload their notes (or use curated CLAT law-entran
 them, take a **spoken exam** with an AI examiner that probes their reasoning without giving hints, and get a
 graded report. A daily current-affairs scraper turns the news into study cards.
 
-It is a full-stack system built by one person: a Next.js front end, a FastAPI back end with LangGraph agents,
+It is a full-stack system built by one person since August 2025: a Next.js front end, a FastAPI back end with LangGraph agents,
 real-time voice over LiveKit, three databases and background workers. This repository is also the working
 record: every model choice, measurement and failure is written down (see [Evidence](#evidence)).
 
 > **Status.** A portfolio project. The documented way to run it is locally in Docker. Anything below that has been measured says where the number comes from; anything that has not been run end
 > to end says so in [Known limits](#known-limits).
+
+> This is the public copy of a private repository, with its commit history and dates kept. Business notes, beta testers'
+> data and most of the curated CLAT question bank are left out; one sample batch per section stays so the code runs.
+> How the agents changed over that time is in [docs/evolution/](docs/evolution/).
 
 ## What is in it
 
@@ -20,7 +24,7 @@ record: every model choice, measurement and failure is written down (see [Eviden
 | **Correction agent** | Reads the whole exam transcript, including the probing, against the answer key. Each answer is scored as the option picked plus the quality of the reasoning; the code recomputes every total and the Bloom, difficulty and passage breakdowns. | `python/agents/correction_agent.py` |
 | **Question paper generator** | A LangGraph workflow, not an agent: a fixed chain of steps (fetch question metadata, plan, fetch content, group, store) with one model step, the planner. Code enforces a 40% quota of questions on the student's weak concepts after the model picks. A separate no-model generator builds the CLAT mock papers. | `python/qp_agent.py`, `python/mock_qp_agent.py` |
 | **Daily GK scraper** | Reads news feeds, extracts the article bodies, writes study cards and a quiz question for each, fact-checks them with a second model. | `python/agents/gk_scraper_agent.py`, `python/lib/article_text.py` |
-| **Ingestion** | PDF to structured sections, equations and figures, then embeddings and a concept graph in Neo4j. | `python/ingestion_workflow.py` |
+| **Ingestion** | PDF to structured sections, equations and figures, then embeddings and a concept graph in Neo4j. | `python/ingestion_workflow.py`, `python/ingest/` |
 | **Web app** | Next.js 15 / React 19 / TypeScript: chat, documents, exam room, reports, daily GK, payments. | `nextjs/` |
 
 ## Architecture
@@ -30,7 +34,7 @@ flowchart LR
     subgraph Browser
         UI["Next.js app"]
     end
-    subgraph API["FastAPI process (python/api.py)"]
+    subgraph API["FastAPI process (python/api.py + routers/)"]
         EP["REST + SSE endpoints"]
         VA["voice agents<br/>(asyncio tasks)"]
         LG["LangGraph agents<br/>chat, exam, learn"]
@@ -104,11 +108,10 @@ docs/        architecture, decision records, evolution notes, study notes and re
 supabase/    SQL for credit functions, row-level security and grants
 infra/       local Supabase config
 scripts/     local bootstrap and process scripts
-marketing/   content and Remotion video code
+marketing/   Remotion video code (the daily GK cards and the replay videos)
 ```
 
-`python/archive/` holds older experiments that nothing imports; see its README. Older working notes are in
-`docs/notes/` and may be out of date.
+`python/archive/` holds older experiments that nothing imports; see its README.
 
 ## Run it locally
 
@@ -119,7 +122,7 @@ the first boot is the test).
 ## Tests and checks
 
 ```bash
-# Python (779 tests pass with no services running; 156 that need the Docker stack are skipped)
+# Python (937 tests pass with no services running; 156 that need the Docker stack are skipped)
 cd python && uv sync --extra dev && uv run pytest -q
 
 # TypeScript
@@ -133,8 +136,8 @@ names) on the Python side.
 
 Listed here so nobody has to find them:
 
-- **Large files.** `python/api.py` (about 3,000 lines, 40 routes) and `python/ingestion_workflow.py` (about 4,100
-  lines) should be split into routers and modules.
+- **Large files.** `IngestionPipeline` in `python/ingestion_workflow.py` is one class of about 2,600 lines and should be
+  split by stage; `python/agents/exam_agent.py` is about 2,200 lines.
 - **Logging.** Most diagnostics use `print`, not structured logging. There are many broad `except Exception`
   handlers; one of them hid a dead model for months (the story is in the voice exam notes).
 - **Observability.** Tracing is LangSmith, switched on with environment variables (off by default; see

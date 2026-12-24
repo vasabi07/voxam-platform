@@ -1,8 +1,8 @@
 # A8 - `agents/chat_agent.py` (1,027), `agents/chat_tools.py` (716), `retrieval.py` (786)
 
 Reviewed 2026-10-21. Workspace-only (CLAT has no chat). Fixed today: chat
-user-context tests updated to the `configurable` contract (`aed653b`), and
-the Text2Cypher gate hardened (`4c0ba71`).
+user-context tests updated to the `configurable` contract (`07c9b46`), and
+the Text2Cypher gate hardened (`a8690c0`).
 
 ## What it is
 An agentic RAG chat. A LangGraph agent with tools (`search_documents`,

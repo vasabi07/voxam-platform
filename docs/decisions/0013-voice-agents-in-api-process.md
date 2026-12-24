@@ -22,7 +22,7 @@ agent in the API's event loop.
 ## Consequences (accepted knowingly)
 - **Any blocking call in the API stalls every live session's audio.**
   Mitigated on 2026-10-21: 29 endpoints with only blocking I/O became plain
-  `def`, so they run in the threadpool (`e16878a`). Remaining blocking calls
+  `def`, so they run in the threadpool (`1416431`). Remaining blocking calls
   inside the voice code are listed in review A2 #1.
 - **An API restart kills all live sessions**, including `uvicorn --reload`
   on save in dev. Don't edit backend files while recording a voice demo.
@@ -34,4 +34,4 @@ agent in the API's event loop.
 
 ## Evidence
 `python/api.py` (agent spawning), `python/agents/realtime_exam.py`,
-`docs/code_review/A6_api.md` #6, commits `e16878a`, `7dd40b5`.
+`docs/code_review/A6_api.md` #6, commits `1416431`, `8a18f16`.

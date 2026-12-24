@@ -37,5 +37,5 @@ of model.
 ## Evidence
 `docs/exam-agent-optimization-log.md` (provider comparison),
 `python/agents/exam_agent.py` (`_PROVIDERS`, `select_exam_llm`),
-commits `c9e7bc9` (Qwen3-32B), `638ec75` (Cerebras primary), `013467d`
-(gpt-4.1-mini), `3e6bf3c` (cache-friendly prompt).
+commits `6863b0d` (Qwen3-32B), `900ff46` (Cerebras primary), `576cced`
+(gpt-4.1-mini), `284003f` (cache-friendly prompt).

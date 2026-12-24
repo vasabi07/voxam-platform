@@ -17,10 +17,10 @@ or the voice checkpoint. It runs the correction agent, saves a
 ## Fixed today
 | Commit | Fix |
 |---|---|
-| `c588215` | `foundation` vs `basic` difficulty buckets (CLAT voice always nulled `basic_score`); CLAT −0.25 marks (`marks_obtained`, `max_marks`, `questions_wrong`) shown on the results page. |
-| `8860e89` | 1-based `question_index` from the LLM normalised on both paths (beta #19); mastery matched by index, not position. |
-| `d38f48f` | Mocks are `clat_mock` with a real `section` per result; each passage is sent to the LLM once instead of about 10 times. |
-| `be490f3` | No more fake "Failed to generate report" 0% reports: `CorrectionGenerationError` → retry → `ExamSession.correctionStatus = FAILED`. A failed Postgres save now fails the task instead of letting cleanup delete the inputs. The results page stops polling on FAILED. |
+| `cf21c1d` | `foundation` vs `basic` difficulty buckets (CLAT voice always nulled `basic_score`); CLAT −0.25 marks (`marks_obtained`, `max_marks`, `questions_wrong`) shown on the results page. |
+| `c612eed` | 1-based `question_index` from the LLM normalised on both paths (beta #19); mastery matched by index, not position. |
+| `9f23335` | Mocks are `clat_mock` with a real `section` per result; each passage is sent to the LLM once instead of about 10 times. |
+| `4d21e21` | No more fake "Failed to generate report" 0% reports: `CorrectionGenerationError` → retry → `ExamSession.correctionStatus = FAILED`. A failed Postgres save now fails the task instead of letting cleanup delete the inputs. The results page stops polling on FAILED. |
 
 17 unit tests in `tests/agents/test_correction_scoring.py` (LLM stubbed).
 

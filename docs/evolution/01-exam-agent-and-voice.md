@@ -48,7 +48,7 @@ state change is mirrored to the browser over the **data channel**
 ## 1. Timeline
 
 ### Phase 0: "Exam conductor" (Nov 2025)
-`9435a8a`. LangGraph ReAct loop with three tools: `get_current_question`,
+`ed80c90`. LangGraph ReAct loop with three tools: `get_current_question`,
 `get_current_context`, `get_next_question`, each taking `qp_id` and
 `index` **from the LLM**. A sync `RedisSaver`, exiting the process if
 Redis was down. The full message history went to gpt-4.1-mini on every
@@ -66,9 +66,9 @@ turn. One agent did both "exam" and "learn" mode by swapping prompts.
   no reconnect, nothing shown on screen.
 
 ### Phase 1: Plumbing for a real session (Dec 2025 → Jan 2026)
-- `c61596e` (Dec 23): first question **pre-loaded** into state (one fewer tool call);
+- `fd791d7` (Dec 23): first question **pre-loaded** into state (one fewer tool call);
   examiner moved to **gpt-oss-120b on Cerebras** for latency and cost.
-- `cb2c19e` (Jan 25), the big one:
+- `acaaef0` (Jan 25), the big one:
   - `TTSQueue` (queued speech, cancel on interrupt);
   - prosody-based interruption classes (acknowledgement / cancel / new input);
   - data-channel messages to the UI;
@@ -80,18 +80,18 @@ turn. One agent did both "exam" and "learn" mode by swapping prompts.
   - learn mode split into its own agent.
 
 ### Phase 2: Making it an examiner, then making it not break (Feb 2026)
-- `85cf390` (Feb 7): response metadata for a multimodal UI; `SafeToolNode`
+- `c85dafa` (Feb 7): response metadata for a multimodal UI; `SafeToolNode`
   (a tool exception no longer kills the turn); Orpheus TTS tried.
-- `8e92843` (Feb 17): **TTS simplified to Deepgram (English) + Sarvam
+- `a426044` (Feb 17): **TTS simplified to Deepgram (English) + Sarvam
   (Indic), routed by language**. Google and Orpheus removed (decision 0006).
-- `358921c` (Feb 20): `/end-exam` made idempotent (`creditsDeducted` flag),
+- `66a917b` (Feb 20): `/end-exam` made idempotent (`creditsDeducted` flag),
   correction moved to Celery (was 10-30 s blocking), no double charges.
-- `148f718` (Feb 25): **student persona** from the mastery graph injected
+- `29f73da` (Feb 25): **student persona** from the mastery graph injected
   into the examiner prompt (the first "memory").
 - **Feb 27 session (`session_20260227_*`):** 27 turns, **14 HTTP 400s
   (52%)**, 3 tool calls spoken aloud as text. Diagnosis: the fast model
   hallucinated tool calls that corrupted the history.
-- `e227036` (Feb 28), the turning point (decision 0002):
+- `c2fd35c` (Feb 28), the turning point (decision 0002):
   - rules pre-loaded and **injected in tiers** instead of a `get_rules`
     tool (it was called on 14 of 31 turns, each about 800 ms, and truncated
     the rules);
@@ -106,7 +106,7 @@ turn. One agent did both "exam" and "learn" mode by swapping prompts.
 - Scripted **CLAT harness** from Mar 9 (`tests/clat_text_harness.py`):
   passage-based scenarios with checks (`asked_why`, `bloom_respected`,
   `answer_leaked`, `advanced`, `legal_probe`, `transition_announced`, ...).
-- `2107aae` (Mar 26) **beta deployment build**:
+- `31dba88` (Mar 26) **beta deployment build**:
   - passage-based MCQ flow;
   - Bloom-level probing and `follow_up_count`;
   - time tracking;
@@ -114,7 +114,7 @@ turn. One agent did both "exam" and "learn" mode by swapping prompts.
   - `interrupt_on_speech` (barge-in);
   - Docker + nginx.
 - Local testing, Mar 26-28, found 12 pipeline bugs (issues log #1-#12),
-  fixed in `30535db`:
+  fixed in `d67f88f`:
   - **asyncio task garbage-collected mid-exam** (no stored reference);
   - LangGraph Redis saver API change;
   - **`wait_for_playout()` causing 5-30 s of dead silence** (LiveKit's
@@ -146,43 +146,43 @@ The **April 2 production beta** with lawyers (issues #13-#20):
   Renamed the field; the acknowledgement classification is overridden while
   waiting for a passage.
 - **#14** (reading the option text aloud counted as reasoning) was fixed
-  the same day (`5cdd3f2`). **#19** (report numbered Q2-Q11) stayed open
+  the same day (`87554cf`). **#19** (report numbered Q2-Q11) stayed open
   until October.
 
 Then the tuning that followed:
-- `c9e7bc9` (Apr 4): **Qwen3-32B**, which cut tool-call retries per exam
+- `6863b0d` (Apr 4): **Qwen3-32B**, which cut tool-call retries per exam
   from **8 to 3**; prompts about 40% smaller; contradictions removed.
-- `545f933` (Apr 7):
+- `797fa15` (Apr 7):
   - "process clarifications" ("so I should explain?") no longer treated as answers;
   - keyterms for "Option A-D" (Flux heard "Option eight");
   - **the time-warning speech removed because it talked over students**.
-- `cdfa0e2` (Apr 7): a count-up timer for CLAT (no pressure), a 30-minute
+- `1fa1297` (Apr 7): a count-up timer for CLAT (no pressure), a 30-minute
   server guardrail, and the probe text shown on screen.
-- `638ec75` (Apr 12): **Cerebras** primary. The tone was softened for 16-17
+- `900ff46` (Apr 12): **Cerebras** primary. The tone was softened for 16-17
   year olds, and probing anchored to the passage instead of abstract law.
-- `7ea6e1f` → `99d6213` (Apr 13): keyterm `Configure` raced the audio stream
+- `0ac584b` → `179c199` (Apr 13): keyterm `Configure` raced the audio stream
   and broke STT; moved, then **removed** until it could be done safely (see Phase 5).
-- `013467d` (Apr 20):
+- `576cced` (Apr 20):
   - **clickable options** (the click is merged with speech at end of turn);
   - **`[DETECTED: X]`** spoken-answer detection;
   - "correctness feedback" in the CLAT prompt ("not quite", steer with passage facts);
   - **gpt-4.1-mini** primary, with Cerebras backup. Full circle from v0
     (decision 0003); see §3 for why.
-- `fefd2ce` (Apr 21): click fixes (lock after selection, no click while TTS plays).
+- `634d664` (Apr 21): click fixes (lock after selection, no click while TTS plays).
 
 ### Phase 5: Cost, multimodal and recognition (May 2026)
-- `3e6bf3c` (May 1): **cache-friendly prompt**, static templates first and
+- `284003f` (May 1): **cache-friendly prompt**, static templates first and
   per-turn state last, with cache-hit telemetry.
-- `cf2f074` (May 9): image questions, with images signed per session.
-- `3c655b5` (May 14): **passage highlights**, plus a large bundled WIP commit.
+- `82ce1b4` (May 9): image questions, with images signed per session.
+- `fceaa1b` (May 14): **passage highlights**, plus a large bundled WIP commit.
   **This commit also started passing `product=` to an entry point that
   didn't accept it, so voice exams could not start from here until Oct 21.**
   Nobody ran a voice session in between.
-- May (committed Oct 21 as `fe29bc2`):
+- May (committed Oct 21 as `526d878`):
   - Deepgram SDK 7;
   - **per-question keyterms** via a queue (`Configure` on every advance),
     based on the probe that scored keyterms 3/7 → 5-6/7;
-  - curated `stt_keyterms` per passage (`6090e52`).
+  - curated `stt_keyterms` per passage (`feb9e5e`).
 
 ### Phase 6: Review and hardening (Oct 2026)
 A file-by-file review (`docs/code_review/A1-A3`) and static analysis found

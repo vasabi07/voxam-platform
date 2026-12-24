@@ -6,7 +6,7 @@ Reviewed 2026-10-21.
 Deterministic: blueprint section quotas, random whole-passage sampling, one
 bulk question fetch, then Redis + Postgres. Simple and right-shaped (pure
 functions, no LLM). Fixed today: section labels flow into correction
-(`d38f48f`), the GK batch now gets ingested (`2b75ce6`), and
+(`9f23335`), the GK batch now gets ingested (`1227e0c`), and
 `ContentBlock.block_id` has an index (this branch).
 
 | # | Tag | Where | Issue | Suggested fix |

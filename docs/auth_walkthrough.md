@@ -47,7 +47,7 @@ sequenceDiagram
 This is the **bridge** between the frontend and the Python backend.
 
 ```typescript
-// file:///Users/vasanth/voxam/nextjs/app/api/copilot/route.ts
+// ../nextjs/app/api/copilot/route.ts
 
 export const POST = async (req: NextRequest) => {
   // Step 1: Create Supabase client with request cookies
@@ -90,7 +90,7 @@ export const POST = async (req: NextRequest) => {
 The middleware intercepts ALL requests to `/copilotkit` and verifies the JWT.
 
 ```python
-# file:///Users/vasanth/voxam/python/api.py
+# ../python/api.py
 
 @app.middleware("http")
 async def verify_copilot_request(request: Request, call_next):
@@ -144,7 +144,7 @@ Request arrives → Check path → Extract token → Verify signature → Decode
 Handles JWKS fetching and JWT verification logic.
 
 ```python
-# file:///Users/vasanth/voxam/python/security.py
+# ../python/security.py
 
 # JWKS URL fetched from environment
 SUPABASE_JWKS_URL = os.getenv("SUPABASE_JWKS_URL")
@@ -338,6 +338,6 @@ flowchart TB
 
 | File | Purpose |
 |------|---------|
-| [route.ts](file:///Users/vasanth/voxam/nextjs/app/api/copilot/route.ts) | Next.js API route - extracts token, forwards to Python |
-| [api.py](file:///Users/vasanth/voxam/python/api.py) | FastAPI middleware - verifies JWT on every request |
-| [security.py](file:///Users/vasanth/voxam/python/security.py) | JWKS client and token verification logic |
+| [route.ts](../nextjs/app/api/copilot/route.ts) | Next.js API route - extracts token, forwards to Python |
+| [api.py](../python/api.py) | FastAPI middleware - verifies JWT on every request |
+| [security.py](../python/security.py) | JWKS client and token verification logic |

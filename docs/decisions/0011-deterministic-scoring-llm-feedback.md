@@ -42,4 +42,4 @@ picks it could just check.
 `python/agents/correction_agent.py` (`_compute_text_attempt_scores`,
 `_seed_text_report_from_attempts`, `_difficulty_scores`), `python/tasks/correction.py`,
 `python/tests/agents/test_correction_scoring.py`, `docs/clat_text_exam_plan_2026-05-15.md`,
-commits `545f933`, `c588215`, `be490f3`, `d38f48f`.
+commits `797fa15`, `cf21c1d`, `4d21e21`, `9f23335`.

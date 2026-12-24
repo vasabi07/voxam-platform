@@ -70,16 +70,16 @@ graph TB
 
 | File | Role | Lines |
 |------|------|-------|
-| [api.py](file:///Users/vasanth/voxam/python/api.py) | FastAPI endpoints — session lifecycle | 1787 |
-| [realtime_exam.py](file:///Users/vasanth/voxam/python/agents/realtime_exam.py) | Exam voice handler — orchestrates STT→LLM→TTS | 1040 |
-| [realtime_base.py](file:///Users/vasanth/voxam/python/agents/realtime_base.py) | Shared voice utils — TTS/STT/LiveKit | 1068 |
-| [exam_agent.py](file:///Users/vasanth/voxam/python/agents/exam_agent.py) | LangGraph state machine — Socratic examiner | 1648 |
-| [tts_queue.py](file:///Users/vasanth/voxam/python/lib/tts_queue.py) | TTS queue with interruption + intent classification | 490 |
-| [guardrails.py](file:///Users/vasanth/voxam/python/agents/guardrails.py) | Answer/key-point leak prevention | 117 |
-| [voice_optimizer.py](file:///Users/vasanth/voxam/python/lib/voice_optimizer.py) | Math/abbreviation→speech preprocessing | 299 |
-| [content_detector.py](file:///Users/vasanth/voxam/python/lib/content_detector.py) | Educational content type classifier | 262 |
-| [mastery_service.py](file:///Users/vasanth/voxam/python/services/mastery_service.py) | Student mastery/persona from Neo4j | — |
-| [rules/](file:///Users/vasanth/voxam/python/agents/rules) | Exam conduct, edge cases, question presentation rules | 10 files |
+| [api.py](../python/api.py) | FastAPI endpoints — session lifecycle | 1787 |
+| [realtime_exam.py](../python/agents/realtime_exam.py) | Exam voice handler — orchestrates STT→LLM→TTS | 1040 |
+| [realtime_base.py](../python/agents/realtime_base.py) | Shared voice utils — TTS/STT/LiveKit | 1068 |
+| [exam_agent.py](../python/agents/exam_agent.py) | LangGraph state machine — Socratic examiner | 1648 |
+| [tts_queue.py](../python/lib/tts_queue.py) | TTS queue with interruption + intent classification | 490 |
+| [guardrails.py](../python/agents/guardrails.py) | Answer/key-point leak prevention | 117 |
+| [voice_optimizer.py](../python/lib/voice_optimizer.py) | Math/abbreviation→speech preprocessing | 299 |
+| [content_detector.py](../python/lib/content_detector.py) | Educational content type classifier | 262 |
+| [mastery_service.py](../python/services/mastery_service.py) | Student mastery/persona from Neo4j | — |
+| [rules/](../python/agents/rules) | Exam conduct, edge cases, question presentation rules | 10 files |
 
 ---
 
@@ -286,7 +286,7 @@ messages_input.append(HumanMessage(content=full_transcript))
 
 ### State Definition
 
-Key fields in [State](file:///Users/vasanth/voxam/python/agents/exam_agent.py#L63-L110):
+Key fields in [State](../python/agents/exam_agent.py#L63-L110):
 
 | Field | Type | Purpose |
 |-------|------|---------|
@@ -333,12 +333,12 @@ stateDiagram-v2
 | Node | Function | Key Behavior |
 |------|----------|-------------|
 | **`route_summarization`** | Entry routing | Checks if `messages` exceed threshold (12 msgs or 5000 chars) → route to summarization or skip to agent |
-| **`summarization`** | [summarization_node](file:///Users/vasanth/voxam/python/agents/exam_agent.py#L857-L912) | LLM summarizes unsummarized messages into `running_summary`. **Never deletes messages** (needed for CorrectionReport) |
-| **`agent`** | [agent](file:///Users/vasanth/voxam/python/agents/exam_agent.py#L1141-L1323) | Main reasoning — builds system prompt, injects rules/context/persona, invokes LLM with windowed messages (last 4 turns) |
+| **`summarization`** | [summarization_node](../python/agents/exam_agent.py#L857-L912) | LLM summarizes unsummarized messages into `running_summary`. **Never deletes messages** (needed for CorrectionReport) |
+| **`agent`** | [agent](../python/agents/exam_agent.py#L1141-L1323) | Main reasoning — builds system prompt, injects rules/context/persona, invokes LLM with windowed messages (last 4 turns) |
 | **`tools`** | `SafeToolNode` | Executes tool calls. Catches exceptions → returns error ToolMessage instead of crashing |
-| **`advance`** | [advance_question](file:///Users/vasanth/voxam/python/agents/exam_agent.py#L1356-L1464) | Custom node — fetches next question from Redis, tracks time, removes tool-calling AIMessage, resets `follow_up_count`. Returns `Command(goto="agent")` |
+| **`advance`** | [advance_question](../python/agents/exam_agent.py#L1356-L1464) | Custom node — fetches next question from Redis, tracks time, removes tool-calling AIMessage, resets `follow_up_count`. Returns `Command(goto="agent")` |
 | **`check_completion`** | Pass-through | Routes to cleanup if `current_question is None` and `current_index >= total - 1` |
-| **`cleanup`** | [cleanup_exam](file:///Users/vasanth/voxam/python/agents/exam_agent.py#L1467-L1491) | Marks ExamSession as COMPLETED in Supabase |
+| **`cleanup`** | [cleanup_exam](../python/agents/exam_agent.py#L1467-L1491) | Marks ExamSession as COMPLETED in Supabase |
 
 ---
 
@@ -370,7 +370,7 @@ graph TB
 
 ### Message Windowing
 
-Only **last 4 conversation messages** are sent to the LLM (from [CONTEXT_MESSAGES_TO_LLM](file:///Users/vasanth/voxam/python/agents/exam_agent.py#L61)):
+Only **last 4 conversation messages** are sent to the LLM (from [CONTEXT_MESSAGES_TO_LLM](../python/agents/exam_agent.py#L61)):
 
 ```
 [SystemMessage (full prompt)]  ← always latest
@@ -480,7 +480,7 @@ class TurnMetadata:
 
 ## Guardrails — Preventing Answer Leakage
 
-[guardrails.py](file:///Users/vasanth/voxam/python/agents/guardrails.py) runs on every LLM response **before** TTS:
+[guardrails.py](../python/agents/guardrails.py) runs on every LLM response **before** TTS:
 
 ```mermaid
 flowchart LR
@@ -504,7 +504,7 @@ flowchart LR
 
 ## Voice Optimization Pipeline
 
-Before TTS, text runs through [voice_optimizer.py](file:///Users/vasanth/voxam/python/lib/voice_optimizer.py):
+Before TTS, text runs through [voice_optimizer.py](../python/lib/voice_optimizer.py):
 
 1. **Math → speech**: `E = mc²` → "E equals m c squared"
 2. **Abbreviations**: `e.g.` → "for example", `Fig.` → "Figure"
@@ -636,7 +636,7 @@ Parallel to audio, structured data flows via LiveKit data channel:
 
 ## Anti-Cheat: "Reading Question Aloud" Detection
 
-[is_reading_question()](file:///Users/vasanth/voxam/python/agents/realtime_exam.py#L61-L98) catches students reading the displayed question:
+[is_reading_question()](../python/agents/realtime_exam.py#L61-L98) catches students reading the displayed question:
 
 ```python
 # Bidirectional overlap on content words (stop words stripped):

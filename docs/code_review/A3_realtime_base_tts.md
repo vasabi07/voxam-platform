@@ -3,12 +3,12 @@
 Reviewed 2026-10-21. Voice plumbing shared by the exam and learn agents:
 Deepgram Flux / Sarvam STT, Deepgram WS/REST and Sarvam TTS, LiveKit
 helpers, and the TTS queue with interruption handling. The Deepgram SDK 7
-upgrade landed in May (`fe29bc2`). `TTSQueue` has its own race-condition
+upgrade landed in May (`526d878`). `TTSQueue` has its own race-condition
 tests (`tests/test_tts_race_conditions.py`), which is the healthiest part
 of the voice stack.
 
 Related fix today in the caller: turns are now serialized
-(`2a52253`); each `EndOfTurn` used to spawn a concurrent graph run.
+(`a9e732e`); each `EndOfTurn` used to spawn a concurrent graph run.
 
 | # | Tag | Where | Issue | Suggested fix |
 |---|---|---|---|---|

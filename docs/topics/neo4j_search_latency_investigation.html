@@ -27,7 +27,7 @@ block ids and scores first, then fetches the text of only the 5 blocks it keeps,
 20 searches</b>, moved <b>73 KB instead of 663 KB</b>, used <b>2 round trips instead of 7</b>, and took <b>0.82 s at the
 median against 1.50 s</b> (90th percentile 1.33 s against 3.40 s, worst 1.44 s against 4.53 s). That was measured in a
 good patch; the gain should be larger when the connection dips, because data volume is what dips.</div>
-<div class="card warn"><b>Why you never saw this before.</b> On 28 November (commit <code>55f4658</code>, decision record
+<div class="card warn"><b>Why you never saw this before.</b> On 28 November (commit <code>8de3d92</code>, decision record
 0020) the search was rewritten to fix ranking quality. The old search was one query that fused the vector and keyword
 results inside Neo4j and sent back only the top 5 blocks. The new one is two queries that each send back 15 whole blocks
 (about 320 KB each), fused in Python, followed by one more query per matched section. Since then the account has also

@@ -59,7 +59,7 @@ flowchart TB
 
 ## 2. Component Breakdown
 
-### 2.1 Frontend: [IngestionUpload.tsx](file:///Users/vasanth/voxam/nextjs/components/copilot/IngestionUpload.tsx)
+### 2.1 Frontend: [IngestionUpload.tsx](../../nextjs/components/copilot/IngestionUpload.tsx)
 
 | Responsibility | Implementation |
 |---------------|----------------|
@@ -73,7 +73,7 @@ flowchart TB
 
 **Supported Formats:** PDF, DOCX, DOC, PPTX, PPT, Markdown, PNG, JPG, JPEG, TIFF, BMP, WEBP
 
-### 2.2 Backend Task: [tasks/ingestion.py](file:///Users/vasanth/voxam/python/tasks/ingestion.py)
+### 2.2 Backend Task: [tasks/ingestion.py](../tasks/ingestion.py)
 
 | Responsibility | Implementation |
 |---------------|----------------|
@@ -85,7 +85,7 @@ flowchart TB
 | Status Updates | Supabase `Document.status` field |
 | Cleanup | Temporary file deletion |
 
-### 2.3 Core Pipeline: [ingestion_workflow.py](file:///Users/vasanth/voxam/python/ingestion_workflow.py)
+### 2.3 Core Pipeline: [ingestion_workflow.py](../ingestion_workflow.py)
 
 The 3200+ line orchestrator with two pipeline variants:
 
@@ -119,7 +119,7 @@ flowchart LR
     I & J --> L
 ```
 
-**Quality Detection** ([encoding_check.py](file:///Users/vasanth/voxam/python/lib/encoding_check.py)):
+**Quality Detection** ([encoding_check.py](../lib/encoding_check.py)):
 - Scattered equation detection (isolated variables: `I`, `=`, `t` on separate lines)
 - Multi-column artifact detection (repeated text sequences)
 - Symbol corruption detection (malformed Unicode, replacement chars)
@@ -186,7 +186,7 @@ flowchart TD
     E --> E5["_extract_code_blocks()"]
 ```
 
-### 4.1 Text Chunking ([text_chunker.py](file:///Users/vasanth/voxam/python/lib/text_chunker.py))
+### 4.1 Text Chunking ([text_chunker.py](../lib/text_chunker.py))
 
 | Parameter | Default | Purpose |
 |-----------|---------|---------|
@@ -220,7 +220,7 @@ LLM analyzes chunk previews to create chapter/section structure:
 
 **Fallback:** Page-based grouping (every 3-5 chunks → section)
 
-### 4.3 Content Detection ([content_detector.py](file:///Users/vasanth/voxam/python/lib/content_detector.py))
+### 4.3 Content Detection ([content_detector.py](../lib/content_detector.py))
 
 Classifies each block into:
 - `definition` - Term definitions, glossary
@@ -388,7 +388,7 @@ erDiagram
 ### 🔴 Critical Flaws
 
 #### Flaw 1: No Retry on Image Description Failure
-**Location:** [ingestion_workflow.py:801-848](file:///Users/vasanth/voxam/python/ingestion_workflow.py#L801-L848)
+**Location:** [ingestion_workflow.py:801-848](../ingestion_workflow.py#L801-L848)
 
 ```python
 def describe_image(image_bytes: bytes, vision_llm=None) -> str:
@@ -410,7 +410,7 @@ def describe_image(image_bytes: bytes, vision_llm=None) -> str:
 ---
 
 #### Flaw 2: Hierarchy Fallback Loses Document Structure
-**Location:** [ingestion_workflow.py:987-1015](file:///Users/vasanth/voxam/python/ingestion_workflow.py#L987-L1015)
+**Location:** [ingestion_workflow.py:987-1015](../ingestion_workflow.py#L987-L1015)
 
 ```python
 def _fallback_hierarchy(chunks: List['ContentBlock']) -> dict:
@@ -433,7 +433,7 @@ def _fallback_hierarchy(chunks: List['ContentBlock']) -> dict:
 ---
 
 #### Flaw 3: Chunk Indices Can Be Out of Bounds (LLM Hallucination)
-**Location:** [ingestion_workflow.py:1074-1076](file:///Users/vasanth/voxam/python/ingestion_workflow.py#L1074-L1076)
+**Location:** [ingestion_workflow.py:1074-1076](../ingestion_workflow.py#L1074-L1076)
 
 ```python
 # Validate indices
@@ -449,7 +449,7 @@ if not valid_indices:
 ---
 
 #### Flaw 4: Empty Text Blocks Can Reach Neo4j
-**Location:** [ingestion_workflow.py:2756-2761](file:///Users/vasanth/voxam/python/ingestion_workflow.py#L2756-L2761)
+**Location:** [ingestion_workflow.py:2756-2761](../ingestion_workflow.py#L2756-L2761)
 
 ```python
 # Validation: Skip blocks with empty text_content
@@ -468,7 +468,7 @@ if not block.text_content or not block.text_content.strip():
 ### 🟡 Moderate Flaws
 
 #### Flaw 5: No Image Extraction for DOCX/PPTX
-**Location:** [ingestion_workflow.py:1717-1773](file:///Users/vasanth/voxam/python/ingestion_workflow.py#L1717-L1773) (DOCX), [1775-1819](file:///Users/vasanth/voxam/python/ingestion_workflow.py#L1775-L1819) (PPTX)
+**Location:** [ingestion_workflow.py:1717-1773](../ingestion_workflow.py#L1717-L1773) (DOCX), [1775-1819](../ingestion_workflow.py#L1775-L1819) (PPTX)
 
 **Impact:** Educational diagrams in Word/PowerPoint documents are completely ignored. Students uploading lecture slides or course materials lose critical visual content.
 
@@ -479,7 +479,7 @@ if not block.text_content or not block.text_content.strip():
 ---
 
 #### Flaw 6: Question Generation Rate Limiting Not Adaptive
-**Location:** [ingestion_workflow.py:2376-2382](file:///Users/vasanth/voxam/python/ingestion_workflow.py#L2376-L2382)
+**Location:** [ingestion_workflow.py:2376-2382](../ingestion_workflow.py#L2376-L2382)
 
 ```python
 if response.status_code == 429:
@@ -496,7 +496,7 @@ if response.status_code == 429:
 ---
 
 #### Flaw 7: Page Credits Deducted on Partial Success
-**Location:** [tasks/ingestion.py](file:///Users/vasanth/voxam/python/tasks/ingestion.py)
+**Location:** [tasks/ingestion.py](../tasks/ingestion.py)
 
 ```python
 # Credits deducted after pipeline.ingest_document() returns
@@ -511,7 +511,7 @@ deduct_pages(user_id, page_count)
 ---
 
 #### Flaw 8: Concurrent R2 Uploads Can Overwhelm Connection
-**Location:** [ingestion_workflow.py](file:///Users/vasanth/voxam/python/ingestion_workflow.py) - `upload_images_to_r2()`
+**Location:** [ingestion_workflow.py](../ingestion_workflow.py) - `upload_images_to_r2()`
 
 **Impact:** For documents with many images (e.g., 100+ image textbook), concurrent uploads may hit connection limits or timeouts.
 
@@ -536,7 +536,7 @@ model = "gpt-oss-120b"
 ---
 
 #### Flaw 10: No Progress Granularity Within Phases
-**Location:** [tasks/ingestion.py](file:///Users/vasanth/voxam/python/tasks/ingestion.py)
+**Location:** [tasks/ingestion.py](../tasks/ingestion.py)
 
 **Impact:** Frontend shows phase transitions but not progress within phases (e.g., "Generating questions for block 3/10").
 

@@ -45,12 +45,12 @@ mirrored to Postgres (`ChatThread`, `ChatMessage`) so a reload restores them.
 ## 1. Timeline
 
 ### Phase 0: CopilotKit demo (Nov 3, 2025)
-`9435a8a`. "Simple chat agent for testing CopilotKit integration. No tools,
+`ed80c90`. "Simple chat agent for testing CopilotKit integration. No tools,
 just basic conversation." One `chat_node`, gpt-4o-mini at temperature 0.7,
 `MemorySaver` (lost on restart), CopilotKit's AG-UI endpoint.
 
 ### Phase 1: A RAG pipeline (Nov 28, 2025)
-`8b21abc` "GraphRAG + Agentic RAG chat". A fixed graph:
+`5e7000d` "GraphRAG + Agentic RAG chat". A fixed graph:
 `should_rewrite?` → `query_rewriter` (gpt-4o-mini) or skip → `retriever` →
 `generator`. `retrieval.py` introduced **hybrid search**: vector
 (`contentBlockEmbeddingIdx`) plus fulltext, fused with **RRF** (k = 60).
@@ -59,23 +59,23 @@ just basic conversation." One `chat_node`, gpt-4o-mini at temperature 0.7,
   Harmless with one developer, a data leak with two users.
 
 ### Phase 2: Scoped and agentic (Dec 2025 → Feb 2026)
-- `1878941` (Dec 13): auth arrives, and retrieval starts at
+- `48fb73e` (Dec 13): auth arrives, and retrieval starts at
   `(User)-[:UPLOADED]->(Document)`, optionally narrowed to one document.
-- `cb2c19e` (Jan 25):
+- `acaaef0` (Jan 25):
   - **tool calling** replaces the fixed pipeline (`bind_tools`);
   - **`query_structure`** (Text2Cypher on Groq Llama 8B, for questions
     about chapters and structure);
   - a **running conversation summary**;
   - a custom **`/chat/stream`** endpoint; the CopilotKit AG-UI agent was
     dropped (kept until Oct as `chat_agent_backup_copilotkit.py`, now archived).
-- `48816b6` (Feb 17): **section-sibling expansion**: hits pull in
+- `16d6d8a` (Feb 17): **section-sibling expansion**: hits pull in
   neighbouring blocks from the same section, so answers aren't built from
   a single chunk.
-- `148f718` (Feb 25): a concept-boosted retrieval for weak concepts
+- `29f73da` (Feb 25): a concept-boosted retrieval for weak concepts
   (`retrieve_with_concept_boost`). **Never wired in**; still dead code in October.
 
 ### Phase 3: Fast models (Apr 2026)
-- `638ec75` (Apr 12): **Cerebras gpt-oss-120b** as primary, Groq as fallback,
+- `900ff46` (Apr 12): **Cerebras gpt-oss-120b** as primary, Groq as fallback,
   the same switch as the exam agent.
 
 ### Phase 4: The measurement sprint (May 2-3, 2026)
@@ -142,7 +142,7 @@ default at ingest.
 provider presets switchable by env (decision 0004).
 
 ### Phase 5: GraphRAG-lite and persistence (May 14, 2026)
-In the bundled commit `3c655b5`:
+In the bundled commit `fceaa1b`:
 - **`search_documents_concept`**: for comparison questions, expand
   through `TEACHES` edges to blocks teaching the related concepts. This
   is exactly the case the Cerebras routing probe got wrong;
@@ -151,7 +151,7 @@ In the bundled commit `3c655b5`:
   title generation runs in the background.
 
 ### Phase 6: Review (Oct 2026)
-- `4c0ba71`: Text2Cypher ran LLM-written Cypher in a read-write session,
+- `a8690c0`: Text2Cypher ran LLM-written Cypher in a read-write session,
   gated by substring checks (`CREATE(` slipped through). It now runs in a
   **read transaction** with a word-boundary check; 8 tests.
 - Found, not yet fixed:

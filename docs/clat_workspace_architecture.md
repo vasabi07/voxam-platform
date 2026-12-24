@@ -1,8 +1,6 @@
 # CLAT × Workspace Product Architecture
 
-**Status:** Canonical plan as of 2026-05-12. Supersedes `docs/notes/PRICING.md`,
-`docs/pricing_analysis.md`, `docs/razorpay_implementation.md`,
-`docs/launch_checklist.md`.
+**Status:** Canonical plan as of 2026-05-12. Supersedes the earlier pricing and launch notes.
 
 VOXAM ships two products on one platform:
 

@@ -114,7 +114,7 @@ Single Thread, Single Process
 **How it works:**
 
 ```python
-# file:///Users/vasanth/voxam/python/agents/realtime.py
+# ../python/agents/realtime.py
 
 async def handle_student_audio(audio_stream):
     async for event in audio_stream:
@@ -178,7 +178,7 @@ Even with 4 threads, only 1 runs Python at a time.
 **Voxam uses ThreadPoolExecutor for this:**
 
 ```python
-# file:///Users/vasanth/voxam/python/agents/realtime.py
+# ../python/agents/realtime.py
 from concurrent.futures import ThreadPoolExecutor
 
 executor = ThreadPoolExecutor()

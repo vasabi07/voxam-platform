@@ -41,7 +41,7 @@ and the results page stops polling.
 ## 1. Timeline
 
 ### Phase 0: The LLM does everything (Dec 2025)
-`c61596e`. `CORRECTION_PROMPT`: "Identify the student's answer from the
+`fd791d7`. `CORRECTION_PROMPT`: "Identify the student's answer from the
 conversation, score 0.0-1.0, list key points covered/missed, calculate
 the Bloom breakdown, calculate the difficulty breakdown, write strengths,
 weaknesses, recommendations." Output was parsed by stripping code fences.
@@ -56,16 +56,16 @@ weaknesses, recommendations." Output was parsed by stripping code fences.
   twice.
 
 ### Phase 1: Async and connected (Feb 2026)
-- `358921c` (Feb 20): **one trigger, on Celery.** `/end-exam` became the
+- `66a917b` (Feb 20): **one trigger, on Celery.** `/end-exam` became the
   only entry point and idempotent (`creditsDeducted` + existing-report
   check); the exam agent only marks the session completed. No more
   blocking, double corrections or double charges.
-- `148f718` (Feb 25): after the report is saved, **`update_student_mastery`**
+- `29f73da` (Feb 25): after the report is saved, **`update_student_mastery`**
   writes `HAS_MASTERY` / `ATTEMPTED` to Neo4j. The report became the
   student graph's only input.
 
 ### Phase 2: CLAT reports (Mar 2026)
-- `2107aae` (Mar 26), for the beta:
+- `31dba88` (Mar 26), for the beta:
   - a CLAT-specific prompt;
   - **per-passage breakdowns** and **per-concept results**;
   - the **student persona** (mastery snapshot from exam start) in the prompt;
@@ -92,7 +92,7 @@ weaknesses, recommendations." Output was parsed by stripping code fences.
   The examiner had probed little (8/10 questions unprobed, see
   `01-exam-agent-and-voice.md`), and several answers were bare letters or
   speech-to-text garble ("Option eight").
-- `545f933` (Apr 7):
+- `797fa15` (Apr 7):
   - a **blended rubric**: option correctness up to 0.5 plus reasoning
     quality up to 0.5 from key-point coverage. A bare correct letter caps
     at 0.5;
@@ -100,18 +100,17 @@ weaknesses, recommendations." Output was parsed by stripping code fences.
     ("Mhmm"), skips and answer changes;
   - **totals and breakdowns recomputed in code** from per-question scores
     ("don't trust LLM aggregation").
-  - **Rerun of the same session: 57.5/100** (`docs/notes/beta_correction_rerun.json`,
-    `archive/scripts/rerun_beta_correction.py`).
+  - **Rerun of the same session: 57.5/100**.
 - That rerun file still showed:
   - **`question_index` 1-10, not 0-9.** The UI rendered Q2-Q11 (issue #19).
-    Fixed 2026-10-21 (`8860e89`).
+    Fixed 2026-10-21 (`c612eed`).
   - **`basic_score: null`** on an all-foundation paper (the Mar 26 label
-    bug). Fixed 2026-10-21 (`c588215`).
+    bug). Fixed 2026-10-21 (`cf21c1d`).
   - **`questions_correct: 4`** while 8 answers had the right option: the
     threshold was 0.75 (letter *and* reasoning). Fixed the same day
-    (`b0d98da`, ≥ 0.5 = right option), because "4 of 10" was the headline
+    (`8c83900`, ≥ 0.5 = right option), because "4 of 10" was the headline
     number students saw.
-- `d6eee48` (Apr 21): **Kimi-K2-Thinking → Kimi-K2.5** (the former was
+- `5f70810` (Apr 21): **Kimi-K2-Thinking → Kimi-K2.5** (the former was
   deprecated; issue #20 had also flagged it as slow on DeepInfra).
 
 ### Phase 4: Text mocks get their own path (May 2026, committed Oct 21)
@@ -120,7 +119,7 @@ The first CLAT text runner (May 14 bundle) reused the voice path by
 Option B ..."). The May plan (`docs/clat_text_exam_plan_2026-05-15.md`,
 Issue 3) named the three costs: the LLM redid trivial letter grading, the
 voice prompt talked about "probing" that never happened, and the timing
-and flag signals went unused. The rebuild (`d806742`):
+and flag signals went unused. The rebuild (`4ff0839`):
 - **`TextAttempt` records** (selected option, time, flags; optional
   behavioural fields for later);
 - **deterministic MCQ scoring and aggregates before the LLM call**;
@@ -130,11 +129,11 @@ and flag signals went unused. The rebuild (`d806742`):
 ### Phase 5: Review and hardening (Oct 21, 2026)
 | Commit | Fix |
 |---|---|
-| `c588215` | `foundation` and `basic` share the basic bucket on both paths; CLAT **−0.25 marks** (`marks_obtained`, `max_marks`, `questions_wrong`), the penalty the mock page had always promised; marks shown on results |
-| `8860e89` | 1-based indexes from the LLM normalised (both paths); mastery matched by `question_index` instead of list position (skipped questions used to credit the wrong concepts) |
-| `d38f48f` | Mocks labelled `clat_mock` with a real `section` per result (they were all "legal reasoning"); **each passage sent once** instead of twice per question (about 10× per passage on a 120-question mock) |
-| `be490f3` | **No more fake 0% reports**: unparseable output raises, Celery retries, then `correctionStatus = FAILED`; a failed save fails the task instead of letting cleanup delete the inputs; the results page stops polling on FAILED |
-| `3d82a79`, `6939354` | Cleanup no longer deletes the shared CLAT question paper (it ended other students' exams); the right progress key is deleted |
+| `cf21c1d` | `foundation` and `basic` share the basic bucket on both paths; CLAT **−0.25 marks** (`marks_obtained`, `max_marks`, `questions_wrong`), the penalty the mock page had always promised; marks shown on results |
+| `c612eed` | 1-based indexes from the LLM normalised (both paths); mastery matched by `question_index` instead of list position (skipped questions used to credit the wrong concepts) |
+| `9f23335` | Mocks labelled `clat_mock` with a real `section` per result (they were all "legal reasoning"); **each passage sent once** instead of twice per question (about 10× per passage on a 120-question mock) |
+| `4d21e21` | **No more fake 0% reports**: unparseable output raises, Celery retries, then `correctionStatus = FAILED`; a failed save fails the task instead of letting cleanup delete the inputs; the results page stops polling on FAILED |
+| `7e49f72`, `ca631ab` | Cleanup no longer deletes the shared CLAT question paper (it ended other students' exams); the right progress key is deleted |
 
 17 offline unit tests (`tests/agents/test_correction_scoring.py`, LLM stubbed).
 
@@ -160,10 +159,10 @@ and flag signals went unused. The rebuild (`d806742`):
 ## 3. Measured
 | Measurement | Value | Source |
 |---|---|---|
-| First beta session, original report | **100/100** | `545f933` message |
-| Same session, blended rubric + recomputed totals | **57.5/100** | `docs/notes/beta_correction_rerun.json` |
-| "Correct" count shown, before / after the threshold fix | **4 → 8** of 10 (8 answers had the right option) | rerun file, `b0d98da` |
-| Prompt size on a 120-question mock | each passage about 10× → 1× | `d38f48f` |
+| First beta session, original report | **100/100** | `797fa15` message |
+| Same session, blended rubric + recomputed totals | **57.5/100** | rerun of one beta session (tester data, not published) |
+| "Correct" count shown, before / after the threshold fix | **4 → 8** of 10 (8 answers had the right option) | rerun file, `8c83900` |
+| Prompt size on a 120-question mock | each passage about 10× → 1× | `9f23335` |
 | Correction latency | **not measured.** Only "slow on DeepInfra" (#20) and "10-30 s blocking" before Celery. `processing_time` is recorded in every report now, so it can be measured from saved reports once the stack runs | - |
 
 ## 4. Patterns worth remembering

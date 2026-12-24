@@ -47,4 +47,4 @@ exam (skipping when asked, not advancing early).
 
 ## Evidence
 `docs/proctor_finetuning_log.md`, `finetuning/` (training and
-`evaluate_proctor.py`), commits `77b5067`, `57699aa`, `dc8d019`.
+`evaluate_proctor.py`), commits `81b5cbd`, `ff180aa`, `6a9f737`.

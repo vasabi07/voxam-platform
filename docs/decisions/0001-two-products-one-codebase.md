@@ -37,7 +37,7 @@ Two operating rules:
 - Every metering call site must pass the right product. A missed one
   silently bills WORKSPACE (the default). This is exactly the class of bug
   that broke voice start from May to October (`main()` rejected
-  `product=`; fixed in `7dd40b5`, with a regression test).
+  `product=`; fixed in `8a18f16`, with a regression test).
 
 ## Evidence
 `docs/clat_workspace_architecture.md` (the split-vs-merged table),

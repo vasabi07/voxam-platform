@@ -36,4 +36,4 @@ pytest and from the Docker image.
 
 ## Evidence
 `python/archive/README.md`, `python/tests/test_live_imports.py`,
-`docs/ARCHITECTURE.md` §6, commit `201277f`.
+`docs/ARCHITECTURE.md` §6, commit `9c43372`.

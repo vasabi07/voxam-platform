@@ -4,10 +4,9 @@ How an uploaded PDF becomes a graph of chapters, sections, passages,
 concepts and questions, and how the extraction stack changed five times
 before landing on Mistral OCR. Sources: 13 commits (the Dec-Jan
 experiments landed together in the Jan 25 bundle, the Mistral path in the
-May 14 bundle), the OCR evaluation results in
-`python/archive/evaluation/results/`, the February pipeline review
-(`docs/notes/INGESTION_REMAINING_ISSUES.md`,
-`python/agents/INGESTION_PIPELINE_ARCHITECTURE.md`), the `chapter1.pdf`
+May 14 bundle), the OCR evaluation results
+(textbook text, not published), the February pipeline review
+(`python/agents/INGESTION_PIPELINE_ARCHITECTURE.md`), the `chapter1.pdf`
 comparison recorded in `CLAUDE.md`, and the October review.
 Decisions: `docs/decisions/0008`, `0009`.
 
@@ -53,15 +52,15 @@ Upload: presigned URL → R2/MinIO → `/ingest` → Celery (`ingestion` queue)
 ## 1. Timeline
 
 ### Phase 0: Unstructured (Nov 2025)
-`9435a8a`. `partition_pdf(chunking_strategy="by_title")`. Composite chunks
+`ed80c90`. `partition_pdf(chunking_strategy="by_title")`. Composite chunks
 got captions from gpt-4o-mini for embedded images; tables were kept as
 objects. Questions came from gpt-4.1 as a `QuestionSet` per chunk (a JSON
 blob on a node). The design note at the top of the file reads:
 `user -> document -> topics -> chunks(embeddings) -> questions`.
-- `8b21abc` (Nov 28): embeddings and Neo4j persistence, plus the vector and
+- `5e7000d` (Nov 28): embeddings and Neo4j persistence, plus the vector and
   fulltext indexes that chat retrieval needs.
 
-### Phase 1: The bake-off (Dec 2025 → Jan 2026, landed Jan 25 in `cb2c19e`)
+### Phase 1: The bake-off (Dec 2025 → Jan 2026, landed Jan 25 in `acaaef0`)
 Three lines of work ran in parallel:
 - **Whole alternative pipelines.** `gemini_ingestion.py` replaced
   Unstructured with Gemini 2.5 Flash, for scanned and handwritten PDFs and
@@ -91,10 +90,10 @@ Three lines of work ran in parallel:
   plus captioner handles images.
 
 ### Phase 2: Reliability and quality (Feb 2026)
-- `48816b6` (Feb 17): chunked OCR with progress tracking; **pages deducted
+- `16d6d8a` (Feb 17): chunked OCR with progress tracking; **pages deducted
   only after a successful ingest**; Neo4j relationship names fixed
   (`HAS_CONTENT_BLOCK`, `HAS_QUESTIONS`).
-- `148f718` (Feb 25), fixes found by reading the generated data:
+- `29f73da` (Feb 25), fixes found by reading the generated data:
   - **`TESTS` over-linking:** each question was linked to every concept in
     its block (6-7). Concepts are now extracted first and passed to
     question generation, which tags **1-3 specific concepts**;
@@ -111,7 +110,7 @@ Three lines of work ran in parallel:
   images from DOCX/PPTX, credits charged on partial success, hardcoded models.
 
 ### Phase 3: Images for exams (May 9, 2026)
-`cf2f074`:
+`82ce1b4`:
 - questions now persist `image_key`, `image_description` and `figure_ref`.
   **The Cypher `MERGE` had been silently dropping all three**;
 - `/start-exam-session` signs per-session image URLs instead of pinning a
@@ -122,7 +121,7 @@ Three lines of work ran in parallel:
 - `mistralai` was **missing from the dependencies entirely**; pinned
   `>=1.0,<2.0` (v2 removed the import the OCR helper used).
 
-### Phase 4: Mistral OCR becomes the default (May 2026, landed May 14 in `3c655b5`)
+### Phase 4: Mistral OCR becomes the default (May 2026, landed May 14 in `fceaa1b`)
 `_build_blocks_from_mistral_pages()` turns Mistral OCR 3's per-page
 markdown into blocks. One API call replaces PyMuPDF + LLM hierarchy +
 image classifier + captioner. On `chapter1.pdf`:
@@ -138,16 +137,16 @@ Also in that bundle: **regex heading classification** (`_classify_heading`)
 for the non-Mistral path (the review's "Flaw 2"), and **contextual
 prefixes** before embedding (on by default; tied the baseline in the
 retrieval A/B, see `03-chat-rag.md`).
-- `6090e52` (May 17): passage-level `stt_keyterms` for the voice examiner.
+- `feb9e5e` (May 17): passage-level `stt_keyterms` for the voice examiner.
 
 ### Phase 5: Review (Oct 2026)
-- `aed653b`: the Gemini helper imported `google.generativeai`, which **was
+- `07c9b46`: the Gemini helper imported `google.generativeai`, which **was
   never in `uv.lock` at any point in history** (the dependency is
   `google-genai`). So the May "switch to the official SDK" could never run
   as committed, and every Gemini OCR or caption call on the fallback path
   returned "unavailable" from May 14 to Oct 21. Unnoticed, because Mistral
   handles the default path. Ported to `google-genai`, with tests.
-- `201277f`: the Unstructured `ingest_document` path and its helpers (8
+- `9c43372`: the Unstructured `ingest_document` path and its helpers (8
   definitions, 473 lines) cut to `archive/ingestion_workflow_legacy.py`;
   the Gemini and Llama pipelines and the evaluation harness archived.
 - Open (review A11): `expected_time` is generated in **minutes** but treated

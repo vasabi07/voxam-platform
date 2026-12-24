@@ -312,20 +312,17 @@ The main groups:
   harnesses and `evaluation/`;
 - one-off scripts.
 
-Still in place but outdated (moved to `docs/notes/`): `COPILOTKIT_CORRECT_SETUP.md`,
-`GRAPHRAG_IMPLEMENTATION.md`, `INGESTION_REMAINING_ISSUES.md`, `ISSUES.md`,
-`SCHEMA_REFERENCE.md` and `agents/*_ARCHITECTURE.md`. This file and
-`CLAUDE.md` supersede them for orientation.
+Still in place but outdated: `agents/*_ARCHITECTURE.md`. This file supersedes
+them for orientation.
 
 ## 7. Running and testing
 - Local stack: `docs/local_setup.md` (Docker services + local Supabase +
   `scripts/bootstrap_local.sh`, then `scripts/dev_processes.sh` and `pnpm dev`).
 - Tests:
-  - `cd python && uv run --extra dev pytest` runs unit tests, offline (about 800; 156 more need the stack).
+  - `cd python && uv run --extra dev pytest` runs unit tests, offline (about 940; 156 more need the stack).
   - `--run-integration` needs the stack; `--run-live` makes real LLM calls.
   - `cd nextjs && pnpm exec vitest run` runs the frontend tests.
-- Known issues and the plan: `docs/task_board_2026-10.md`,
-  `docs/code_review/`, `docs/design/`.
+- Known issues and the plan: `docs/code_review/`, `docs/design/`.
 
 ## 8. Evidence, limits and planned work, by agent
 As of 2 December 2026. First the evidence behind the numbers and how big each sample was, then what is known to be limited and

@@ -16,7 +16,7 @@ Orpheus 3B (DeepInfra, Together), Inworld, Google Cloud TTS (Neural2
 Indian voices), Gemini TTS and Sarvam Bulbul (`python/archive/test_*tts*.py`,
 `test_orpheus_*`, `test_kokoro_tts.py`, `test_inworld_latency.py`,
 `test_neural2_indian.py`, `test_sarvam_*`). Their numeric outputs weren't
-saved; the outcome is recorded in commit `8e92843` ("Remove Google/Orpheus
+saved; the outcome is recorded in commit `a426044` ("Remove Google/Orpheus
 TTS, simplify to Deepgram + Sarvam only") and the measured production
 number: **Deepgram Aura 2 TTFB 300-410 ms, consistent** (voice pipeline log).
 
@@ -56,5 +56,5 @@ probed on two legal clips (`docs/flux_keyterm_probe_report.md`):
 `python/agents/realtime_base.py` (`generate_and_stream_tts`,
 `create_stt_handler_with_prosody`), `python/lib/tts_queue.py`,
 `python/services/exam_keyterms.py`, `docs/flux_keyterm_probe_report.md`,
-`docs/voice_pipeline_issues_log.md` (latency breakdown), commits `8e92843`,
-`44f2906`, `99d6213`, `6090e52`, `fe29bc2`.
+`docs/voice_pipeline_issues_log.md` (latency breakdown), commits `a426044`,
+`35c95f8`, `179c199`, `feb9e5e`, `526d878`.

@@ -5,8 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 > **Start with `docs/ARCHITECTURE.md`**: system diagram, the four main flows,
-> where the live code is, and which files are stale. Current status and plan:
-> `docs/task_board_2026-10.md`. Local stack: `docs/local_setup.md`.
+> where the live code is, and which files are stale. Local stack: `docs/local_setup.md`.
 > Legacy and experimental code lives in `python/archive/` (not on the live
 > path, not imported; see its README). Don't build on it.
 >
@@ -45,29 +44,12 @@ because that is the thing under test. Before a large run (many questions, many
 documents), say roughly what it will cost and wait for a yes. Do not add
 new scripts or harnesses that call a model API for judging or generation.
 
-## In-Progress Initiatives (CLAT go-live)
+## CLAT design notes
 
-Read these before touching CLAT exam, QP, correction, or payment code.
-Parallel sessions should consult these to avoid stepping on each other.
+- `docs/clat_mock_qp_plan.md`: the CLAT mock question-paper generator (`mock_qp_agent.py`).
+- `docs/clat_text_exam_plan_2026-05-15.md`: the text-exam runner and how correction handles it.
 
-- **`docs/clat_audit_2026-05-15.md`** — Full end-to-end audit + go-live
-  punch list (auth, exam, data, Razorpay). Source-of-record for "what's
-  broken vs missing vs working" as of 2026-05-15.
-- **`docs/clat_mock_qp_plan.md`** — **Issue 1 (active).** CLAT mock QP
-  generator. Separate `mock_qp_agent.py` for text-exam mocks; existing
-  `qp_agent.py` stays for voice/learn mode. Sections-and-passages first,
-  not chunk-balanced. Has open questions on GK content + phasing.
-- **`docs/clat_text_exam_plan_2026-05-15.md`** — Issues 2 + 3 design
-  notes. Text-exam runner for CLAT (`/clat/mock/[sessionId]`, landed)
-  and correction agent context-switch (text_attempts payload + deterministic
-  scoring, landed). Tier-1 behavioural signal capture deferred.
-- **`docs/clat_pending_actions.md`** — **Action checklist for the human
-  before CLAT goes live.** Razorpay key rotation, webhook event
-  subscriptions in dashboard, fresh-signup smoke test, end-to-end mock
-  smoke test, Vercel region-header verification. Read this when
-  resuming the CLAT push.
-
-Operating principle for the CLAT push: **mock = exact CLAT replica,
+Operating principle: **mock = exact CLAT replica,
 voice = topic-wise learning.** Two separate QP generators, not one with
 a flag.
 
@@ -78,7 +60,7 @@ a flag.
 voxam/
 ├── nextjs/          # Frontend - Next.js 15, React 19, TypeScript
 ├── python/          # Backend - FastAPI, LangGraph agents
-├── marketing/       # Marketing content & Remotion videos
+├── marketing/       # Remotion video code
 └── supabase/        # Database migrations (Postgres via Supabase)
 ```
 
@@ -309,53 +291,3 @@ Located at `nextjs/prisma/schema.prisma`. Key models:
 - `QuestionPaper` - Generated QP with `questions` JSON. (Planned: `kind` enum for MOCK vs LEARN per `docs/clat_mock_qp_plan.md`.)
 - `ExamSession` - `product` (CLAT/WORKSPACE) + `interface` (VOICE/TEXT). Has `CorrectionReport`.
 - `CorrectionReport` - Per-session report; `reportJson` carries the full `CorrectionReport` Pydantic shape (passage breakdowns, concept results, Bloom, etc.).
-
-## Marketing
-
-### Structure
-```
-marketing/
-├── context/           # Brand knowledge base
-│   ├── brand-voice.md     # Voice, tone, messaging
-│   ├── icp.md             # Ideal customer profiles
-│   ├── product-features.md # Features and benefits
-│   ├── positioning.md     # Market positioning
-│   └── writing-core.md    # Writing principles
-├── output/            # Generated content
-│   ├── blogs/
-│   ├── social/
-│   ├── emails/
-│   ├── visuals/
-│   ├── research/
-│   └── publish-ready/
-└── remotion/          # Video production
-```
-
-### Marketing Commands
-Use these slash commands for marketing tasks:
-- `/blog-write [topic]` - Write a blog post
-- `/social-carousel [topic]` - Create Instagram carousel spec
-- `/social-thread [topic]` - Create Twitter/X thread
-- `/email-write [type] [topic]` - Write marketing email
-- `/content-research [topic]` - Research content opportunities
-
-### Marketing Skills
-Located in `.claude/skills/`:
-- `write/` - Content writing (blogs, social, email)
-- `research/` - SEO and competitor research
-- `visual/` - Visual content specs (carousels, images)
-- `publish/` - Publishing preparation
-
-### Key Marketing Principles
-1. **Value First**: 80% helpful content, 20% product mention
-2. **Voice Focus**: Emphasize that voice tests understanding, not just format
-3. **No AI Slop**: Avoid cliché phrases like "In today's fast-paced world"
-4. **The Shift**: Frame as cursive → calculators → AI exams (natural evolution)
-
-### Remotion Videos
-```bash
-cd marketing/remotion
-npm install
-npm run dev      # Preview at localhost:3000
-npm run build    # Render final video
-```

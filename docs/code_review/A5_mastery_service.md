@@ -1,7 +1,7 @@
 # A5 - `python/services/mastery_service.py` (600 lines)
 
 Reviewed 2026-10-21. The list-position bug (results matched to questions by
-position) was fixed earlier today in `8860e89` (`build_score_map`).
+position) was fixed earlier today in `c612eed` (`build_score_map`).
 
 ## What it is
 The per-student graph. One write path, run by Celery after correction:
